@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026112901;
+const APP_BUILD = 2026112902;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -10463,13 +10463,18 @@ function applyWlcPoolTweaks(weekKey, pool){
 // Hand-picked weeks: theme + 25 players in tier order (first 5 = $5 ... last 5 = $1).
 // Generating that week proposes this pool; it still goes through the usual approve step.
 const WLC_SET_POOLS = {
-  // Sophomore Class: 2025 draft class (2nd season), ranked by this season's FP/G; players on the injury report left out
-  '2026-11-30': {theme:'Sophomore Class', tiers:[
-    ['Cooper Flagg','Cedric Coward','Dylan Harper','Johni Broome','VJ Edgecombe'],
-    ['Jeremiah Fears','Derik Queen','Ace Bailey','Collin Murray-Boyles','Khaman Maluach'],
-    ['Ben Saraf','Javon Small','Ryan Kalkbrenner','Tyrese Proctor','Joan Beringer'],
-    ['Danny Wolf','Kasparas Jakučionis','Walter Clayton Jr.','Egor Demin','Kam Jones'],
-    ['Sion James','Kobe Sanders','Will Richard','Amari Williams','Micah Peavy']]},
+  // 2nd Banana: each team's 2nd-best player by this season's FP/G (games through Nov 29), the 5 worst
+  // records left out (SAC, MIL, UTA, CHA, LAC). Long-term injuries skipped: Mobley → Allen (CLE), Barrett → Quickley (TOR)
+  '2026-11-30': {theme:'2nd Banana', tiers:[
+    ['Jamal Murray','Bam Adebayo','Walker Kessler','LeBron James','Kevin Durant'],
+    ['Donovan Clingan','Jalen Brunson','Dylan Harper','Ausar Thompson','Cedric Coward'],
+    ['Dyson Daniels','Jarrett Allen','Kyrie Irving','Yaxel Lendeborg','Immanuel Quickley'],
+    ['Paul George','Isaiah Hartenstein','Ayo Dosunmu','Wendell Carter Jr.','Trae Young'],
+    ['Miles Bridges','Trey Murphy III','Michael Porter Jr.','Josh Giddey','Ivica Zubac']]},
+  // (Sophomore Class, set for Nov 30 and swapped out before it ran:
+  //  Flagg, Coward, Harper, Broome, Edgecombe / Fears, Queen, Bailey, Murray-Boyles, Maluach /
+  //  Saraf, Small, Kalkbrenner, Proctor, Beringer / Wolf, Jakučionis, Clayton Jr., Demin, Kam Jones /
+  //  Sion James, Sanders, Richard, Amari Williams, Peavy)
   // Division week: every column is a team (DAL, HOU, MEM, NOP, SAS), each team's list in the commissioner's order
   '2026-11-23': {theme:'Southwest Division', tiers:[
     ['Cooper Flagg','Alperen Sengun','Ty Jerome','Zion Williamson','Victor Wembanyama'],

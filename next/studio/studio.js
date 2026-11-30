@@ -1,6 +1,7 @@
 /* Card Studio · tabs, KEEP / CUT picks and the copy-out list */
 (function(){
-const {card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil}=SC;
+const {card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS}=SC;
+BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing flag in the team\'s colours.']);
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
 // extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
@@ -24,17 +25,17 @@ const MVPITEMS=[['mvp','HOLO MVP']];
 const LVL=[['a','A · POWER SURGE'],['b','B · EXP OVERFLOW'],['c','C · ARCADE STAMP'],['d','D · HOLO SWEEP']];
 const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['gacha','B · CAPSULE MACHINE opening'],['cart','C · CARTRIDGE opening']];
 const PDES=[['classic','CLASSIC FOIL'],['halftone','HALFTONE HERO'],['sunburst','SUNBURST'],['pixel','8-BIT'],['duo','DUO · VS'],['neon','NEON']];
-const SECTIONS=[['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
+const SECTIONS=[['bg','BACKGROUNDS',BGS],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
 
 /* ── tabs ── */
-const TABS={base:'BASE CARD',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={base:'BASE CARD',bg:'BACKGROUNDS',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'base';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>PK[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   const on=$('#tabs .on'); if(on) $('#tabs').scrollLeft=on.offsetLeft-$('#tabs').clientWidth/2+on.offsetWidth/2; }
 function go(t){ TAB=t; try{ history.replaceState(null,'','#'+t); }catch(e){} draw(); window.scrollTo({top:0}); }
-let MIX={border:'silver',fx:'holo',pfoil:'',emb:'',sleeve:'',p:0};
+let MIX={border:'silver',fx:'holo',pfoil:'',emb:'',sleeve:'',bg:'',p:0};
 
 function draw(){ tabs(); (VIEW[TAB]||VIEW.base)(); wireKC(); watch(); }
 const tile=(id,inner,title,desc,i,extra='')=>`<div class="tile ${tcls(id)}" ${extra}><div class="cardbox">${inner}</div><h3>${i!=null?`<i>${String(i+1).padStart(2,'0')}</i>`:''}${title}</h3>${desc?`<p>${desc}</p>`:''}${kc(id)}</div>`;
@@ -50,6 +51,17 @@ const VIEW={
      qr.innerHTML=L.map(([n,t])=>`<button data-pl="${n}|${t}">${n.toUpperCase()} <span style="color:var(--t3)">${t}</span></button>`).join('');
      qr.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{ usePlayer(...b.dataset.pl.split('|')); draw(); }); };
    q.oninput=show; show(); }); },
+ bg(){ const p=MIX.bp??pidx('Luka','Doncic'), pl=[0,1,2,...[3,4,5,6,7].filter(i=>PLAYERS[i])], hp=MIX.hp?'hidepl':'';
+  pane.innerHTML=`<p class="intro">Options for what sits <b>behind the player</b>, all drawn as real low-res pixel art (64×68 pixels, like a SNES screen) in each team's colours, with the spotlight on top. Down the line these could be something people <b>unlock and choose</b> for their own cards. Tap a player to see his colours.</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-bp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}<button class="${hp?'on':''}" data-hp="1">${hp?'SHOW':'HIDE'} PLAYER</button></div>
+   <div class="grid" style="margin-top:18px">${BGS.map(([k,n,d],i)=>tile('bg:'+k,card({p,bg:k,cls:hp}),n,d,i,`data-bgk="${k}"`)).join('')}</div>
+   <h2 class="sec">CHECKER + A FINISH</h2><p class="intro">With a finish on, <b>every other square turns to foil</b> and the team-colour squares stay put.</p>
+   <div class="grid">${['holo','gold','galaxy','prizm'].map(fx=>`<div class="tile"><div class="cardbox">${card({p,bg:'checker',fx})}</div><h3>CHECKER + ${FIN.find(f=>f[0]===fx)[1]}</h3></div>`).join('')}</div>
+   <h2 class="sec">CHECKER BORDER</h2><p class="intro">The new checker frame (it's also in BORDERS to keep or cut).</p>
+   <div class="grid">${[['','DOTS'],['glow','DITHER GLOW'],['checker','BIG CHECKER'],['tiedye','PIXEL TIE-DYE']].map(([bg,n])=>`<div class="tile"><div class="cardbox">${card({p,bg,border:'checker'})}</div><h3>CHECKER FRAME · ${n}</h3></div>`).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${BGS.map(([k,n])=>`<div style="width:96px">${card({size:'sm',p,bg:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
+  pane.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ MIX.bp=+b.dataset.bp; draw(); }); pane.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{ MIX.hp=!MIX.hp; draw(); });
+  pane.querySelectorAll('[data-bgk]').forEach(t=>t.onclick=()=>{ MIX.bg=t.dataset.bgk; go('mix'); }); },
  fin(){ pane.innerHTML=`<p class="intro">Twenty finishes on the silver frame. Each sits <b>behind the player</b>; only light, sparks, embers and confetti pass in front. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${FIN.map(([k,n,d],i)=>tile('fin:'+k,card({fx:k}),n,d,i,`data-fx="${k}"`)).join('')}</div>`;
   pane.querySelectorAll('[data-fx]').forEach(t=>t.onclick=()=>{ MIX.fx=t.dataset.fx; go('mix'); }); },
  bor(){ pane.innerHTML=`<p class="intro">Seventeen frames with no finish, so the border is the only change. My suggestion: <b>borders show the card's level</b> (silver → gold → rose gold → black chrome) and finishes show rarity. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${BOR.map(([k,n,d],i)=>tile('bor:'+k,card({border:k}),n,d,i,`data-bo="${k}"`)).join('')}</div>`;
@@ -91,7 +103,7 @@ const VIEW={
  mix(){ const sel=(k,list,none)=>`<select data-m="${k}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v}" ${String(MIX[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select>`;
   const pl=PLAYERS.map((x,i)=>[i,(x[0]+' '+x[1]).toUpperCase()]);
   pane.innerHTML=`<p class="intro">Put any combination together. Portrait foil only works on players with a jersey mask (Tatum, SGA, Luka, Jokic, Brunson, Edwards, Maxey).</p>
-   <div class="mx"><label>PLAYER ${sel('p',pl)}</label><label>BORDER ${sel('border',BOR)}</label><label>FINISH ${sel('fx',FIN,'NONE')}</label><label>PORTRAIT FOIL ${sel('pfoil',PFOIL,'NONE')}</label><label>EMBLEM ${sel('emb',EMB,'NONE')}</label><label>SLEEVE ${sel('sleeve',SLV.slice(1),'RAW')}</label></div>
+   <div class="mx"><label>PLAYER ${sel('p',pl)}</label><label>BACKGROUND ${sel('bg',BGS)}</label><label>BORDER ${sel('border',BOR)}</label><label>FINISH ${sel('fx',FIN,'NONE')}</label><label>PORTRAIT FOIL ${sel('pfoil',PFOIL,'NONE')}</label><label>EMBLEM ${sel('emb',EMB,'NONE')}</label><label>SLEEVE ${sel('sleeve',SLV.slice(1),'RAW')}</label></div>
    <div class="stage"><div><div style="width:min(280px,72vw)" class="${MIX.sleeve?'slvwrap':''}">${card(MIX)}</div><div class="lab">BIG</div></div>
    <div><div class="rowsm">${[MIX.p,...[0,1,2].filter(x=>x!==MIX.p)].slice(0,3).map(p=>`<div style="width:96px" class="${MIX.sleeve?'slvwrap':''}">${card({...MIX,size:'sm',p})}</div>`).join('')}</div><div class="lab">SMALL</div></div></div>`;
   pane.querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{ MIX[s.dataset.m]=s.dataset.m==='p'?+s.value:s.value; draw(); }); },

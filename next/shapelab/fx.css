@@ -49,7 +49,7 @@
 .k .glare{position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;background:radial-gradient(circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.55),transparent 45%)}
 
 /* small card · SNK vs. Capcom: white sticker, window with a black border, name bar, TIP/FP box */
-.k.sm{border-radius:2.5cqw;margin-top:22%}
+.k.sm{border-radius:2.5%/1.8%;margin-top:22%}
 .k.sm .body{box-shadow:0 0 0 .7cqw #1a1a1a,.8cqw 1.4cqw 0 rgba(0,0,0,.35),0 3cqw 5cqw rgba(0,0,0,.45)}
 .k.sm.b-silver .fr{background:#f6f3ea}.k.sm.b-silver .fr::after{opacity:.5}
 .k.sm .in{left:4.5%;right:4.5%;top:4.5%;bottom:auto;height:58%;border-radius:0;border:1.4cqw solid #111;border-bottom:0;box-shadow:none}

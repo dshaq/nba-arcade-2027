@@ -106,6 +106,46 @@ window.kHead=img=>{ const k=img.closest('.k'), put=v=>k&&k.style.setProperty('--
     K_HX[img.src]=Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*75)); }catch(e){ K_HX[img.src]=0; } put(K_HX[img.src]); };
 
 const TN={ATL:['Atlanta Hawks','#C8102E'],BOS:['Boston Celtics','#007A33'],BKN:['Brooklyn Nets','#222'],CHA:['Charlotte Hornets','#1D1160'],CHI:['Chicago Bulls','#CE1141'],CLE:['Cleveland Cavaliers','#860038'],DAL:['Dallas Mavericks','#00538C'],DEN:['Denver Nuggets','#0E2240'],DET:['Detroit Pistons','#C8102E'],GSW:['Golden State Warriors','#1D428A'],HOU:['Houston Rockets','#CE1141'],IND:['Indiana Pacers','#002D62'],LAC:['LA Clippers','#1D428A'],LAL:['Los Angeles Lakers','#552583'],MEM:['Memphis Grizzlies','#5D76A9'],MIA:['Miami Heat','#98002E'],MIL:['Milwaukee Bucks','#00471B'],MIN:['Minnesota Timberwolves','#0C2340'],NOP:['New Orleans Pelicans','#0C2340'],NYK:['New York Knicks','#006BB6'],OKC:['Oklahoma City Thunder','#007AC1'],ORL:['Orlando Magic','#0077C0'],PHI:['Philadelphia 76ers','#006BB6'],PHX:['Phoenix Suns','#1D1160'],POR:['Portland Trail Blazers','#E03A3E'],SAC:['Sacramento Kings','#5A2D81'],SAS:['San Antonio Spurs','#8A96A0'],TOR:['Toronto Raptors','#CE1141'],UTA:['Utah Jazz','#002B5C'],WAS:['Washington Wizards','#002B5C']};
+
+/* ── card backgrounds: drawn at SNES resolution (64×68 px) in the team's colours, shown with hard pixels ── */
+const hx=h=>{ h=h.replace('#',''); if(h.length===3) h=[...h].map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+const mixc=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const lumc=c=>(c[0]*299+c[1]*587+c[2]*114)/1000;
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+function pal(t){ const a=hx((TN[t]||[0,'#1d428a'])[1]); let b=hx(((window.BACKS2||{}).TC2||{})[t]||'#ffffff');
+  if(lumc(b)<40||Math.abs(lumc(b)-lumc(a))<35) b=mixc(a,[255,255,255],.55);
+  return {a,b,dark:mixc(a,[0,0,0],.72),deep:mixc(a,[0,0,0],.45),lite:mixc(a,[255,255,255],.35),white:[240,244,255],black:[6,8,16]}; }
+// pick between ramp steps with a 4×4 ordered dither: v in [0,1] across the ramp
+const ramp=(R,v,x,y)=>{ const f=Math.max(0,Math.min(.9999,v))*(R.length-1), i=Math.floor(f); return R[Math.min(R.length-1,i+((f-i)>BAYER[(y&3)*4+(x&3)]?1:0))]; };
+const W0=64,H0=68;
+function paint(fn){ const c=document.createElement('canvas'); c.width=W0; c.height=H0; const g=c.getContext('2d'), d=g.createImageData(W0,H0);
+  for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ const col=fn(x,y), o=(y*W0+x)*4; d.data[o]=col[0]; d.data[o+1]=col[1]; d.data[o+2]=col[2]; d.data[o+3]=255; }
+  g.putImageData(d,0,0); return c.toDataURL(); }
+const BGS=[
+ ['dots','DOTS + SPOTLIGHT','The current one: team colour with a dot screen and light rays behind him.',null],
+ ['glow','DITHER GLOW','Your original idea: a band of team colour glowing out of black, the edges breaking up in pixel dither, with scanlines.',P=>{ const R=[P.black,P.dark,P.deep,P.a,P.lite];
+   return (x,y)=>{ const dy=Math.abs(y-H0*.55)/(H0*.5), dx=Math.abs(x-W0/2)/(W0*.5); return ramp(R,1.05-Math.pow(dy,1.6)-Math.pow(dx,4)*.35,x,y); }; }],
+ ['sky','DITHER SKY','A SNES-style sky: bands of colour from deep at the top to bright at the bottom, blended with dither.',P=>{ const R=[P.dark,P.deep,P.a,P.lite,P.b];
+   return (x,y)=>ramp(R,Math.pow(y/H0,1.1),x,y); }],
+ ['checker','BIG CHECKER','Big team-colour squares with a pixel bevel on each one. With a finish on, every other square turns to foil.',P=>{ const S=13;
+   return (x,y)=>{ const cx=Math.floor((x+6)/S), cy=Math.floor(y/S), on=(cx+cy)%2, lx=(x+6)%S, ly=y%S; let c=on?P.a:P.deep;
+     if(lx===0||ly===0) c=mixc(c,[255,255,255],.22); else if(lx===S-1||ly===S-1) c=mixc(c,[0,0,0],.3); return c; }; }],
+ ['tiedye','PIXEL TIE-DYE','A tie-dye spiral in the team\'s colours, cut down to a few colours and dithered like a 16-bit sprite.',P=>{ const R=[P.deep,P.a,P.lite,P.b,P.white,P.b,P.a];
+   return (x,y)=>{ const dx=x-W0/2, dy=y-H0*.42, a=Math.atan2(dy,dx)/(2*Math.PI)+.5, r=Math.hypot(dx,dy)/W0; const v=((a*2+r*2.6)%1+1)%1; return ramp(R,v,x,y); }; }],
+ ['burst','SUNBURST','Title-screen rays fanning out from behind his head, fading to dark at the edges.',P=>{ const N=14;
+   return (x,y)=>{ const dx=x-W0/2, dy=y-H0*.36, a=(Math.atan2(dy,dx)/(2*Math.PI)+1)%1, ray=Math.floor(a*N)%2, r=Math.hypot(dx,dy)/(W0*.8);
+     return ramp(ray?[P.black,P.dark,P.a,P.lite]:[P.black,P.black,P.dark,P.deep],1-r,x,y); }; }],
+ ['court','MODE 7 COURT','A team-colour sky over a court floor that runs off into the distance, like an old 16-bit sports game.',P=>{ const hz=Math.round(H0*.5), R=[P.dark,P.deep,P.a,P.lite], wood=[[120,62,24],[168,96,44],[205,134,70]];
+   return (x,y)=>{ if(y<hz) return ramp(R,y/hz,x,y); const d=(y-hz+1)/(H0-hz), z=1/d, u=(x-W0/2)/d/16; const line=Math.abs(((z*.9)%1))<.09*d+.04||Math.abs(u)%1<.04*d+.02;
+     const plank=Math.floor(u*3)%2; let c=ramp(wood,.35+d*.65-(plank?.12:0),x,y); if(line) c=[235,235,235]; return y===hz?P.white:c; }; }],
+ ['argyle','ARGYLE','Diamonds in two shades of the team colour with thin crossing lines. Sweater-vest energy.',P=>{ const S=16;
+   return (x,y)=>{ const u=((x+y)%S+S)%S, v=((x-y)%S+S)%S, dia=(Math.floor((x+y)/S)+Math.floor((x-y+400)/S))%2; let c=dia?P.a:P.deep; if(u===0||v===0) c=P.lite; return c; }; }],
+];
+const _bg={};
+let _ckm; function ckMask(){ if(_ckm) return _ckm; const c=document.createElement('canvas'); c.width=W0; c.height=H0; const g=c.getContext('2d'); g.fillStyle='#000';
+  for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ if((Math.floor((x+6)/13)+Math.floor(y/13))%2===0) g.fillRect(x,y,1,1); } return _ckm=c.toDataURL(); }
+function bgURL(k,t){ const id=k+t; if(_bg[id]) return _bg[id]; const B=BGS.find(b=>b[0]===k); if(!B||!B[3]) return ''; return _bg[id]=paint(B[3](pal(t))); }
+
 /* ── portrait foil: per-player masks of the jersey trim and the white of the jersey (made from the cut-out) ── */
 const FOILS={'BOS/Jayson Tatum':1,'OKC/Shai Gilgeous-Alexander':1,'LAL/Luka Doncic':1,'DEN/Nikola Jokic':1,'NYK/Jalen Brunson':1,'MIN/Anthony Edwards':1,'PHI/Tyrese Maxey':1};
 const fmask=(t,n,k)=>`foil/${t}-${n.replace(/'/g,'').replace(/ /g,'_')}-${k}.png`;
@@ -128,9 +168,11 @@ const EMB=[
 ];
 const SLV=[['raw','RAW','No protection.'],['penny','PENNY SLEEVE','A thin soft sleeve, open at the top. Light glare as you tilt.'],['top','PENNY + TOPLOADER','Sleeved, then slid into a rigid toploader with a lip and thumb notch.']];
 
-function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls=''}){
+function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls='',bg=''}){
   let h=baseCard({size,border,fx,p});
   const [f,l,t]=PLAYERS[p], n=f+' '+l;
+  const t2=((window.BACKS2||{}).TC2||{})[t]; if(t2) h=h.replace('style="--tc:','style="--tc2:'+t2+';--tc:');
+  if(bg&&bg!=='dots'){ h=h.replace('<div class="art">',`<div class="art"><div class="bgx" style="background-image:url(${bgURL(bg,t)})"></div><div class="spot"></div>`); cls+=' bg-'+bg+' bgon'; if(bg==='checker') h=h.replace('style="--tc','style="--ckm:url('+ckMask()+');--tc'); }
   if(pfoil && FOILS[t+'/'+n]){ const m1=fmask(t,n,'trim'), m2=fmask(t,n,'white');
     const layers=(pfoil==='holo-trim'?[['holo',m1]]:pfoil==='gold-trim'?[['gold',m1]]:pfoil==='pearl'?[['pearl',m2]]:[['gold',m1],['pearl',m2]]);
     h=h.replace('<div class="crt"></div>','<div class="crt"></div>'+layers.map(([k,m])=>`<i class="pf ${k}" style="--pm:url('${m}')"></i>`).join('')); }
@@ -139,5 +181,5 @@ function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cl
   if(cls) h=h.replace('class="k ','class="k '+cls+' ');
   return h; }
 const hasFoil=p=>{ const [f,l,t]=PLAYERS[p]; return !!FOILS[t+'/'+f+' '+l]; };
-window.SC={card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
+window.SC={BGS,card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
 })();

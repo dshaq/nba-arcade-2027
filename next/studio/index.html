@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>NBA Arcade · Card Studio</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../shapelab/fx.css?v=7"/>
+<link rel="stylesheet" href="../shapelab/fx.css?v=8"/>
 <style>
 /* Card Studio: every card idea in one place, with KEEP / CUT on each so the set can be narrowed down. */
 :root{--px:'Press Start 2P',ui-monospace,monospace;--tk:'Teko','Arial Narrow',sans-serif;--gold:#ffd93d;--t2:#a8c0e8;--t3:#5d6f93;--edge:#1e3258;--keep:#5cff8a;--cut:#ff4d5a;color-scheme:dark}
@@ -63,6 +63,18 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .pf.holo{background-image:repeating-linear-gradient(115deg,#ff5fbf 0%,#ffd93d 6%,#39ff6a 12%,#4adfff 18%,#b36bff 24%,#ff5fbf 30%);mix-blend-mode:hard-light;opacity:.9}
 .pf.gold{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 2px,rgba(255,250,220,.35) 2px 3px),linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%,#5a3a00);background-size:100% 100%,300% 300%;mix-blend-mode:hard-light;opacity:.95}
 .pf.pearl{background-image:linear-gradient(115deg,#ffc8ec,#c8f0ff 25%,#fff2c8 50%,#dccbff 75%,#ffc8ec);mix-blend-mode:multiply;opacity:.7}
+
+/* ── backgrounds (pixel art, drawn per team) ── */
+.k .art .bgx{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated}
+.k .art .spot{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(60% 50% at calc(30% + var(--mx)*40%) 38%,rgba(255,255,255,.75),transparent 70%)}
+.k.bg-glow .art .bgx::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.k.bg-checker:not(.e-ice) .fx1,.k.bg-checker:not(.e-ice) .fx2{-webkit-mask:var(--ckm) 0 0/100% 100%;mask:var(--ckm) 0 0/100% 100%;-webkit-mask-image:var(--ckm);image-rendering:pixelated}
+.k.bg-checker.e-holo .fx1,.k.bg-checker.e-holo .fx2{opacity:1}
+.k.hidepl .pl{display:none}
+/* checker border */
+.b-checker .fr{background:repeating-conic-gradient(var(--tc) 0 25%,#f4f6fb 0 50%) 0 0/9cqw 9cqw}
+.b-checker .fr::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%) calc(var(--mx)*100%) 0/260% 100%;mix-blend-mode:overlay}
+.k.sm.b-checker .fr{background-size:12cqw 12cqw}
 
 /* ── season emblem ── */
 .k .emw{position:absolute;z-index:11;right:4.5%;bottom:3.2%;width:15cqw;aspect-ratio:1;pointer-events:none;container-type:inline-size}
@@ -131,8 +143,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 <div class="toast" id="toast"></div>
 <svg width="0" height="0" style="position:absolute"><filter id="onlyR"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="onlyB"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
 <script src="../../balls.js"></script>
-<script src="cards.js?v=1"></script>
-<script src="backs.js?v=1"></script>
-<script src="studio.js?v=1"></script>
+<script src="backs.js?v=2"></script>
+<script src="cards.js?v=2"></script>
+<script src="studio.js?v=2"></script>
 </body>
 </html>

@@ -160,26 +160,71 @@ const PXBALL=['..XXXXX..','.XoXoXoX.','XooXoXooX','XoooXoooX','XXXXXXXXX','XoooX
 const pxball=(s=4,c1='#2a1000',c2='#f07a26')=>`<svg viewBox="0 0 ${9*s} ${9*s}" shape-rendering="crispEdges">${PXBALL.map((r,j)=>[...r].map((ch,i)=>ch==='.'?'':`<rect x="${i*s}" y="${j*s}" width="${s}" height="${s}" fill="${ch==='X'?c1:c2}"/>`).join('')).join('')}</svg>`;
 const yrs=(a,b,sz=8)=>`<svg class="yr" viewBox="0 0 40 40"><text x="20" y="18.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${sz}" fill="#fff" stroke="#28100a" stroke-width="2.6" paint-order="stroke">${a}</text><text x="20" y="29.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${sz}" fill="#fff" stroke="#28100a" stroke-width="2.6" paint-order="stroke">${b}</text></svg>`;
 const baller=()=>window.BB?BB.url('ball:jalen:'):'';
+/* ── stickers: the 2026-27 season mark (team colours) + award stickers, collected in the top right of the name box ── */
+// chunky chamfered numerals on a 10×10 grid (after the reference "24/25" mark)
+const DIG={
+ '2':'M0 0H8L10 2V5L8 6H3V7H10V10H0V5L2 4H7V3H0Z',
+ '6':'M2 0H10V3H3V4H8L10 6V8L8 10H2L0 8V2ZM3 6.2V7.6H7V6.2Z',
+ '7':'M0 0H10V3L6 10H2.4L6.4 3H0Z',
+};
+let _sid=0;
+const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+function stickerPal(kind,t){ const P=pal(t||'BOS');
+  if(kind==='gold') return {g:['#fff3b0','#e2b23a','#fff8dc','#b7851c'],num:['#ffffff','#fff1c4'],ex:'#6b4300',ln:'#fff6cf'};
+  if(kind==='asg') return {g:['#2b63ff','#ffffff','#e0263b','#2b63ff'],num:['#ffffff','#e8f0ff'],ex:'#0b1d5a',ln:'#ffffff'};
+  if(kind==='mvp') return {g:['#fff3b0','#d9a520','#fff8dc','#c8901a'],num:['#ffffff','#fff1c4'],ex:'#5a3a00',ln:'#fff6cf'};
+  if(kind==='cup') return {g:['#9ef0e0','#c8d4e6','#7fd6ff','#e8eef7'],num:['#ffffff','#eaf6ff'],ex:'#24406b',ln:'#ffffff'};
+  if(kind==='potw') return {g:['#7dffa0','#2bd47a','#c8ffd8','#18a85a'],num:['#ffffff','#eafff0'],ex:'#0b4a26',ln:'#ffffff'};
+  return {g:[hex(mixc(P.a,[255,255,255],.45)),hex(P.a),hex(mixc(P.b,[255,255,255],.25)),hex(mixc(P.a,[90,60,255],.35))],num:['#ffffff','#e6ecff'],ex:hex(P.dark),ln:hex(mixc(P.b,[255,255,255],.6))}; }
+// one sticker as SVG: die-cut white rim, holo gradient, inset frame with cut corners, extruded numerals or a label, a crease and a lifted corner
+function stickerSVG({kind='season',t,label,rot=-4,crease=1}){ const id='st'+(++_sid), C=stickerPal(kind,t);
+  const glyphs=(label!=null||kind==='asg')?'' :[['2',8,8],['6',22,8],['2',8,22],['7',22,22]].map(([d,x,y])=>`<g transform="translate(${x} ${y}) scale(1)"><path d="${DIG[d]}" transform="translate(1.1 1.1)" fill="${C.ex}"/><path d="${DIG[d]}" fill="url(#${id}n)" fill-rule="evenodd" stroke="${C.ex}" stroke-width=".25"/></g>`).join('');
+  const lab=label?`<text x="20" y="${label.length>3?24:25}" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${label.length>3?6.4:9}" fill="${C.ex}" transform="translate(1 1)">${label}</text><text x="20" y="${label.length>3?24:25}" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${label.length>3?6.4:9}" fill="url(#${id}n)">${label}</text>`:'';
+  const icon=kind==='asg'?`<path d="M20 5.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="${C.ex}" transform="translate(.8 .8)"/><path d="M20 5.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff"/>`:'';
+  return `<svg viewBox="-3 -3 46 46" class="stk" style="--rot:${rot}deg"><defs>
+   <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.g[0]}"/><stop offset=".38" stop-color="${C.g[1]}"/><stop offset=".7" stop-color="${C.g[2]}"/><stop offset="1" stop-color="${C.g[3]}"/></linearGradient>
+   <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.num[0]}"/><stop offset=".5" stop-color="${C.num[1]}"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+   <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <linearGradient id="${id}r" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3dffd0"/><stop offset=".35" stop-color="#3d8bff"/><stop offset=".65" stop-color="#b44dff"/><stop offset="1" stop-color="#3dffd0"/></linearGradient>
+   <clipPath id="${id}c"><rect x="0" y="0" width="40" height="40" rx="4"/></clipPath></defs>
+   <rect x="-2" y="-2" width="44" height="44" rx="5.5" fill="#f7f7fb"/>
+   <g clip-path="url(#${id}c)"><rect width="40" height="40" fill="url(#${id}g)"/>
+    <rect width="40" height="40" fill="url(#${id}r)" style="mix-blend-mode:overlay" opacity=".55"/>
+    <g stroke="#fff" stroke-opacity=".12" stroke-width=".5" fill="none">${[6,13,20,27,34].map(v=>`<path d="M${v} 0V40M0 ${v}H40"/>`).join('')}</g>
+    <path d="M4.5 3H35.5L37 4.5V35.5L35.5 37H4.5L3 35.5V4.5Z" fill="none" stroke="${C.ln}" stroke-width=".7" stroke-opacity=".9"/>
+    ${glyphs}${icon}${lab}
+    <g transform="rotate(25 20 20)"><rect class="hsweep" x="-40" y="-10" width="30" height="60" fill="url(#${id}h)"/></g>
+    ${crease?`<path d="M-2 ${27+crease*3} L44 ${13+crease*2}" stroke="#000" stroke-opacity=".16" stroke-width=".7"/><path d="M-2 ${27.8+crease*3} L44 ${13.8+crease*2}" stroke="#fff" stroke-opacity=".45" stroke-width=".5"/>`:''}
+   </g>
+   <path d="M44 34 L44 44 L34 44 Z" fill="#000" fill-opacity=".18"/><path d="M42 36.5 L42 42 L36.5 42 Z" fill="#fff" fill-opacity=".9"/>
+  </svg>`; }
+const AWARDS=[['asg','ALL-STAR',{kind:'asg',rot:5}],['mvp','MVP',{kind:'mvp',label:'MVP',rot:-6}],['cup','NBA CUP',{kind:'cup',label:'CUP',rot:3}],['potw','PLAYER OF THE WEEK',{kind:'potw',label:'POTW',rot:-3}]];
 const EMB=[
- ['ball','PIXEL BALL · 26/27','A little 8-bit basketball sticker with 26 over 27 stamped across it.',()=>`<span class="em">${pxball()}${yrs('26','27')}</span>`],
- ['baller','BALLER · 26/27','A Baller (the league\'s pixel ball characters) as the set mark, with the season over him.',()=>`<span class="em bl"><img src="${baller()}" alt="">${yrs('26','27')}</span>`],
- ['tag','BALL + TAG','The pixel ball with a small \'26-27 tag hanging off it, like a sticker on a sticker.',()=>`<span class="em tg">${pxball()}<b>'26-27</b></span>`],
- ['seal','FOIL SEAL','A round gold foil seal with the ball in the middle and the season around the edge.',()=>`<span class="em sl"><svg viewBox="0 0 40 40"><defs><path id="ring" d="M20 20m-14 0a14 14 0 1 1 28 0a14 14 0 1 1-28 0"/></defs><circle cx="20" cy="20" r="19" fill="url(#sg)"/><text font-family="'Press Start 2P',monospace" font-size="3.6" fill="#5a3a00" letter-spacing=".6"><textPath href="#ring">NBA ARCADE · 2026-27 · NBA ARCADE · 2026-27 ·</textPath></text><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#d9a520"/><stop offset="1" stop-color="#fff2b0"/></linearGradient></svg><i>${pxball(2)}</i></span>`],
+ ['team','TEAM HOLO','The season mark from your reference: chunky 26 over 27 on a holo sticker that takes the colours of the team on the card.',t=>stickerSVG({t})],
+ ['gold','GOLD FOIL','The same sticker, always in gold foil, whatever the team.',t=>stickerSVG({kind:'gold',t,rot:-3,crease:2})],
+ ['px','16-BIT','The team holo sticker drawn at low resolution, so it sits in the SNES world with the rest of the card.',t=>`<img class="pxs" data-px="${t}" src="${pxSticker(t)}" alt="">`],
 ];
+const _px={};
+function pxSticker(t){ if(_px[t]) return _px[t]; const svg=stickerSVG({t,crease:0,rot:0}), img=new Image(); _px[t]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" '));
+  img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=30; const g=c.getContext('2d'); g.drawImage(img,0,0,30,30); _px[t]=c.toDataURL(); document.querySelectorAll(`img.pxs[data-px="${t}"]`).forEach(i=>i.src=_px[t]); };
+  img.src=_px[t]; return _px[t]; }
+function stickers(emb,t,awards=[]){ const e=EMB.find(x=>x[0]===emb); const list=[...awards.map(a=>{ const A=AWARDS.find(x=>x[0]===a); return A?stickerSVG({...A[2],t,label:A[2].label}):''; })];
+  return `<div class="emc">${list.map(x=>`<span class="sk">${x}</span>`).join('')}${e?`<span class="sk">${e[3](t)}</span>`:''}</div>`; }
 const SLV=[['raw','RAW','No protection.'],['penny','PENNY SLEEVE','A thin soft sleeve, open at the top. Light glare as you tilt.'],['top','PENNY + TOPLOADER','Sleeved, then slid into a rigid toploader with a lip and thumb notch.']];
 
-function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls='',bg=''}){
+function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls='',bg='',awards=[],mk=''}){
   let h=baseCard({size,border,fx,p});
   const [f,l,t]=PLAYERS[p], n=f+' '+l;
   const t2=((window.BACKS2||{}).TC2||{})[t]; if(t2) h=h.replace('style="--tc:','style="--tc2:'+t2+';--tc:');
   if(bg&&bg!=='dots'){ h=h.replace('<div class="art">',`<div class="art"><div class="bgx" style="background-image:url(${bgURL(bg,t)})"></div><div class="spot"></div>`); cls+=' bg-'+bg+' bgon'; if(bg==='checker') h=h.replace('style="--tc','style="--ckm:url('+ckMask()+');--tc'); }
-  if(pfoil && FOILS[t+'/'+n]){ const m1=fmask(t,n,'trim'), m2=fmask(t,n,'white');
+  const SM=window.WAND&&WAND.masks[mk||(t+'/'+n)];
+  if(pfoil && (SM||FOILS[t+'/'+n])){ const m1=SM?SM.trim:fmask(t,n,'trim'), m2=SM?SM.white:fmask(t,n,'white');
     const layers=(pfoil==='holo-trim'?[['holo',m1]]:pfoil==='gold-trim'?[['gold',m1]]:pfoil==='pearl'?[['pearl',m2]]:[['gold',m1],['pearl',m2]]);
     h=h.replace('<div class="crt"></div>','<div class="crt"></div>'+layers.map(([k,m])=>`<i class="pf ${k}" style="--pm:url('${m}')"></i>`).join('')); }
-  const e=EMB.find(x=>x[0]===emb); if(e) h=h.replace('<div class="glare"></div>',`<div class="emw">${e[3]()}</div><div class="glare"></div>`);
+  if(emb||awards.length){ if(size==='big') h=h.replace('<div class="plate">','<div class="plate">'+stickers(emb,t,awards)); else h=h.replace(/(<div class="tb"[^>]*>)/,'$1'+stickers(emb,t,awards.slice(0,1))); }
   if(sleeve==='penny'||sleeve==='top') h=h.replace(/<\/div>$/,`<div class="slv soft"></div>${sleeve==='top'?'<div class="slv hard"></div>':''}</div>`);
   if(cls) h=h.replace('class="k ','class="k '+cls+' ');
   return h; }
-const hasFoil=p=>{ const [f,l,t]=PLAYERS[p]; return !!FOILS[t+'/'+f+' '+l]; };
-window.SC={BGS,card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
+const hasFoil=p=>{ const [f,l,t]=PLAYERS[p], k=t+'/'+f+' '+l; return !!(FOILS[k]||(window.WAND&&WAND.masks[k])); };
+window.SC={BGS,AWARDS,stickerSVG,pxSticker,card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
 })();

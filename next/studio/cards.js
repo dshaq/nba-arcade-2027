@@ -1,0 +1,143 @@
+/* Card Studio · card engine: the new base template (big + small), 20 finishes, 17 borders,
+   plus portrait foil, season emblem and sleeves. Built from Card Shape Lab's fx.js. */
+(function(){
+const PORTRAITS='https://ipsngddnavymcmfbbcxu.supabase.co/storage/v1/object/public/player-portraits';
+const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
+const pcut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`;
+const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
+
+/* ── generated textures ── */
+let seed=11; const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const cv=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); return c; };
+const set=(k,c,t='image/png')=>document.documentElement.style.setProperty(k,`url(${c.toDataURL(t,.85)})`);
+set('--glit',cv(256,256,(g,w,h)=>{ for(let i=0;i<260;i++){ const x=R()*w,y=R()*h,s=R()<.85?R()*1.6+.4:R()*2.5+2; g.fillStyle=['#fff','#fff6c4','#ffd1f4','#c4f4ff'][i%4]; g.globalAlpha=.5+R()*.5;
+  if(s>2){ g.fillRect(x-s*2,y-.5,s*4,1); g.fillRect(x-.5,y-s*2,1,s*4); } g.beginPath(); g.arc(x,y,s/2,0,7); g.fill(); } }));
+(function(){ const W=300,H=420,N=80, P=[...Array(N)].map(()=>[R()*W,R()*H,R()]);
+  const lines=cv(W,H,(g)=>{}), shards=cv(W,H,()=>{}); const lg=lines.getContext('2d'), sg=shards.getContext('2d');
+  const L=lg.createImageData(W,H), S=sg.createImageData(W,H);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let d1=1e9,d2=1e9,i1=0; for(let i=0;i<N;i++){ const dx=x-P[i][0],dy=y-P[i][1],d=dx*dx+dy*dy; if(d<d1){d2=d1;d1=d;i1=i;} else if(d<d2) d2=d; }
+    const e=Math.sqrt(d2)-Math.sqrt(d1), o=(y*W+x)*4, a=e<.9?255:e<2?110:0; L.data[o]=L.data[o+1]=L.data[o+2]=255; L.data[o+3]=a;
+    const v=P[i1][2]; S.data[o]=S.data[o+1]=S.data[o+2]=v>.5?255:0; S.data[o+3]=Math.round(40+v*90); }
+  lg.putImageData(L,0,0); sg.putImageData(S,0,0); set('--ice',lines); set('--shards',shards); })();
+set('--frost',cv(300,420,(g,w,h)=>{ g.strokeStyle='rgba(235,250,255,.75)'; g.lineCap='round';
+  const br=(x,y,a,l,d)=>{ if(d>5||l<3) return; const x2=x+Math.cos(a)*l, y2=y+Math.sin(a)*l; g.lineWidth=Math.max(.5,2.2-d*.4); g.beginPath(); g.moveTo(x,y); g.lineTo(x2,y2); g.stroke();
+    br(x2,y2,a+(R()-.5)*.6,l*.75,d+1); if(R()<.8) br(x+(x2-x)*.5,y+(y2-y)*.5,a+(R()<.5?1:-1)*(.6+R()*.5),l*.5,d+1); };
+  for(let i=0;i<60;i++){ const s=Math.floor(R()*4); const [x,y,a]=[[R()*w,0,Math.PI/2],[R()*w,h,-Math.PI/2],[0,R()*h,0],[w,R()*h,Math.PI]][s]; br(x,y,a+(R()-.5)*.9,25+R()*40,0); } }));
+set('--stars',cv(300,300,(g,w,h)=>{ for(let i=0;i<220;i++){ g.fillStyle=`rgba(255,255,255,${.3+R()*.7})`; const s=R()<.9?1:2.2; g.fillRect(R()*w,R()*h,s,s); }
+  for(let i=0;i<7;i++){ const x=R()*w,y=R()*h; g.fillStyle='#fff'; g.fillRect(x-5,y-.5,10,1); g.fillRect(x-.5,y-5,1,10); } }));
+set('--mosaic',cv(140,196,(g,w,h)=>{ for(let y=0;y<h;y+=7) for(let x=0;x<w;x+=7){ const v=R(); g.fillStyle=`rgba(255,255,255,${.15+v*.85})`; g.fillRect(x+.6,y+.6,5.8,5.8); } }));
+set('--camo',cv(300,420,(g,w,h)=>{ g.fillStyle='#bbb'; g.fillRect(0,0,w,h); ['#888','#555','#e6e6e6','#333'].forEach(c=>{ g.fillStyle=c; for(let i=0;i<22;i++){ const x=R()*w,y=R()*h; g.beginPath(); for(let a=0;a<6.3;a+=.7){ const r=14+R()*24; g.lineTo(x+Math.cos(a)*r*1.4,y+Math.sin(a)*r); } g.fill(); } }); }));
+set('--caus',cv(256,256,(g,w,h)=>{ const d=g.createImageData(w,h), k=Math.PI*2/w;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const v=Math.sin(x*k*3+Math.sin(y*k*2)*2.2)+Math.sin(y*k*3+Math.sin(x*k*4)*1.8)+Math.sin((x+y)*k*2+Math.sin(x*k*1)*1.5); const a=Math.max(0,1-Math.abs(v)*1.6); const o=(y*w+x)*4; d.data[o]=d.data[o+1]=d.data[o+2]=255; d.data[o+3]=Math.round(a*a*255); }
+  g.putImageData(d,0,0); }));
+set('--wood',cv(300,420,(g,w,h)=>{ for(let p=0;p<w;p+=38){ const base=[201,138,75].map(v=>v+(R()-.5)*26); g.fillStyle=`rgb(${base})`; g.fillRect(p,0,38,h);
+    for(let i=0;i<14;i++){ g.strokeStyle=`rgba(${R()<.5?'90,45,10':'255,220,170'},${.1+R()*.2})`; g.lineWidth=.6+R()*1.4; g.beginPath(); const x0=p+R()*38; for(let y=0;y<=h;y+=20) g.lineTo(x0+Math.sin(y*.02+i)*2.5,y); g.stroke(); }
+    g.fillStyle='rgba(60,30,8,.55)'; g.fillRect(p,0,1.2,h); }
+  const gl=g.createLinearGradient(0,0,w,h); gl.addColorStop(0,'rgba(255,255,255,.18)'); gl.addColorStop(.5,'rgba(255,255,255,0)'); gl.addColorStop(1,'rgba(255,255,255,.1)'); g.fillStyle=gl; g.fillRect(0,0,w,h); }));
+set('--marble',cv(300,420,(g,w,h)=>{ g.fillStyle='#f3f1ee'; g.fillRect(0,0,w,h); g.lineCap='round';
+  for(let i=0;i<16;i++){ g.strokeStyle=`rgba(${R()<.3?'170,140,90':'110,115,125'},${.15+R()*.35})`; g.lineWidth=.5+R()*2.5; g.filter=`blur(${R()<.5?0:1}px)`; g.beginPath(); let x=R()*w,y=0; g.moveTo(x,y); while(y<h){ x+=(R()-.45)*40; y+=20+R()*30; g.lineTo(x,y); } g.stroke(); } g.filter='none'; }),'image/jpeg');
+
+/* ── catalogue ── */
+const FIN=[
+ ['shine','CHROME SHINE','A bright streak of light sweeps the whole card as you tilt it. The simplest upgrade.'],
+ ['holo','RAINBOW HOLO','The classic: the backdrop turns to shifting rainbow foil.',1],
+ ['ice','CRACKED ICE','The background splits into glassy shards with rainbow edges.'],
+ ['gold','GOLD FOIL','The backdrop becomes etched gold that catches the light.',1],
+ ['tiedye','TIE-DYE','A swirl of colour spirals out behind him and slowly cycles.',1],
+ ['prizm','PRIZM','Fine rainbow lines run across the card, like a refractor.'],
+ ['glitter','GLITTER','Sparkles twinkle across the card in two layers.'],
+ ['galaxy','GALAXY','Deep space behind him: nebula colours and a starfield that drifts with the tilt.',1],
+ ['fire','ON FIRE','Flames lick up from the bottom and embers rise. The heat-check card.'],
+ ['frozen','FROZEN','Frost creeps in from the edges and the backdrop goes icy blue.',1],
+ ['neon','NEON','A flickering neon tube rings the portrait and the name glows.'],
+ ['glitch','GLITCH','The background splits into red and blue and jumps now and then.'],
+ ['electric','ELECTRIC','Lightning crackles around the edges of the card.'],
+ ['sunset','ARCADE SUNSET','A retro sunset sky with a glowing grid floor, very arcade.',1],
+ ['disco','DISCO','The background breaks into tiny mirror tiles that flash rainbow.'],
+ ['camo','TEAM CAMO','Camouflage in the team\'s own colours.',1],
+ ['water','WATER','Rippling pool-light patterns wash across the card.'],
+ ['confetti','CONFETTI','Confetti falls in front of the card. For a win or a milestone.'],
+ ['glints','DIAMOND GLINTS','Four-point star glints pop on and off around the card.'],
+ ['speed','SPEED LINES','Comic-book speed lines burst out from behind him.',1],
+];
+const BOR=[
+ ['silver','SILVER','The current frame. Brushed silver with a light streak.'],
+ ['gold','GOLD','Etched gold that shifts as you tilt.'],
+ ['rose','ROSE GOLD','Warm pink-gold. A softer premium metal.'],
+ ['chrome','BLACK CHROME','Dark mirror metal with bright edges. Very premium.'],
+ ['holo','HOLO FRAME','A rainbow foil frame that turns with the tilt.'],
+ ['prizm','PRIZM FRAME','Silver with fine rainbow refractor lines.'],
+ ['team','TEAM STRIPES','The team colour with jersey-trim stripes down the sides.'],
+ ['wood','HARDWOOD','Court floorboards with a painted boundary line.'],
+ ['ball','BASKETBALL','Pebbled orange leather with black seams.'],
+ ['neon','NEON TUBES','Black frame with pink and blue neon lines that flicker.'],
+ ['bulbs','MARQUEE LIGHTS','Chasing arcade-marquee bulbs all the way round.'],
+ ['pixel','8-BIT','Stepped pixel corners and a two-tone bevel, like an old game window.'],
+ ['marble','MARBLE','White marble with gold trim.'],
+ ['carbon','CARBON FIBER','Woven carbon with a team-colour pinline.'],
+ ['filigree','FILIGREE','Black frame with ornate gold corners.'],
+ ['ticket','TICKET STUB','Cream ticket paper with notched sides and ADMIT ONE.'],
+ ['frost','FROSTED','Icy blue frame with frost crystals.'],
+];
+const corner='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 38V8q0-6 6-6h30"/><path d="M6 34V12q0-6 6-6h22"/><path d="M10 10c8 0 12 4 12 12M10 10c0 8 4 12 12 12"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg>';
+function extras(fx,border){ let h='';
+  if(fx==='fire') h+=[...Array(10)].map(()=>`<i style="left:${R()*96}%;--dx:${(R()-.5)*20}cqw;animation-delay:${-R()*2.2}s;animation-duration:${1.6+R()*1.4}s"></i>`).join('');
+  if(fx==='confetti') h+=[...Array(18)].map((_,i)=>`<i style="left:${R()*100}%;background:${['#ff4f8b','#ffd93d','#4adfff','#5cff8a','#fff','#b36bff'][i%6]};--dx:${(R()-.5)*30}cqw;animation-delay:${-R()*3}s;animation-duration:${2.2+R()*1.8}s"></i>`).join('');
+  if(fx==='glints') h+=[...Array(9)].map(()=>`<i style="left:${R()*85}%;top:${R()*88}%;animation-delay:${-R()*2.4}s"></i>`).join('');
+  if(fx==='electric'){ const bolt=(pts)=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''); const P=[];
+    for(let b=0;b<5;b++){ const side=b%4; let pts=[]; for(let s=0;s<=10;s++){ const t=s/10, j=(R()-.5)*5; pts.push(side===0?[t*100,2+Math.abs(j)]:side===1?[98-Math.abs(j),t*140]:side===2?[t*100,138-Math.abs(j)]:[2+Math.abs(j),t*140]); } P.push(`<path d="${bolt(pts)}" style="animation-delay:${-R()*1.8}s;animation-duration:${1.2+R()*1.4}s"/>`); }
+    h+=`<svg viewBox="0 0 100 140" preserveAspectRatio="none">${P.join('')}</svg>`; }
+  return h; }
+function baseCard({size='big',border='silver',fx='',p=0}){ const [f,l,t,tn,tc,tm,fp]=PLAYERS[p], src=pimg(t,f+' '+l), fil=border==='filigree'?[0,90,180,270].map((r,i)=>`<span style="position:absolute;${['left:2%;top:1.5%','right:2%;top:1.5%','right:2%;bottom:1.5%','left:2%;bottom:1.5%'][i]};transform:rotate(${r}deg);width:22cqw;height:22cqw;color:#e3c272">${corner}</span>`).join(''):'';
+  const cut=pcut(t,f+' '+l), L=l.toUpperCase();
+  const art=`<div class="in"><div class="art"><img class="bgi" src="${src}" alt="">${size==='big'?`<div class="wm">${t}</div>`:''}<div class="fx1"></div><div class="fx2"></div></div></div>`;
+  const pl=`<div class="pl"><img src="${cut}" alt="" onload="kHead(this)" onerror="this.closest('.k').classList.add('nocut')"><div class="crt"></div></div>`;
+  const pos={G:'GUARD',F:'FORWARD',C:'CENTER'}[PLAYERS[p][7]]||'FORWARD';
+  const body= size==='big'
+    ? `<div class="body"><div class="fr"></div>${art}<div class="plate"><div class="tw">${t}</div><div class="tx"><span class="fn">${f.toUpperCase()}</span><span class="ln" style="font-size:${Math.min(16,108/Math.max(4,L.length)).toFixed(2)}cqw">${L}</span><span class="tm">${tn.toUpperCase()} · ${pos}</span></div></div></div>`
+    : `<div class="body"><div class="fr"></div>${art}<div class="tb" style="font-size:${Math.min(10,76/L.length).toFixed(2)}cqw">${L}</div><div class="ft"><div><span class="r">TIP</span>${tm.replace(' PM','P')}</div><div><span class="b">FP</span>${fp}<small>/G</small></div></div></div>`;
+  return `<div class="k ${size==='big'?'':'sm'} b-${border} ${fx?'e-'+fx:''}" style="--tc:${tc};--src:url('${src}');--cut:url('${cut}')">${body}${pl}<div class="ov">${fil}${extras(fx,border)}</div><div class="glare"></div></div>`; }
+/* centre each player's head in his card (same rule as the Base Card Lab) */
+const K_HX={};
+window.kHead=img=>{ const k=img.closest('.k'), put=v=>k&&k.style.setProperty('--hx',v.toFixed(1)+'%'); if(K_HX[img.src]!=null) return put(K_HX[img.src]);
+  try{ const S=96, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
+    let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }
+    let sx=0,n=0; for(let y=top;y<Math.min(S,top+S*.3);y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ sx+=x; n++; }
+    K_HX[img.src]=Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*75)); }catch(e){ K_HX[img.src]=0; } put(K_HX[img.src]); };
+
+const TN={ATL:['Atlanta Hawks','#C8102E'],BOS:['Boston Celtics','#007A33'],BKN:['Brooklyn Nets','#222'],CHA:['Charlotte Hornets','#1D1160'],CHI:['Chicago Bulls','#CE1141'],CLE:['Cleveland Cavaliers','#860038'],DAL:['Dallas Mavericks','#00538C'],DEN:['Denver Nuggets','#0E2240'],DET:['Detroit Pistons','#C8102E'],GSW:['Golden State Warriors','#1D428A'],HOU:['Houston Rockets','#CE1141'],IND:['Indiana Pacers','#002D62'],LAC:['LA Clippers','#1D428A'],LAL:['Los Angeles Lakers','#552583'],MEM:['Memphis Grizzlies','#5D76A9'],MIA:['Miami Heat','#98002E'],MIL:['Milwaukee Bucks','#00471B'],MIN:['Minnesota Timberwolves','#0C2340'],NOP:['New Orleans Pelicans','#0C2340'],NYK:['New York Knicks','#006BB6'],OKC:['Oklahoma City Thunder','#007AC1'],ORL:['Orlando Magic','#0077C0'],PHI:['Philadelphia 76ers','#006BB6'],PHX:['Phoenix Suns','#1D1160'],POR:['Portland Trail Blazers','#E03A3E'],SAC:['Sacramento Kings','#5A2D81'],SAS:['San Antonio Spurs','#8A96A0'],TOR:['Toronto Raptors','#CE1141'],UTA:['Utah Jazz','#002B5C'],WAS:['Washington Wizards','#002B5C']};
+/* ── portrait foil: per-player masks of the jersey trim and the white of the jersey (made from the cut-out) ── */
+const FOILS={'BOS/Jayson Tatum':1,'OKC/Shai Gilgeous-Alexander':1,'LAL/Luka Doncic':1,'DEN/Nikola Jokic':1,'NYK/Jalen Brunson':1,'MIN/Anthony Edwards':1,'PHI/Tyrese Maxey':1};
+const fmask=(t,n,k)=>`foil/${t}-${n.replace(/'/g,'').replace(/ /g,'_')}-${k}.png`;
+const PFOIL=[
+ ['holo-trim','HOLO TRIM','Only the jersey trim turns to rainbow foil that shifts as you tilt. Face and skin are never foiled.'],
+ ['gold-trim','GOLD TRIM','The jersey trim becomes etched gold. Pairs with the gold frame from LV 2.'],
+ ['pearl','PEARL JERSEY','The white of the jersey picks up a soft pearl shimmer. Subtle.'],
+ ['full-gold','GOLD KIT','Trim in gold and the white in pearl together. The loudest one.'],
+];
+/* ── season emblem: the set mark in the corner of every 2026-27 card ── */
+const PXBALL=['..XXXXX..','.XoXoXoX.','XooXoXooX','XoooXoooX','XXXXXXXXX','XoooXoooX','XooXoXooX','.XoXoXoX.','..XXXXX..'];
+const pxball=(s=4,c1='#2a1000',c2='#f07a26')=>`<svg viewBox="0 0 ${9*s} ${9*s}" shape-rendering="crispEdges">${PXBALL.map((r,j)=>[...r].map((ch,i)=>ch==='.'?'':`<rect x="${i*s}" y="${j*s}" width="${s}" height="${s}" fill="${ch==='X'?c1:c2}"/>`).join('')).join('')}</svg>`;
+const yrs=(a,b,sz=8)=>`<svg class="yr" viewBox="0 0 40 40"><text x="20" y="18.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${sz}" fill="#fff" stroke="#28100a" stroke-width="2.6" paint-order="stroke">${a}</text><text x="20" y="29.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${sz}" fill="#fff" stroke="#28100a" stroke-width="2.6" paint-order="stroke">${b}</text></svg>`;
+const baller=()=>window.BB?BB.url('ball:jalen:'):'';
+const EMB=[
+ ['ball','PIXEL BALL · 26/27','A little 8-bit basketball sticker with 26 over 27 stamped across it.',()=>`<span class="em">${pxball()}${yrs('26','27')}</span>`],
+ ['baller','BALLER · 26/27','A Baller (the league\'s pixel ball characters) as the set mark, with the season over him.',()=>`<span class="em bl"><img src="${baller()}" alt="">${yrs('26','27')}</span>`],
+ ['tag','BALL + TAG','The pixel ball with a small \'26-27 tag hanging off it, like a sticker on a sticker.',()=>`<span class="em tg">${pxball()}<b>'26-27</b></span>`],
+ ['seal','FOIL SEAL','A round gold foil seal with the ball in the middle and the season around the edge.',()=>`<span class="em sl"><svg viewBox="0 0 40 40"><defs><path id="ring" d="M20 20m-14 0a14 14 0 1 1 28 0a14 14 0 1 1-28 0"/></defs><circle cx="20" cy="20" r="19" fill="url(#sg)"/><text font-family="'Press Start 2P',monospace" font-size="3.6" fill="#5a3a00" letter-spacing=".6"><textPath href="#ring">NBA ARCADE · 2026-27 · NBA ARCADE · 2026-27 ·</textPath></text><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#d9a520"/><stop offset="1" stop-color="#fff2b0"/></linearGradient></svg><i>${pxball(2)}</i></span>`],
+];
+const SLV=[['raw','RAW','No protection.'],['penny','PENNY SLEEVE','A thin soft sleeve, open at the top. Light glare as you tilt.'],['top','PENNY + TOPLOADER','Sleeved, then slid into a rigid toploader with a lip and thumb notch.']];
+
+function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls=''}){
+  let h=baseCard({size,border,fx,p});
+  const [f,l,t]=PLAYERS[p], n=f+' '+l;
+  if(pfoil && FOILS[t+'/'+n]){ const m1=fmask(t,n,'trim'), m2=fmask(t,n,'white');
+    const layers=(pfoil==='holo-trim'?[['holo',m1]]:pfoil==='gold-trim'?[['gold',m1]]:pfoil==='pearl'?[['pearl',m2]]:[['gold',m1],['pearl',m2]]);
+    h=h.replace('<div class="crt"></div>','<div class="crt"></div>'+layers.map(([k,m])=>`<i class="pf ${k}" style="--pm:url('${m}')"></i>`).join('')); }
+  const e=EMB.find(x=>x[0]===emb); if(e) h=h.replace('<div class="glare"></div>',`<div class="emw">${e[3]()}</div><div class="glare"></div>`);
+  if(sleeve==='penny'||sleeve==='top') h=h.replace(/<\/div>$/,`<div class="slv soft"></div>${sleeve==='top'?'<div class="slv hard"></div>':''}</div>`);
+  if(cls) h=h.replace('class="k ','class="k '+cls+' ');
+  return h; }
+const hasFoil=p=>{ const [f,l,t]=PLAYERS[p]; return !!FOILS[t+'/'+f+' '+l]; };
+window.SC={card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
+})();

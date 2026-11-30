@@ -95,7 +95,7 @@ header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:
 <main>
   <header>
     <div><h1>⬆ LEVEL-UP LAB</h1><p>Four quick ways to show a card gaining a level, each under 3 seconds. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
-    <a href="../">← BACK TO NEXT</a>
+    <a href="../" class="bk2">← BACK TO NEXT</a>
   </header>
   <div class="bar"><button id="all" class="on">▶ PLAY ALL</button></div>
   <div class="grid" id="grid"></div>
@@ -126,5 +126,6 @@ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>play(b.dataset.k)
 document.getElementById('all').onclick=()=>L.forEach(([k])=>play(k));
 setTimeout(()=>L.forEach(([k])=>play(k)),600);
 </script>
+<script>if(location.search.includes("embed")) document.querySelectorAll(".bk2").forEach(a=>a.remove());</script>
 </body>
 </html>

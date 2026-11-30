@@ -250,7 +250,7 @@ img{-webkit-user-drag:none;user-select:none;pointer-events:none}
 <main>
   <header>
     <div><h1>📦 PACK LAB</h1><p>★ SIGNATURE is the full opening flow, from shop to binder. A, B and C are pack looks with their own opening moves. Five real players per pack, at least one a hit (Gold, Holo or All-Star). Hits glow and shake before you flip them. This lab is separate from the NEXT build.</p></div>
-    <div style="display:flex;gap:6px"><button class="snd" id="snd">🔊 SOUND ON</button><a href="../">← BACK TO NEXT</a></div>
+    <div style="display:flex;gap:6px"><button class="snd" id="snd">🔊 SOUND ON</button><a href="../" class="bk2">← BACK TO NEXT</a></div>
   </header>
   <div class="tabs" id="tabs"></div>
   <div class="why" id="why"></div>
@@ -507,5 +507,6 @@ function tabs(){ document.getElementById('tabs').innerHTML=Object.entries(MODES)
 tabs(); start();
 })();
 </script>
+<script>if(location.search.includes("embed")) document.querySelectorAll(".bk2").forEach(a=>a.remove());</script>
 </body>
 </html>

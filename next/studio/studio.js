@@ -1,0 +1,144 @@
+/* Card Studio · tabs, KEEP / CUT picks and the copy-out list */
+(function(){
+const {card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil}=SC;
+const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
+const $=s=>document.querySelector(s), pane=$('#pane');
+// extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
+[['Luka','Doncic','LAL','F'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]
+  .forEach(([f,l,t,p])=>PLAYERS.push([f,l,t,TN[t][0],TN[t][1],'7:30 PM','45',p]));
+const FOILP=PLAYERS.map((_,i)=>i).filter(hasFoil).sort((a,b)=>(PLAYERS[b][1]==='Doncic')-(PLAYERS[a][1]==='Doncic'));
+const pidx=(f,l)=>PLAYERS.findIndex(p=>p[0]===f&&p[1]===l);
+
+/* ── picks: {id: 'keep'|'cut'}, saved on this device ── */
+let PK={}; try{ PK=JSON.parse(localStorage.getItem('studio-picks')||'{}')||{}; }catch(e){}
+const savePK=()=>{ try{ localStorage.setItem('studio-picks',JSON.stringify(PK)); }catch(e){} bar(); };
+const kc=id=>`<div class="kc" data-id="${id}"><button data-v="keep" class="${PK[id]==='keep'?'on':''}">KEEP</button><button data-v="cut" class="${PK[id]==='cut'?'on':''}">CUT</button></div>`;
+const tcls=id=>PK[id]||'';
+function wireKC(root=pane){ root.querySelectorAll('.kc').forEach(k=>k.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=k.dataset.id, v=b.dataset.v;
+  PK[id]=PK[id]===v?undefined:v; if(!PK[id]) delete PK[id]; savePK();
+  k.querySelectorAll('button').forEach(x=>x.classList.toggle('on',PK[id]===x.dataset.v)); const t=k.closest('.tile'); if(t){ t.classList.remove('keep','cut'); if(PK[id]) t.classList.add(PK[id]); } })); }
+
+/* everything that can be picked, by section, for the MY PICKS list */
+const BACKITEMS=[['standard','STANDARD (red plaques)'],['redkeys','STANDARD · RED KEYS'],['series','TEAM SERIES']];
+const MVPITEMS=[['mvp','HOLO MVP']];
+const LVL=[['a','A · POWER SURGE'],['b','B · EXP OVERFLOW'],['c','C · ARCADE STAMP'],['d','D · HOLO SWEEP']];
+const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['gacha','B · CAPSULE MACHINE opening'],['cart','C · CARTRIDGE opening']];
+const PDES=[['classic','CLASSIC FOIL'],['halftone','HALFTONE HERO'],['sunburst','SUNBURST'],['pixel','8-BIT'],['duo','DUO · VS'],['neon','NEON']];
+const SECTIONS=[['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
+
+/* ── tabs ── */
+const TABS={base:'BASE CARD',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
+let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'base';
+const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>PK[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
+function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+  const on=$('#tabs .on'); if(on) $('#tabs').scrollLeft=on.offsetLeft-$('#tabs').clientWidth/2+on.offsetWidth/2; }
+function go(t){ TAB=t; try{ history.replaceState(null,'','#'+t); }catch(e){} draw(); window.scrollTo({top:0}); }
+let MIX={border:'silver',fx:'holo',pfoil:'',emb:'',sleeve:'',p:0};
+
+function draw(){ tabs(); (VIEW[TAB]||VIEW.base)(); wireKC(); watch(); }
+const tile=(id,inner,title,desc,i,extra='')=>`<div class="tile ${tcls(id)}" ${extra}><div class="cardbox">${inner}</div><h3>${i!=null?`<i>${String(i+1).padStart(2,'0')}</i>`:''}${title}</h3>${desc?`<p>${desc}</p>`:''}${kc(id)}</div>`;
+
+const VIEW={
+ base(){ const p=MIX.p;
+  pane.innerHTML=`<p class="intro">The new base template: <b>big</b> (packs, collection, pop-ups) with name plate A, and <b>small</b> (roster, waivers, lists), the cream sticker card with the team-colour name bar. The player is cut out, keeps his CRT lines, and his head breaks out of the top. Search for anyone to see him on it.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="search" id="q" placeholder="SEARCH A PLAYER" autocomplete="off" style="flex:1;min-width:0"><div id="qr" class="chips" style="width:100%"></div></div>
+   <div class="stage"><div><div style="width:min(280px,72vw)">${card({p})}</div><div class="lab">BIG · PACKS, COLLECTION, POP-UPS</div></div>
+   <div><div class="rowsm">${[p,...[0,1,2].filter(x=>x!==p)].slice(0,3).map(x=>`<div style="width:96px">${card({size:'sm',p:x})}</div>`).join('')}</div><div class="lab">SMALL · ROSTER, WAIVERS, LISTS</div></div></div>
+   <p class="intro" style="text-align:center">Everything else in the studio is built on this card.</p>`;
+  roster().then(R=>{ const q=$('#q'), qr=$('#qr'); if(!q) return; const show=()=>{ const v=q.value.trim().toLowerCase(); const L=(v?R.filter(r=>r[0].toLowerCase().includes(v)):R.slice(0,14)).slice(0,30);
+     qr.innerHTML=L.map(([n,t])=>`<button data-pl="${n}|${t}">${n.toUpperCase()} <span style="color:var(--t3)">${t}</span></button>`).join('');
+     qr.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{ usePlayer(...b.dataset.pl.split('|')); draw(); }); };
+   q.oninput=show; show(); }); },
+ fin(){ pane.innerHTML=`<p class="intro">Twenty finishes on the silver frame. Each sits <b>behind the player</b>; only light, sparks, embers and confetti pass in front. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${FIN.map(([k,n,d],i)=>tile('fin:'+k,card({fx:k}),n,d,i,`data-fx="${k}"`)).join('')}</div>`;
+  pane.querySelectorAll('[data-fx]').forEach(t=>t.onclick=()=>{ MIX.fx=t.dataset.fx; go('mix'); }); },
+ bor(){ pane.innerHTML=`<p class="intro">Seventeen frames with no finish, so the border is the only change. My suggestion: <b>borders show the card's level</b> (silver → gold → rose gold → black chrome) and finishes show rarity. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${BOR.map(([k,n,d],i)=>tile('bor:'+k,card({border:k}),n,d,i,`data-bo="${k}"`)).join('')}</div>`;
+  pane.querySelectorAll('[data-bo]').forEach(t=>t.onclick=()=>{ MIX.border=t.dataset.bo; go('mix'); }); },
+ foil(){ const p=FOILP.includes(MIX.fp)?MIX.fp:pidx('Luka','Doncic'); MIX.fp=p;
+  pane.innerHTML=`<p class="intro">From the Holo Lab: <b>foil on parts of the portrait itself</b>, like the jersey trim, while the face and skin stay clean. Each player needs a mask of his jersey, made from his cut-out. <u>I've made masks for these ${FOILP.length} players so far</u>; if you keep any of these, I'll make them for everyone. Tilt or hover to see the foil move.</p>
+   <div class="chips">${FOILP.map(i=>`<button class="${i===p?'on':''}" data-fp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
+   <div class="grid wide" style="margin-top:18px"><div class="tile"><div class="cardbox">${card({p})}</div><h3>NO FOIL</h3><p>For comparison: the portrait as it is now.</p></div>${PFOIL.map(([k,n,d],i)=>tile('foil:'+k,card({p,pfoil:k}),n,d,i)).join('')}</div>
+   <h2 class="sec">ON THE GOLD FRAME</h2><div class="grid wide">${PFOIL.map(([k,n])=>`<div class="tile"><div class="cardbox">${card({p,pfoil:k,border:'gold'})}</div><h3>${n}</h3></div>`).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${PFOIL.map(([k,n])=>`<div style="width:110px">${card({size:'sm',p,pfoil:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
+  pane.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ MIX.fp=+b.dataset.fp; draw(); }); },
+ emb(){ pane.innerHTML=`<p class="intro">From Card Forge, minus the Run: one <b>set mark for the 2026-27 season</b> in the corner of every card, like the set symbol on a real card. No more "which Run you pulled it in". Four takes:</p>
+   <div class="grid wide">${EMB.map(([k,n,d],i)=>tile('emb:'+k,card({emb:k}),n,d,i)).join('')}</div>
+   <h2 class="sec">CLOSE UP</h2><div class="rowsm" style="justify-content:flex-start;gap:26px">${EMB.map(([k,n,,f])=>`<div style="width:90px;text-align:center"><div style="position:relative;width:90px;height:90px;container-type:inline-size">${f()}</div><p style="font-size:5px;color:var(--t3)">${n}</p></div>`).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${EMB.map(([k,n])=>`<div style="width:110px">${card({size:'sm',emb:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`; },
+ slv(){ pane.innerHTML=`<p class="intro">From Card Forge: <b>protect your cards like real ones</b>. Sleeve it, then slide it into a toploader. Your cards would show this way everywhere you see them. Tilt to catch the glare on the plastic.</p>
+   <div class="grid wide">${SLV.map(([k,n,d],i)=>tile('slv:'+k,`<div class="slvwrap">${card({sleeve:k,border:k==='top'?'gold':'silver',fx:k==='top'?'holo':''})}</div>`,n,d,i)).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start;gap:22px">${SLV.map(([k,n])=>`<div style="width:110px"><div class="slvwrap">${card({size:'sm',sleeve:k})}</div><p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`; },
+ back(){ const t=MIX.bt||'BOS', front=card({p:0}), teams=Object.keys(TC).sort();
+  const fl=(id,svg,title,desc)=>tile('back:'+id,`<div class="flipbox"><div class="flipin"><div class="fa back">${svg}</div><div class="fb">${front}</div></div></div>`,title,desc,null);
+  pane.innerHTML=`<p class="intro">From Card Lab: <b>THE COURT BACK</b>, the final candidates. One back for every card, symmetric so it reads the same either way up. <b>Tap a back to flip it</b> and see it with the new front.</p>
+   <div class="grid wide">${fl('standard',finalCourt({pal:FINAL_PAL,id:'s1'}),'STANDARD','Darker painted keys, red name plaques (a nod to the NBA logo), orange ball.')}${fl('redkeys',finalCourt({pal:FINAL_PAL,id:'s2',keyColor:NBA_RED}),'STANDARD · RED KEYS','Red keys and centre circle: the red, white and blue of the logo, more boldly.')}</div>
+   <h2 class="sec">TEAM SERIES</h2><p class="intro">The same back in a team's colours, for special packs. Pick any team:</p>
+   <div class="chips" id="tp">${teams.map(x=>`<button class="${x===t?'on':''}" data-bt="${x}">${x}</button>`).join('')}</div>
+   <div class="grid wide" style="margin-top:16px">${fl('series',finalCourt({pal:teamPal(t),id:'t1',parquet:t==='BOS',underlay:true}),t+' · TEAM SERIES',t==='BOS'?'Celtics green on a parquet floor, gold frame and lettering.':'Team colours with painted keys; lettering in the team\'s second colour.')}</div>`;
+  pane.querySelectorAll('.flipbox').forEach(f=>f.onclick=()=>f.classList.toggle('on'));
+  pane.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{ MIX.bt=b.dataset.bt; draw(); });
+  const tp=$('#tp .on'); if(tp) $('#tp').scrollLeft=tp.offsetLeft-$('#tp').clientWidth/2; },
+ mvp(){ const L=[0,pidx('Luka','Doncic'),2,pidx('Anthony','Edwards'),1,pidx('Nikola','Jokic')];
+  pane.innerHTML=`<p class="intro">From Card Lab, for a <b>future special card</b>: the 90s hologram. Full-bleed art, a giant ghost of the player behind him, rainbow foil behind him that moves as you tilt (the player himself stays clean, with his CRT lines), and the name in chrome and gold. Now on the cut-outs. Could be the MVP-race card, an award card, or the top pull in a special pack.</p>
+   <div class="grid wide">${L.map((i,j)=>j===0?tile('mvp:mvp',mvp(i),'HOLO MVP','Shown on six players.',null):`<div class="tile"><div class="cardbox">${mvp(i)}</div></div>`).join('')}</div>`; },
+ lvl(){ pane.innerHTML=`<p class="intro">Four ways to show a card gaining a level, each under 3 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:18px">${LVL.map(([k,n])=>`<div class="tile ${tcls('lvl:'+k)}"><h3>${n}</h3>${kc('lvl:'+k)}</div>`).join('')}</div>
+   <iframe class="frame" src="../levellab/?embed" title="Level-Up animations"></iframe>`; },
+ pack(){ pane.innerHTML=`<p class="intro">The Pack Lab, inside the studio. Rip a few packs, then KEEP or CUT the openings and pack designs below.</p>
+   <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n])=>`<div class="tile ${tcls('open:'+k)}"><h3>${n}</h3>${kc('open:'+k)}</div>`).join('')}</div>
+   <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
+   <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
+ mix(){ const sel=(k,list,none)=>`<select data-m="${k}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v}" ${String(MIX[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select>`;
+  const pl=PLAYERS.map((x,i)=>[i,(x[0]+' '+x[1]).toUpperCase()]);
+  pane.innerHTML=`<p class="intro">Put any combination together. Portrait foil only works on players with a jersey mask (Tatum, SGA, Luka, Jokic, Brunson, Edwards, Maxey).</p>
+   <div class="mx"><label>PLAYER ${sel('p',pl)}</label><label>BORDER ${sel('border',BOR)}</label><label>FINISH ${sel('fx',FIN,'NONE')}</label><label>PORTRAIT FOIL ${sel('pfoil',PFOIL,'NONE')}</label><label>EMBLEM ${sel('emb',EMB,'NONE')}</label><label>SLEEVE ${sel('sleeve',SLV.slice(1),'RAW')}</label></div>
+   <div class="stage"><div><div style="width:min(280px,72vw)" class="${MIX.sleeve?'slvwrap':''}">${card(MIX)}</div><div class="lab">BIG</div></div>
+   <div><div class="rowsm">${[MIX.p,...[0,1,2].filter(x=>x!==MIX.p)].slice(0,3).map(p=>`<div style="width:96px" class="${MIX.sleeve?'slvwrap':''}">${card({...MIX,size:'sm',p})}</div>`).join('')}</div><div class="lab">SMALL</div></div></div>`;
+  pane.querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{ MIX[s.dataset.m]=s.dataset.m==='p'?+s.value:s.value; draw(); }); },
+ async cut(){ pane.innerHTML='<p class="intro">Every player\'s cut-out on a bright test pattern, so anything left behind (or cut off) stands out. Red outline = new portrait coming. Tap one to see him on the base card.</p><div class="grid" id="cg" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px"></div>';
+  const R=await roster(), NP=await fetch('/cutouts/needs-portrait.json?'+Date.now()).then(r=>r.json()).then(d=>new Set(d.players.map(p=>p.team+'/'+p.name))).catch(()=>new Set());
+  const g=$('#cg'); if(!g) return;
+  g.innerHTML=R.map(([n,t])=>`<div class="tile" data-pl="${n}|${t}" style="gap:5px"><div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;${NP.has(t+'/'+n)?'outline:3px solid #ff3b5c;':''}background:repeating-conic-gradient(#ff2fb0 0 25%,#2fd0ff 0 50%) 0 0/16px 16px"><img loading="lazy" src="${pcut(t,n)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'NO CUT-OUT',style:'position:absolute;inset:0;display:grid;place-items:center;font-weight:normal;font-size:6px;background:#0b1a33;color:#ff8fa0'}))"></div><p style="font-size:5px;color:#fff">${n.toUpperCase()}${NP.has(t+'/'+n)?' <span style="color:#ff3b5c">· NEW PORTRAIT COMING</span>':''}</p></div>`).join('');
+  g.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{ usePlayer(...el.dataset.pl.split('|')); go('base'); }); },
+ picks(){ const txt=pickText();
+  pane.innerHTML=`<p class="intro">Everything you've marked, by section. Tap <b>COPY PICKS</b> and paste it to Claude; anything you haven't marked stays open.</p><div class="picks">${SECTIONS.map(([sk,name,L])=>{ const k=L.filter(i=>PK[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>PK[sk+':'+i[0]]==='cut').map(i=>i[1]), o=L.length-k.length-c.length;
+     return `<h4>${name}</h4><div class="ln"><b style="color:var(--keep)">KEEP</b> ${k.join(', ')||'—'}</div><div class="ln"><b style="color:var(--cut)">CUT</b> ${c.join(', ')||'—'}</div>${o?`<div class="ln" style="color:var(--t3)">${o} not marked</div>`:''}`; }).join('')}
+   <textarea readonly id="ptxt">${txt}</textarea><div style="display:flex;gap:10px;margin-top:10px"><button class="gy" id="clr" style="font-family:var(--px);font-size:6px;padding:10px;border-radius:9px;border:2px solid var(--edge);background:#0b1a33;color:var(--t3);cursor:pointer">CLEAR ALL PICKS</button></div></div>`;
+  let arm=false; $('#clr').onclick=e=>{ if(!arm){ arm=true; e.target.textContent='TAP AGAIN TO CLEAR'; e.target.style.color='#ff4d5a'; return; } PK={}; savePK(); draw(); }; },
+};
+
+/* ── HOLO MVP card ── */
+function mvp(i){ const [f,l,t]=PLAYERS[i], c=pcut(t,f+' '+l), L=l.toUpperCase();
+  return `<div class="mvp k0" style="--tc:${TC[t]};--tc2:${TC2[t]}"><div class="win"><img class="ghost" src="${c}" alt=""><div class="foil"></div><img class="in" src="${c}" alt="" onload="mvpHead(this)"><div class="crt" style="-webkit-mask:url('${c}') calc(-14% + var(--hx,0%)) 100%/128% auto no-repeat;mask:url('${c}') calc(-14% + var(--hx,0%)) 100%/128% auto no-repeat"></div><div class="shine"></div>
+   <div class="mark">NBA<br>ARCADE<br>'27</div><div class="tag">MVP</div><div class="nm"><span>${f.toUpperCase()}</span><b style="font-size:${Math.min(17,110/Math.max(4,L.length)).toFixed(2)}cqw">${L}</b></div></div></div>`; }
+window.mvpHead=img=>{ const k=img.closest('.mvp'); try{ const S=96, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
+  let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }
+  let sx=0,n=0; for(let y=top;y<Math.min(S,top+S*.3);y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ sx+=x; n++; }
+  k.style.setProperty('--hx',Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*90)).toFixed(1)+'%'); }catch(e){} };
+
+/* ── roster (players with cut-outs) ── */
+let _R; function roster(){ return _R||(_R=fetch('../data.js').then(r=>r.text()).then(t=>JSON.parse(t.match(/const RAW = (\[[\s\S]*?\]);/)[1]).filter(r=>r[0])).catch(()=>[])); }
+function usePlayer(n,t){ const sp=n.indexOf(' ');
+  PLAYERS[0]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM','40','F']; MIX.p=0; }
+
+/* ── copy-out ── */
+function pickText(){ const lines=['CARD STUDIO PICKS']; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>PK[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>PK[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
+  lines.push('',name); if(k.length) lines.push('  keep: '+k.join(', ')); if(c.length) lines.push('  cut: '+c.join(', ')); }
+  return lines.length>1?lines.join('\n'):'CARD STUDIO PICKS\n(nothing marked yet)'; }
+function bar(){ const v=Object.values(PK), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
+  $('#bar').innerHTML=`<span><b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;
+  $('#cp').onclick=()=>{ const t=pickText(); const done=()=>toast('Copied. Paste it to Claude.');
+    const fall=()=>{ go('picks'); const a=$('#ptxt'); if(a){ a.focus(); a.select(); } toast('Select all and copy'); };
+    try{ navigator.clipboard.writeText(t).then(done,fall); }catch(e){ fall(); } };
+  const tb=$('#tabs'); if(tb&&tb.innerHTML) { const s=tb.scrollLeft; tabs(); tb.scrollLeft=s; } }
+let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),1800); }
+
+/* ── tilt: follow the pointer, otherwise drift (visible cards only) ── */
+const vis=new Set(); const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
+function watch(){ vis.clear(); io.disconnect(); pane.querySelectorAll('.k,.mvp').forEach(k=>io.observe(k)); }
+let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('#pane .k,#pane .mvp'); hov=k; if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); });
+(function loop(){ const t=performance.now()/1000; let i=0; vis.forEach(k=>{ i++; if(k===hov) return; k.style.setProperty('--mx',(.5+.33*Math.sin(t*.7+i*1.3)).toFixed(3)); k.style.setProperty('--my',(.45+.22*Math.sin(t*.9+i*.7)).toFixed(3)); }); requestAnimationFrame(loop); })();
+
+addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });
+bar(); draw();
+})();

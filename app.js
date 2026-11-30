@@ -4678,6 +4678,7 @@ const DUEL_THEMES_START = '2026-10-26';
 // Hand-picked player duels by date: [pid1, pid2] (PLAYERS ids)
 const DUEL_PLAYER_PLANS = {
   '2026-10-28': [601, 1402],   // Wet Wednesday: Donovan Mitchell vs Austin Reaves, both 3.0 3PM/game this season
+  '2026-12-03': [3001, 1501],  // Thorough Thursday, only 3 games: Trae Young vs Ja Morant (neither featured yet)
 };
 const TEAM_DUELS_START = '2026-10-27';
 const DUEL_THEMES = {

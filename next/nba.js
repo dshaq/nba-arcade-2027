@@ -89,8 +89,8 @@ function statsUsers(){
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>
-      <div class="ufeat ${u.me?'mine':''}"><span class="fl">FEATURED CARD${u.me?'<button class="fpk" onclick="pickFeatured()" aria-label="Pick your featured card">✎ PICK</button>':''}</span>
-        <div class="fcard">${fc?pcard(fc,{noTap:1}):'<div class="tcard pc mini"></div>'}</div></div>
+      <div class="ufeat ${u.me?'mine':''}"><span class="fl">FEATURED CARD</span>
+        <div class="fcard">${fc?pcard(fc,{noTap:1}):'<div class="tcard pc mini"></div>'}</div>${u.me?'<button class="fpk" onclick="pickFeatured()" aria-label="Pick your featured card">✎ PICK</button>':''}</div>
     </div></div>`;
 }
 /* Featured card: yours is any player you choose; everyone else shows their top scorer this run until they choose */
@@ -328,7 +328,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ufeat .fl{font-size:5px;color:var(--gold);letter-spacing:.08em}
 .ufeat .fcard{width:100%}.ufeat .fcard .tcard{width:100%}
 .ufeat .fl{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
-.ufeat{position:relative}.ufeat .fpk{position:absolute;top:-9px;right:8px;z-index:2;font:inherit;font-size:4.5px;padding:3px 5px;border-radius:8px;border:1px solid var(--gold);background:#000;color:var(--gold);cursor:pointer;white-space:nowrap}
+.ufeat{position:relative}.ufeat .fpk{position:static;margin-top:8px;font-size:6px!important;padding:6px 12px!important;z-index:2;font:inherit;font-size:4.5px;padding:3px 5px;border-radius:8px;border:1px solid var(--gold);background:#000;color:var(--gold);cursor:pointer;white-space:nowrap}
 .sndrow{display:flex;align-items:center;gap:12px}.sndrow input{flex:1;min-width:0}
 .sndt{flex:none;font:inherit;font-size:7px;padding:9px 12px;border-radius:8px;border:2px solid var(--edge);background:var(--card);color:var(--t2);cursor:pointer;min-width:88px}.sndt.on{border-color:var(--gold);color:var(--gold)}
 .capk .fq{width:100%;font:inherit;font-size:7px;padding:10px;border-radius:8px;border:2px solid var(--edge);background:#060b18;color:var(--t1);margin:4px 0 10px}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>NBA Arcade · Level-Up Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:wght@700&display=swap" rel="stylesheet"/>
+<style>
+/* LEVEL-UP LAB: four ways to show a card gaining a level. Each runs under 3 seconds. */
+:root{--px:'Press Start 2P',ui-monospace,monospace;--tk:'Teko','Arial Narrow',sans-serif;--t2:#a8c0e8;--t3:#5d6c95;--gold:#ffd93d;--edge:#1e3258;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(90% 50% at 50% 0%,#14284e,#020c18 70%) fixed;color:#fff;font-family:var(--px)}
+main{max-width:1000px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+h1{margin:0;font-size:12px;font-weight:normal;color:var(--gold)}
+header p{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:640px}
+header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:none;border:2px solid var(--edge);padding:8px 10px;border-radius:6px;background:#0b1a33;cursor:pointer}
+.bar{display:flex;gap:6px;flex-wrap:wrap}.bar button.on{color:var(--gold);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 18px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.slot h2{margin:0;font-size:7px;font-weight:normal;align-self:flex-start}.slot h2 i{font-style:normal;color:var(--gold);margin-right:6px}
+.slot p{margin:0;font-size:5.5px;line-height:2;color:var(--t2);align-self:flex-start;min-height:44px}
+.slot button{font:inherit;font-size:6.5px;padding:9px 14px;border-radius:8px;border:2px solid #000;background:var(--gold);color:#1a1200;box-shadow:0 3px 0 #8a5a00;cursor:pointer}
+.stg{position:relative;width:100%;max-width:220px;padding-top:30px;display:grid;place-items:center}
+
+/* ── the big base card ── */
+.k{position:relative;width:100%;aspect-ratio:5/7;container-type:inline-size;--tc:#007a33}
+.k .bd{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;background:var(--fr);box-shadow:0 0 0 2px #000,0 14px 24px rgba(0,0,0,.5)}
+.k .win{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;border-radius:2.6cqw;overflow:hidden;box-shadow:inset 0 0 0 .6cqw rgba(0,0,0,.8);
+  background:radial-gradient(circle,rgba(255,255,255,.14) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,radial-gradient(85% 70% at 50% 62%,color-mix(in srgb,var(--tc) 85%,#fff 15%),var(--tc) 45%,color-mix(in srgb,var(--tc) 45%,#000))}
+.k .wm{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-family:var(--tk);font-weight:700;font-size:58cqw;line-height:.8;color:rgba(255,255,255,.08)}
+.k .pl{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
+.k .pl img{position:absolute;left:-9%;width:112%;bottom:26.5%;filter:drop-shadow(0 2cqw 2.5cqw rgba(0,0,0,.55))}
+.k .plate{position:absolute;left:5.5%;right:5.5%;bottom:5%;height:20%;border-radius:2.6cqw;overflow:hidden;background:linear-gradient(180deg,#0c1426,#03060c);box-shadow:inset 0 0 0 .6cqw rgba(255,255,255,.22);padding:0 6%;display:flex;flex-direction:column;justify-content:center}
+.k .plate .fn{font-size:2.6cqw;color:#a8c0e8;letter-spacing:.12em}
+.k .plate .ln{font-family:var(--tk);font-weight:700;font-size:16cqw;line-height:.82;margin:1.2cqw 0 .6cqw;background:linear-gradient(100deg,#cfd6e4,#fff 30%,#9aa5bb 42%,#fff 55%,#8e98ab);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .5cqw 0 #000)}
+.k .plate .tm{font-size:2.2cqw;color:#9fd8b4;letter-spacing:.14em}
+.k .lv{position:absolute;z-index:6;top:2%;left:6%;font-size:3.2cqw;padding:1.6cqw 2.2cqw;border-radius:1.4cqw;background:#000;color:var(--lc,#fff);box-shadow:0 0 0 .4cqw var(--lc,#fff);display:flex;gap:1.4cqw;align-items:center;overflow:hidden}
+.k .lv b{font-weight:normal;display:inline-block;min-width:3cqw;text-align:center}
+.k .fx{position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:4.5%/3.2%}
+/* tiers */
+.t1{--fr:linear-gradient(160deg,#eef1f6,#aab3c4 45%,#d8dee8 60%,#8e98ab);--lc:#dfe6f5}
+.t2{--fr:linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%);--lc:#ffd93d}
+
+/* ═══ A · POWER SURGE (2.6s) ═══ charge-up shake, energy rings rise, white-out, frame turns gold, badge rolls 1→2 */
+.a.go .k{animation:a-shk .9s ease-in both}
+@keyframes a-shk{0%{transform:none}20%{transform:translate(-1px,1px) rotate(-.6deg)}40%{transform:translate(2px,-1px) rotate(.8deg)}60%{transform:translate(-2px,1px) rotate(-1deg) scale(1.01)}80%{transform:translate(3px,0) rotate(1.2deg) scale(1.02)}100%{transform:scale(1.04)}}
+.a .ring{position:absolute;left:50%;bottom:4%;width:40%;aspect-ratio:3/1;border:3px solid #7dffa0;border-radius:50%;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 0 6px #7dffa0)}
+.a.go .ring{animation:a-ring .8s ease-out both}.a.go .ring:nth-of-type(2){animation-delay:.25s}.a.go .ring:nth-of-type(3){animation-delay:.5s}
+@keyframes a-ring{0%{opacity:1;transform:translate(-50%,0) scale(.6)}100%{opacity:0;transform:translate(-50%,-260%) scale(1.8)}}
+.a .fx{background:#fff;opacity:0}.a.go .fx{animation:a-wht .5s .9s both}
+@keyframes a-wht{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.a.go .k .bd{animation:a-tier 0s .99s both}@keyframes a-tier{to{--fr:var(--fr2)}}
+.a.go .k{--fr2:inherit}
+.a.go .k.t1{animation:a-shk .9s ease-in both,a-pop .5s .99s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes a-pop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* ═══ B · EXP OVERFLOW (2.4s) ═══ EXP bar under the card fills, overflows in a burst, LEVEL UP! slams in */
+.b .xp{width:100%;margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:5.5px;color:var(--t2)}
+.b .xp .bar2{height:10px;border:2px solid #000;border-radius:6px;background:#1a2244;overflow:hidden;position:relative}
+.b .xp .bar2 i{position:absolute;inset:0;width:62%;background:linear-gradient(90deg,#39ff6a,#7ee7ff)}
+.b.go .xp .bar2 i{animation:b-fill 1s .15s cubic-bezier(.4,0,.6,1) forwards,b-reset 0s 1.35s forwards}
+@keyframes b-fill{to{width:100%;box-shadow:0 0 12px #7ee7ff}}@keyframes b-reset{to{width:12%;box-shadow:none}}
+.b .slam{position:absolute;z-index:9;left:50%;top:42%;transform:translate(-50%,-50%) scale(3) rotate(-8deg);opacity:0;white-space:nowrap;font-family:var(--tk);font-weight:700;font-size:44px;line-height:.9;color:#ffd93d;text-shadow:0 4px 0 #8a4a00,0 0 18px rgba(255,217,61,.7);-webkit-text-stroke:2px #000}
+.b.go .slam{animation:b-slam 1.1s 1.2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes b-slam{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-8deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1) rotate(-8deg)}}
+.b.go .k{animation:b-thump .35s 1.25s both}@keyframes b-thump{0%{transform:scale(1)}40%{transform:scale(.95)}100%{transform:scale(1)}}
+.b .spark{position:absolute;z-index:8;left:50%;top:45%;width:6px;height:6px;background:#ffd93d;opacity:0;box-shadow:0 0 6px #ffd93d}
+.b.go .spark{animation:b-sp .8s 1.2s ease-out both}
+@keyframes b-sp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+
+/* ═══ C · ARCADE STAMP (2.2s) ═══ an 8-bit LEVEL 2 stamp drops on the card, pixels scatter, new frame wipes up from the bottom */
+.c .stamp{position:absolute;z-index:9;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0;padding:10px 12px;border:4px solid #ff3b5c;color:#ff3b5c;font-size:13px;line-height:1.4;text-align:center;background:rgba(10,0,4,.75);box-shadow:4px 4px 0 #000;image-rendering:pixelated}
+.c.go .stamp{animation:c-st 1.6s .1s cubic-bezier(.4,0,.2,1) both}
+@keyframes c-st{0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(2.4)}18%{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}22%{transform:translate(-50%,-50%) rotate(-14deg) scale(1.08)}26%{transform:translate(-50%,-50%) rotate(-14deg) scale(1)}85%{opacity:1}100%{opacity:0}}
+.c .px{position:absolute;z-index:8;left:50%;top:40%;width:7px;height:7px;opacity:0}
+.c.go .px{animation:c-px .7s .38s steps(6) both}
+@keyframes c-px{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.c .wipe{position:absolute;inset:0;z-index:1;border-radius:4.5%/3.2%;background:var(--fr2);clip-path:inset(100% 0 0 0)}
+.c.go .wipe{animation:c-wp .6s 1s steps(10) forwards,c-wf .35s 1.6s forwards}@keyframes c-wp{to{clip-path:inset(0 0 0 0)}}@keyframes c-wf{to{opacity:0}}
+.c .wipe{--fr2:linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%)}
+
+/* ═══ D · HOLO SWEEP (2.5s) ═══ the card flips to its back and spins round, a light sweep turns the frame gold, stars burst */
+.d .k{transform-style:preserve-3d}
+.d.go .k{animation:d-spin 1.1s cubic-bezier(.5,0,.3,1) both}
+@keyframes d-spin{0%{transform:perspective(900px) rotateY(0)}100%{transform:perspective(900px) rotateY(360deg)}}
+.d .sw{position:absolute;inset:0;z-index:7;border-radius:4.5%/3.2%;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.9) 46%,#ffd93d 50%,rgba(255,255,255,.9) 54%,transparent 70%) 160% 0/250% 100% no-repeat;mix-blend-mode:screen;opacity:0}
+.d.go .sw{animation:d-sw .8s 1.1s ease-in-out both}@keyframes d-sw{0%{opacity:1;background-position:160% 0}100%{opacity:1;background-position:-60% 0}}
+.d .star{position:absolute;z-index:9;left:50%;top:40%;font-size:18px;color:#ffd93d;opacity:0;text-shadow:0 0 8px #ffd93d}
+.d.go .star{animation:d-st .9s 1.5s ease-out both}
+@keyframes d-st{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(140deg)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>⬆ LEVEL-UP LAB</h1><p>Four quick ways to show a card gaining a level, each under 3 seconds. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
+    <a href="../">← BACK TO NEXT</a>
+  </header>
+  <div class="bar"><button id="all" class="on">▶ PLAY ALL</button></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const CUT='/cutouts/BOS/Jayson%20Tatum.webp?v=2';
+const card=`<div class="k t1"><div class="bd"><div class="win"><div class="wm">BOS</div></div><div class="plate"><span class="fn">JAYSON</span><span class="ln">TATUM</span><span class="tm">BOSTON CELTICS · FORWARD</span></div></div><div class="pl"><img src="${CUT}" alt=""></div><span class="lv">LV <b>1</b></span><div class="fx"></div></div>`;
+const rnd=(n,f)=>[...Array(n)].map((_,i)=>f(i)).join('');
+const L=[
+ ['a','POWER SURGE','2.6s · The card charges up and shakes, green energy rings rise off it, a white-out flash, then it lands gold and the badge rolls to 2.',
+   s=>card+rnd(3,()=>'<i class="ring"></i>')],
+ ['b','EXP OVERFLOW','2.4s · The EXP bar under the card fills and overflows into a burst, LEVEL UP! slams onto the card and it thumps. The bar starts over at the new level.',
+   s=>card+'<b class="slam">LEVEL UP!</b>'+rnd(14,i=>{const a=i/14*6.28,r=70+(i%3)*30;return `<i class="spark" style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px"></i>`})],
+ ['c','ARCADE STAMP','2.2s · An 8-bit LEVEL 2 stamp drops onto the card, pixels scatter, and the new gold frame wipes up from the bottom in steps, like an old game screen.',
+   s=>card.replace('<div class="bd">','<div class="bd"><div class="wipe"></div>')+'<div class="stamp">LEVEL<br>UP · 2</div>'+rnd(16,i=>{const a=i/16*6.28,r=60+(i%4)*22;return `<i class="px" style="background:${['#ff3b5c','#ffd93d','#7dffa0','#4adfff'][i%4]};--x:${Math.round(Math.cos(a)*r/7)*7}px;--y:${Math.round(Math.sin(a)*r/7)*7}px"></i>`})],
+ ['d','HOLO SWEEP','2.5s · The card spins all the way round, a band of light sweeps across and leaves the frame gold behind it, and stars burst off the front.',
+   s=>card+'<div class="sw"></div>'+rnd(8,i=>{const a=i/8*6.28;return `<i class="star" style="--x:${Math.cos(a)*90}px;--y:${Math.sin(a)*110}px">✦</i>`})],
+];
+document.getElementById('grid').innerHTML=L.map(([k,n,d,f],i)=>`<div class="slot"><h2><i>${String.fromCharCode(65+i)}</i>${n}</h2><p>${d}</p><div class="stg ${k}" id="s-${k}">${f()}</div>${k==='b'?'':''}<button data-k="${k}">▶ PLAY</button></div>`).join('');
+document.querySelector('#s-b').insertAdjacentHTML('beforeend','<div class="xp"><span>LV 1</span><div class="bar2"><i></i></div></div>');
+/* tier + badge change happen at the moment each animation "lands" */
+const LAND={a:990,b:1250,c:1550,d:1400};
+let AC; const tone=(f,t=0,d=.08,ty='square',v=.04)=>{ /* muted by default in labs */ };
+function play(k){ const s=document.getElementById('s-'+k), kk=s.querySelector('.k'); s.classList.remove('go'); kk.classList.remove('t2'); kk.classList.add('t1'); kk.querySelector('.lv b').textContent='1'; const xs=s.querySelector('.xp span'); if(xs) xs.textContent='LV 1';
+  void s.offsetWidth; s.classList.add('go');
+  clearTimeout(s._t); s._t=setTimeout(()=>{ kk.classList.remove('t1'); kk.classList.add('t2'); kk.querySelector('.lv b').textContent='2'; const xs2=s.querySelector('.xp span'); if(xs2) xs2.textContent='LV 2'; const w=s.querySelector('.wipe'); }, LAND[k]); }
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>play(b.dataset.k));
+document.getElementById('all').onclick=()=>L.forEach(([k])=>play(k));
+setTimeout(()=>L.forEach(([k])=>play(k)),600);
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 /* Card Studio · tabs, KEEP / CUT picks and the copy-out list */
 (function(){
 const {card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS,OVL}=SC;
+// cut by Dave on Nov 30: On Fire, Frozen, Glitch, Electric, Team Camo, Water, Speed Lines
+for(const k of ['fire','frozen','glitch','electric','camo','water','speed']){ const i=FIN.findIndex(f=>f[0]===k); if(i>=0) FIN.splice(i,1); }
 BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing flag in the team\'s colours.']);
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
@@ -73,7 +75,7 @@ const VIEW={
    <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${OVL.map(([k,n])=>`<div style="width:96px">${card({size:'sm',p,ovl:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
   pane.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{ MIX.op=+b.dataset.op; draw(); });
   pane.querySelectorAll('[data-ok]').forEach(t=>t.onclick=()=>{ MIX.ovl=t.dataset.ok; go('mix'); }); },
- fin(){ pane.innerHTML=`<p class="intro">Twenty finishes on the silver frame. Each sits <b>behind the player</b>; only light, sparks, embers and confetti pass in front. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${FIN.map(([k,n,d],i)=>tile('fin:'+k,card({fx:k}),n,d,i,`data-fx="${k}"`)).join('')}</div>`;
+ fin(){ pane.innerHTML=`<p class="intro">The ${FIN.length} finishes still in the running, on the silver frame. Each sits <b>behind the player</b>; only light, sparks, embers and confetti pass in front. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${FIN.map(([k,n,d],i)=>tile('fin:'+k,card({fx:k}),n,d,i,`data-fx="${k}"`)).join('')}</div>`;
   pane.querySelectorAll('[data-fx]').forEach(t=>t.onclick=()=>{ MIX.fx=t.dataset.fx; go('mix'); }); },
  bor(){ pane.innerHTML=`<p class="intro">Seventeen frames with no finish, so the border is the only change. My suggestion: <b>borders show the card's level</b> (silver → gold → rose gold → black chrome) and finishes show rarity. Tap a card to try it in Mix &amp; Match.</p><div class="grid">${BOR.map(([k,n,d],i)=>tile('bor:'+k,card({border:k}),n,d,i,`data-bo="${k}"`)).join('')}</div>`;
   pane.querySelectorAll('[data-bo]').forEach(t=>t.onclick=()=>{ MIX.border=t.dataset.bo; go('mix'); }); },

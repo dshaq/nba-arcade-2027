@@ -1,8 +1,13 @@
 /* Card Studio · tabs, KEEP / CUT picks and the copy-out list */
 (function(){
-const {card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS,OVL}=SC;
+const {card:card0,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS,OVL}=SC;
 // cut by Dave on Nov 30: On Fire, Frozen, Glitch, Electric, Team Camo, Water, Speed Lines
 for(const k of ['fire','frozen','glitch','electric','camo','water','speed']){ const i=FIN.findIndex(f=>f[0]===k); if(i>=0) FIN.splice(i,1); }
+// cut by Dave on Dec 1: Sunburst + Mode 7 Court backgrounds, Corner Glints + Glitter Dust overlays
+for(const [L,k] of [[BGS,'burst'],[BGS,'court'],[OVL,'glints'],[OVL,'dust']]){ const i=L.findIndex(f=>f[0]===k); if(i>=0) L.splice(i,1); }
+/* one background for every card in the studio, so finishes and overlays can be judged on each (a card that names its own background keeps it) */
+let VBG=''; try{ VBG=localStorage.getItem('studio-viewbg')||''; }catch(e){} if(VBG&&!BGS.some(b=>b[0]===VBG)) VBG='';
+const card=o=>card0(o.bg===undefined?{...o,bg:VBG}:o);
 BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing flag in the team\'s colours.']);
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
@@ -41,7 +46,11 @@ function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button
 function go(t){ TAB=t; try{ history.replaceState(null,'','#'+t); }catch(e){} draw(); window.scrollTo({top:0}); }
 let MIX={border:'silver',fx:'holo',pfoil:'',emb:'',sleeve:'',bg:'',ovl:'',p:0};
 
-function draw(){ tabs(); (VIEW[TAB]||VIEW.base)(); wireKC(); watch(); }
+const VBG_TABS=['base','fin','bor','ovl','foil','emb','slv'];
+function vbgBar(){ if(!VBG_TABS.includes(TAB)) return; const d=document.createElement('div'); d.className='vbg';
+  d.innerHTML=`<span>BACKGROUND</span><div class="chips">${BGS.map(([k,n])=>`<button data-vbg="${k==='dots'?'':k}" class="${(k==='dots'?'':k)===VBG?'on':''}">${n}</button>`).join('')}</div>`;
+  pane.prepend(d); d.querySelectorAll('[data-vbg]').forEach(b=>b.onclick=()=>{ VBG=b.dataset.vbg; try{ localStorage.setItem('studio-viewbg',VBG); }catch(e){} const y=scrollY; draw(); scrollTo(0,y); }); }
+function draw(){ tabs(); (VIEW[TAB]||VIEW.base)(); vbgBar(); wireKC(); watch(); }
 const tile=(id,inner,title,desc,i,extra='')=>`<div class="tile ${tcls(id)}" ${extra}><div class="cardbox">${inner}</div><h3>${i!=null?`<i>${String(i+1).padStart(2,'0')}</i>`:''}${title}</h3>${desc?`<p>${desc}</p>`:''}${kc(id)}</div>`;
 
 const VIEW={
@@ -71,7 +80,7 @@ const VIEW={
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-op="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    <div class="grid" style="margin-top:18px">${OVL.map(([k,n,d],i)=>tile('ovl:'+k,card({p,ovl:k}),n,d,i,`data-ok="${k}"`)).join('')}</div>
    <h2 class="sec">WITH OTHER PIECES</h2><p class="intro">A few combinations, to show how they stack.</p>
-   <div class="grid">${[['stars','glow','','PARALLAX STARS · DITHER GLOW'],['snow','sky','','PIXEL SNOW · DITHER SKY'],['spot','','','SPOTLIGHT · DOTS'],['twinkle','checker','holo','TWINKLES · CHECKER + HOLO'],['fireworks','court','','FIREWORKS · MODE 7 COURT'],['aura','burst','','AURA · SUNBURST']].map(([o,bg,fx,n])=>`<div class="tile"><div class="cardbox">${card({p,ovl:o,bg,fx})}</div><h3>${n}</h3></div>`).join('')}</div>
+   <div class="grid">${[['stars','glow','','PARALLAX STARS · DITHER GLOW'],['snow','sky','','PIXEL SNOW · DITHER SKY'],['spot','','','SPOTLIGHT · DOTS'],['twinkle','checker','holo','TWINKLES · CHECKER + HOLO'],['fireworks','argyle','','FIREWORKS · ARGYLE'],['aura','tiedye','','AURA · PIXEL TIE-DYE']].map(([o,bg,fx,n])=>`<div class="tile"><div class="cardbox">${card({p,ovl:o,bg,fx})}</div><h3>${n}</h3></div>`).join('')}</div>
    <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${OVL.map(([k,n])=>`<div style="width:96px">${card({size:'sm',p,ovl:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
   pane.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{ MIX.op=+b.dataset.op; draw(); });
   pane.querySelectorAll('[data-ok]').forEach(t=>t.onclick=()=>{ MIX.ovl=t.dataset.ok; go('mix'); }); },

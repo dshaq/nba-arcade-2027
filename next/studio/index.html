@@ -67,6 +67,11 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 /* ── DOTS background without the rays (the rays are now the SPOTLIGHT overlay) ── */
 .k .art{background:radial-gradient(circle,rgba(255,255,255,.14) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,radial-gradient(85% 70% at 50% 62%,color-mix(in srgb,var(--tc) 85%,#fff 15%),var(--tc) 45%,color-mix(in srgb,var(--tc) 45%,#000) 100%)}
 
+/* team code removed from behind the player (it stays in the name box) */
+.k .art .wm{display:none}
+/* background switcher on the finish / overlay / border tabs */
+.vbg{position:sticky;top:52px;z-index:40;display:flex;align-items:center;gap:8px;padding:8px 0;margin:-4px 0 6px;background:linear-gradient(#030f1f 75%,transparent)}
+.vbg>span{flex:none;font-size:5.5px;color:var(--t3)}.vbg .chips{flex:1;min-width:0}
 /* ── overlays ── */
 .k .ovl{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;z-index:9;overflow:hidden;pointer-events:none;border-radius:2.6cqw}
 .k.sm .ovl{left:4.5%;right:4.5%;top:4.5%;bottom:auto;height:58%;border-radius:0}
@@ -216,6 +221,6 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 <script src="backs.js?v=2"></script>
 <script src="cards.js?v=4"></script>
 <script src="wand.js?v=1"></script>
-<script src="studio.js?v=5"></script>
+<script src="studio.js?v=6"></script>
 </body>
 </html>

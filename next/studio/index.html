@@ -64,6 +64,60 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .pf.gold{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 2px,rgba(255,250,220,.35) 2px 3px),linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%,#5a3a00);background-size:100% 100%,300% 300%;mix-blend-mode:hard-light;opacity:.95}
 .pf.pearl{background-image:linear-gradient(115deg,#ffc8ec,#c8f0ff 25%,#fff2c8 50%,#dccbff 75%,#ffc8ec);mix-blend-mode:multiply;opacity:.7}
 
+/* ── DOTS background without the rays (the rays are now the SPOTLIGHT overlay) ── */
+.k .art{background:radial-gradient(circle,rgba(255,255,255,.14) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,radial-gradient(85% 70% at 50% 62%,color-mix(in srgb,var(--tc) 85%,#fff 15%),var(--tc) 45%,color-mix(in srgb,var(--tc) 45%,#000) 100%)}
+
+/* ── overlays ── */
+.k .ovl{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;z-index:9;overflow:hidden;pointer-events:none;border-radius:2.6cqw}
+.k.sm .ovl{left:4.5%;right:4.5%;top:4.5%;bottom:auto;height:58%;border-radius:0}
+.k .ob{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.k .ovc{position:absolute;inset:0;z-index:12;pointer-events:none}
+.ovl i,.ob i,.ovc i{position:absolute;display:block}
+/* stars (Holo Lab): far + near layers, near moves more; whitened, glowing in team colour; clear of his face */
+.o-stars .st{inset:-8% -18%;background:0 0/62% auto repeat;filter:grayscale(1) brightness(2.2) drop-shadow(0 0 .8cqw #fff) drop-shadow(0 0 1.6cqw var(--tc2,var(--tc)));
+  -webkit-mask-image:radial-gradient(ellipse 26% 32% at 50% 40%,transparent 62%,#000 100%);mask-image:radial-gradient(ellipse 26% 32% at 50% 40%,transparent 62%,#000 100%)}
+.o-stars .st.far{background-image:url(../holo/stars-far.png);opacity:.8;transform:translate(calc((var(--mx) - .5)*-12cqw),calc((var(--my) - .5)*-5cqw))}
+.o-stars .st.near{background-image:url(../holo/stars-near.png);background-size:78% auto;background-position:30% 10%;transform:translate(calc((var(--mx) - .5)*-26cqw),calc((var(--my) - .5)*-10cqw)) scale(1.06)}
+.k.sm.o-stars .st{inset:-6% -40%}
+/* 8-bit twinkles */
+.o-twinkle .tk{width:calc(5cqw*var(--z));aspect-ratio:1;background:var(--spr-twinkle) 0 0/100% 100%;image-rendering:pixelated;translate:calc((var(--mx) - .5)*-10cqw*var(--z)) 0;animation:twk 2s steps(1) infinite;filter:drop-shadow(0 0 .8cqw rgba(255,255,255,.7))}
+@keyframes twk{0%{opacity:1;scale:1}30%{opacity:1;scale:.6}45%{opacity:0}75%{opacity:0}85%{opacity:1;scale:1.25}}
+/* spotlight: rays behind him, soft beam on top */
+.o-spot .rays{inset:-20%;background:repeating-conic-gradient(from calc(var(--mx)*30deg - 15deg) at calc(35% + var(--mx)*30%) 0%,rgba(255,255,255,.12) 0 6deg,transparent 6deg 14deg);mix-blend-mode:screen}
+.o-spot .beam{inset:0;background:radial-gradient(55% 75% at calc(30% + var(--mx)*40%) -5%,rgba(255,255,240,.28),rgba(255,255,240,.08) 55%,transparent 75%);mix-blend-mode:screen}
+/* light leak */
+.o-leak .lk{inset:-30%;background:radial-gradient(40% 35% at calc(8% + var(--mx)*18%) calc(10% + var(--my)*10%),rgba(255,140,40,.75),transparent 70%),radial-gradient(30% 40% at calc(90% - var(--mx)*12%) 85%,rgba(255,60,140,.45),transparent 70%),linear-gradient(115deg,rgba(255,200,80,.25),transparent 40%);mix-blend-mode:screen}
+/* pixel snow */
+.o-snow .sn{top:-6%;width:calc(2.4cqw*var(--z));aspect-ratio:1;background:#fff;opacity:calc(.45 + var(--z)*.4);box-shadow:0 0 0 calc(.3cqw*var(--z)) rgba(255,255,255,.25);translate:calc((var(--mx) - .5)*-14cqw*var(--z)) 0;animation:snw 9s linear infinite}
+@keyframes snw{to{transform:translate(var(--dx),130cqw)}}
+.k.sm .o-snow .sn,.k.sm.o-snow .sn{width:calc(3.6cqw*var(--z))}
+/* fireworks behind him */
+.o-fireworks .fw{width:44cqw;aspect-ratio:1;margin:-22cqw 0 0 -22cqw;border-radius:50%;opacity:0;animation:fwk 3s steps(8) infinite;
+  background:radial-gradient(circle,transparent 46%,var(--c) 47% 51%,transparent 52%) ,repeating-conic-gradient(var(--c) 0 4deg,transparent 4deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 30%,#000 32% 60%,transparent 62%);mask:radial-gradient(circle,transparent 30%,#000 32% 60%,transparent 62%);image-rendering:pixelated}
+.o-fireworks .fw{filter:drop-shadow(0 0 1.5cqw var(--c)) brightness(1.4)}
+@keyframes fwk{0%{transform:scale(.1);opacity:1}35%{opacity:1}55%{transform:scale(1);opacity:0}100%{transform:scale(1);opacity:0}}
+/* arcade coins */
+.o-coins .cn{top:-10%;width:calc(6cqw*var(--z));aspect-ratio:1;background:var(--spr-coin) 0 0/100% 100%;image-rendering:pixelated;animation:cnf 4s linear infinite,cns .6s steps(4) infinite;filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.4))}
+@keyframes cnf{to{top:110%}}@keyframes cns{0%{transform:scaleX(1)}25%{transform:scaleX(.5)}50%{transform:scaleX(.12)}75%{transform:scaleX(.5)}}
+/* lightning */
+.o-bolts .bt{width:26cqw;height:62cqw;background:var(--spr-bolt) 0 0/100% 100%;image-rendering:pixelated;opacity:0;animation:blt 3.2s steps(1) infinite;filter:drop-shadow(0 0 2cqw #fff27a)}
+.o-bolts .fl{inset:0;background:#fff;opacity:0;mix-blend-mode:overlay;animation:bfl 3.2s steps(1) infinite}
+@keyframes blt{0%,62%{opacity:0}64%{opacity:1}68%{opacity:.2}70%{opacity:1}76%,100%{opacity:0}}
+@keyframes bfl{0%,63%{opacity:0}64%{opacity:.7}67%,69%{opacity:0}70%{opacity:.5}73%,100%{opacity:0}}
+/* aura around the player */
+.o-aura .pl img{filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 2.2cqw var(--tc2,var(--tc))) drop-shadow(0 0 4cqw var(--tc));animation:aur 1.6s ease-in-out infinite alternate}
+@keyframes aur{to{filter:drop-shadow(0 0 .9cqw #fff) drop-shadow(0 0 3cqw var(--tc2,var(--tc))) drop-shadow(0 0 6cqw var(--tc))}}
+/* corner glints: brightest when the light (tilt) is near that corner */
+.o-glints .gl{width:9cqw;aspect-ratio:1;margin:-3cqw;background:var(--spr-twinkle) 0 0/100% 100%;image-rendering:pixelated;opacity:0;animation:gln 2.4s steps(1) infinite;animation-delay:calc(var(--d,0)*2.4s);filter:drop-shadow(0 0 1.2cqw #fff)}
+@keyframes gln{0%,80%{opacity:0;scale:.5}84%{opacity:1;scale:1.2}90%{opacity:.8;scale:.8}95%,100%{opacity:0}}
+/* glitter dust: only shows where the light is */
+.o-dust .gd{inset:0;background:radial-gradient(circle,#fff 0 .25cqw,transparent .35cqw) 0 0/2.3cqw 2.9cqw,radial-gradient(circle,#ffe58a 0 .2cqw,transparent .3cqw) 1.1cqw 1.4cqw/3.1cqw 2.6cqw,radial-gradient(circle,#bdf 0 .2cqw,transparent .3cqw) .6cqw .3cqw/1.9cqw 3.4cqw;
+  -webkit-mask:radial-gradient(35% 30% at calc(var(--mx)*100%) calc(var(--my)*100%),#000,transparent);mask:radial-gradient(35% 30% at calc(var(--mx)*100%) calc(var(--my)*100%),#000,transparent);mix-blend-mode:screen}
+/* fan hearts */
+.o-hearts .ht{bottom:-10%;width:calc(5.5cqw*var(--z));aspect-ratio:7/6;background:var(--spr-heart) 0 0/100% 100%;image-rendering:pixelated;animation:hrt 4s linear infinite;filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.35))}
+@keyframes hrt{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),-120cqw);opacity:0}}
+
 /* ── mask maker ── */
 .wand{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
 @media (max-width:640px){.wand{grid-template-columns:1fr}.wand .wr{max-width:260px;margin:0 auto;width:100%}}
@@ -82,7 +136,6 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 
 /* ── backgrounds (pixel art, drawn per team) ── */
 .k .art .bgx{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated}
-.k .art .spot{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(60% 50% at calc(30% + var(--mx)*40%) 38%,rgba(255,255,255,.75),transparent 70%)}
 .k.bg-glow .art .bgx::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
 .k.bg-checker:not(.e-ice) .fx1,.k.bg-checker:not(.e-ice) .fx2{-webkit-mask:var(--ckm) 0 0/100% 100%;mask:var(--ckm) 0 0/100% 100%;-webkit-mask-image:var(--ckm);image-rendering:pixelated}
 .k.bg-checker.e-holo .fx1,.k.bg-checker.e-holo .fx2{opacity:1}
@@ -161,8 +214,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 <svg width="0" height="0" style="position:absolute"><filter id="onlyR"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="onlyB"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
 <script src="../../balls.js"></script>
 <script src="backs.js?v=2"></script>
-<script src="cards.js?v=3"></script>
+<script src="cards.js?v=4"></script>
 <script src="wand.js?v=1"></script>
-<script src="studio.js?v=3"></script>
+<script src="studio.js?v=4"></script>
 </body>
 </html>

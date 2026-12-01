@@ -122,7 +122,7 @@ function paint(fn){ const c=document.createElement('canvas'); c.width=W0; c.heig
   for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ const col=fn(x,y), o=(y*W0+x)*4; d.data[o]=col[0]; d.data[o+1]=col[1]; d.data[o+2]=col[2]; d.data[o+3]=255; }
   g.putImageData(d,0,0); return c.toDataURL(); }
 const BGS=[
- ['dots','DOTS + SPOTLIGHT','The current one: team colour with a dot screen and light rays behind him.',null],
+ ['dots','DOTS','The current one: team colour with a dot screen. (The light rays it used to have are now the SPOTLIGHT overlay.)',null],
  ['glow','DITHER GLOW','Your original idea: a band of team colour glowing out of black, the edges breaking up in pixel dither, with scanlines.',P=>{ const R=[P.black,P.dark,P.deep,P.a,P.lite];
    return (x,y)=>{ const dy=Math.abs(y-H0*.55)/(H0*.5), dx=Math.abs(x-W0/2)/(W0*.5); return ramp(R,1.05-Math.pow(dy,1.6)-Math.pow(dx,4)*.35,x,y); }; }],
  ['sky','DITHER SKY','A SNES-style sky: bands of colour from deep at the top to bright at the bottom, blended with dither.',P=>{ const R=[P.dark,P.deep,P.a,P.lite,P.b];
@@ -145,6 +145,46 @@ const _bg={};
 let _ckm; function ckMask(){ if(_ckm) return _ckm; const c=document.createElement('canvas'); c.width=W0; c.height=H0; const g=c.getContext('2d'); g.fillStyle='#000';
   for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ if((Math.floor((x+6)/13)+Math.floor(y/13))%2===0) g.fillRect(x,y,1,1); } return _ckm=c.toDataURL(); }
 function bgURL(k,t){ const id=k+t; if(_bg[id]) return _bg[id]; const B=BGS.find(b=>b[0]===k); if(!B||!B[3]) return ''; return _bg[id]=paint(B[3](pal(t))); }
+
+
+/* ── overlays: extra layers in FRONT of (or right behind) the player. Any background, finish or border can take one. ── */
+const svgURL=s=>`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}")`;
+const pxSprite=(rows,cols)=>{ const w=rows[0].length,h=rows.length; return svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${rows.map((r,y)=>[...r].map((c,x)=>cols[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${cols[c]}"/>`:'').join('')).join('')}</svg>`); };
+const SPR={
+ twinkle:pxSprite(['...a...','...b...','..aba..','abbwbba','..aba..','...b...','...a...'],{a:'rgba(255,255,255,.45)',b:'#fff6c8',w:'#ffffff'}),
+ coin:pxSprite(['..oooo..','.oyyyyo.','oyywwyyo','oyyyyyyo','oyyyyyyo','oyyyyyyo','.oyyyyo.','..oooo..'],{o:'#7a4b00',y:'#f5c33b',w:'#fff6c8'}),
+ snow:pxSprite(['.w.','www','.w.'],{w:'#ffffff'}),
+ bolt:pxSprite(['....yy','...yy.','..yy..','.yyyy.','...yy.','..yy..','.yy...','yy....'],{y:'#fff27a'}),
+ heart:pxSprite(['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff4d7a'}),
+};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const scatter=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const OVL=[
+ ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
+   ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
+ ['twinkle','8-BIT TWINKLES','Little pixel sparkles dotted around him that blink on and off at their own pace, and drift a touch as you tilt.',
+   ()=>({front:scatter(11,i=>{ const x=i%2?rnd(2,30):rnd(70,96), y=rnd(4,70), z=rnd(.6,1.4); return `<i class="tk" style="left:${x}%;top:${y}%;--z:${z};animation-delay:${rnd(0,2.4).toFixed(2)}s;animation-duration:${rnd(1.6,2.8).toFixed(2)}s"></i>`; })})],
+ ['spot','SPOTLIGHT','The spotlight that used to come with the dots: light rays fanning out behind him from above, plus a soft beam on top. It swings as you tilt.',
+   ()=>({back:`<i class="rays"></i>`,front:`<i class="beam"></i>`})],
+ ['leak','LIGHT LEAK','A warm film-camera light leak bleeding in from the corner. It slides as you tilt.',
+   ()=>({front:`<i class="lk"></i>`})],
+ ['snow','PIXEL SNOW','Big square flakes drifting down in three layers, near ones bigger and faster. A Winter Run special.',
+   ()=>({front:scatter(26,i=>{ const z=[.55,.8,1.15][i%3]; return `<i class="sn" style="left:${rnd(0,98)}%;--z:${z};animation-duration:${(9/z).toFixed(1)}s;animation-delay:-${rnd(0,9/z).toFixed(1)}s;--dx:${rnd(-6,6).toFixed(1)}cqw"></i>`; })})],
+ ['fireworks','FIREWORKS','Pixel fireworks bursting behind him in his team\'s colours, one after another.',
+   ()=>({back:scatter(4,i=>`<i class="fw" style="left:${[16,82,30,70][i]}%;top:${[18,24,46,52][i]}%;animation-delay:${i*.75}s;--c:${i%2?'var(--tc2,#fff)':'var(--tc)'}"></i>`)})],
+ ['coins','ARCADE COINS','Spinning 16-bit coins tumbling past him, like a jackpot.',
+   ()=>({front:scatter(7,i=>`<i class="cn" style="left:${i%2?rnd(4,24):rnd(74,92)}%;animation-duration:${rnd(3.6,5).toFixed(2)}s,${rnd(.5,.8).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s,0s;--z:${rnd(.8,1.2).toFixed(2)}"></i>`)})],
+ ['bolts','LIGHTNING','Pixel lightning cracks behind him every few seconds, and the whole picture flashes.',
+   ()=>({back:`<i class="bt" style="left:8%;top:6%"></i><i class="bt" style="right:8%;top:14%;animation-delay:1.3s;transform:scaleX(-1)"></i><i class="fl"></i>`})],
+ ['aura','AURA','A glow traced around his outline in his team\'s colours, like he\'s powered up.',
+   ()=>({})],
+ ['glints','CORNER GLINTS','Star glints pop on the corners of the frame as the light passes over them.',
+   ()=>({card:`<i class="gl" style="left:3%;top:2%"></i><i class="gl" style="right:3%;top:2%;--d:.3"></i><i class="gl" style="left:3%;bottom:2%;--d:.6"></i><i class="gl" style="right:3%;bottom:2%;--d:.9"></i>`})],
+ ['dust','GLITTER DUST','Fine pixel glitter over the whole picture that only catches the light where you tilt it.',
+   ()=>({front:`<i class="gd"></i>`})],
+ ['hearts','FAN HEARTS','Pixel hearts floating up past him, like a live-stream reaction. For a fan-favourite card.',
+   ()=>({front:scatter(8,i=>`<i class="ht" style="left:${i%2?rnd(4,22):rnd(76,92)}%;animation-duration:${rnd(3.2,4.6).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s;--z:${rnd(.7,1.2).toFixed(2)};--dx:${rnd(-5,5).toFixed(1)}cqw"></i>`)})],
+];
 
 /* ── portrait foil: per-player masks of the jersey trim and the white of the jersey (made from the cut-out) ── */
 const FOILS={'BOS/Jayson Tatum':1,'OKC/Shai Gilgeous-Alexander':1,'LAL/Luka Doncic':1,'DEN/Nikola Jokic':1,'NYK/Jalen Brunson':1,'MIN/Anthony Edwards':1,'PHI/Tyrese Maxey':1};
@@ -212,19 +252,24 @@ function stickers(emb,t,awards=[]){ const e=EMB.find(x=>x[0]===emb); const list=
   return `<div class="emc">${list.map(x=>`<span class="sk">${x}</span>`).join('')}${e?`<span class="sk">${e[3](t)}</span>`:''}</div>`; }
 const SLV=[['raw','RAW','No protection.'],['penny','PENNY SLEEVE','A thin soft sleeve, open at the top. Light glare as you tilt.'],['top','PENNY + TOPLOADER','Sleeved, then slid into a rigid toploader with a lip and thumb notch.']];
 
-function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls='',bg='',awards=[],mk=''}){
+function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls='',bg='',awards=[],mk='',ovl=''}){
   let h=baseCard({size,border,fx,p});
   const [f,l,t]=PLAYERS[p], n=f+' '+l;
   const t2=((window.BACKS2||{}).TC2||{})[t]; if(t2) h=h.replace('style="--tc:','style="--tc2:'+t2+';--tc:');
-  if(bg&&bg!=='dots'){ h=h.replace('<div class="art">',`<div class="art"><div class="bgx" style="background-image:url(${bgURL(bg,t)})"></div><div class="spot"></div>`); cls+=' bg-'+bg+' bgon'; if(bg==='checker') h=h.replace('style="--tc','style="--ckm:url('+ckMask()+');--tc'); }
+  if(bg&&bg!=='dots'){ h=h.replace('<div class="art">',`<div class="art"><div class="bgx" style="background-image:url(${bgURL(bg,t)})"></div>`); cls+=' bg-'+bg+' bgon'; if(bg==='checker') h=h.replace('style="--tc','style="--ckm:url('+ckMask()+');--tc'); }
   const SM=window.WAND&&WAND.masks[mk||(t+'/'+n)];
   if(pfoil && (SM||FOILS[t+'/'+n])){ const m1=SM?SM.trim:fmask(t,n,'trim'), m2=SM?SM.white:fmask(t,n,'white');
     const layers=(pfoil==='holo-trim'?[['holo',m1]]:pfoil==='gold-trim'?[['gold',m1]]:pfoil==='pearl'?[['pearl',m2]]:[['gold',m1],['pearl',m2]]);
     h=h.replace('<div class="crt"></div>','<div class="crt"></div>'+layers.map(([k,m])=>`<i class="pf ${k}" style="--pm:url('${m}')"></i>`).join('')); }
   if(emb||awards.length){ if(size==='big') h=h.replace('<div class="plate">','<div class="plate">'+stickers(emb,t,awards)); else h=h.replace(/(<div class="tb"[^>]*>)/,'$1'+stickers(emb,t,awards.slice(0,1))); }
   if(sleeve==='penny'||sleeve==='top') h=h.replace(/<\/div>$/,`<div class="slv soft"></div>${sleeve==='top'?'<div class="slv hard"></div>':''}</div>`);
+  const O=OVL.find(o=>o[0]===ovl); if(O){ const L=O[3]();
+    if(L.back) h=h.replace(/(<div class="art">(?:<div class="bgx"[^>]*><\/div>)?)/,'$1<div class="ob">'+L.back+'</div>');
+    if(L.front) h=h.replace('<div class="ov">','<div class="ovl">'+L.front+'</div><div class="ov">');
+    if(L.card) h=h.replace('<div class="glare"></div>','<div class="ovc">'+L.card+'</div><div class="glare"></div>');
+    cls+=' o-'+ovl; }
   if(cls) h=h.replace('class="k ','class="k '+cls+' ');
   return h; }
 const hasFoil=p=>{ const [f,l,t]=PLAYERS[p], k=t+'/'+f+' '+l; return !!(FOILS[k]||(window.WAND&&WAND.masks[k])); };
-window.SC={BGS,AWARDS,stickerSVG,pxSticker,card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
+window.SC={OVL,SPR,BGS,AWARDS,stickerSVG,pxSticker,card,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pimg,pcut,hasFoil,FOILS,pxball};
 })();

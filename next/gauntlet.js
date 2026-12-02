@@ -65,7 +65,7 @@ function gauntletInner(){
     <div class="ghd"><span>BOSS</span><span>CHOOSE 1 FIGHTER FOR EACH DAY</span></div>
     <div class="gboard">${rows}</div>
     <div class="cbar gbar"><div><div class="l">PICKED</div><div class="v" style="color:var(--teal)">${n}/7</div></div>
-      <button ${n?'':'disabled'} onclick="S.gt.picks={};GZ.sel=null;save();render()">START<br>OVER</button>
+      <button class="over" ${n?'':'disabled'} onclick="S.gt.picks={};GZ.sel=null;save();render()">START<br>OVER</button>
       <button class="save ${ready?'ready':''}" ${ready&&!me.saved?'':'disabled'} onclick="gSubmit()">${me.saved?'SUBMITTED ✓':'SUBMIT'}</button></div>`, head);
 }
 function gPick(di, n){ const me=gMy(); if(me.saved){ say('Your Gauntlet is locked in'); return; } if(me.picks[di]===n) delete me.picks[di]; else me.picks[di]=n; GZ.sel=null; save(); render();

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>NBA Arcade · Duel Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"/>
+<style>
+/* Duel Lab: options for (1) showing the live number during a Duel and (2) the pick screen with the average once and the opponent.
+   One set for stat Duels, one for Team Duels. Mock data only. */
+:root{--px:'Press Start 2P',ui-monospace,monospace;--gold:#ffd93d;--pink:#ff3b8d;--t2:#a8c0e8;--t3:#5d6f93;--edge:#1e3258;--green:#39ff6a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#050d1c;color:#fff;font-family:var(--px)}
+main{max-width:1240px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{margin:0 0 8px;font-size:13px;font-weight:normal;color:var(--gold)}
+header p{margin:0;font-size:6.5px;line-height:2;color:var(--t2);max-width:760px}
+header a{flex:none;font-size:6px;color:var(--t3);text-decoration:none;border:2px solid var(--edge);border-radius:8px;padding:8px}
+h2{font-size:9px;font-weight:normal;margin:34px 0 4px;padding-top:20px;border-top:2px dashed var(--edge)}
+h2 small{display:block;font-size:6px;color:var(--t3);margin-top:8px;line-height:1.8}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-top:16px}
+.opt h3{font-size:7.5px;font-weight:normal;margin:0 0 8px}.opt h3 i{font-style:normal;color:var(--gold);margin-right:6px}
+.opt p{font-size:5.5px;line-height:2;color:var(--t2);margin:10px 0 0}
+
+/* ── the duel panel (after the NEXT Duel screen) ── */
+.dz{position:relative;border:3px solid var(--pink);border-radius:14px;overflow:hidden;padding:12px 10px 14px;
+  background:linear-gradient(115deg,#123a8a 0 50%,#8a1438 50%);box-shadow:0 0 0 2px #000 inset}
+.dz::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);pointer-events:none}
+.dz .tt{position:relative;text-align:center;font-size:9px;text-shadow:0 2px 0 #000}
+.dz .q{position:relative;text-align:center;font-size:5px;color:var(--gold);margin-top:5px;line-height:1.6}
+.dz .st{position:absolute;right:8px;top:8px;font-size:6px;border:2px solid var(--gold);border-radius:7px;padding:4px 5px;background:#000a}
+.row{position:relative;display:grid;grid-template-columns:1fr 34px 1fr;align-items:end;gap:4px;margin-top:12px}
+.vs{font-size:20px;font-style:italic;color:#ffe066;-webkit-text-stroke:1px #c4122f;text-shadow:3px 3px 0 #000;text-align:center;align-self:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+/* card */
+.cd{position:relative;width:100%;max-width:124px;border:3px solid #000;border-radius:6px;background:#111;box-shadow:0 0 0 2px #d8dde8;overflow:hidden}
+.cd .nb{font-size:5.5px;text-align:center;padding:4px 2px;background:var(--tc);border-bottom:2px solid #000;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden}
+.cd .art{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--tc) 80%,#fff 20%),var(--tc) 55%,color-mix(in srgb,var(--tc) 40%,#000))}
+.cd .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.cd .art img.logo{object-fit:contain;padding:16%}
+.cd .art .crt{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.cd .ft{font-size:5.5px;text-align:center;padding:5px 2px;background:#0b1020;border-top:2px solid #000;color:var(--gold);white-space:nowrap}
+.cd.pick{box-shadow:0 0 0 2px #000,0 0 0 4px #3cf,0 0 16px rgba(51,204,255,.6)}
+.nm{font-size:9px;font-style:italic;color:var(--gold);text-shadow:0 2px 0 #000;text-align:center}
+.sub{font-size:5px;color:#fff;text-align:center;line-height:1.7}
+.sub.dim{color:var(--t2)}
+.lb{width:100%;max-width:124px;height:8px;border:2px solid #fff;background:#300;box-shadow:0 0 0 1px #000}.lb i{display:block;height:100%;background:linear-gradient(#7dffa0,#1fbf55)}.lb.r i{background:linear-gradient(#ff8fa0,#d81e3e)}
+.foot{position:relative;text-align:center;font-size:5.5px;color:var(--t2);margin-top:10px}
+
+/* LIVE A · big number on the card */
+.bignum{position:absolute;left:0;right:0;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,rgba(0,0,0,.85) 45%);text-align:center}
+.bignum b{display:block;font-weight:normal;font-size:24px;color:#fff;text-shadow:0 3px 0 #000}.bignum b.lead{color:var(--green)}
+.bignum small{display:block;font-size:4.5px;color:var(--gold);margin-top:4px}
+/* LIVE B · arcade scoreboard */
+.board{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:12px auto 0;max-width:280px;padding:8px 10px;background:#000;border:3px solid #333;border-radius:8px;box-shadow:inset 0 0 0 2px #111,0 3px 0 #000}
+.board .s{text-align:center}.board .s b{display:block;font-weight:normal;font-size:20px;color:#ff3b3b;text-shadow:0 0 8px #ff3b3b;letter-spacing:.05em}.board .s b.lead{color:#3bff6b;text-shadow:0 0 8px #3bff6b}
+.board .s small{display:block;font-size:4.5px;color:#ffcf6b;margin-top:5px}
+.board .c{text-align:center;font-size:5px;color:#fff;line-height:1.8}.board .c em{font-style:normal;color:#ff3b8d;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+/* LIVE C · fighting-game HUD */
+.hud{position:relative;display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:6px;margin-top:12px}
+.hud .bar{position:relative;height:18px;border:2px solid #fff;background:#300;box-shadow:0 0 0 2px #000}.hud .bar i{position:absolute;top:0;bottom:0;background:linear-gradient(#ffe066,#e0a21c)}
+.hud .bar.l i{right:0}.hud .bar.r i{left:0}
+.hud .bar b{position:absolute;top:50%;transform:translateY(-50%);font-weight:normal;font-size:11px;color:#fff;text-shadow:0 2px 0 #000}
+.hud .bar.l b{left:5px}.hud .bar.r b{right:5px}
+.hud .tm{text-align:center;border:2px solid #fff;background:#000;padding:5px 0;box-shadow:0 0 0 2px #000}.hud .tm b{display:block;font-weight:normal;font-size:10px;color:#ffe066}.hud .tm small{display:block;font-size:4px;color:#fff;margin-top:3px}
+.hud .nmx{grid-column:1/-1;display:flex;justify-content:space-between;font-size:5px;color:var(--t2);margin-top:4px}
+
+/* PICK A · opponent on the card, average once below */
+.opp{display:flex;align-items:center;justify-content:center;gap:4px}
+.opp img{width:13px;height:13px;object-fit:contain}
+/* PICK C · tale of the tape */
+.tape{display:flex;flex-direction:column;gap:7px;align-self:center;font-size:4.5px;text-align:center;color:var(--t3)}
+.row.tp{grid-template-columns:1fr 70px 1fr}
+.tape div{display:grid;grid-template-columns:1fr;gap:3px}
+.tlines{position:relative;margin-top:10px;border:2px solid #000;border-radius:8px;background:#06102acc;padding:6px 8px}
+.tl{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;padding:5px 0;border-bottom:1px solid #1e3258;font-size:6px}
+.tl:last-child{border:0}.tl span{text-align:center;color:#fff}.tl em{font-style:normal;text-align:center;font-size:4.5px;color:var(--t3)}.tl span.hi{color:var(--green)}
+.tl .op{display:inline-flex;align-items:center;gap:4px;justify-content:center}.tl .op img{width:12px;height:12px;object-fit:contain}
+.chip{display:inline-block;font-size:4.5px;padding:3px 5px;border-radius:5px;background:#000a;border:1px solid #fff4;margin-top:2px}
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1>⚡ DUEL LAB</h1><p>Options for the two Duel notes. <b style="font-weight:normal;color:#fff">Live:</b> where the stat number shows while a Duel is being played. <b style="font-weight:normal;color:#fff">Pick:</b> showing the average only once, with room for the opponent. Each has a set for stat Duels (Maxey vs Booker, 3-pointers) and one for Team Duels (76ers vs Grizzlies). Mock numbers.</p></div><a href="../">◀ NEXT</a></header>
+  <div id="out"></div>
+</main>
+<script>
+const CUT=(t,n)=>`../../cutouts/${t}/${encodeURIComponent(n)}.webp?v=2`, LOGO=t=>`../../logos/jam/${t}.png`;
+const A={n:'Tyrese Maxey',s:'MAXEY',t:'PHI',c:'#006bb6',avg:'2.3',v:3,opp:'MIA',ha:'vs',tip:'7:30 PM',st:'Q3 · 4:12'};
+const B={n:'Devin Booker',s:'BOOKER',t:'PHX',c:'#e56020',avg:'2.0',v:2,opp:'LAL',ha:'@',tip:'10:00 PM',st:'Q1 · 8:40'};
+const TA={n:'76ERS',s:'PHI',t:'PHI',c:'#006bb6',rec:'16-5',v:88,ha:'HOME',l10:'8-2',str:'W4'};
+const TB={n:'GRIZZLIES',s:'MEM',t:'MEM',c:'#5d76a9',rec:'15-6',v:81,ha:'AWAY',l10:'6-4',str:'L1'};
+const STAT='3PM', Q='WHO MAKES MORE 3-POINTERS TODAY?', TQ='WHICH TEAM WINS TODAY?';
+const card=(p,team,{ft='',nb=p.s,pick=false,extra=''}={})=>`<div class="cd ${pick?'pick':''}" style="--tc:${p.c}"><div class="nb">${nb}</div><div class="art">${team?`<img class="logo" src="${LOGO(p.t)}" alt="">`:`<img src="${CUT(p.t,p.n)}" alt="">`}<i class="crt"></i>${extra}</div>${ft?`<div class="ft">${ft}</div>`:''}</div>`;
+const frame=(title,q,inner,foot='')=>`<div class="dz"><div class="st">🔥3</div><div class="tt">${title}</div><div class="q">${q}</div>${inner}${foot?`<div class="foot">${foot}</div>`:''}</div>`;
+const pct=(a,b)=>[Math.round(100*a/Math.max(a,b)),Math.round(100*b/Math.max(a,b))];
+const opt=(i,name,html,desc)=>`<div class="opt"><h3><i>${i}</i>${name}</h3>${html}<p>${desc}</p></div>`;
+const L=(a,b)=>a>b?'lead':'';
+
+/* ── LIVE · stat duel ── */
+const liveStat=[
+ opt('A','NUMBER ON THE CARD', frame('WET WEDNESDAY',Q,`<div class="row"><div class="col"><div class="lb" style=""><i style="width:${pct(A.v,B.v)[0]}%"></i></div>${card(A,0,{pick:1,extra:`<div class="bignum"><b class="${L(A.v,B.v)}">${A.v}</b><small>${STAT} · ${A.st}</small></div>`})}</div><i class="vs">VS</i><div class="col"><div class="lb r"><i style="width:${pct(A.v,B.v)[1]}%"></i></div>${card(B,0,{extra:`<div class="bignum"><b class="${L(B.v,A.v)}">${B.v}</b><small>${STAT} · ${B.st}</small></div>`})}</div></div>`,'YOUR PICK: MAXEY'),
+   'The live total sits big on each card, over his picture, with the quarter and clock under it. The leader’s number turns green. Life bars stay above.'),
+ opt('B','ARCADE SCOREBOARD', frame('WET WEDNESDAY',Q,`<div class="board"><div class="s"><b class="${L(A.v,B.v)}">${A.v}</b><small>${A.st}</small></div><div class="c">${STAT}<br><em>● LIVE</em></div><div class="s"><b class="${L(B.v,A.v)}">${B.v}</b><small>${B.st}</small></div></div><div class="row"><div class="col">${card(A,0,{pick:1,ft:`${A.avg} ${STAT}/G`})}</div><i class="vs">VS</i><div class="col">${card(B,0,{ft:`${B.avg} ${STAT}/G`})}</div></div>`,'YOUR PICK: MAXEY'),
+   'An LED scoreboard between the question and the cards: both totals, each player’s game clock, and a blinking LIVE. Cards stay clean.'),
+ opt('C','FIGHTING-GAME HUD', frame('WET WEDNESDAY',Q,`<div class="hud"><div class="bar l"><i style="width:${pct(A.v,B.v)[0]}%"></i><b>${A.v}</b></div><div class="tm"><b>${STAT}</b><small>● LIVE</small></div><div class="bar r"><i style="width:${pct(A.v,B.v)[1]}%"></i><b>${B.v}</b></div><div class="nmx"><span>MAXEY · ${A.st}</span><span>${B.st} · BOOKER</span></div></div><div class="row"><div class="col">${card(A,0,{pick:1})}</div><i class="vs">VS</i><div class="col">${card(B,0)}</div></div>`,'YOUR PICK: MAXEY'),
+   'Like a fighting game: the life bars move to the top and carry the numbers, with a timer box in the middle. The bars fill toward the centre as they score.'),
+];
+/* ── LIVE · team duel ── */
+const liveTeam=[
+ opt('A','SCORE ON THE CARD', frame('MEMPHIS @ PHILLY',TQ,`<div class="row"><div class="col"><div class="lb"><i style="width:${pct(TA.v,TB.v)[0]}%"></i></div>${card(TA,1,{nb:TA.n,pick:1,extra:`<div class="bignum"><b class="${L(TA.v,TB.v)}">${TA.v}</b><small>Q3 · 4:12</small></div>`})}</div><i class="vs">VS</i><div class="col"><div class="lb r"><i style="width:${pct(TA.v,TB.v)[1]}%"></i></div>${card(TB,1,{nb:TB.n,extra:`<div class="bignum"><b class="${L(TB.v,TA.v)}">${TB.v}</b><small>Q3 · 4:12</small></div>`})}</div></div>`,'YOUR PICK: 76ERS'),
+   'The game score sits big on each team card, with the quarter and clock under it. The leader turns green.'),
+ opt('B','ARCADE SCOREBOARD', frame('MEMPHIS @ PHILLY',TQ,`<div class="board"><div class="s"><b class="${L(TA.v,TB.v)}">${TA.v}</b><small>PHI</small></div><div class="c">Q3 · 4:12<br><em>● LIVE</em></div><div class="s"><b class="${L(TB.v,TA.v)}">${TB.v}</b><small>MEM</small></div></div><div class="row"><div class="col">${card(TA,1,{nb:TA.n,pick:1,ft:TA.rec})}</div><i class="vs">VS</i><div class="col">${card(TB,1,{nb:TB.n,ft:TB.rec})}</div></div>`,'YOUR PICK: 76ERS'),
+   'One LED scoreboard for the game: both scores and a single game clock, since it’s one game. Records stay on the cards.'),
+ opt('C','FIGHTING-GAME HUD', frame('MEMPHIS @ PHILLY',TQ,`<div class="hud"><div class="bar l"><i style="width:${pct(TA.v,TB.v)[0]}%"></i><b>${TA.v}</b></div><div class="tm"><b>Q3</b><small>4:12</small></div><div class="bar r"><i style="width:${pct(TA.v,TB.v)[1]}%"></i><b>${TB.v}</b></div><div class="nmx"><span>76ERS</span><span>GRIZZLIES</span></div></div><div class="row"><div class="col">${card(TA,1,{nb:TA.n,pick:1})}</div><i class="vs">VS</i><div class="col">${card(TB,1,{nb:TB.n})}</div></div>`,'YOUR PICK: 76ERS'),
+   'Life bars at the top carry the score, with the quarter and clock as the fight timer.'),
+];
+/* ── PICK · stat duel ── */
+const opImg=p=>`<span class="opp"><img src="${LOGO(p.opp)}" alt="">${p.ha} ${p.opp} · ${p.tip}</span>`;
+const pickStat=[
+ opt('A','OPPONENT ON THE CARD', frame('WET WEDNESDAY',Q,`<div class="row"><div class="col">${card(A,0,{ft:opImg(A)})}<div class="nm">MAXEY</div><div class="sub">${A.avg} ${STAT}/G</div></div><i class="vs">VS</i><div class="col">${card(B,0,{ft:opImg(B)})}<div class="nm">BOOKER</div><div class="sub">${B.avg} ${STAT}/G</div></div></div>`,'CHOOSE YOUR FIGHTER'),
+   'The card’s bottom strip now shows who he plays tonight (logo, home/away, tip time). The average shows once, under his name.'),
+ opt('B','AVERAGE ON THE CARD', frame('WET WEDNESDAY',Q,`<div class="row"><div class="col">${card(A,0,{ft:`${A.avg} ${STAT}/G`})}<div class="nm">MAXEY</div><div class="sub dim">${opImg(A)}</div></div><i class="vs">VS</i><div class="col">${card(B,0,{ft:`${B.avg} ${STAT}/G`})}<div class="nm">BOOKER</div><div class="sub dim">${opImg(B)}</div></div></div>`,'CHOOSE YOUR FIGHTER'),
+   'The flip of A: the average stays on the card, and the line under his name becomes tonight’s game.'),
+ opt('C','TALE OF THE TAPE', frame('WET WEDNESDAY',Q,`<div class="row"><div class="col">${card(A,0)}</div><i class="vs">VS</i><div class="col">${card(B,0)}</div></div>
+   <div class="tlines"><div class="tl"><span class="hi">${A.avg}</span><em>${STAT}/G</em><span>${B.avg}</span></div><div class="tl"><span>${A.opp?`<span class="op"><img src="${LOGO(A.opp)}" alt="">${A.ha} ${A.opp}</span>`:''}</span><em>TONIGHT</em><span><span class="op"><img src="${LOGO(B.opp)}" alt="">${B.ha} ${B.opp}</span></span></div><div class="tl"><span>${A.tip}</span><em>TIP</em><span>${B.tip}</span></div></div>`,'CHOOSE YOUR FIGHTER'),
+   'Cards stay clean. Under them, a boxing-style tale of the tape compares the two side by side: average, tonight’s opponent, tip time. Easy to add a row (last 5 games, say).'),
+];
+/* ── PICK · team duel ── */
+const pickTeam=[
+ opt('A','RECORD ON THE CARD', frame('MEMPHIS @ PHILLY',TQ,`<div class="row"><div class="col">${card(TA,1,{nb:TA.n,ft:`${TA.rec} · ${TA.ha}`})}<div class="sub">LAST 10: ${TA.l10}</div></div><i class="vs">VS</i><div class="col">${card(TB,1,{nb:TB.n,ft:`${TB.rec} · ${TB.ha}`})}<div class="sub">LAST 10: ${TB.l10}</div></div></div><div class="foot">7:30 PM · WELLS FARGO CENTER</div>`,'CHOOSE YOUR TEAM'),
+   'The two teams play each other, so the "opponent" is the other card. Each card shows the record and home/away; last 10 sits under it, the tip time once at the bottom.'),
+ opt('B','STREAK BADGES', frame('MEMPHIS @ PHILLY',TQ,`<div class="row"><div class="col">${card(TA,1,{nb:TA.n,ft:TA.rec})}<div class="sub"><span class="chip" style="color:#7dffa0">🔥 ${TA.str}</span> <span class="chip">HOME</span></div></div><i class="vs">VS</i><div class="col">${card(TB,1,{nb:TB.n,ft:TB.rec})}<div class="sub"><span class="chip" style="color:#ff8fa0">❄ ${TB.str}</span> <span class="chip">AWAY</span></div></div></div><div class="foot">TIP 7:30 PM</div>`,'CHOOSE YOUR TEAM'),
+   'Record on the card, with small badges under it: the current streak and home or away.'),
+ opt('C','TALE OF THE TAPE', frame('MEMPHIS @ PHILLY',TQ,`<div class="row"><div class="col">${card(TA,1,{nb:TA.n})}</div><i class="vs">VS</i><div class="col">${card(TB,1,{nb:TB.n})}</div></div>
+   <div class="tlines"><div class="tl"><span class="hi">${TA.rec}</span><em>RECORD</em><span>${TB.rec}</span></div><div class="tl"><span class="hi">${TA.l10}</span><em>LAST 10</em><span>${TB.l10}</span></div><div class="tl"><span>${TA.str}</span><em>STREAK</em><span>${TB.str}</span></div><div class="tl"><span>HOME</span><em>TIP 7:30</em><span>AWAY</span></div></div>`,'CHOOSE YOUR TEAM'),
+   'Same tale of the tape as the stat version, with team rows: record, last 10, streak, home/away and tip.'),
+];
+document.getElementById('out').innerHTML=
+ `<h2 id="live-stat">1 · LIVE NUMBER · STAT DUEL<small>While the games are on. Maxey has 3, Booker 2 so far.</small></h2><div class="set">${liveStat.join('')}</div>`+
+ `<h2 id="live-team">2 · LIVE NUMBER · TEAM DUEL<small>76ers lead the Grizzlies 88–81 in the third.</small></h2><div class="set">${liveTeam.join('')}</div>`+
+ `<h2 id="pick-stat">3 · PICK SCREEN · STAT DUEL<small>Before tip-off. The average shows once, and there's room for tonight's opponent.</small></h2><div class="set">${pickStat.join('')}</div>`+
+ `<h2 id="pick-team">4 · PICK SCREEN · TEAM DUEL<small>Before tip-off.</small></h2><div class="set">${pickTeam.join('')}</div>`;
+</script>
+</body>
+</html>

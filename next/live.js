@@ -154,7 +154,7 @@ function syncDuel(ls, mid, nameOf, today){
   LIVE.duel=duel||null;
   if(duel){
     const lbl=labels[duel.stat]||String(duel.stat||'').toUpperCase()||'FP';
-    Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||'Daily Duel', a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':`WHO HAS MORE ${lbl} TODAY?`});
+    Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||'Daily Duel', a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':`WHO HAS MORE ${({pra:'POINTS + REBOUNDS + ASSISTS',dd:'POINTS + REBOUNDS + ASSISTS','reb+ast':'REBOUNDS + ASSISTS','stl+blk':'STEALS + BLOCKS',pts:'POINTS',reb:'REBOUNDS',ast:'ASSISTS',fp:'FANTASY POINTS',tpm:'3-POINTERS',ftm:'FREE THROWS',parlay:'POINTS'})[duel.stat]||lbl} TODAY?`});
     const tips=[DUEL.a.team,DUEL.b.team].map(t=>GAMES[t]?.time).filter(Boolean).sort(); DUEL.lock=tips[0]||'TIP-OFF';
     const val = s => { if(duel.type==='team'){ const g=GAMES[s.team]; return g&&g.score?+g.score.split('-')[0]:0; }
       const lv=E('livePlayerStats')?.[s.pid]; let v=lv?W.getDuelStatValue(lv, duel.stat):null; if(v==null) v=W.getDuelStatValue(W.findSavedStat(s.pid, LIVE.today), duel.stat); return v||0; };
@@ -351,12 +351,30 @@ fzSched = function(){
   const rows=(sched[w-1]||[]).map(mu=>{ const a=T(mu.home), b=T(mu.away);
     let sa='—', sb='—'; if(w-1<LIVE.widx){ sa=Math.round(mu.homeFP||0); sb=Math.round(mu.awayFP||0); } else if(w-1===LIVE.widx){ sa=Math.round(W.managerFP(mu.home)); sb=Math.round(W.managerFP(mu.away)); }
     const ra=rec[String(mu.home)]||{wins:0,losses:0}, rb=rec[String(mu.away)]||{wins:0,losses:0}, me=a.me||b.me;
-    return `<div class="mrow ${me?'me':''}"><div class="side"><span class="av" data-ch="${chOf(a)}"></span><span class="wl">${ra.wins}-${ra.losses}</span><small>${a.team.toUpperCase()}</small></div>
+    return `<div class="mrow ${me?'me':''}" onclick="muBox('${mu.home}','${mu.away}',${w})"><div class="side"><span class="av" data-ch="${chOf(a)}"></span><span class="wl">${ra.wins}-${ra.losses}</span><small>${a.team.toUpperCase()}</small></div>
       <b class="${sa>sb?'hi':''}">${sa}</b><i>VS</i><b class="${sb>sa?'hi':''}">${sb}</b>
       <div class="side r"><span class="wl">${rb.wins}-${rb.losses}</span><span class="av" data-ch="${chOf(b)}"></span><small>${b.team.toUpperCase()}</small></div></div>`; }).join('');
   return `<div class="wkn"><button class="warr" ${w<=1?'disabled':''} onclick="FZ.wk=Math.max(1,FZ.wk-1);render()">◀</button><div>${w-1===LIVE.widx?'▸ THIS WEEK':w-1<LIVE.widx?'FINAL':'UPCOMING'}<b>${fmtD(wr.mon)} – ${fmtD(wr.sun)}</b></div><button class="warr" ${w>=(n||8)?'disabled':''} onclick="FZ.wk=Math.min(${n||8},FZ.wk+1);render()">▶</button></div>
-    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(wr.mon).toUpperCase()} – ${fmtD(wr.sun).toUpperCase()}</div>${rows}<div class="foot">${n} WEEKS IN THE FALL RUN</div></div>`;
+    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(wr.mon).toUpperCase()} – ${fmtD(wr.sun).toUpperCase()}</div>${rows}<div class="foot">TAP A MATCH-UP FOR EACH TEAM'S PLAYERS · ${n} WEEKS IN THE FALL RUN</div></div>`;
 };
+/* box score for one match-up: every player who scored for each team that week (only days he was in the line-up count) */
+function muBox(home, away, w){
+  const W=LIVE.W, ls=LIVE.E('leagueState'), wr=W.runWeekRange(LIVE.run,w-1), from=wr.from, to=wr.to, stats=Object.values(ls.playerStats||{});
+  const side = mid => { const by={};
+    for(const e of stats){ const d=String(e.date||''); if(d<from||d>to) continue; let lu; try{ lu=W.activeLineupOnDate(mid,d).map(String); }catch(x){ lu=[]; }
+      if(!lu.includes(String(e.pid))) continue; by[e.pid]=(by[e.pid]||0)+(+e.fp||0); }
+    if(w-1===LIVE.widx){ const live=LIVE.E('livePlayerStats')||{}, act=((ls.active||{})[mid]||[]).map(String);
+      for(const [pid,v] of Object.entries(live)){ if(!act.includes(String(pid))) continue; try{ if(W.liveAlreadySaved(+pid,v)) continue; }catch(x){} by[pid]=(by[pid]||0)+(+v.fp||0); } }
+    for(const pid of ((ls.rosters||{})[mid]||[])) if(by[pid]==null) by[pid]=0;
+    return Object.entries(by).map(([pid,fp])=>{ const p=W.getPlayer(+pid)||{}; return {n:p.name||String(pid), t:p.team||'', fp:Math.round(fp*10)/10, on:((ls.rosters||{})[mid]||[]).map(String).includes(String(pid))}; }).sort((a,b)=>b.fp-a.fp); };
+  const T = id => TEAMS.find(t=>t.mid===String(id)) || {team:'?', m:'?'};
+  const col = (mid) => { const L=side(mid), tot=L.reduce((s,x)=>s+x.fp,0), t=T(mid);
+    return `<div class="mbc"><div class="mbh"><span class="av" data-ch="${chOf(t)}"></span><div><b>${t.team.toUpperCase()}</b><small>${t.m.toUpperCase()}</small></div><em>${Math.round(tot)}</em></div>
+      ${L.map(x=>`<div class="mbr ${x.fp?'':'z'}"><span>${x.n}${x.on?'':' <i>GONE</i>'}</span><small>${x.t}</small><b>${x.fp}</b></div>`).join('')||'<div class="mbr z"><span>No players</span></div>'}</div>`; };
+  const o=overlay(`<div class="sheet" style="--c:var(--orange)"><h3>WEEK ${w} · BOX SCORE</h3><p>${fmtD(wr.mon)} – ${fmtD(wr.sun)} · FP each player earned while in the line-up</p>
+    <div class="mbox">${col(home)}${col(away)}</div><button class="btn" onclick="this.closest('.ov').remove()">CLOSE</button></div>`);
+  o.querySelectorAll('.av[data-ch]').forEach(el=>{ try{ el.appendChild(ballerCv(el.dataset.ch,2)); }catch(x){} });
+}
 const _standings = standings;
 standings = function(){
   if(!LIVE.on) return _standings();

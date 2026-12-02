@@ -67,7 +67,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .room.w{border-color:var(--green)}.room.l{border-color:#ff3b5c}.room.live{border-color:var(--gold);animation:blink 1.2s steps(2) infinite}
 .room.w b{color:var(--green)}.room.l b{color:#ff3b5c}
 .dlg{background:#000;border:3px solid #fff;border-radius:6px;padding:12px 14px;font-size:7.5px;line-height:2;min-height:64px}
-.dlg .more{float:right;animation:blink .8s steps(2) infinite;color:var(--gold)}
+.dlg .more{float:right;animation:blink .8s steps(2) infinite;color:var(--gold)}.dlg .more.rep{font-size:11px;line-height:1;margin-left:6px}
 .inv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .slot{position:relative;aspect-ratio:3/4;border:2px solid #3b4a66;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--tc,#1e3258);max-width:100%}
 .slot img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
@@ -351,7 +351,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .vss .vsx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:46px;font-style:italic;color:#ffe066;-webkit-text-stroke:2px #c4122f;text-shadow:5px 5px 0 #000;animation:slamIn .5s .45s both}
 .vss .vwk{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);text-align:center;font-size:7px;color:#fff;letter-spacing:.14em;animation:fade .3s .7s both}
 .vss .vtap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;font-size:7px;color:#fff;animation:blink 1s steps(2) 1s infinite}
-.vss.out{animation:fade .35s reverse forwards}
+.vss.out{animation:vssOut .6s steps(6) forwards;pointer-events:none}
+@keyframes vssOut{0%{opacity:1;filter:none}100%{opacity:0;filter:blur(6px) brightness(1.6)}}
 @keyframes inL{from{transform:translateX(-100%)}}@keyframes inR{from{transform:translateX(100%)}}
 @keyframes slamIn{0%{transform:translate(-50%,-50%) scale(3);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 
@@ -434,7 +435,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cbar{position:sticky;bottom:-24px;z-index:4;display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;background:rgba(2,12,24,.96);border:2px solid var(--edge);border-radius:12px;padding:9px 10px}
 .cbar .l{font-size:5px;color:var(--t3)}.cbar .v{font-size:11px;margin-top:5px}
 .cbar button{font-size:6px;line-height:1.6;padding:8px 9px;border-radius:7px;border:2px solid var(--edge);background:var(--card);color:var(--t2);cursor:pointer}
-.cbar button.save.ready{background:var(--gold);color:#1a1200;border-color:#000;box-shadow:0 3px 0 #000}
+.cbar button.save{border-color:#1f7a45;color:#7dffa0;background:#0a2a1a}
+.cbar button.save.ready{background:#2fd06a;color:#04240f;border-color:#000;box-shadow:0 3px 0 #000}
+.cbar button.over{border-color:#8a1c2a;color:#ff8fa0;background:#2a0a12}
+.cbar button.over:not(:disabled):active{background:#ff4d5a;color:#2a0004}
 .cbar button:disabled{opacity:.4;cursor:default}
 .lcard{border:2px solid var(--edge);border-radius:10px;background:var(--card);padding:10px}
 .lcard .lh{display:flex;justify-content:space-between;align-items:baseline;font-size:5.5px;color:var(--t3);margin-bottom:8px}
@@ -465,7 +469,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* ── shared bits ─────────────────────────────────────────────────────────── */
 const mframe = (cls, title, inner, extraHead='') => topBar() + `<div class="screen"><div class="mode ${cls}"><div class="mhead"><h1>${title}</h1>${extraHead}</div>${inner}</div></div>`;
 const face = (team, name, cls='') => img(pimg(team, name), cls).replace('<img ', `<img data-pn="${String(name).replace(/"/g,'&quot;')}" `);
-function typewrite(el, text, speed=22){ if(!el) return; clearInterval(el._t); let i=0; el.textContent=''; el.scrollTop=0; const t=el._t=setInterval(()=>{ el.textContent=text.slice(0,++i); el.scrollTop=el.scrollHeight; if(i>=text.length){ clearInterval(t); el.insertAdjacentHTML('beforeend','<span class="more">▼</span>'); } }, speed); }
+function typewrite(el, text, speed=22){ if(!el) return; clearInterval(el._t); let i=0; el.textContent=''; el.scrollTop=0; const t=el._t=setInterval(()=>{ el.textContent=text.slice(0,++i); el.scrollTop=el.scrollHeight; if(i>=text.length){ clearInterval(t); el.insertAdjacentHTML('beforeend',el.dataset.rep?'<span class="more rep">↻</span>':'<span class="more">▼</span>'); } }, speed); }
 
 /* ════════════════════════════════════════════════════════════════════════════
    DUEL · fighting game look, live-site flow (CURRENT · STANDINGS, Daily · Futures)
@@ -655,7 +659,7 @@ function challenge(){
     const ready = S.party.length>0 && (S.party.length===5 || left===0) && left>=0;
     body = `<div class="cstick">${pv}</div><div class="tierg">${grid}</div>
       <div class="cbar c5"><div><div class="l">SALARY LEFT</div><div class="v" style="color:var(--teal)">$${left}</div></div><div><div class="l">PLAYERS</div><div class="v">${S.party.length}/5</div></div>
-        <button ${S.party.length?'':'disabled'} onclick="S.party=[];CZ.sel=null;save();render()">START<br>OVER</button><button class="save ${ready?'ready':''}" ${ready?'':'disabled'} onclick="cSave(this)">SAVE<br>LINEUP</button>
+        <button class="over" ${S.party.length?'':'disabled'} onclick="S.party=[];CZ.sel=null;save();render()">START<br>OVER</button><button class="save ${ready?'ready':''}" ${ready?'':'disabled'} onclick="cSave(this)">SAVE<br>LINEUP</button>
         <div class="proj"><div class="l">PROJ FP/G</div><div class="v">${projFpg(S.party)}</div></div></div>`;
   }
   return mframe('cz','CHALLENGE', body, `<button class="rules" onclick="cSplash(true)">ⓘ ${WLC.pool.length>14?'RULES':WLC.pool}</button>`);
@@ -1013,6 +1017,8 @@ SCREENS.stats = stats;
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* duel cards: the roster card, big */
 .rc16.dcard{width:100%}
+/* Home: cards hold still (the sway clipped them, and the page doesn't need it) */
+.home .rc16,.home .rc16 .rc-in::after{animation:none!important}
 .rc16.dcard .rc-top .nm{font-size:7px}
 .rc16.dcard .rc-bot{justify-content:center;font-size:6px;padding:4px 3px}
 .rc16.dcard .rc-art.logo{background:radial-gradient(circle,#fff 0,#e8ecf5 60%,#c9d0de)}

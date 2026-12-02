@@ -88,7 +88,7 @@ function mondayText(pick){
   ].filter(Boolean);
   return pick(opp,'mo') + ' ' + pick(you.slice(0, you.length>1?you.length-1:1),'my');
 }
-function nextLine(){ typewrite(document.getElementById('dlg'), battleText(), 45); }   // tap = type it out again
+function nextLine(){ clearTimeout(FZ._tw); FZ._typed=1; typewrite(document.getElementById('dlg'), battleText(), 45); }   // tap = type it out again
 
 /* ── Roster moves ─────────────────────────────────────────────────────────── */
 const getSlot = pos => ({a:S.fl.act, b:S.fl.bench, i:S.fl.ir})[pos[0]][+pos.slice(1)];
@@ -168,7 +168,7 @@ function threat(){
 }
 
 /* calendar week (Monday's date, ET): the VS splash plays once per week */
-function weekKey(){ const t=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})); t.setDate(t.getDate()-((t.getDay()+6)%7)); return t.toDateString(); }
+function weekKey(){ const [y,m,d]=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}).split('-').map(Number); const t=new Date(Date.UTC(y,m-1,d)); t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)); return t.toISOString().slice(0,10); }
 
 /* MATCH-UP */
 function fzBattle(){
@@ -181,12 +181,12 @@ function fzBattle(){
       </div></div>`
     : v==='days' ? `<div class="rooms in">${days().map(d=>`<div class="room ${d.r==='W'?'w':d.r==='L'?'l':''} ${d.live?'live':''} ${d.today&&!d.live?'tdy':''}">${d.d}${d.me!=null?`<b>${d.me}</b><b>${d.op}</b>`:'<b>·</b>'}</div>`).join('')}</div>`
     : `<div class="threat" data-own="1" onclick="event.stopPropagation();openPlayer('${t.p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(t.p.n,{noTap:1,noinj:1})}</div><div><span>TODAY'S BOSS</span><b>“${t.nick}”</b><small>${t.p.n.toUpperCase()}</small><small>${t.p.f} FP/G · ${gameTxt(t.p.n)}</small></div></div>`;
-  const lab = {score:'MATCH-UP', days:'BY DAY', boss:"TODAY'S BOSS"};
+  const lab = {score:'MATCH-UP', days:'SCORE BY DAY', boss:"TODAY'S BOSS"};
   return `<div class="zbox mucar"><span class="zl">WEEK ${MU.week} · ${fmtD(WEEK_START(MU.week)).toUpperCase()} – ${fmtD(new Date(+WEEK_START(MU.week)+6*864e5)).toUpperCase()}</span>
+      <div class="mudots">${views.map((x,i)=>`<i class="${i===FZ.mu?'on':''}" onclick="FZ.mu=${i};render()">${lab[x]}</i>`).join('')}</div>
       <div class="muc"><button class="muarr" onclick="FZ.mu=(${FZ.mu}+${views.length-1})%${views.length};render()" aria-label="Previous">◀</button>
-        <div class="mupan">${panel}</div>
-        <button class="muarr" onclick="FZ.mu=(${FZ.mu}+1)%${views.length};render()" aria-label="Next">▶</button></div>
-      <div class="mudots">${views.map((x,i)=>`<i class="${i===FZ.mu?'on':''}" onclick="FZ.mu=${i};render()">${lab[x]}</i>`).join('')}</div></div>
+        <div class="mupan v-${v}">${panel}</div>
+        <button class="muarr" onclick="FZ.mu=(${FZ.mu}+1)%${views.length};render()" aria-label="Next">▶</button></div></div>
     <div class="dlg" id="dlg" onclick="nextLine()" title="Tap to replay"></div>
     <div class="zbox"><span class="zl">PLAYING TODAY · ${playing.length}</span><div class="tonight">${playing.map(n=>{ const p=P(n); return `<div><div class="ph cw">${scard(p.n,{noinj:1})}</div></div>`; }).join('')||'<span style="font-size:6px;color:var(--t3)">Nobody plays today</span>'}</div></div>
 `;
@@ -371,7 +371,7 @@ function fzSched(){
     let sa='—', sb='—';
     if(SCORES[w]){ [sa,sb]=SCORES[w][k]; } else if(w===MU.week){ if(k===0){ sa=MU.me; sb=MU.opp; } else { sa=[0,301,270][k]; sb=[0,288,265][k]; } }
     const ra=record(pr[0]), rb=record(pr[1]), me=pr.includes(0);
-    return `<div class="mrow ${me?'me':''}" onclick="say('Preview: box scores come later')"><div class="side"><span class="av" data-ch="${chOf(a)}"></span><span class="wl">${ra.w}-${ra.l}</span><small>${a.team.toUpperCase()}</small></div>
+    return `<div class="mrow ${me?'me':''}" onclick="say('Box scores need the live league')"><div class="side"><span class="av" data-ch="${chOf(a)}"></span><span class="wl">${ra.w}-${ra.l}</span><small>${a.team.toUpperCase()}</small></div>
       <b class="${sa>sb?'hi':''}">${sa}</b><i>VS</i><b class="${sb>sa?'hi':''}">${sb}</b>
       <div class="side r"><span class="wl">${rb.w}-${rb.l}</span><span class="av" data-ch="${chOf(b)}"></span><small>${b.team.toUpperCase()}</small></div></div>`; }).join('');
   return `<div class="wkn"><button class="warr" ${w<=1?'disabled':''} onclick="FZ.wk=Math.max(1,FZ.wk-1);render()">◀</button><div>${w===MU.week?'▸ THIS WEEK':w<MU.week?'FINAL':'UPCOMING'}<b>${fmtD(st)} – ${fmtD(new Date(+st+6*864e5))}</b></div><button class="warr" ${w>=8?'disabled':''} onclick="FZ.wk=Math.min(8,FZ.wk+1);render()">▶</button></div>
@@ -392,16 +392,21 @@ function vsSplash(){
   const g=document.createElement('div'); g.className='vss';
   g.innerHTML=`<div class="half a"><span id="vsa"></span><div><b>${ME.team.toUpperCase()}</b><small>${ME.name.toUpperCase()} · ${me.w}-${me.l}</small></div></div>
     <div class="half b"><div><b>${OPP.team.toUpperCase()}</b><small>${OPP.name.toUpperCase()} · ${op.w}-${op.l}</small></div><span id="vsb"></span></div>
-    <div class="vsx">VS</div><div class="vwk">WEEK ${MU.week} · FALL RUN</div><div class="vtap">TAP TO CONTINUE</div>`;
+    <div class="vsx">VS</div><div class="vwk">WEEK ${MU.week} · FALL RUN</div>`;
   g.querySelector('#vsa').appendChild(ballerCv(S.active,4)); g.querySelector('#vsb').appendChild(ballerCv(OPP.ch||'bee',4));
-  g.onclick=()=>{ g.classList.add('out'); setTimeout(()=>g.remove(),350); };
+  const bye=()=>{ if(g._gone) return; g._gone=1; g.classList.add('out'); setTimeout(()=>g.remove(),600); };
+  g.onclick=bye; setTimeout(bye,3000);   // shows for 3 seconds, then dissolves (tap skips)
   document.getElementById('app').appendChild(g);
 }
 
 AFTER.fantasy = ()=>{
   wvTrackHook();
   const b=document.getElementById('bossSp'); if(b) b.appendChild(ballerCv(OPP.ch||'bee',3));
-  const d=document.getElementById('dlg'); if(d) typewrite(d, battleText(), 45);
+  const d=document.getElementById('dlg');
+  if(d){ d.dataset.rep=1; const arrive = window.FRESH || FZ._lastTab!==FZ.tab; FZ._lastTab=FZ.tab;
+    clearTimeout(FZ._tw);
+    if(arrive || !FZ._typed){ FZ._typed=0; FZ._tw=setTimeout(()=>{ const e=document.getElementById('dlg'); if(e){ typewrite(e, battleText(), 45); FZ._typed=1; } }, 3000); }
+    else { d.textContent=battleText(); d.insertAdjacentHTML('beforeend','<span class="more rep">↻</span>'); } }
   standUp();
 };
 /* Standings: the first visit each day rolls every FP total up from zero, like the Challenge scores */
@@ -479,15 +484,16 @@ function drOnClock(){ const m=DR.mock; return m && m.at<m.seq.length ? m.seq[m.a
 function drPick(n, auto){
   const m=DR.mock, who=drOnClock(); if(who==null) return;
   m.picks.push({n, team:who, auto:!!auto, rd:Math.floor(m.at/m.order.length)+1}); m.at++; m.t0=Date.now();
-  if(who===0){ say(auto?`Time ran out · autodrafted ${nm(n)}`:`You drafted ${nm(n)}`); drSplash(n, m.picks[m.picks.length-1].rd, auto); }
+  if(who===0){ drSplash(n, m.picks[m.picks.length-1].rd, auto); }
   if(cur==='draft') render();
 }
 /* your own pick: a quick splash with your team, the round and the player */
 function drSplash(n, rd, auto){
   const p=P(n), me=TEAMS.find(t=>t.me)||TEAMS[0]||{}, g=document.createElement('div'); g.className='drsp';
-  g.innerHTML=`<div class="drs-in" style="--tc:${p.c}"><div class="drs-t">${(me.team||'YOUR TEAM').toUpperCase()}</div><div class="drs-r">ROUND ${rd} ${auto?'· AUTO':''} PICK</div>
-    <div class="drs-c">${typeof pcard==='function'?pcard(n,{noTap:1}):scard(n,{noTap:1})}</div><div class="drs-n">${n.toUpperCase()}</div><div class="drs-s">${p.t} · ${p.p} · ${p.f} FP/G</div></div>`;
-  g.onclick=()=>g.remove(); document.body.appendChild(g); if(typeof SFX==='function') SFX('newcard'); setTimeout(()=>g.classList.add('out'),2300); setTimeout(()=>g.remove(),2700);
+  g.innerHTML=`<div class="drs-in" style="--tc:${p.c}"><div class="drs-k">YOUR PICK</div><div class="drs-t">${(me.team||'YOUR TEAM').toUpperCase()}</div>
+    <div class="drs-c">${typeof pcard==='function'?pcard(n,{noTap:1}):scard(n,{noTap:1})}</div>
+    <div class="drs-r">ROUND ${rd} ${auto?'· AUTO ':''}PICK</div><div class="drs-s">${p.t} · ${p.p} · ${p.f} FP/G</div></div>`;
+  g.onclick=()=>g.remove(); document.body.appendChild(g); if(typeof SFX==='function') SFX('newcard'); setTimeout(()=>g.classList.add('out'),5300); setTimeout(()=>g.remove(),5700);
 }
 function drTick(){
   clearInterval(DR.iv);
@@ -633,12 +639,23 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .drsp{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,0,0,.55),rgba(0,0,0,.88));animation:fade .25s;cursor:pointer}.drsp.out{opacity:0;transition:opacity .4s}
-.drs-in{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:drpop .5s cubic-bezier(.3,1.6,.5,1)}
+.drs-in{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:drpop .5s cubic-bezier(.3,1.6,.5,1);padding:18px 22px 20px;border:3px solid #000;border-radius:16px;box-shadow:0 0 0 3px var(--gold),0 18px 40px rgba(0,0,0,.7);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--tc) 70%,#000),#060b18 70%),#060b18;max-width:min(320px,88vw)}
 @keyframes drpop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
-.drs-t{font-size:9px;color:var(--gold);text-shadow:0 2px 0 #000}.drs-r{font-size:6.5px;color:#fff;background:var(--tc);padding:5px 9px;border:2px solid #000;border-radius:5px}
-.drs-c{width:min(210px,56vw);margin:22px 0 4px}.drs-n{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-size:30px;line-height:1;color:#fff;text-shadow:0 3px 0 #000}.drs-s{font-size:6px;color:var(--t2)}
+.drs-k{font-size:5.5px;color:#fff;letter-spacing:.2em;opacity:.8}.drs-t{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-style:italic;font-size:30px;line-height:.95;letter-spacing:.02em;background:linear-gradient(180deg,#fff6c8,#ffd93d 45%,#e0a21c 55%,#fff1b0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,217,61,.35));max-width:100%}.drs-r{font-size:6.5px;color:#fff;background:var(--tc);padding:5px 9px;border:2px solid #000;border-radius:5px}
+.drs-c{width:min(190px,50vw);margin:20px 0 6px}.drs-n{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-size:30px;line-height:1;color:#fff;text-shadow:0 3px 0 #000}.drs-s{font-size:6px;color:var(--t2)}
 /* match-up: one panel at a time, orange arrows cycle score → by day → today's boss */
+.mbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.mbc{min-width:0;border:2px solid var(--edge);border-radius:10px;padding:8px;background:rgba(255,255,255,.02)}
+.mbh{display:flex;align-items:center;gap:6px;padding-bottom:7px;margin-bottom:5px;border-bottom:2px dashed #2a3a5c}.mbh .av canvas{width:22px;height:22px;image-rendering:pixelated}
+.mbh div{flex:1;min-width:0}.mbh b{display:block;font-weight:normal;font-size:5.5px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbh small{display:block;font-size:4.5px;color:var(--t3)}.mbh em{font-style:normal;font-size:11px;color:var(--orange)}
+.mbr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center;padding:4px 0;font-size:5px;border-bottom:1px solid rgba(255,255,255,.05)}
+.mbr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbr span i{font-style:normal;color:#ff8fa0;font-size:4px}.mbr small{font-size:4px;color:var(--t3)}.mbr b{font-weight:normal;color:var(--gold);font-size:6px}
+.mbr.z{opacity:.45}
 .mucar .muc{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:8px;align-items:center;margin-top:8px}
+/* each panel sits in its own dashed box, like Today's Boss (red): Match-up orange, Score By Day teal */
+.mucar .mupan.v-score{border:2px dashed var(--orange);border-radius:8px;background:rgba(255,140,40,.07);padding:4px 8px}.mucar .mupan.v-score .bsc{font-size:12px!important}.mucar .mupan.v-score .boss{gap:6px}
+.mucar .mupan.v-days{border:2px dashed #3cc4ff;border-radius:8px;background:rgba(60,196,255,.07);padding:4px 6px}
+.mucar .mupan.v-boss .threat{height:100%;box-sizing:border-box}
 .mucar .mupan{height:84px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
 .mucar .mupan .rooms.in{margin-top:0;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.mucar .mupan .rooms.in .room{min-width:0;padding:6px 0;font-size:4.5px;min-height:48px}.mucar .mupan .rooms.in .room b{font-size:4.5px;letter-spacing:-.08em}
 .mucar .mupan .bsc{flex-wrap:nowrap!important;white-space:nowrap;font-size:14px!important;gap:4px!important}.mucar .mupan .bsc i{font-size:5px!important}
@@ -647,7 +664,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mucar .mupan .boss .sp canvas{width:56px!important;height:56px!important}
 .muarr{height:44px;padding:0;border:2px solid #000;border-radius:6px;background:var(--orange);color:#1a0d00;font-size:10px;cursor:pointer;box-shadow:0 3px 0 #8a5300}
 .muarr:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5300}
-.mudots{display:flex;justify-content:center;gap:10px;margin-top:8px}.mudots i{font-style:normal;font-size:4.5px;color:var(--t3);cursor:pointer}.mudots i.on{color:var(--orange)}
+.mudots{display:flex;justify-content:center;gap:10px;margin-top:10px}.mudots i{font-style:normal;font-size:4.5px;color:var(--t3);cursor:pointer}.mudots i.on{color:var(--orange)}
 /* Playing Today scrolls sideways again (the cards allowed vertical panning only) */
 .tonight{padding-top:22px!important}.tonight .rc16{touch-action:pan-x pan-y!important}
 /* standings: FP in the same font and size as W-L */

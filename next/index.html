@@ -6,7 +6,7 @@
 <script>if(location.pathname==="/next") location.replace("/next/"+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>NBA Arcade · Next</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:ital,wght@0,700;1,700&display=swap" rel="stylesheet"/>
 <style>
 /* Design prototype for the next home page, built from Dan's doodle.
    Same look as the live app: navy, pixel font, neon outlines, CRT lines. Sample data. */
@@ -63,7 +63,20 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .pbar span.pop{animation:pop .5s}
 @keyframes pop{40%{transform:scaleY(1.6)}}
 .mstrip .n{font-size:7px;color:var(--t2);white-space:nowrap}
-.chest{font-size:14px;filter:grayscale(1) brightness(.6)}.chest.on{filter:none;animation:bob 1s ease-in-out infinite}
+.tip{position:absolute;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border:2px solid #000;border-radius:12px;background:#fff6d6;color:#1a1200;box-shadow:0 0 0 2px var(--gold),0 10px 24px rgba(0,0,0,.5);animation:tipIn .35s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
+.tip .nw{flex:none;font-size:5px;color:#fff;background:#e94560;border:2px solid #000;border-radius:5px;padding:4px 5px}
+.tip p{flex:1;margin:0;font-size:6px;line-height:1.9}.tip .hb{font-weight:normal;font-size:9px;vertical-align:-1px}
+.tip button{flex:none;font:inherit;font-size:5.5px;padding:7px 8px;border-radius:7px;border:2px solid #000;background:#1a1200;color:var(--gold);cursor:pointer}
+.tip.out{opacity:0;transform:translateY(8px);transition:.25s}
+@keyframes tipIn{from{opacity:0;transform:translateY(14px)}}
+.sheet.chat{display:flex;flex-direction:column;max-height:min(78vh,620px)}
+.clist{flex:1;min-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px;overscroll-behavior:contain}
+.cm{display:flex;gap:8px;align-items:flex-end}.cm.me{flex-direction:row-reverse}.cm .av canvas{width:24px;height:24px;image-rendering:pixelated}
+.cm div{max-width:78%}.cm small{display:block;font-size:4.5px;color:var(--t3);margin-bottom:4px}.cm.me small{text-align:right}
+.cm p{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.35;background:#16244a;border:2px solid #000;border-radius:10px 10px 10px 2px;padding:7px 10px;word-wrap:break-word}
+.cm.me p{background:#0e4a5a;border-radius:10px 10px 2px 10px}.cempty{font-size:6px;color:var(--t3);text-align:center;padding:30px 0}
+.cform{display:flex;gap:8px;padding-top:8px;border-top:2px dashed #23365e}.cform input{flex:1;min-width:0;font:16px system-ui,sans-serif;padding:9px 10px;border-radius:9px;border:2px solid var(--edge);background:#08142a;color:#fff}.cform .btn{flex:none}
+.chest{display:inline-flex;line-height:0;filter:grayscale(1) brightness(.6)}.chest svg{image-rendering:pixelated}.chest.on{filter:none;animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
 
 /* ── home: the three big buttons, centred with room above and below ── */
@@ -104,7 +117,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mvpc{width:100%}
 .vs .f.cw{width:clamp(46px,15vw,62px)}.vs .f.pick.cw .tcard{box-shadow:0 0 0 2px #000,0 0 0 4px var(--green),0 0 14px rgba(57,255,106,.5)}
 .chest.got{filter:none;animation:none;display:inline-flex;align-items:center;gap:4px;font-size:5.5px;color:var(--green)}
-.chest.got svg{width:18px;height:18px}
+.chest.got svg{filter:drop-shadow(0 0 3px rgba(255,217,61,.7))}
 .pcard{position:relative;width:112px;height:126px;border:3px solid #000;outline:2px solid var(--gold);border-radius:6px;overflow:hidden;background:#1d428a}
 .pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .pcard .alt{position:absolute;top:4px;right:4px;font-size:5px;background:rgba(0,0,0,.7);padding:3px 4px;border-radius:3px;color:var(--gold)}
@@ -286,7 +299,27 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 <script>
 /* ── Sample data (prototype). The real build reads the league. ───────────── */
 const PORTRAITS = 'https://ipsngddnavymcmfbbcxu.supabase.co/storage/v1/object/public/player-portraits';
-const pimg = (team,name) => `${PORTRAITS}/${team}/${encodeURIComponent(name)}.jpeg`;
+/* Portraits and cut-outs are filed by team and by the player's name without accents (as the main app saves them).
+   Names from the stats service can carry accents (González, Jakučionis), and a traded player's art may still sit
+   in his old team's folder, so every picture falls back: other folders he has art in, then simpler spellings. */
+const plainN = n => String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/ø/g,'o');
+const nrmN = n => plainN(n).toLowerCase().replace(/[^a-z]/g,'').replace(/(jr|sr|ii|iii|iv)$/,'');
+const PV = new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
+const CUTIX = {};   // normalised name -> [[team, file name], ...] for every cut-out (and so every portrait it was made from)
+fetch('/cutouts/index.json').then(r=>r.json()).then(L=>{ for(const k of L){ const i=k.indexOf('/'), t=k.slice(0,i), n=k.slice(i+1); (CUTIX[nrmN(n)]=CUTIX[nrmN(n)]||[]).push([t,n]); } }).catch(()=>{});
+const pimg = (team,name) => `${PORTRAITS}/${team}/${encodeURIComponent(plainN(name))}.jpeg?v=${PV}`;
+const cutURL = (team,name) => { const e=CUTIX[nrmN(name)]; const [t,n]=e?(e.find(x=>x[0]===team)||e[0]):[team,plainN(name)]; return `/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`; };
+function picAlts(src, kind){ const m=decodeURIComponent(src.split('?')[0]).match(/\/([A-Z]{2,4})\/([^/]+)\.(jpeg|webp)$/); if(!m) return [];
+  const [,team,name]=m, out=[], add=(t,n)=>{ const u=kind==='cut'?`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`:`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg?v=${PV}`; if(!src.includes(encodeURIComponent(n))||!src.includes('/'+t+'/')) out.push(u); };
+  for(const [t,n] of (CUTIX[nrmN(name)]||[])) add(t,n);
+  for(const v of [name.replace(/\./g,''), name.replace(/,? (Jr|Sr)\.?$/,''), name.replace(/ (II|III|IV)$/,'')]) if(v!==name) add(team,v);
+  return [...new Set(out)]; }
+/* any portrait that fails tries the next place it might be, then the silhouette */
+function picFail(im){ if(im.src.startsWith(PORTRAITS)){ if(!im._alts) im._alts=picAlts(im.src,'pic'); const nx=im._alts.shift(); if(nx){ im.src=nx; return; } }
+  if(!im.src.startsWith('data:')) im.src=SIL; }
+document.addEventListener('error', e=>{ const im=e.target; if(im instanceof HTMLImageElement && !im.hasAttribute('onerror') && im.src.startsWith(PORTRAITS)) picFail(im); }, true);
+/* a cut-out that fails tries his other folders before giving up (the card then shows the portrait) */
+function cutErr(im){ if(!im._alts) im._alts=picAlts(im.src,'cut'); const nx=im._alts.shift(); if(nx){ im.src=nx; const c=im.parentNode.querySelector('.crt'); if(c) c.style.setProperty('--cutm',`url('${nx}')`); } else im.parentNode.remove(); }
 /* Alternate art lives beside the regular portraits, e.g. fit-check/OKC/Shai Gilgeous-Alexander.jpeg */
 const altimg = (folder,team,name) => `${PORTRAITS}/${folder}/${team}/${encodeURIComponent(name)}.jpeg`;
 const vsrc = (v,team,name) => v&&v.art ? altimg(v.art,team,name) : pimg(team,name);
@@ -384,7 +417,7 @@ const I = {
 /* ── Screens ─────────────────────────────────────────────────────────────── */
 let cur='home';
 const todoLine = (k, text) => S.done[k] ? `<div class="todo ok"><span class="w">✓</span>${text.done}</div>` : `<div class="todo"><span class="w">!</span>${text.need}</div>`;
-const img = (src, cls='') => `<img class="${cls}" src="${src}" onerror="this.onerror=null;this.src='${SIL}'" alt="">`;
+const img = (src, cls='') => `<img class="${cls}" src="${src}" onerror="picFail(this)" alt="">`;
 const pClass = id => { const v=S.portraits[id]||'base'; return v==='base'?'':'v-'+v; };
 
 function topBar(){
@@ -392,7 +425,7 @@ function topBar(){
   const reward = doneCount()===MIS().length && !S.bonus;
   return `<div class="top ${cur==='home'?'':'nos'}"><div class="logo"><b>NBA</b> <i>ARCADE</i></div><div class="sp"></div>
     ${`<button class="ibtn mis-ic" onclick="go('missions')" aria-label="Daily Checklist">${misRing()}${I.target}${reward?'<span class="dot rd"></span>':''}</button>`}
-    <button class="ibtn" onclick="say('Chat · 2 new')" aria-label="Chat">${I.chat}<span class="dot">2</span></button>
+    <button class="ibtn" onclick="openChat()" aria-label="Chat">${I.chat}${chatNew()?`<span class="dot">${chatNew()}</span>`:''}</button>
     <button class="ibtn" onclick="go('cards')" aria-label="Cards">${I.cards}${S.packs?`<span class="dot">${S.packs}</span>`:''}</button>
     <button class="ibtn me" onclick="go('baller')" aria-label="Your Baller"><span id="mebtn"></span><span class="lv">LV ${L.lv}</span></button></div>`
   + (cur!=='home' ? '' : `
@@ -443,7 +476,7 @@ function missions(){
     <div class="panel"><div class="sec">TODAY · RESETS 12 AM ET</div>
       <div class="bigbar"><div class="pbar" id="pbar">${MIS().map((m,i)=>`<span class="${i<n?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
       <div class="reward">${all?(S.bonus?`✓ REWARD CLAIMED · ${S.bonusTo&&S.bonusTo!=='baller'?`+${FULL_BONUS} EXP TO ${P(S.bonusTo).n.toUpperCase()}`:`+${FULL_BONUS} EXP TO YOUR BALLER`} · +1 PACK`:''):`FILL THE BAR: <b>+${FULL_BONUS} EXP</b> (YOUR BALLER OR ANY PLAYER) AND A <b>CARD PACK</b>`}</div>
-      ${all&&!S.bonus?'<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claim()">OPEN REWARD 🎁</button></div>':''}
+      ${all&&!S.bonus?'<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claim()">OPEN REWARD ${chestSvg(CHEST_SHUT,14)}</button></div>':''}
     </div>
     <div class="panel"><div class="sec">DAILY</div>
       ${MIS().map(m=>`<div class="mis"><span class="ic">${m.ic}</span><div class="tx"><b>${m.t}</b><span>${m.d}</span></div>
@@ -506,8 +539,10 @@ function render(){
 }
 function renderInner(){
   if(typeof killGhosts==='function') killGhosts();
+  window.FRESH = renderInner.last!==cur;   // true when this render is arriving on a new screen
   const osc=document.querySelector('#ui .screen'), keep = osc && renderInner.last===cur ? osc.scrollTop : 0; renderInner.last=cur;
   document.getElementById('ui').innerHTML = SCREENS[cur]();
+  { const k = cur==='fantasy' ? 'fantasy:'+FZ.tab : cur; document.querySelectorAll('.tip').forEach(t=>{ if(t.dataset.k!==k) t.remove(); }); if(!document.querySelector('.tip')){ clearTimeout(renderInner._tip); renderInner._tip=setTimeout(showTip, 1400); } }
   if(keep){ const nsc=document.querySelector('#ui .screen'); if(nsc) nsc.scrollTop=keep; }
   const mb=document.getElementById('mebtn'); if(mb) mb.appendChild(ballerCv(S.active,1));
   const mx=document.getElementById('mxb'); if(mx){ const c=ballerCv(S.active,2); c.style.width='64px'; c.style.height='64px'; mx.appendChild(c); }
@@ -560,7 +595,7 @@ function openMenu(){
   const o=overlay(`<div class="sheet"><h3>MORE</h3><div class="menu">
     <a data-a="missions"><span>🎯</span>Daily Checklist<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
-    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="toplab/" style="text-decoration:none"><span>🏆</span>Top 3 Lab<small>CHALLENGE LEADERS</small></a><a href="pocketlab/" style="text-decoration:none"><span>🟩</span>Pocket Lab<small>FOUR-GREEN HANDHELD</small></a><a href="soundlab/" style="text-decoration:none"><span>🔊</span>Sound Lab<small>AUDITION EVERY SOUND</small></a>
+    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="duellab/" style="text-decoration:none"><span>⚡</span>Duel Lab<small>LIVE NUMBER · PICK SCREEN</small></a><a href="toplab/" style="text-decoration:none"><span>🏆</span>Top 3 Lab<small>CHALLENGE LEADERS</small></a><a href="pocketlab/" style="text-decoration:none"><span>🟩</span>Pocket Lab<small>FOUR-GREEN HANDHELD</small></a><a href="soundlab/" style="text-decoration:none"><span>🔊</span>Sound Lab<small>AUDITION EVERY SOUND</small></a>
     
     <a data-a="gauntlet"><span>⚔️</span>Weekly Gauntlet<small>TEST · CHALLENGE REVAMP</small></a>
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="baller"><span>🎨</span>Ballers<small>LV ${lvOf(B(S.active).exp).lv}</small></a><a data-a="stats"><span>🏆</span>Stats<small>EVERY PLAYER IN THE LEAGUE</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>FANTASY · CHALLENGE · DUEL · CARDS</small></a><a data-a="prof"><span>⚙️</span>Settings<small>PROFILE · SOUND · THEME</small></a>
@@ -570,6 +605,7 @@ function openMenu(){
     <a data-a="vs"><span>⚔️</span>Replay the Fantasy VS splash<small>PREVIEW</small></a>
     <a data-a="mon"><span>📅</span>Fantasy Monday outlook<small>${FZ.mon?'ON':'OFF'} ⇄</small></a>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
+    <a data-a="tips"><span>💡</span>Show the page tips again<small>${Object.keys(S.tips||{}).length} SEEN</small></a>
     <a data-a="reset"><span>↺</span>Start the preview over<small>PREVIEW</small></a></div></div>`);
   o.querySelectorAll('[data-a]').forEach(a=>a.onclick=()=>{ o.remove(); const v=a.dataset.a;
     if(v==='missions'||v==='baller'||v==='cards') go(v); else if(v==='greet') greet(true);
@@ -577,6 +613,7 @@ function openMenu(){
     else if(v==='wph'){ S.wphase = S.wphase==='live'?'open':'live'; save(); render(); say(S.wphase==='live'?'Challenge week under way':'Challenge picking open'); }
     else if(v==='src'){ S.sample = !(LIVE.state==='sample'); save(); location.href = location.pathname; }
     else if(v==='vs'){ S.vsWeek=null; save(); openFantasy(); }
+    else if(v==='tips'){ S.tips={}; save(); render(); say('Tips will show again on each page'); }
     else if(v==='mon'){ FZ.mon=!FZ.mon; if(cur!=='fantasy') openFantasy(); setTimeout(()=>{ FZ.tab='battle'; render(); },60); say(FZ.mon?'Showing the Monday outlook':'Showing today\'s text'); }
     else if(v==='tx'){ txLog(); }
     else if(v==='stats'){ go('stats'); }
@@ -594,7 +631,7 @@ function complete(k, fromEl, val){
   S.done[k]=val||true; save(); render();
   gain(m.xp, fromEl);
   const n=doneCount(), bar=document.getElementById('pbar'); if(bar){ const seg=bar.children[n-1]; seg&&seg.classList.add('pop'); }
-  if(n===MIS().length) setTimeout(()=>say('🎁 Checklist done! Open your reward'),900);
+  if(n===MIS().length) setTimeout(()=>say('Checklist done! Open your treasure chest'),900);
 }
 function gain(xp, fromEl, ch){
   ch = ch||S.active; const before=lvOf(B(ch).exp).lv; B(ch).exp+=xp; save();
@@ -613,11 +650,63 @@ function levelUp(ch, lv){
   o.querySelector('#lvc').appendChild(ballerCv(ch,4,look));
   o.querySelector('.btn').onclick=()=>o.remove();
 }
-/* the gift: grey while locked, bouncing when ready, opened with a check once claimed */
+/* ── First-visit tips: a short note the first time someone opens each page after NEXT launches. One at a time,
+   easy to close, never again on that page (on this device). ── */
+const TIPS={
+  'home':['Easily see all your pending actions here on the Home page.','Less-used pages live in the <b class="hb">☰</b> Menu.'],
+  'fantasy:battle':['Tap the arrows to flip between Match-up, Score By Day and Today\'s Boss. Tap the black text box to replay it.'],
+  'fantasy:roster':['Hold + drag a player to swap. Tap a player for his profile.'],
+  'fantasy:waivers':['Tap SEARCH to search, filter and sort.'],
+  'fantasy:trades':['Search for any player in the league, then build your trade.'],
+  'fantasy:sched':['Tap a match-up to see every player\'s points for that week.'],
+  'fantasy:stand':['Tap W-L or FP to sort the standings.'],
+  'duel':['Pick before the first tip-off. Your pick locks the moment you tap.'],
+  'wlc':['Pick players under the salary cap. Most fantasy points this week wins.'],
+  'draft':['When you\'re on the clock, tap a player to draft him.'],
+  'cards':['Tap HELP above to learn how you get and use Cards.'],
+  'missions':['A fun add-on. Rewards have no effect on your Fantasy team.'],
+  'baller':['There are secret Ballers you can unlock through Rewards!'],
+  'stats':['Use the menu above to see stats for each mode.'],
+};
+function showTip(){
+  if(document.querySelector('.tip,.ov,.greet,.vss,.drsp')) return;
+  const key = cur==='fantasy' ? 'fantasy:'+FZ.tab : cur, L=TIPS[key]; if(!L) return;
+  S.tips=S.tips||{}; const i=S.tips[key]||0; if(i>=L.length) return;
+  const t=document.createElement('div'); t.className='tip'; t.dataset.k=key; t.innerHTML=`<span class="nw">NEW</span><p>${L[i]}</p><button aria-label="Close tip">GOT IT</button>`;
+  const bye=()=>{ S.tips[key]=i+1; save(); t.classList.add('out'); setTimeout(()=>{ t.remove(); showTip(); },250); };
+  t.onclick=bye; document.getElementById('app').appendChild(t);
+}
+
+/* ── League chat: a pop-up over any page. Live: the league's real chat (sent as you); preview: sample lines ── */
+const CHAT_SAMPLE=[{who:'Riley',ch:'bee',text:'Bandits coming for you this week 👀',ts:Date.now()-36e5*5},{who:'Jordan',ch:'hoot',text:'who drops Jalen Smith after one bad game',ts:Date.now()-36e5*2},{who:'Dave',ch:'nova',text:'the duel today is free money',ts:Date.now()-36e5,me:1}];
+function chatMsgs(){ if(typeof LIVE!=='undefined' && LIVE.on){ try{ const ls=LIVE.E('leagueState')||{}, me=LIVE.W.getMyId(), mg=ls.managers||[];
+    return (ls.chat||[]).slice(-80).map(m=>{ const g=mg.find(x=>x.id===m.managerId)||{}; return {who:g.display_name||'?', ch:(String(g.photo||'').match(/^ball:([a-z]+)/)||[])[1]||'bee', text:m.text, ts:Date.parse(m.ts), me:m.managerId===me}; }); }catch(e){} }
+  return CHAT_SAMPLE.concat(S.chatLocal||[]); }
+function chatNew(){ const L=chatMsgs(); return L.filter(m=>!m.me && m.ts>(S.chatSeen||0)).length; }
+function openChat(){
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmt=ts=>new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).toUpperCase();
+  const list=()=>chatMsgs().map(m=>`<div class="cm ${m.me?'me':''}"><span class="av" data-ch="${m.ch}"></span><div><small>${m.me?'YOU':esc(m.who).toUpperCase()} · ${fmt(m.ts)}</small><p>${esc(m.text)}</p></div></div>`).join('')||'<p class="cempty">No messages yet. Be the first to talk trash.</p>';
+  const o=overlay(`<div class="sheet chat" style="--c:var(--teal)"><h3>💬 LEAGUE CHAT</h3><div class="clist" id="clist">${list()}</div>
+    <form class="cform" id="cform"><input id="cin" maxlength="280" placeholder="Say something…" autocomplete="off"><button class="btn">SEND</button></form></div>`);
+  const paint=()=>{ const c=o.querySelector('#clist'); c.innerHTML=list(); c.querySelectorAll('.av[data-ch]').forEach(el=>{ try{ el.appendChild(ballerCv(el.dataset.ch,2)); }catch(e){} }); c.scrollTop=c.scrollHeight; };
+  paint(); S.chatSeen=Date.now(); save();
+  o.querySelector('#cform').onsubmit=async e=>{ e.preventDefault(); const i=o.querySelector('#cin'), t=i.value.trim(); if(!t) return; i.value='';
+    if(typeof LIVE!=='undefined' && LIVE.on){ try{ const ei=LIVE.W.document.getElementById('chat-input'); if(ei){ ei.value=t; await LIVE.W.sendChatMessage(); } else say('Chat isn\'t ready yet'); }catch(err){ say('Message didn\'t send'); } }
+    else { (S.chatLocal=S.chatLocal||[]).push({who:ME.name,ch:S.active,text:t,ts:Date.now(),me:1}); save(); }
+    paint(); };
+  render();
+}
+
+/* the reward: a pixel treasure chest. Grey while locked, bouncing when ready, open (gold spilling out) once claimed */
+const CHEST_C={K:'#1a0d05',w:'#8a4b1f',W:'#c0743a',d:'#4a240c',g:'#e0a21c',G:'#fff0a0',Y:'#ffd93d',y:'#fffbe0',k:'#000'};
+const CHEST_SHUT=['..KKKKKKKKKKKK..','.KWWWWWWWWWWWWK.','KWwwwwwwwwwwwwwK','KwwwwwwwwwwwwwwK','KggggggggggggggK','KKKKKKgGGgKKKKKK','KwwwwwgGkgwwwwwK','KwwwwwgggggwwwwK','KwwwwwwwwwwwwwwK','KggggggggggggggK','KwwwwwwwwwwwwwwK','KddddddddddddddK','.KKKKKKKKKKKKKK.'];
+const CHEST_OPEN=['..KKKKKKKKKKKK..','.KWWWWWWWWWWWWK.','.KddddddddddddK.','.KggggggggggggK.','KKYyYYYGYYyYYYKK','KYYGYYyYYYYGYYyK','KggggggggggggggK','KwwwwwgGGgwwwwwK','KwwwwwgGkgwwwwwK','KwwwwwgggggwwwwK','KggggggggggggggK','KddddddddddddddK','.KKKKKKKKKKKKKK.'];
+const chestSvg=(rows,px)=>`<svg viewBox="0 0 16 13" width="${px}" height="${Math.round(px*13/16)}" shape-rendering="crispEdges">${rows.map((r,y)=>[...r].map((c,x)=>CHEST_C[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${CHEST_C[c]}"/>`:'').join('')).join('')}</svg>`;
 function giftIc(sz){
-  const all=doneCount()===MIS().length;
-  if(S.bonus) return `<span class="chest got" title="Claimed"><svg viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill="#000" d="M2 8h14v9H2z"/><path fill="#c4122f" d="M3 9h12v7H3z"/><path fill="#ffd93d" d="M8 9h2v7H8z"/><path fill="#000" d="M1 1h9v1h1v1h1v1h1v1h1v2h-1v1H1z" transform="rotate(-18 6 5)"/><path fill="#ff3b5c" d="M2 2h8v4H2z" transform="rotate(-18 6 5)"/><path fill="#ffd93d" d="M5 2h2v4H5z" transform="rotate(-18 6 5)"/><path fill="#39ff6a" stroke="#000" d="M10.5 11.5l2 2 4-5"/></svg>CLAIMED</span>`;
-  return `<span class="chest ${all?'on':''}" ${sz?`style="font-size:${sz}px"`:''}>🎁</span>`;
+  const all=doneCount()===MIS().length, px=Math.round((sz||14)*1.25);
+  if(S.bonus) return `<span class="chest got" title="Claimed">${chestSvg(CHEST_OPEN,px)}CLAIMED</span>`;
+  return `<span class="chest ${all?'on':''}">${chestSvg(CHEST_SHUT,px)}</span>`;
 }
 function claim(){
   S.bonus=true; const nxt=VARIANTS.find(v=>v.lock && !S.unlocked.includes(v.k)); if(nxt) S.unlocked.push(nxt.k); save();
@@ -692,7 +781,7 @@ function greet(replay){
       <div style="animation-delay:.2s"><span>⚡</span><div>${duelGreet()}</div></div>
       <div style="animation-delay:.4s"><span>🏀</span><div>Fantasy: ${MU.me>=MU.opp?`You're up <b>${MU.me}–${MU.opp}</b> on`:`You trail <b class="bad">${MU.me}–${MU.opp}</b> to`} ${OPP.team}.</div></div>
       <div style="animation-delay:.6s"><span>⭐</span><div>${wlcGreet()}</div></div>
-      <div style="animation-delay:.8s"><span>🎯</span><div>Daily Checklist: <b>${MIS().filter(m=>m.k!=='checkin'&&!S.done[m.k]).length} to do</b> today.</div></div>
+      <div style="animation-delay:.8s"><span>🎯</span><div>Daily Checklist:<br><b>${MIS().filter(m=>m.k!=='checkin'&&!S.done[m.k]).length} to do</b> today.</div></div>
     </div>
     <button class="btn" id="cont">CONTINUE ▶</button>`;
   g.querySelector('#gb').appendChild(ballerCv(S.active,4));
@@ -766,16 +855,16 @@ setTimeout(async()=>{ if(start.done) return;
   if(!start.done){ if(miss.length && PARTS.some(p=>!LOADED.has(p))) showErr('still missing: '+PARTS.filter(p=>!LOADED.has(p)).join(', ')); start(); }
 }, 5000);
 </script>
-<script src="data.js?v=47" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=47" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=47" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=47" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=47" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
-<script src="cards.js?v=47" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<script src="collect.js?v=47" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<script src="nba.js?v=47" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="trades.js?v=47"></script>
-<script src="gauntlet.js?v=47"></script>
-<script src="sfx.js?v=47"></script>
+<script src="data.js?v=48" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
+<script src="modes.js?v=48" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=48" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=48" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=48" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="cards.js?v=48" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<script src="collect.js?v=48" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="nba.js?v=48" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="trades.js?v=48"></script>
+<script src="gauntlet.js?v=48"></script>
+<script src="sfx.js?v=48"></script>
 </body>
 </html>

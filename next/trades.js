@@ -4,7 +4,7 @@
    · Waiver order: rolling. A successful claim moves you to the back; it never resets.
      The starting order is the reverse of the draft order.
    · IR roster lock: if your IR player is no longer OUT, you can't add, claim or trade until you move him off IR.
-   · Trades: up to 3 teams. Deadline at 3/5 of the way through each run. 2-day review; 5 veto votes kill a trade.
+   · Trades: 2 teams (3-team deals dropped Dec 2). Deadline at 3/5 of the way through each run. 2-day review; 5 veto votes kill a trade.
    Preview only: sample data on this phone, nothing reaches the real league. */
 
 /* ── IR ROSTER LOCK ── */
@@ -80,28 +80,62 @@ S.trades ||= [ /* a league trade already in review, so the veto flow has somethi
   {id:1, teams:[2,4], moves:[{n:(OTHER[2]||[])[3], from:2, to:4},{n:(OTHER[4]||[])[2], from:4, to:2},{n:(OTHER[4]||[])[9], from:4, to:2}], status:'review', at:addDays(ymdET(),-1), ends:addDays(ymdET(),1), vetoes:['Riley','Jordan']} ];
 const TZ = {teams:[0,null,null], dest:{}};
 
+/* Trades work like Waivers: every player on another team is listed, best first, with Search + filters, and a tag
+   saying whose he is. Tap one to ask for him; his team becomes your trade partner. Then tap who you'd send. 2 teams only. */
+TZ.f = TZ.f || null; TZ.n = TZ.n || 12;
+function tmPool(){
+  const f=TZ.f||{}, own={}; for(let i=1;i<TEAMS.length;i++) for(const n of rosterOfT(i)) own[n]=i;
+  let L=Object.keys(own).map(n=>({n, p:P(n), i:own[n]})).filter(x=>x.p && x.p.n);
+  if(f.q) L=L.filter(x=>x.n.toLowerCase().includes(f.q.toLowerCase()));
+  if(f.ft!=='' && f.ft!=null) L=L.filter(x=>x.i===+f.ft);
+  if(f.team) L=L.filter(x=>x.p.t===f.team);
+  if(f.hide) L=L.filter(x=>!x.p.inj);
+  return L.sort((a,b)=>(+b.p.f||0)-(+a.p.f||0));
+}
+function tmSearch(){
+  const f=Object.assign({q:'',ft:'',team:'',hide:false}, TZ.f||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
+  const o=overlay(`<div class="sheet wsrch" style="--c:var(--blue)"><h3>🔍 FIND A PLAYER</h3>
+    <label>NAME</label><input id="sq" placeholder="Search by name..." value="${f.q.replace(/"/g,'&quot;')}">
+    <label>FANTASY TEAM</label><select id="sf"><option value="">Every team</option>${TEAMS.map((t,i)=>i?`<option value="${i}" ${String(f.ft)===String(i)?'selected':''}>${t.team} (${t.m})</option>`:'').join('')}</select>
+    <label>NBA TEAM</label><select id="st"><option value="">All Teams</option>${teams.map(t=>`<option ${f.team===t?'selected':''}>${t}</option>`).join('')}</select>
+    <label>INJURY STATUS</label><div class="seg" data-k="hide"><button data-v="false" class="${!f.hide?'on':''}">ALL</button><button data-v="true" class="${f.hide?'on':''}">HIDE OUT/INJ</button></div>
+    <div class="acts"><button class="btn alt" id="sc">CLEAR</button><button class="btn" id="sg">SHOW PLAYERS</button></div></div>`);
+  o.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ f.hide=b.dataset.v==='true'; o.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); });
+  const go=()=>{ f.q=o.querySelector('#sq').value.trim(); f.ft=o.querySelector('#sf').value; f.team=o.querySelector('#st').value; TZ.f=f; TZ.n=12; o.remove(); render(); };
+  o.querySelector('#sg').onclick=go; o.querySelector('#sq').onkeydown=e=>{ if(e.key==='Enter') go(); };
+  o.querySelector('#sc').onclick=()=>{ TZ.f=null; TZ.n=12; o.remove(); render(); };
+  setTimeout(()=>o.querySelector('#sq').focus(),50);
+}
+/* ask for a player: his team becomes the partner (switching partner clears the deal) */
+function tmWant(n, i){
+  if(TZ.teams[1]!==i){ if(Object.keys(TZ.dest).length && TZ.teams[1]!=null) say(`Switched to a trade with ${TEAMS[i].team}`); TZ.teams=[0,i,null]; TZ.dest={}; }
+  if(TZ.dest[n]===0) delete TZ.dest[n]; else TZ.dest[n]=0;
+  window.SFX?.('tap'); render();
+}
 function tradesPage(){
   const locked=rosterLocked(), dead=pastDeadline(), dl=Math.ceil((new Date(TRADE_DEADLINE+'T23:59:00') - new Date())/864e5);
-  const parts=TZ.teams.filter(t=>t!=null);
-  const pick=(slot)=>`<div class="tmpick">${TEAMS.map((t,i)=>i===0?'':`<button class="${TZ.teams[slot]===i?'on':''} ${TZ.teams.includes(i)&&TZ.teams[slot]!==i?'x':''}" onclick="tmTeam(${slot},${i})"><span class="av" data-ch="${chOf(t)}"></span><small>${t.team.split(' ').slice(-1)[0].toUpperCase()}</small></button>`).join('')}${slot===2&&TZ.teams[2]!=null?`<button class="clr" onclick="tmTeam(2,null)">✕</button>`:''}</div>`;
-  const col=i=>{ const T=TEAMS[i]; return `<div class="tmcol"><div class="tmh"><span class="av" data-ch="${i===0?S.active:chOf(T)}"></span><b>${i===0?'YOU':T.team.toUpperCase()}</b></div>
-    ${rosterOfT(i).sort((a,b)=>P(b).f-P(a).f).map(n=>{ const d=TZ.dest[n]; return `<button class="tmp ${d!=null?'go':''}" onclick="tmToggle('${n.replace(/'/g,"\\'")}',${i})"><span class="mini" style="--tc:${P(n).c}">${face(P(n).t,n)}</span><span class="tn">${P(n).s}<small>${P(n).f} FP/G</small></span>${d!=null?`<i>→ ${d===0?'YOU':TEAMS[d].team.split(' ').slice(-1)[0].toUpperCase()}</i>`:''}</button>`; }).join('')}</div>`; };
-  const moves=Object.entries(TZ.dest).map(([n,to])=>({n,to,from:parts.find(t=>rosterOfT(t).includes(n))}));
+  TZ.teams[2]=null; const pt=TZ.teams[1], parts=pt!=null?[0,pt]:[0];
+  const L=tmPool(), f=TZ.f, chips=f?[f.q&&`“${f.q}”`, f.ft!==''&&f.ft!=null&&TEAMS[+f.ft]?.team.toUpperCase(), f.team, f.hide&&'NO OUT/INJ'].filter(Boolean).join(' · '):'';
+  const card=x=>{ const want=TZ.dest[x.n]===0; return `<div class="tt tmpl ${want?'want':''}" onclick="tmWant('${x.n.replace(/'/g,"\\'")}',${x.i})">
+      <div class="ph cw">${scard(x.n,{fm:'AVG',noTap:1})}${want?'<span class="wck">✓ WANT</span>':''}</div><span class="owner"><span class="av" data-ch="${chOf(TEAMS[x.i])}"></span>${TEAMS[x.i].team.toUpperCase()}</span></div>`; };
+  const moves=Object.entries(TZ.dest).map(([n,to])=>({n,to,from:to===0?pt:0}));
+  const send = pt!=null ? `<div class="qcap">YOU SEND · TAP YOUR PLAYERS</div><div class="tmsend">${rosterOfT(0).sort((a,b)=>P(b).f-P(a).f).map(n=>{ const go=TZ.dest[n]===pt; return `<button class="tmp ${go?'go':''}" onclick="tmToggle('${n.replace(/'/g,"\\'")}',0)"><span class="mini" style="--tc:${P(n).c}">${face(P(n).t,n)}</span><span class="tn">${P(n).s}<small>${P(n).f} FP/G</small></span>${go?'<i>→ THEM</i>':''}</button>`; }).join('')}</div>` : '';
   const net=t=>moves.reduce((a,m)=>a+(m.to===t?+P(m.n).f:0)-(m.from===t?+P(m.n).f:0),0);
   const size=t=>rosterOfT(t).length+moves.filter(m=>m.to===t).length-moves.filter(m=>m.from===t).length;
   const bad=parts.filter(t=>size(t)>13);
-  const ok=moves.length && parts.every(t=>moves.some(m=>m.from===t||m.to===t)) && !bad.length && !locked && !dead && parts.length>=2;
-  const machine=`<div class="tmach ${TZ.spin?'spin':''}"><div class="tmt">TRADE MACHINE</div>
-    <div class="tmrows">${parts.map(t=>{ const inn=moves.filter(m=>m.to===t), v=net(t); return `<div class="tmr"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><div class="get"><small>${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'}</small><div>${inn.length?inn.map(m=>`<span class="chip">${P(m.n).s}</span>`).join(''):'<em>NOTHING YET</em>'}</div></div><b class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(1)}<small>FP/G</small></b></div>`; }).join('')}</div>
+  const ok=pt!=null && moves.some(m=>m.to===0) && moves.some(m=>m.to===pt) && !bad.length && !locked && !dead;
+  const machine = pt!=null ? `<div class="tmach ${TZ.spin?'spin':''}"><div class="tmt">TRADE MACHINE</div>
+    <div class="tmrows">${parts.map(t=>{ const inn=moves.filter(m=>m.to===t), v=net(t); return `<div class="tmr"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><div class="get"><small>${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'}</small><div>${inn.length?inn.map(m=>`<span class="chip">${P(m.n).s}</span>`).join(''):'<span class="chip e">—</span>'}</div></div><b class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(1)}<small>FP/G</small></b></div>`; }).join('')}</div>
     ${bad.length?`<div class="tmw">! ${bad.map(t=>t===0?'YOU':TEAMS[t].team).join(', ')} would have ${size(bad[0])} players (max 13)</div>`:''}
-    <button class="lever ${ok?'':'off'}" ${ok?'':'disabled'} onclick="tmPropose()"><i></i><span>${dead?'DEADLINE PASSED':locked?'ROSTER LOCKED':'PULL TO PROPOSE'}</span></button></div>`;
+    <div class="tmbtns"><button class="tmclr" onclick="TZ.dest={};TZ.teams=[0,null,null];render()">CLEAR</button><button class="lever ${ok?'':'off'}" ${ok?'':'disabled'} onclick="tmPropose()"><i></i><span>${dead?'DEADLINE PASSED':locked?'ROSTER LOCKED':'PULL TO PROPOSE'}</span></button></div></div>` : '';
   const list=S.trades.slice().reverse().map(tr=>tradeCard(tr)).join('');
   return lockBanner() + `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
-    <div class="qcap">BUILD A TRADE · UP TO 3 TEAMS</div>
-    <div class="tmsel"><div><small>TRADE WITH</small>${pick(1)}</div><div><small>ADD A 3RD TEAM (OPTIONAL)</small>${pick(2)}</div></div>
-    ${parts.length>=2?`<div class="tmcols c${parts.length}">${parts.map(col).join('')}</div>${machine}`:'<div class="tmhint">Pick a team to trade with. Add a third to make it a 3-way deal.</div>'}
+    ${machine}${send}
+    <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH</button></div></div>
+    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:`${pt!=null?'TAP MORE PLAYERS TO ASK FOR · ':''}EVERY PLAYER ON ANOTHER TEAM · BEST FP/G`}</div>
+    ${L.length?`<div class="tgrid tmgrid">${L.slice(0,TZ.n).map(card).join('')}</div>${L.length>TZ.n?`<button class="btn alt tmmore" onclick="TZ.n+=12;render()">SHOW MORE · ${L.length-TZ.n} LEFT</button>`:''}`:'<div class="wnone">No players match. Try fewer filters.</div>'}
     ${list?`<div class="qcap">TRADES</div><div class="trl">${list}</div>`:''}
-    <div class="tmrule">Trades need every team to accept, then sit in a ${REVIEW_DAYS}-day league review. ${VETO_N} veto votes cancel a trade.</div>`;
+    <div class="tmrule">Trades are between two teams. The other team has to accept, then it sits in a ${REVIEW_DAYS}-day league review. ${VETO_N} veto votes cancel a trade.</div>`;
 }
 function tmTeam(slot,i){ const prev=TZ.teams[slot]; TZ.teams[slot]=i; if(i!=null && TZ.teams.filter(x=>x===i).length>1) TZ.teams[slot]=prev;
   if(slot===1 && i==null) TZ.teams[2]=null;
@@ -155,9 +189,18 @@ function tmApply(tr){
   S.wv.log.unshift({t:'TRADE', n:tr.moves.filter(m=>m.to===0).map(m=>nm(m.n)).join(', ')||'—', d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
 }
 const _afterFz = AFTER.fantasy;
-AFTER.fantasy = ()=>{ _afterFz && _afterFz(); document.querySelectorAll('.tmpick .av[data-ch],.tmcol .av[data-ch],.tmach .av[data-ch],.trc .av[data-ch]').forEach(el=>{ if(!el.firstChild&&BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); }); };
+AFTER.fantasy = ()=>{ _afterFz && _afterFz(); document.querySelectorAll('.tmpick .av[data-ch],.tmcol .av[data-ch],.tmach .av[data-ch],.trc .av[data-ch],.tmpl .owner .av[data-ch]').forEach(el=>{ if(!el.firstChild&&BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); }); };
 
 document.head.insertAdjacentHTML('beforeend',`<style>
+.tmgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}
+.tt.tmpl{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}.tt.tmpl .ph{position:relative;width:100%}
+.tt.tmpl.want .rc16{box-shadow:0 0 0 2px #000,0 0 0 4px var(--green),0 0 14px rgba(57,255,106,.5)}
+.tt.tmpl .wck{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:6;font-size:5px;color:#04240f;background:var(--green);border:2px solid #000;border-radius:5px;padding:3px 5px;white-space:nowrap}
+.tt.tmpl .owner{display:flex;align-items:center;gap:4px;max-width:100%;font-size:4.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.tt.tmpl .owner .av canvas{width:14px;height:14px;image-rendering:pixelated}
+.tmsend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.tmbtns{display:flex;gap:8px;align-items:stretch;margin-top:12px}.tmbtns .lever{flex:1;margin-top:0}.tmclr{flex:none;font:inherit;font-size:6px;padding:8px 10px;border-radius:9px;border:2px solid #8a1c2a;background:#2a0a12;color:#ff8fa0;cursor:pointer}
+.tmmore{width:100%;margin-top:12px}
+.tmach .chip.e{opacity:.4}
 .mtabs.t6{grid-template-columns:repeat(6,minmax(0,1fr))!important}.mtabs.t6 button{font-size:4.6px!important;padding:10px 0!important}
 .lockb{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 12px;margin-bottom:10px;border:2px solid #ff3b5c;border-radius:10px;background:rgba(255,59,92,.12)}
 .lockb b{font-weight:normal;font-size:7px;color:#ff6b81}.lockb span{grid-column:1;font-size:5.5px;line-height:1.8;color:var(--t2)}.lockb button{grid-row:1/3;grid-column:2;font:inherit;font-size:6px;padding:8px 10px;border-radius:6px;border:2px solid #ff3b5c;background:#ff3b5c;color:#fff;cursor:pointer}

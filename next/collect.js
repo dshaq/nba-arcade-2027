@@ -133,7 +133,7 @@ lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU
 claim = function(){
   const L=pxLv; const cand=[...new Set([...(myNames?myNames():[]), ...(S.party||[]), DUEL.a.name, DUEL.b.name])].filter(n=>P(n).n && !L(n).max)
     .sort((a,b)=>{ const ua=L(a).need<=FULL_BONUS, ub=L(b).need<=FULL_BONUS; return ub-ua || L(b).xp-L(a).xp; });
-  const o=overlay(`<div class="sheet rwd" style="--c:var(--gold)"><h3>🎁 DAILY REWARD</h3><p>+1 card pack, and <b>${FULL_BONUS} EXP</b>. Who gets the EXP?</p>
+  const o=overlay(`<div class="sheet rwd" style="--c:var(--gold)"><h3>${typeof chestSvg==="function"?chestSvg(CHEST_OPEN,22):""} DAILY REWARD</h3><p>+1 card pack, and <b>${FULL_BONUS} EXP</b>. Who gets the EXP?</p>
     <button class="rbtn" id="rb"><span class="bv" id="rbv"></span><span><b>YOUR BALLER</b><small>${BB.CHARS[S.active].name} · LV ${lvOf(B(S.active).exp).lv}</small></span><i>▶</i></button>
     <div class="sec">OR A PLAYER · ${cand.length}</div>
     <div class="rlist">${cand.map(n=>{ const l=L(n), up=l.need<=FULL_BONUS; return `<button class="rp ${up?'up':''}" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div>

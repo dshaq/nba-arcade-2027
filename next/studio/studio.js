@@ -31,7 +31,7 @@ function wireKC(root=pane){ root.querySelectorAll('.kc').forEach(k=>k.querySelec
 /* everything that can be picked, by section, for the MY PICKS list */
 const BACKITEMS=[['standard','STANDARD (red plaques)'],['redkeys','STANDARD · RED KEYS'],['series','TEAM SERIES']];
 const MVPITEMS=[['mvp','HOLO MVP']];
-const LVL=[['w','A · PIXEL WASH'],['tw','B · TEAM WASH'],['rain','C · PIXEL RAIN']];
+const LVL=[['w','PIXEL WASH']];
 const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['gacha','B · CAPSULE MACHINE opening'],['cart','C · CARTRIDGE opening']];
 const PDES=[['classic','CLASSIC FOIL'],['halftone','HALFTONE HERO'],['sunburst','SUNBURST'],['pixel','8-BIT'],['duo','DUO · VS'],['neon','NEON']];
 const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
@@ -125,7 +125,7 @@ const VIEW={
  mvp(){ const L=[0,pidx('Luka','Doncic'),2,pidx('Anthony','Edwards'),1,pidx('Nikola','Jokic')];
   pane.innerHTML=`<p class="intro">From Card Lab, for a <b>future special card</b>: the 90s hologram. Full-bleed art, a giant ghost of the player behind him, rainbow foil behind him that moves as you tilt (the player himself stays clean, with his CRT lines), and the name in chrome and gold. Now on the cut-outs. Could be the MVP-race card, an award card, or the top pull in a special pack.</p>
    <div class="grid wide">${L.map((i,j)=>j===0?tile('mvp:mvp',mvp(i),'HOLO MVP','Shown on six players.',null):`<div class="tile"><div class="cardbox">${mvp(i)}</div></div>`).join('')}</div>`; },
- lvl(){ pane.innerHTML=`<p class="intro">Three pixel-wash level-ups: the card turns from silver to gold from the top down, each under 2 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
+ lvl(){ pane.innerHTML=`<p class="intro">The level-up you picked: <b>Pixel Wash</b>. A band of pixels washes the card from silver to gold, top to bottom, in about 1.6 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:18px">${LVL.map(([k,n])=>`<div class="tile ${tcls('lvl:'+k)}"><h3>${n}</h3>${kc('lvl:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../levellab/?embed" title="Level-Up animations"></iframe>`; },
  pack(){ pane.innerHTML=`<p class="intro">The Pack Lab, inside the studio. Rip a few packs, then KEEP or CUT the openings and pack designs below.</p>

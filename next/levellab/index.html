@@ -99,7 +99,7 @@ header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:
 <body>
 <main>
   <header>
-    <div><h1>⬆ LEVEL-UP LAB</h1><p>Three quick ways to show a card gaining a level, each under 3 seconds. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
+    <div><h1>⬆ LEVEL-UP LAB</h1><p>The level-up animation: Pixel Wash, picked Dec 1. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
     <a href="../" class="bk2">← BACK TO NEXT</a>
   </header>
   <div class="bar"><button id="all" class="on">▶ PLAY ALL</button></div>
@@ -115,10 +115,6 @@ const TEAM=['#007a33','#ba9653','#ffffff'];
 const L=[
  ['a','PIXEL WASH','1.6s · A band of white and gold pixels washes down the card from top to bottom, leaving it gold behind it. The edge is a little ragged, like a 16-bit screen wipe.',
    {dur:1300,band:4,jit:1.2,cols:['#ffffff','#fff2b0','#ffd93d','#d9a520'],spark:.15,rain:0}],
- ['b','TEAM WASH','1.8s · The same wash, but the pixels are the team\'s colours (Celtics green and gold here), with a deeper dithered edge.',
-   {dur:1500,band:6,jit:2.6,cols:['#ffffff',...TEAM.slice(0,2),'#0b4a26'],spark:.25,rain:0,dither:1}],
- ['c','PIXEL RAIN','2.0s · Pixels rain down each column at their own speed, and each column turns gold as its drop passes. Messier and more playful.',
-   {dur:1500,band:3,jit:0,cols:['#ffffff','#fff2b0','#ffd93d','#7dffa0'],spark:.1,rain:1}],
 ];
 document.getElementById('grid').innerHTML=L.map(([k,n,d],i)=>`<div class="slot"><h2><i>${String.fromCharCode(65+i)}</i>${n}</h2><p>${d}</p><div class="stg" id="s-${k}"><div class="wbox">${card}${card.replace('k t1','k t2 top').replace('LV <b>1</b>','LV <b>2</b>')}<canvas class="wc"></canvas></div></div><button data-k="${k}">▶ PLAY</button></div>`).join('');
 function play(k){ const o=L.find(x=>x[0]===k)[3], s=document.getElementById('s-'+k), top=s.querySelector('.k.top'), cv=s.querySelector('.wc'), box=s.querySelector('.wbox');

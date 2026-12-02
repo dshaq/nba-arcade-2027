@@ -38,6 +38,11 @@ header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:
 .k .lv{position:absolute;z-index:6;top:2%;left:6%;font-size:3.2cqw;padding:1.6cqw 2.2cqw;border-radius:1.4cqw;background:#000;color:var(--lc,#fff);box-shadow:0 0 0 .4cqw var(--lc,#fff);display:flex;gap:1.4cqw;align-items:center;overflow:hidden}
 .k .lv b{font-weight:normal;display:inline-block;min-width:3cqw;text-align:center}
 .k .fx{position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:4.5%/3.2%}
+/* pixel wash: the gold card sits on top of the silver one and is uncovered from the top down */
+.wbox{position:relative;width:100%}.wbox>.k{z-index:1}.wbox .k.top{position:absolute;inset:0;z-index:2;clip-path:polygon(0 0,0 0,0 0)}
+.wc{position:absolute;left:0;z-index:20;pointer-events:none;image-rendering:pixelated}
+.k.top.pop .lv{animation:lvpop .45s cubic-bezier(.3,1.8,.5,1)}@keyframes lvpop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.k.top.pop .bd{animation:gl .5s ease-out}@keyframes gl{0%{filter:brightness(1.6)}100%{filter:none}}
 /* tiers */
 .t1{--fr:linear-gradient(160deg,#eef1f6,#aab3c4 45%,#d8dee8 60%,#8e98ab);--lc:#dfe6f5}
 .t2{--fr:linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%);--lc:#ffd93d}
@@ -94,7 +99,7 @@ header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:
 <body>
 <main>
   <header>
-    <div><h1>⬆ LEVEL-UP LAB</h1><p>Four quick ways to show a card gaining a level, each under 3 seconds. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
+    <div><h1>⬆ LEVEL-UP LAB</h1><p>Three quick ways to show a card gaining a level, each under 3 seconds. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
     <a href="../" class="bk2">← BACK TO NEXT</a>
   </header>
   <div class="bar"><button id="all" class="on">▶ PLAY ALL</button></div>
@@ -104,27 +109,44 @@ header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:
 const CUT='/cutouts/BOS/Jayson%20Tatum.webp?v=2';
 const card=`<div class="k t1"><div class="bd"><div class="win"><div class="wm">BOS</div></div><div class="plate"><span class="fn">JAYSON</span><span class="ln">TATUM</span><span class="tm">BOSTON CELTICS · FORWARD</span></div></div><div class="pl"><img src="${CUT}" alt=""></div><span class="lv">LV <b>1</b></span><div class="fx"></div></div>`;
 const rnd=(n,f)=>[...Array(n)].map((_,i)=>f(i)).join('');
+const TEAM=['#007a33','#ba9653','#ffffff'];
+/* Every option: the LV 2 (gold) card sits on top of the LV 1 (silver) card and is uncovered from the top down, one row of pixels
+   at a time, with a band of bright pixels riding the edge. Each column moves on its own, so the edge is ragged like a pixel wipe. */
 const L=[
- ['a','POWER SURGE','2.6s · The card charges up and shakes, green energy rings rise off it, a white-out flash, then it lands gold and the badge rolls to 2.',
-   s=>card+rnd(3,()=>'<i class="ring"></i>')],
- ['b','EXP OVERFLOW','2.4s · The EXP bar under the card fills and overflows into a burst, LEVEL UP! slams onto the card and it thumps. The bar starts over at the new level.',
-   s=>card+'<b class="slam">LEVEL UP!</b>'+rnd(14,i=>{const a=i/14*6.28,r=70+(i%3)*30;return `<i class="spark" style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px"></i>`})],
- ['c','ARCADE STAMP','2.2s · An 8-bit LEVEL 2 stamp drops onto the card, pixels scatter, and the new gold frame wipes up from the bottom in steps, like an old game screen.',
-   s=>card.replace('<div class="bd">','<div class="bd"><div class="wipe"></div>')+'<div class="stamp">LEVEL<br>UP · 2</div>'+rnd(16,i=>{const a=i/16*6.28,r=60+(i%4)*22;return `<i class="px" style="background:${['#ff3b5c','#ffd93d','#7dffa0','#4adfff'][i%4]};--x:${Math.round(Math.cos(a)*r/7)*7}px;--y:${Math.round(Math.sin(a)*r/7)*7}px"></i>`})],
- ['d','HOLO SWEEP','2.5s · The card spins all the way round, a band of light sweeps across and leaves the frame gold behind it, and stars burst off the front.',
-   s=>card+'<div class="sw"></div>'+rnd(8,i=>{const a=i/8*6.28;return `<i class="star" style="--x:${Math.cos(a)*90}px;--y:${Math.sin(a)*110}px">✦</i>`})],
+ ['a','PIXEL WASH','1.6s · A band of white and gold pixels washes down the card from top to bottom, leaving it gold behind it. The edge is a little ragged, like a 16-bit screen wipe.',
+   {dur:1300,band:4,jit:1.2,cols:['#ffffff','#fff2b0','#ffd93d','#d9a520'],spark:.15,rain:0}],
+ ['b','TEAM WASH','1.8s · The same wash, but the pixels are the team\'s colours (Celtics green and gold here), with a deeper dithered edge.',
+   {dur:1500,band:6,jit:2.6,cols:['#ffffff',...TEAM.slice(0,2),'#0b4a26'],spark:.25,rain:0,dither:1}],
+ ['c','PIXEL RAIN','2.0s · Pixels rain down each column at their own speed, and each column turns gold as its drop passes. Messier and more playful.',
+   {dur:1500,band:3,jit:0,cols:['#ffffff','#fff2b0','#ffd93d','#7dffa0'],spark:.1,rain:1}],
 ];
-document.getElementById('grid').innerHTML=L.map(([k,n,d,f],i)=>`<div class="slot"><h2><i>${String.fromCharCode(65+i)}</i>${n}</h2><p>${d}</p><div class="stg ${k}" id="s-${k}">${f()}</div>${k==='b'?'':''}<button data-k="${k}">▶ PLAY</button></div>`).join('');
-document.querySelector('#s-b').insertAdjacentHTML('beforeend','<div class="xp"><span>LV 1</span><div class="bar2"><i></i></div></div>');
-/* tier + badge change happen at the moment each animation "lands" */
-const LAND={a:990,b:1250,c:1550,d:1400};
-let AC; const tone=(f,t=0,d=.08,ty='square',v=.04)=>{ /* muted by default in labs */ };
-function play(k){ const s=document.getElementById('s-'+k), kk=s.querySelector('.k'); s.classList.remove('go'); kk.classList.remove('t2'); kk.classList.add('t1'); kk.querySelector('.lv b').textContent='1'; const xs=s.querySelector('.xp span'); if(xs) xs.textContent='LV 1';
-  void s.offsetWidth; s.classList.add('go');
-  clearTimeout(s._t); s._t=setTimeout(()=>{ kk.classList.remove('t1'); kk.classList.add('t2'); kk.querySelector('.lv b').textContent='2'; const xs2=s.querySelector('.xp span'); if(xs2) xs2.textContent='LV 2'; const w=s.querySelector('.wipe'); }, LAND[k]); }
+document.getElementById('grid').innerHTML=L.map(([k,n,d],i)=>`<div class="slot"><h2><i>${String.fromCharCode(65+i)}</i>${n}</h2><p>${d}</p><div class="stg" id="s-${k}"><div class="wbox">${card}${card.replace('k t1','k t2 top').replace('LV <b>1</b>','LV <b>2</b>')}<canvas class="wc"></canvas></div></div><button data-k="${k}">▶ PLAY</button></div>`).join('');
+function play(k){ const o=L.find(x=>x[0]===k)[3], s=document.getElementById('s-'+k), top=s.querySelector('.k.top'), cv=s.querySelector('.wc'), box=s.querySelector('.wbox');
+  cancelAnimationFrame(s._r); const W=box.clientWidth, H=box.clientHeight, C=22, cw=W/C, R=Math.ceil(H/cw), ch=cw;
+  const dpr=Math.min(2,devicePixelRatio||1); cv.width=W*dpr; cv.height=(H+cw*2)*dpr; cv.style.width=W+'px'; cv.style.height=(H+cw*2)+'px'; cv.style.top=(-cw)+'px';
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.imageSmoothingEnabled=false;
+  const off=[...Array(C)].map(()=>o.rain?Math.random()*.45:(Math.random()*2-1)*o.jit), spd=[...Array(C)].map(()=>o.rain?.7+Math.random()*.6:1);
+  const hash=(a,b,c)=>{ let h=a*374761393+b*668265263+c*2147483647; h=(h^(h>>13))*1274126177; return ((h^(h>>16))>>>0)/4294967296; };
+  const t0=performance.now(), total=o.dur+400, rows=R+o.band+4;
+  top.style.clipPath='polygon(0 0,0 0,0 0)';
+  const frame=now=>{ const t=Math.min(1,(now-t0)/o.dur), f=Math.floor((now-t0)/60);
+    g.clearRect(0,0,W,H+cw*2); const pts=[];
+    for(let c=0;c<C;c++){ const p=o.rain?Math.max(0,(t-off[c]*.6)*spd[c]/(1-.27)):t; const head=p*rows-o.band+off[c]; const rev=Math.max(0,Math.floor(head-o.band)); // rows fully gold
+      pts.push([c*cw,rev*ch],[(c+1)*cw,rev*ch]);
+      for(let r=Math.floor(head-o.band);r<=Math.floor(head);r++){ if(r<-1||r>R) continue; const d=(Math.floor(head)-r)/o.band; // 0 at the leading edge
+        if(o.dither && hash(c,r,f)<d*.55) continue;
+        const col=o.cols[Math.min(o.cols.length-1,Math.floor(d*o.cols.length+hash(c,r,f)*.8))];
+        g.globalAlpha=1-d*.35; g.fillStyle=col; g.fillRect(Math.round(c*cw),Math.round((r+1)*ch),Math.ceil(cw),Math.ceil(ch)); }
+      if(hash(c,7,f)<o.spark){ const r=Math.floor(head)+2+Math.floor(hash(c,9,f)*3); g.globalAlpha=.9; g.fillStyle='#fff'; g.fillRect(Math.round(c*cw+cw*.25),Math.round((r+1)*ch+ch*.25),Math.ceil(cw*.5),Math.ceil(ch*.5)); } }
+    g.globalAlpha=1;
+    // gold card shows above each column's edge (the head breaks out above the card, so start well above it)
+    const poly=[[0,-H],[W,-H],[W,pts[pts.length-1][1]],...pts.slice().reverse(),[0,pts[0][1]]];
+    top.style.clipPath='polygon('+poly.map(([x,y])=>`${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')+')';
+    if(now-t0<total) s._r=requestAnimationFrame(frame); else { g.clearRect(0,0,W,H+cw*2); top.style.clipPath='none'; top.classList.add('pop'); setTimeout(()=>top.classList.remove('pop'),500); } };
+  s._r=requestAnimationFrame(frame); }
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>play(b.dataset.k));
 document.getElementById('all').onclick=()=>L.forEach(([k])=>play(k));
-setTimeout(()=>L.forEach(([k])=>play(k)),600);
+setTimeout(()=>L.forEach(([k])=>play(k)),700);
 </script>
 <script>if(location.search.includes("embed")) document.querySelectorAll(".bk2").forEach(a=>a.remove());</script>
 </body>

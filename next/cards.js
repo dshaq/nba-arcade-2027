@@ -9,7 +9,7 @@ const SET = [ // Series 1 · #, name, team, pos, team colour, FP/G
   ['Cade Cunningham','DET','G','#c8102e',44.0], ['Jalen Brunson','NYK','G','#006bb6',40.2], ['Jayson Tatum','BOS','F','#007a33',45.6],
   ['Tyrese Maxey','PHI','G','#006bb6',39.8], ['Devin Booker','PHX','G','#e56020',41.0], ['Donovan Mitchell','CLE','G','#860038',40.9],
   ['Alperen Sengun','HOU','C','#ce1141',41.5], ['Scottie Barnes','TOR','F','#ce1141',38.9], ['Stephen Curry','GSW','G','#1d428a',33.3],
-  ['Dyson Daniels','ATL','G','#e03a3e',30.1], ['Jalen Williams','OKC','F','#007ac1',31.6], ['Evan Mobley','CLE','F','#860038',36.2],
+  ['Dyson Daniels','ATL','G','#e03a3e',30.1], ['Jalen Williams','OKC','G','#007ac1',31.6], ['Evan Mobley','CLE','C','#860038',36.2],
 ].map(([n,t,p,c,f],i)=>({id:i+1, n, t, p, c, f}));
 const MOMENTS = [ // made from a single big game (sample lines)
   {id:'m1', pid:1,  date:'NOV 4', vs:'DEN', line:'41 PTS · 7 REB · 9 AST', fp:68.5},

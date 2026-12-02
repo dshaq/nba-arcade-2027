@@ -12,7 +12,7 @@ BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing f
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
 // extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
-[['Luka','Doncic','LAL','F'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]
+[['Luka','Doncic','LAL','G'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]
   .forEach(([f,l,t,p])=>PLAYERS.push([f,l,t,TN[t][0],TN[t][1],'7:30 PM','45',p]));
 Object.entries(SC.SPR).forEach(([k,v])=>document.documentElement.style.setProperty('--spr-'+k,v));
 const EDI=PLAYERS.length; PLAYERS.push(PLAYERS[0].slice());
@@ -96,16 +96,18 @@ const VIEW={
    <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${PFOIL.map(([k,n])=>`<div style="width:110px">${card({size:'sm',p,pfoil:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
   pane.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ MIX.fp=+b.dataset.fp; draw(); }); },
  mask(){ WAND.editor(pane,{roster,cardFor:(k,pf,mk)=>{ const i=k.indexOf('/'), t=k.slice(0,i), n=k.slice(i+1), sp=n.indexOf(' ');
-   PLAYERS[EDI]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM','40','F']; return card({p:EDI,pfoil:pf,mk}); }}).then(()=>watch()); },
+   PLAYERS[EDI]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM','40',posOf(n)]; return card({p:EDI,pfoil:pf,mk}); }}).then(()=>watch()); },
  emb(){ const p=MIX.ep??0, pl=[0,1,2,3,4,5,6,7].filter(i=>PLAYERS[i]), t=PLAYERS[p][2], {AWARDS,stickerSVG}=SC;
-  pane.innerHTML=`<p class="intro">A small <b>sticker for the 2026-27 season</b>, after your 24/25 reference, stuck in the top right of the name box. It takes the colours of the team on the card, and it has a crease and a lifted corner so it feels stuck on. That corner is also the <b>sticker collector</b>: All-Star, MVP, Cup and other awards get added next to it over the season. Tap a player to see his team's colours.</p>
+  pane.innerHTML=`<p class="intro">A small <b>sticker for the 2026-27 season</b>, stuck in the top right of the name box. It takes the colours of the team on the card, uses 8-bit numbers, and looks peeled and slapped on, with a crease or two where it didn't go on flat. That corner is also the <b>sticker collector</b>: All-Star, MVP, Cup and other awards get added next to it over the season. Tap a player to see his team's colours.</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-ep="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    <div class="grid wide" style="margin-top:18px">${EMB.map(([k,n,d],i)=>tile('emb:'+k,card({p,emb:k}),n,d,i)).join('')}</div>
-   <h2 class="sec">CLOSE UP · ONE PER TEAM</h2><div class="bigsk">${pl.map(i=>`<div>${stickerSVG({t:PLAYERS[i][2]})}<p>${PLAYERS[i][2]}</p></div>`).join('')}<div>${stickerSVG({kind:'gold'})}<p>GOLD FOIL</p></div><div><img class="pxs" data-px="${t}" src="${SC.pxSticker(t)}" alt="" style="width:96px;height:96px"><p>16-BIT · ${t}</p></div></div>
+   <h2 class="sec">CLOSE UP</h2><div class="bigsk">${EMB.map(([k,n,,f])=>`<div>${f(t)}<p>${n}</p></div>`).join('')}</div>
+   <h2 class="sec">BASKETBALL · ONE PER TEAM</h2><div class="bigsk">${pl.map(i=>`<div>${EMB[0][3](PLAYERS[i][2])}<p>${PLAYERS[i][2]}</p></div>`).join('')}</div>
+   <h2 class="sec">ROUND HOLO · ONE PER TEAM</h2><div class="bigsk">${pl.map(i=>`<div>${EMB[1][3](PLAYERS[i][2])}<p>${PLAYERS[i][2]}</p></div>`).join('')}</div>
    <h2 class="sec">AWARD STICKERS</h2><div class="bigsk">${AWARDS.map(([k,n,o])=>`<div>${stickerSVG({...o,t})}<p>${n}</p></div>`).join('')}</div>
    <h2 class="sec">THE COLLECTOR</h2><p class="intro">How the corner fills up as a player racks up awards.</p>
-   <div class="grid wide">${[[[],'JUST THE SEASON'],[['asg'],'+ ALL-STAR'],[['potw','asg'],'+ PLAYER OF THE WEEK'],[['cup','mvp','asg'],'+ MVP AND NBA CUP']].map(([aw,n])=>`<div class="tile"><div class="cardbox">${card({p,emb:'team',awards:aw})}</div><h3>${n}</h3></div>`).join('')}</div>
-   <h2 class="sec">ON SMALL CARDS</h2><p class="intro">Small cards show the season sticker at the end of the name bar (or his latest award).</p><div class="rowsm" style="justify-content:flex-start">${[...EMB.map(([k,n])=>[k,n,[]]),['team','+ ALL-STAR',['asg']]].map(([k,n,aw])=>`<div style="width:110px">${card({size:'sm',p,emb:k,awards:aw})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
+   <div class="grid wide">${[[[],'JUST THE SEASON'],[['asg'],'+ ALL-STAR'],[['potw','asg'],'+ PLAYER OF THE WEEK'],[['cup','mvp','asg'],'+ MVP AND NBA CUP']].map(([aw,n])=>`<div class="tile"><div class="cardbox">${card({p,emb:'ball',awards:aw})}</div><h3>${n}</h3></div>`).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><p class="intro">Small cards show the season sticker at the end of the name bar (or his latest award).</p><div class="rowsm" style="justify-content:flex-start">${[...EMB.map(([k,n])=>[k,n,[]]),['ball','+ ALL-STAR',['asg']]].map(([k,n,aw])=>`<div style="width:110px">${card({size:'sm',p,emb:k,awards:aw})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
   pane.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>{ MIX.ep=+b.dataset.ep; draw(); }); },
  slv(){ pane.innerHTML=`<p class="intro">From Card Forge: <b>protect your cards like real ones</b>. Sleeve it, then slide it into a toploader. Your cards would show this way everywhere you see them. Tilt to catch the glare on the plastic.</p>
    <div class="grid wide">${SLV.map(([k,n,d],i)=>tile('slv:'+k,`<div class="slvwrap">${card({sleeve:k,border:k==='top'?'gold':'silver',fx:k==='top'?'holo':''})}</div>`,n,d,i)).join('')}</div>
@@ -159,9 +161,11 @@ window.mvpHead=img=>{ const k=img.closest('.mvp'); try{ const S=96, c=document.c
   k.style.setProperty('--hx',Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*90)).toFixed(1)+'%'); }catch(e){} };
 
 /* ── roster (players with cut-outs) ── */
-let _R; function roster(){ return _R||(_R=fetch('../data.js').then(r=>r.text()).then(t=>JSON.parse(t.match(/const RAW = (\[[\s\S]*?\]);/)[1]).filter(r=>r[0])).catch(()=>[])); }
+let _R,_RR; function roster(){ return _R||(_R=fetch('../data.js?v=2').then(r=>r.text()).then(t=>(_RR=JSON.parse(t.match(/const RAW = (\[[\s\S]*?\]);/)[1]).filter(r=>r[0]))).catch(()=>[])); }
+roster();
+const posOf=n=>((_RR||[]).find(r=>r[0]===n)||[])[2]||'F', fpOf=n=>String(Math.round(((_RR||[]).find(r=>r[0]===n)||[])[3]||40));
 function usePlayer(n,t){ const sp=n.indexOf(' ');
-  PLAYERS[0]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM','40','F']; MIX.p=0; }
+  PLAYERS[0]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM',fpOf(n),posOf(n)]; MIX.p=0; }
 
 /* ── copy-out ── */
 function pickText(){ const lines=['CARD STUDIO PICKS']; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>PK[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>PK[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;

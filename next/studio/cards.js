@@ -125,8 +125,15 @@ const BGS=[
  ['dots','DOTS','The current one: team colour with a dot screen. (The light rays it used to have are now the SPOTLIGHT overlay.)',null],
  ['glow','DITHER GLOW','Your original idea: a band of team colour glowing out of black, the edges breaking up in pixel dither, with scanlines.',P=>{ const R=[P.black,P.dark,P.deep,P.a,P.lite];
    return (x,y)=>{ const dy=Math.abs(y-H0*.55)/(H0*.5), dx=Math.abs(x-W0/2)/(W0*.5); return ramp(R,1.05-Math.pow(dy,1.6)-Math.pow(dx,4)*.35,x,y); }; }],
- ['sky','DITHER SKY','A SNES-style sky: bands of colour from deep at the top to bright at the bottom, blended with dither.',P=>{ const R=[P.dark,P.deep,P.a,P.lite,P.b];
-   return (x,y)=>ramp(R,Math.pow(y/H0,1.1),x,y); }],
+ ['sky','DITHER SKY','A bright 16-bit sky that runs from the team colour at the top into its second colour at the bottom, with chunky pixel clouds drifting past. The bright partner to Dither Glow.',P=>{
+   const top=mixc(P.a,[0,0,0],.15), R=[top,P.a,mixc(P.a,P.b,.35),mixc(P.a,P.b,.7),P.b,mixc(P.b,[255,255,255],.35)];
+   // clouds: a few puffs each, white with a tinted underside
+   const CL=[[8,15,[[0,0,5],[6,-2,6],[13,0,5],[4,2,5],[10,3,5]]],[49,30,[[0,0,4],[5,-2,5],[11,0,4],[6,2,4]]],[2,47,[[0,0,4],[5,-1,5],[10,1,4]]],[52,57,[[0,0,5],[6,-2,5],[11,1,4]]]];
+   const cw=[255,255,255], cs=mixc(P.b,[255,255,255],.55), co=mixc(P.a,[0,0,0],.25);
+   const inCloud=(x,y)=>{ for(const [cx,cy,puffs] of CL) for(const [dx,dy,r] of puffs){ const X=x-(cx+dx), Y=y-(cy+dy); if(X*X+Y*Y*1.6<=r*r) return [cy+dy, r, Y]; } return null; };
+   return (x,y)=>{ const c=inCloud(x,y);
+     if(c){ const [,r,Y]=c; if(!inCloud(x,y-1)||!inCloud(x-1,y)||!inCloud(x+1,y)) return inCloud(x,y+1)?mixc(cw,co,.08):co; return Y>r*.25?cs:cw; }
+     return ramp(R,Math.pow(y/H0,.95),x,y); }; }],
  ['checker','BIG CHECKER','Big team-colour squares with a pixel bevel on each one. With a finish on, every other square turns to foil.',P=>{ const S=13;
    return (x,y)=>{ const cx=Math.floor((x+6)/S), cy=Math.floor(y/S), on=(cx+cy)%2, lx=(x+6)%S, ly=y%S; let c=on?P.a:P.deep;
      if(lx===0||ly===0) c=mixc(c,[255,255,255],.22); else if(lx===S-1||ly===S-1) c=mixc(c,[0,0,0],.3); return c; }; }],
@@ -217,36 +224,57 @@ function stickerPal(kind,t){ const P=pal(t||'BOS');
   if(kind==='potw') return {g:['#7dffa0','#2bd47a','#c8ffd8','#18a85a'],num:['#ffffff','#eafff0'],ex:'#0b4a26',ln:'#ffffff'};
   return {g:[hex(mixc(P.a,[255,255,255],.45)),hex(P.a),hex(mixc(P.b,[255,255,255],.25)),hex(mixc(P.a,[90,60,255],.35))],num:['#ffffff','#e6ecff'],ex:hex(P.dark),ln:hex(mixc(P.b,[255,255,255],.6))}; }
 // one sticker as SVG: die-cut white rim, holo gradient, inset frame with cut corners, extruded numerals or a label, a crease and a lifted corner
-function stickerSVG({kind='season',t,label,rot=-4,crease=1}){ const id='st'+(++_sid), C=stickerPal(kind,t);
-  const glyphs=(label!=null||kind==='asg')?'' :[['2',8,8],['6',22,8],['2',8,22],['7',22,22]].map(([d,x,y])=>`<g transform="translate(${x} ${y}) scale(1)"><path d="${DIG[d]}" transform="translate(1.1 1.1)" fill="${C.ex}"/><path d="${DIG[d]}" fill="url(#${id}n)" fill-rule="evenodd" stroke="${C.ex}" stroke-width=".25"/></g>`).join('');
-  const lab=label?`<text x="20" y="${label.length>3?24:25}" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${label.length>3?6.4:9}" fill="${C.ex}" transform="translate(1 1)">${label}</text><text x="20" y="${label.length>3?24:25}" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${label.length>3?6.4:9}" fill="url(#${id}n)">${label}</text>`:'';
-  const icon=kind==='asg'?`<path d="M20 5.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="${C.ex}" transform="translate(.8 .8)"/><path d="M20 5.5l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff"/>`:'';
+// 5×7 pixel font for the stickers (8-bit lettering)
+const PF={'0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100110010001000011111','3':'11110000010000101110000010000111110',
+ '4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110','6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000',
+ '8':'01110100011000101110100011000101110','9':'01110100011000101111000010001001100','-':'00000000000000011111000000000000000',"'":'00100001000100000000000000000000000',
+ 'M':'10001110111010110101100011000110001','V':'10001100011000110001100010101000100','P':'11110100011000111110100001000010000','C':'01110100011000010000100001000101110',
+ 'U':'10001100011000110001100011000101110','O':'01110100011000110001100011000101110','T':'11111001000010000100001000010000100','W':'10001100011000110101101011101110001',
+ 'A':'01110100011000111111100011000110001','S':'01111100001000001110000010000111110','R':'11110100011000111110101001001010001','L':'10000100001000010000100001000011111'};
+function pxText(str,cx,y,sc,fill,ex){ const w=str.length*6-1, x0=cx-w*sc/2; let fg='',bg='';
+  [...str].forEach((ch,i)=>{ const g=PF[ch]; if(!g) return; for(let j=0;j<35;j++) if(g[j]==='1'){ const X=x0+(i*6+j%5)*sc, Y=y+Math.floor(j/5)*sc;
+    bg+=`<rect x="${(X+sc*.7).toFixed(2)}" y="${(Y+sc*.7).toFixed(2)}" width="${sc}" height="${sc}"/>`; fg+=`<rect x="${X.toFixed(2)}" y="${Y.toFixed(2)}" width="${(sc+.04).toFixed(2)}" height="${(sc+.04).toFixed(2)}"/>`; } });
+  return `<g fill="${ex}">${bg}</g><g fill="${fill}">${fg}</g>`; }
+const BALLSEAMS=`<g fill="none" stroke="#2a1200" stroke-width="1.4" stroke-linecap="round"><path d="M20 1.5V38.5M1.5 20H38.5"/><path d="M7 5.5C13 12 13 28 7 34.5M33 5.5C27 12 27 28 33 34.5"/></g>`;
+// one sticker as SVG. Slapped on: thin white die-cut edge hugging the card, tiny shadow, one or two creases where it didn't go on flat.
+function stickerSVG({kind='season',t,label,rot=-4,crease=1,shape='sq',face='holo'}){ const id='st'+(++_sid), C=stickerPal(kind,t), P=pal(t||'BOS'), tc=hex(P.a), tc2=hex(P.b);
+  const round=shape!=='sq', clip=round?`<circle cx="20" cy="20" r="19.2"/>`:`<rect x="0" y="0" width="40" height="40" rx="4"/>`, rim=round?`<circle cx="20" cy="20" r="21"/>`:`<rect x="-2" y="-2" width="44" height="44" rx="5.5"/>`;
+  let art='';
+  if(face==='ball'||face==='goldball'){ const g1=face==='goldball'?['#fff3b0','#d9a520','#7a5200']:['#ffb36b','#f07a26','#8a3a08'];
+    art=`<radialGradient id="${id}b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${g1[0]}"/><stop offset=".55" stop-color="${g1[1]}"/><stop offset="1" stop-color="${g1[2]}"/></radialGradient>
+     <rect width="40" height="40" fill="url(#${id}b)"/><g opacity=".22" fill="#000">${Array.from({length:60},(_,i)=>`<rect x="${(i*7.3)%38+1}" y="${(i*11.7)%38+1}" width=".7" height=".7"/>`).join('')}</g>${BALLSEAMS}
+     <rect x="0" y="13.2" width="40" height="13.6" fill="${face==='goldball'?'#2a1a00':tc}"/><rect x="0" y="13.2" width="40" height="1" fill="#fff" opacity=".35"/><rect x="0" y="25.8" width="40" height="1" fill="#000" opacity=".3"/>
+     ${pxText(label||'26-27',20,16.2,1.08,'#ffffff',face==='goldball'?'#000':hex(P.dark))}`; }
+  else if(face==='banner'){ art=`<radialGradient id="${id}b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#f07a26"/><stop offset="1" stop-color="#8a3a08"/></radialGradient><rect width="40" height="40" fill="url(#${id}b)"/>${BALLSEAMS}`; }
+  else { art=`<rect width="40" height="40" fill="url(#${id}g)"/><rect width="40" height="40" fill="url(#${id}r)" style="mix-blend-mode:overlay" opacity=".55"/>
+     <g stroke="#fff" stroke-opacity=".12" stroke-width=".5" fill="none">${[6,13,20,27,34].map(v=>`<path d="M${v} 0V40M0 ${v}H40"/>`).join('')}</g>
+     ${round?`<circle cx="20" cy="20" r="16.6" fill="none" stroke="${C.ln}" stroke-width=".7" stroke-opacity=".9"/>`:`<path d="M4.5 3H35.5L37 4.5V35.5L35.5 37H4.5L3 35.5V4.5Z" fill="none" stroke="${C.ln}" stroke-width=".7" stroke-opacity=".9"/>`}
+     ${kind==='asg'?`<path d="M20 6l2.8 5.8 6.3.8-4.6 4.3 1.2 6.3-5.7-3.1-5.7 3.1 1.2-6.3-4.6-4.3 6.3-.8z" fill="${C.ex}" transform="translate(.9 .9)"/><path d="M20 6l2.8 5.8 6.3.8-4.6 4.3 1.2 6.3-5.7-3.1-5.7 3.1 1.2-6.3-4.6-4.3 6.3-.8z" fill="#fff"/>${pxText('ASG',20,27,1.05,'#fff',C.ex)}`
+      : label?pxText(label,20,16.5,label.length>3?1.2:1.6,'#fff',C.ex) : round?pxText('26',20,9,1.75,'#fff',C.ex)+pxText('27',20,22.5,1.75,'#fff',C.ex):pxText('26',20,7.5,2.05,'#fff',C.ex)+pxText('27',20,23,2.05,'#fff',C.ex)}`; }
+  const banner=face==='banner'?`<path d="M-6 22H46L43 27.5L46 33H-6L-3 27.5Z" fill="${hex(P.dark)}"/><path d="M-4 20.5H44V31.5H-4Z" fill="${tc}"/><path d="M-4 20.5H44V21.5H-4Z" fill="#fff" opacity=".35"/>${pxText('2026-27',20,22.8,.98,'#fff',hex(P.dark))}`:'';
+  const cr=crease?`<path d="M${-3} ${26+crease*2} L44 ${15+crease*3}" stroke="#000" stroke-opacity=".2" stroke-width=".8"/><path d="M-3 ${26.9+crease*2} L44 ${15.9+crease*3}" stroke="#fff" stroke-opacity=".5" stroke-width=".55"/>`
+     +(crease>1?`<path d="M${9} -3 L${14} 44" stroke="#000" stroke-opacity=".14" stroke-width=".6"/><path d="M9.8 -3 L14.8 44" stroke="#fff" stroke-opacity=".38" stroke-width=".45"/>`:''):'';
   return `<svg viewBox="-3 -3 46 46" class="stk" style="--rot:${rot}deg"><defs>
    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.g[0]}"/><stop offset=".38" stop-color="${C.g[1]}"/><stop offset=".7" stop-color="${C.g[2]}"/><stop offset="1" stop-color="${C.g[3]}"/></linearGradient>
-   <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.num[0]}"/><stop offset=".5" stop-color="${C.num[1]}"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-   <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
    <linearGradient id="${id}r" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3dffd0"/><stop offset=".35" stop-color="#3d8bff"/><stop offset=".65" stop-color="#b44dff"/><stop offset="1" stop-color="#3dffd0"/></linearGradient>
-   <clipPath id="${id}c"><rect x="0" y="0" width="40" height="40" rx="4"/></clipPath></defs>
-   <rect x="-2" y="-2" width="44" height="44" rx="5.5" fill="#f7f7fb"/>
-   <g clip-path="url(#${id}c)"><rect width="40" height="40" fill="url(#${id}g)"/>
-    <rect width="40" height="40" fill="url(#${id}r)" style="mix-blend-mode:overlay" opacity=".55"/>
-    <g stroke="#fff" stroke-opacity=".12" stroke-width=".5" fill="none">${[6,13,20,27,34].map(v=>`<path d="M${v} 0V40M0 ${v}H40"/>`).join('')}</g>
-    <path d="M4.5 3H35.5L37 4.5V35.5L35.5 37H4.5L3 35.5V4.5Z" fill="none" stroke="${C.ln}" stroke-width=".7" stroke-opacity=".9"/>
-    ${glyphs}${icon}${lab}
-    <g transform="rotate(25 20 20)"><rect class="hsweep" x="-40" y="-10" width="30" height="60" fill="url(#${id}h)"/></g>
-    ${crease?`<path d="M-2 ${27+crease*3} L44 ${13+crease*2}" stroke="#000" stroke-opacity=".16" stroke-width=".7"/><path d="M-2 ${27.8+crease*3} L44 ${13.8+crease*2}" stroke="#fff" stroke-opacity=".45" stroke-width=".5"/>`:''}
-   </g>
-   <path d="M44 34 L44 44 L34 44 Z" fill="#000" fill-opacity=".18"/><path d="M42 36.5 L42 42 L36.5 42 Z" fill="#fff" fill-opacity=".9"/>
+   <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <clipPath id="${id}c">${clip}</clipPath><clipPath id="${id}o">${rim}</clipPath></defs>
+   <g fill="#f4f4f8">${rim}</g>
+   <g clip-path="url(#${id}c)" shape-rendering="${face==='holo'?'auto':'auto'}">${art}<g transform="rotate(25 20 20)"><rect class="hsweep" x="-40" y="-10" width="30" height="60" fill="url(#${id}h)"/></g></g>
+   ${banner}<g clip-path="url(#${id}o)">${cr}</g>
   </svg>`; }
-const AWARDS=[['asg','ALL-STAR',{kind:'asg',rot:5}],['mvp','MVP',{kind:'mvp',label:'MVP',rot:-6}],['cup','NBA CUP',{kind:'cup',label:'CUP',rot:3}],['potw','PLAYER OF THE WEEK',{kind:'potw',label:'POTW',rot:-3}]];
+const AWARDS=[['asg','ALL-STAR',{kind:'asg',rot:5,shape:'sq'}],['mvp','MVP',{kind:'mvp',label:'MVP',rot:-6,shape:'rd'}],['cup','NBA CUP',{kind:'cup',label:'CUP',rot:3,shape:'rd'}],['potw','PLAYER OF THE WEEK',{kind:'potw',label:'POTW',rot:-3,shape:'sq'}]];
 const EMB=[
- ['team','TEAM HOLO','The season mark from your reference: chunky 26 over 27 on a holo sticker that takes the colours of the team on the card.',t=>stickerSVG({t})],
- ['gold','GOLD FOIL','The same sticker, always in gold foil, whatever the team.',t=>stickerSVG({kind:'gold',t,rot:-3,crease:2})],
- ['px','16-BIT','The team holo sticker drawn at low resolution, so it sits in the SNES world with the rest of the card.',t=>`<img class="pxs" data-px="${t}" src="${pxSticker(t)}" alt="">`],
+ ['ball','BASKETBALL','A round basketball sticker with a team-colour band across the middle and 26-27 in 8-bit numbers.',t=>stickerSVG({t,shape:'rd',face:'ball',rot:-6,crease:1})],
+ ['round','ROUND HOLO','Your 24/25 reference turned into a circle: a holo sticker in the team\'s colours with 26 over 27 in 8-bit numbers.',t=>stickerSVG({t,shape:'rd',rot:5,crease:2})],
+ ['team','SQUARE HOLO','The square version of the holo sticker, now with 8-bit numbers.',t=>stickerSVG({t,rot:-4,crease:1})],
+ ['banner','BALL + BANNER','A basketball with a team-colour ribbon wrapped across it reading 2026-27.',t=>stickerSVG({t,shape:'rd',face:'banner',rot:-3,crease:1})],
+ ['gold','GOLD BALL','The basketball in gold foil with a black band, whatever the team. Could be for a special set.',t=>stickerSVG({kind:'gold',t,shape:'rd',face:'goldball',rot:4,crease:2})],
+ ['px','16-BIT BALL','The basketball sticker drawn at low resolution, so it sits in the SNES world with the rest of the card.',t=>`<img class="pxs" data-px="${t}" src="${pxSticker(t)}" alt="">`],
 ];
 const _px={};
-function pxSticker(t){ if(_px[t]) return _px[t]; const svg=stickerSVG({t,crease:0,rot:0}), img=new Image(); _px[t]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" '));
-  img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=30; const g=c.getContext('2d'); g.drawImage(img,0,0,30,30); _px[t]=c.toDataURL(); document.querySelectorAll(`img.pxs[data-px="${t}"]`).forEach(i=>i.src=_px[t]); };
+function pxSticker(t){ if(_px[t]) return _px[t]; const svg=stickerSVG({t,shape:'rd',face:'ball',crease:0,rot:0}), img=new Image(); _px[t]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" '));
+  img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=26; const g=c.getContext('2d'); g.drawImage(img,0,0,26,26); _px[t]=c.toDataURL(); document.querySelectorAll(`img.pxs[data-px="${t}"]`).forEach(i=>i.src=_px[t]); };
   img.src=_px[t]; return _px[t]; }
 function stickers(emb,t,awards=[]){ const e=EMB.find(x=>x[0]===emb); const list=[...awards.map(a=>{ const A=AWARDS.find(x=>x[0]===a); return A?stickerSVG({...A[2],t,label:A[2].label}):''; })];
   return `<div class="emc">${list.map(x=>`<span class="sk">${x}</span>`).join('')}${e?`<span class="sk">${e[3](t)}</span>`:''}</div>`; }

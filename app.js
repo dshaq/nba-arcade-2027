@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026112902;
+const APP_BUILD = 2026120201;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -2493,8 +2493,12 @@ function replayOutbox(){
   let dropped = 0;
   for(const it of fresh){
     const n0 = it.ops.length;
+    // A lineup change that's still going out keeps its own log line, with the time it was really made.
+    // Dropping that line (Dec 1: a phone's save got stuck and went out the next morning) put the change
+    // on the wrong day, and a player moved in before his game didn't score.
+    const keepLog = new Set(it.ops.filter(o=>o.path[0]==='active' && o.path.length===2 && 'was' in o && _jsonEq(_getPath(leagueState, o.path)===undefined?'__none__':_getPath(leagueState, o.path), o.was)).map(o=>String(o.path[1])));
     it.ops = it.ops.filter(o=>{
-      if(o.op==='push') return !_othersLineupPath(o.path) && (o.path[0]!=='activeLog' || Date.now()-(it.at||0) < 30*60*1000);
+      if(o.op==='push') return !_othersLineupPath(o.path) && (o.path[0]!=='activeLog' || Date.now()-(it.at||0) < 30*60*1000 || (keepLog.has(String(o.path[1])) && o.value?.ts));
       if(_othersLineupPath(o.path)) return false;
       if(!('was' in o)) return Date.now()-(it.at||0) < 30*60*1000 || o.path[0]==='playerStats';
       const now = _getPath(leagueState, o.path);
@@ -3254,9 +3258,13 @@ function _activeLineupOnDateRaw(mid, dateStr){
     // A log entry belongs to the Eastern-time day it was made on. Compare ET dates, not the
     // device's own clock: on a phone in Central or Pacific time, "11:59 PM that day" lands after
     // the next midnight-ET lineup and every day picked up the NEXT day's lineup.
+    // The latest entry by time, not by place in the list: a save that arrived late is added at the end
+    // but keeps the time the change was made.
+    let best = null;
     for(let i = log.length-1; i >= 0; i--){
-      if(_etDayOfTs(log[i].ts) <= dateStr) return log[i].active;
+      if(_etDayOfTs(log[i].ts) <= dateStr && (!best || log[i].ts > best.ts)) best = log[i];
     }
+    if(best) return best.active;
     // All log entries are after game date — lineup hadn't been touched yet,
     // so use the very first log entry as the "original" lineup
     return log[0].active;

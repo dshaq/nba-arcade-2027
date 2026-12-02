@@ -33,7 +33,7 @@ const BACKITEMS=[['standard','STANDARD (red plaques)'],['redkeys','STANDARD · R
 const MVPITEMS=[['mvp','HOLO MVP']];
 const LVL=[['w','PIXEL WASH']];
 const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['gacha','B · CAPSULE MACHINE opening'],['cart','C · CARTRIDGE opening']];
-const PDES=[['classic','CLASSIC FOIL'],['halftone','HALFTONE HERO'],['sunburst','SUNBURST'],['pixel','8-BIT'],['duo','DUO · VS'],['neon','NEON']];
+const PDES=[['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
 const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
 
 /* ── tabs ── */

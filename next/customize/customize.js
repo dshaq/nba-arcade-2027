@@ -1,4 +1,4 @@
-/* Card customize mockups · PRINT SHOP and WORKBENCH */
+/* Card customize mockups · LOCKER ROOM and WORKBENCH */
 (function(){
 const {card,FIN,BOR,BGS,OVL,EMB,SLV,PLAYERS}=SC;
 const $=s=>document.querySelector(s);
@@ -28,35 +28,36 @@ const LOADS=[null,null,null]; let LD=0;
 const nameOf=(slot,v)=>((SLOTS.find(s=>s[0]===slot)[3].find(x=>x[0]===v))||[])[1]||'—';
 const cardFor=o=>card({...LO,...o,awards:[]});
 
-/* the shopkeeper's lines */
+/* the equipment manager's lines */
 function say(o){ const fx=o.fx??LO.fx, bg=o.bg??LO.bg;
-  if(SEL&&SEL.lock) return `That one's behind the glass. ${SEL.lock.toLowerCase().replace(/^./,c=>c.toUpperCase())} and it's yours.`;
-  if(clash(bg,fx)) return `Bold! I'll tone that backdrop down so the ${nameOf('fx',fx).toLowerCase()} can shine.`;
-  if(isPick(bg,fx)) return `Ooh, ${nameOf('fx',fx).toLowerCase()} on ${nameOf('bg',bg).toLowerCase()}. A shop classic.`;
-  if(!fx) return `Welcome in! Pick a station and I'll dress up your card.`;
-  return `Lookin' sharp. Tilt it and watch it catch the light.`; }
+  if(SEL&&SEL.lock) return `That one's still locked up. ${SEL.lock.toLowerCase().replace(/^./,c=>c.toUpperCase())} and I'll hang it in your locker.`;
+  if(clash(bg,fx)) return `Loud fit! I'll dim that backdrop so the ${nameOf('fx',fx).toLowerCase()} can shine.`;
+  if(isPick(bg,fx)) return `${nameOf('fx',fx).replace(/^./,c=>c).toLowerCase().replace(/^./,c=>c.toUpperCase())} on ${nameOf('bg',bg).toLowerCase()}? Coach approves.`;
+  if(!fx) return `Hey rook! Pick a cubby and I'll get your card game-ready.`;
+  return `Lookin' sharp. Tilt it under the lights.`; }
 
 function who(){ $('#who').innerHTML=PLAYERS.slice(0,8).map((p,i)=>`<button class="${i===LO.p?'on':''}" data-p="${i}">${p[1].toUpperCase()}</button>`).join('');
   $('#who').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ LO.p=+b.dataset.p; SEL=null; draw(); }); }
 function draw(){ document.querySelectorAll('.mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE)); who(); (MODE==='shop'?shop:bench)(); watch(); }
 
-/* ═══ PRINT SHOP ═══ */
+/* ═══ LOCKER ROOM ═══ */
 function shop(){
-  const S=SLOTS.find(s=>s[0]===SLOT), view={...LO, ...(SEL?{[SLOT]:SEL.v}:{})};
+  const S=SLOTS.find(s=>s[0]===SLOT), view={...LO, ...(SEL?{[SLOT]:SEL.v}:{})}, P=PLAYERS[LO.p], {TC,TC2}=window.BACKS2||{TC:{},TC2:{}};
   const keeper=window.BB?(()=>{ try{ const ch=BB.ORDER[0]; return BB.url(BB.token(ch,BB.fresh(ch))); }catch(e){ return ''; } })():'';
-  $('#view').innerHTML=`<div class="shop"><div class="awn"></div><div class="sign"><b>★ PXL PRINT SHOP ★</b><small>CARDS DRESSED WHILE YOU WAIT</small></div>
-    <div class="room"><div class="keeper">${keeper?`<img src="${keeper}" alt="">`:''}<div class="bub">${say(view)}</div></div>
-      <div class="stagec"><div class="cwrap ${view.sleeve?'slvwrap':''}" style="position:relative">${cardFor(view)}<div class="stamp" id="stamp">PRINTED!</div></div></div></div>
+  $('#view').innerHTML=`<div class="shop" style="--tc:${TC[P[2]]||P[4]||'#1d428a'};--tc2:${TC2[P[2]]||'#ffd93d'}"><div class="lights"><i></i><i></i><i></i></div><div class="sign"><b>${(P[3]||'HOME').toUpperCase()}</b><small>LOCKER ROOM · CARDS SUITED UP HERE</small></div>
+    <div class="room"><div class="keeper" style="position:absolute">${keeper?`<img src="${keeper}" alt="">`:''}<div class="bub">${say(view)}</div></div>
+      <div class="stall" id="stall"><span class="np">${P[1].toUpperCase()}</span><i class="door l"></i><i class="door r"></i>
+        <div class="back"><div class="cwrap ${view.sleeve?'slvwrap':''}">${cardFor(view)}<div class="stamp" id="stamp">GAME READY!</div></div></div></div></div>
     <div class="counter"></div>
     <div class="stations">${SLOTS.map(([k,n,ic])=>`<button class="st ${k===SLOT?'on':''}" data-s="${k}"><i>${ic}</i><b>${n}</b><small>${nameOf(k,LO[k])}</small></button>`).join('')}</div>
-    <div class="shelf"><h4>${S[1]} SHELF <span>${S[3].filter((_,i)=>!lockOf(SLOT,i)).length}/${S[3].length} UNLOCKED</span></h4>
+    <div class="shelf"><h4>${S[1]} CUBBY <span>${S[3].filter((_,i)=>!lockOf(SLOT,i)).length}/${S[3].length} UNLOCKED</span></h4>
       <div class="row" id="row">${S[3].map(([v,n],i)=>{ const lk=lockOf(SLOT,i), o={[SLOT]:v}, b=SLOT==='bg'?v:LO.bg, f=SLOT==='fx'?v:LO.fx, cur=(SEL?SEL.v:LO[SLOT])===v;
-        return `<div class="sw ${lk?'lk':''} ${cur?'sel':''}" data-i="${i}">${isPick(b,f)&&(SLOT==='bg'||SLOT==='fx')?'<span class="ctag pick">★ SHOP PICK</span>':clash(b,f)&&(SLOT==='bg'||SLOT==='fx')?'<span class="ctag clash">TONED DOWN</span>':''}
+        return `<div class="sw ${lk?'lk':''} ${cur?'sel':''}" data-i="${i}">${isPick(b,f)&&(SLOT==='bg'||SLOT==='fx')?'<span class="ctag pick">★ COACH\'S PICK</span>':clash(b,f)&&(SLOT==='bg'||SLOT==='fx')?'<span class="ctag clash">TONED DOWN</span>':''}
           <div class="cb">${cardFor({...o,size:'sm'})}</div>${lk?'<span class="lock">🔒</span>':''}<p>${n}${lk?`<br><span style="color:#ff8fa0">${lk}</span>`:''}</p></div>`; }).join('')}</div>
-      <button class="print" id="pr">${SEL&&SEL.lock?'🔒 LOCKED · '+SEL.lock:'PRINT IT ▶'}</button></div></div>`;
+      <button class="print ${SEL&&SEL.lock?'lk':''}" id="pr">${SEL&&SEL.lock?'🔒 LOCKED · '+SEL.lock:'SUIT UP ▶'}</button></div></div>`;
   $('#view').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ SLOT=b.dataset.s; SEL=null; draw(); });
   $('#view').querySelectorAll('.sw').forEach(w=>w.onclick=()=>{ const i=+w.dataset.i, [v]=S[3][i], lk=lockOf(SLOT,i); SEL={v,lock:lk}; if(!lk){ LO[SLOT]=v; SEL=null; } const x=$('#row').scrollLeft; draw(); $('#row').scrollLeft=x; });
-  $('#pr').onclick=()=>{ if(SEL&&SEL.lock){ toast('Not unlocked yet'); return; } const s=$('#stamp'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); toast('Saved to your card'); };
+  $('#pr').onclick=()=>{ if(SEL&&SEL.lock){ toast('Not unlocked yet'); return; } const s=$('#stamp'), st=$('#stall'); [s,st].forEach(e=>e.classList.remove('go','slam')); void s.offsetWidth; s.classList.add('go'); st.classList.add('slam'); toast('Saved to your card'); };
   const r=$('#row'), sel=r.querySelector('.sel'); if(sel) r.scrollLeft=sel.offsetLeft-r.clientWidth/2+sel.offsetWidth/2;
 }
 

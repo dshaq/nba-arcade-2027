@@ -123,6 +123,44 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .o-hearts .ht{bottom:-10%;width:calc(5.5cqw*var(--z));aspect-ratio:7/6;background:var(--spr-heart) 0 0/100% 100%;image-rendering:pixelated;animation:hrt 4s linear infinite;filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.35))}
 @keyframes hrt{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),-120cqw);opacity:0}}
 
+/* combos grid */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:18px 12px}.cgrid .tile h3{font-size:5.5px}
+/* ── HOLO ENGINE finishes ── */
+/* the spectrum the stars take, top to bottom like the photo (blue → green → gold → red), mirrored so it repeats smoothly */
+.k{--spec:repeating-linear-gradient(172deg,#3a5bff 0%,#2fd3ff 8%,#3dff8a 16%,#ffe14d 24%,#ff8a2f 32%,#ff3d5a 40%,#ff3d5a 44%,#ff8a2f 52%,#ffe14d 60%,#3dff8a 68%,#2fd3ff 76%,#3a5bff 84%);--pd:.3}
+.k .hl{position:absolute;inset:0;pointer-events:none;display:none;mix-blend-mode:screen}
+/* STARLIGHT: the window goes near-black, three star layers on top, each multiplied by the moving spectrum */
+.e-starlight .fx1{display:block;background:radial-gradient(120% 90% at 50% 60%,rgba(6,8,20,.86),rgba(1,2,8,.97))}
+.e-starlight .fx2{display:block;mix-blend-mode:screen;
+  background:var(--h-st1) calc(var(--mx)*-6cqw) calc(var(--my)*-6cqw)/100% 100%,var(--spec) calc(var(--mx)*60%) calc(var(--my)*160% + 10%)/180% 360%;
+  background-blend-mode:multiply;filter:brightness(calc(1.1 + var(--pd)*1.2)) saturate(1.5);opacity:calc(.55 + var(--pd)*.6)}
+.e-starlight .fx2::before,.e-starlight .fx2::after{content:'';position:absolute;inset:-8%;background-blend-mode:multiply;mix-blend-mode:screen}
+.e-starlight .fx2::before{background:var(--h-st2) calc(var(--mx)*-14cqw) calc(var(--my)*-14cqw)/100% 100%,var(--spec) calc(var(--mx)*90% + 20%) calc(var(--my)*200%)/180% 360%;filter:brightness(1.6) saturate(1.6)}
+.e-starlight .fx2::after{background:var(--h-st3) calc(var(--mx)*-24cqw) calc(var(--my)*-24cqw)/100% 100%,var(--spec) calc(var(--mx)*120% + 40%) calc(var(--my)*240% + 30%)/180% 360%;filter:brightness(calc(1.2 + var(--pd)*2)) saturate(1.7)}
+/* COSMOS: bubbles and stars dodged into whatever's behind, so they glow in the background's own colours plus the spectrum */
+.e-cosmos .fx1{display:block;mix-blend-mode:color-dodge;opacity:calc(.6 + var(--pd)*.4);
+  background:var(--h-cos) calc(var(--mx)*-10cqw) calc(var(--my)*-10cqw)/110% 110%,var(--spec) calc(var(--mx)*80%) calc(var(--my)*180%)/200% 400%;background-blend-mode:multiply;filter:brightness(1.4) contrast(1.3)}
+.e-cosmos .fx2{display:block;mix-blend-mode:screen;opacity:.8;background:var(--h-st2) calc(var(--mx)*-20cqw) calc(var(--my)*-20cqw)/100% 100%,var(--spec) calc(var(--mx)*110%) calc(var(--my)*220%)/200% 400%;background-blend-mode:multiply;filter:brightness(1.5)}
+/* SPARKLE: two glitter fields cut out of a bright moving spectrum; each only shows where the light hits it, answering opposite tilts, so it flickers like real glitter */
+.e-sparkle .fx1,.e-sparkle .fx2{display:block;image-rendering:pixelated;-webkit-mask-size:100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect;filter:saturate(1.6) brightness(1.25) drop-shadow(0 0 .4cqw rgba(255,255,255,.6))}
+.e-sparkle .fx1{background:var(--spec) calc(var(--mx)*70%) calc(var(--my)*150%)/200% 400%;
+  -webkit-mask:var(--h-gl1) 0 0/100% 100%,radial-gradient(85% 70% at calc(var(--mx)*100%) calc(var(--my)*100%),#000 15%,transparent 85%);mask:var(--h-gl1) 0 0/100% 100%,radial-gradient(85% 70% at calc(var(--mx)*100%) calc(var(--my)*100%),#000 15%,transparent 85%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.e-sparkle .fx2{background:var(--spec) calc(var(--mx)*-70% + 50%) calc(var(--my)*-150% + 40%)/200% 400%;
+  -webkit-mask:var(--h-gl2) 0 0/100% 100%,radial-gradient(85% 70% at calc(100% - var(--mx)*100%) calc(100% - var(--my)*100%),#000 15%,transparent 85%);mask:var(--h-gl2) 0 0/100% 100%,radial-gradient(85% 70% at calc(100% - var(--mx)*100%) calc(100% - var(--my)*100%),#000 15%,transparent 85%);-webkit-mask-composite:source-in;mask-composite:intersect}
+/* tilt-following glare that brightens the further you tilt (shared by the three) */
+.e-starlight .ov,.e-cosmos .ov,.e-sparkle .ov{display:block;mix-blend-mode:overlay;opacity:calc(.25 + var(--pd)*.7);background:radial-gradient(farthest-corner circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.75) 0%,rgba(255,255,255,.2) 30%,rgba(0,0,0,.35) 90%)}
+
+/* STARLIGHT overlay: faint starlight over the WHOLE card, frame and player included, that only lights up when tilted */
+.o-starsheen .ovl,.k.o-starsheen .ovc{display:block}
+.k .ovc .ss{position:absolute;inset:0;border-radius:4.5%/3.2%;mix-blend-mode:color-dodge;background-blend-mode:multiply;
+  background:var(--h-st2) calc(var(--mx)*-10cqw) calc(var(--my)*-10cqw)/100% 100%,var(--spec) calc(var(--mx)*90%) calc(var(--my)*200%)/200% 400%;opacity:calc(var(--pd)*1.3 - .1);filter:brightness(1.3)}
+.k .ovc .ss+.ss{background:var(--h-st1) calc(var(--mx)*-4cqw) calc(var(--my)*-4cqw)/100% 100%,var(--spec) calc(var(--mx)*60% + 30%) calc(var(--my)*150%)/200% 400%;opacity:calc(var(--pd)*1.1)}
+.k.sm .ovc .ss{border-radius:2.5%/1.8%}
+
+/* taming: a busy pixel background behind a full finish gets dimmed and calmed, so the finish leads instead of fighting it */
+.k.bgon.e-holo .bgx,.k.bgon.e-prizm .bgx,.k.bgon.e-galaxy .bgx,.k.bgon.e-neon .bgx,.k.bgon.e-sunset .bgx,.k.bgon.e-disco .bgx,.k.bgon.e-ice .bgx,.k.bgon.e-cosmos .bgx,.k.bgon.e-gold .bgx{filter:saturate(.45) brightness(.62) contrast(.9)}
+.k.tame-off .bgx{filter:none!important}
+
 /* ── mask maker ── */
 .wand{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
 @media (max-width:640px){.wand{grid-template-columns:1fr}.wand .wr{max-width:260px;margin:0 auto;width:100%}}
@@ -219,8 +257,9 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 <svg width="0" height="0" style="position:absolute"><filter id="onlyR"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="onlyB"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
 <script src="../../balls.js"></script>
 <script src="backs.js?v=2"></script>
-<script src="cards.js?v=6"></script>
+<script src="cards.js?v=7"></script>
+<script src="holo.js?v=3"></script>
 <script src="wand.js?v=1"></script>
-<script src="studio.js?v=12"></script>
+<script src="studio.js?v=13"></script>
 </body>
 </html>

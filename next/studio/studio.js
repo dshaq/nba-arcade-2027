@@ -10,6 +10,11 @@ for(const [L,k] of [[BGS,'burst'],[BGS,'court'],[OVL,'glints'],[OVL,'dust']]){ c
 /* one background for every card in the studio, so finishes and overlays can be judged on each (a card that names its own background keeps it) */
 let VBG=''; try{ VBG=localStorage.getItem('studio-viewbg')||''; }catch(e){} if(VBG&&!BGS.some(b=>b[0]===VBG)) VBG='';
 const card=o=>card0(o.bg===undefined?{...o,bg:VBG}:o);
+// Dec 2: holo-card style finishes (see holo.js)
+FIN.unshift(['starlight','STARLIGHT','From your photo: dozens of little 4- and 8-point stars on black, coloured blue to green to gold to red down the card. Tilt and the colour band slides across them, and the big flares blaze at an angle.'],
+  ['cosmos','COSMOS','Holo bubbles and stars that glow in the background\'s own colours plus a shifting rainbow, in three layers that move at different speeds.'],
+  ['sparkle','SPARKLE','Two fields of glitter that only catch the light where you tilt, answering opposite angles, so it flickers like real glitter foil.']);
+SC.OVL.unshift(['starsheen','STARLIGHT SHEEN','Faint starlight over the whole card, frame and player included. Invisible head-on; it appears as you tilt, like the foil layer on a real holo card.',()=>({card:'<i class="ss"></i><i class="ss"></i>'})]);
 BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing flag in the team\'s colours.']);
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
@@ -36,10 +41,11 @@ const MVPITEMS=[['mvp','HOLO MVP']];
 const LVL=[['w','PIXEL WASH']];
 const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['cart','C · CARTRIDGE opening']];
 const PDES=[['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
-const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
+const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]));
+const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',mask:'MASK MAKER',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',mask:'MASK MAKER',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',combo:'COMBOS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'base';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>PK[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -134,6 +140,15 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n])=>`<div class="tile ${tcls('open:'+k)}"><h3>${n}</h3>${kc('open:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
+ combo(){ const p=MIX.cp??pidx('Luka','Doncic'), pl=[0,1,2,...[3,4,5,6,7].filter(i=>PLAYERS[i])], fb=MIX.cf||'';
+  const fins=fb?FIN.filter(f=>f[0]===fb):FIN;
+  pane.innerHTML=`<p class="intro">Every <b>background</b> (down) with every <b>finish</b> (across), so the great pairs and the garish ones are easy to spot. KEEP or CUT a pair under it. When a full finish (holo, prizm, galaxy…) goes on a busy pixel background, the background is now <b>dimmed and calmed automatically</b> so the finish leads; switch that off to compare.</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-cp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}<button class="${MIX.tameOff?'on':''}" data-tame="1">CALMING ${MIX.tameOff?'OFF':'ON'}</button></div>
+   <div class="chips" style="margin-top:6px"><button class="${fb?'':'on'}" data-cf="">ALL FINISHES</button>${FIN.map(([k,n])=>`<button class="${fb===k?'on':''}" data-cf="${k}">${n}</button>`).join('')}</div>
+   ${BGS.map(([b,bn])=>`<h2 class="sec">${bn}</h2><div class="cgrid">${fins.map(([f,fn])=>`<div class="tile ${tcls('combo:'+b+'|'+f)}"><div class="cardbox">${card({p,bg:b==='dots'?'':b,fx:f,cls:MIX.tameOff?'tame-off':''})}</div><h3>${fn}</h3>${kc('combo:'+b+'|'+f)}</div>`).join('')}</div>`).join('')}`;
+  pane.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ MIX.cp=+b.dataset.cp; draw(); });
+  pane.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{ MIX.cf=b.dataset.cf; draw(); });
+  pane.querySelectorAll('[data-tame]').forEach(b=>b.onclick=()=>{ MIX.tameOff=!MIX.tameOff; draw(); }); },
  mix(){ const sel=(k,list,none)=>`<select data-m="${k}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v}" ${String(MIX[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select>`;
   const pl=PLAYERS.map((x,i)=>[i,(x[0]+' '+x[1]).toUpperCase()]);
   pane.innerHTML=`<p class="intro">Put any combination together. Portrait foil only works on players with a jersey mask (Tatum, SGA, Luka, Jokic, Brunson, Edwards, Maxey).</p>
@@ -184,8 +199,8 @@ let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add
 /* ── tilt: follow the pointer, otherwise drift (visible cards only) ── */
 const vis=new Set(); const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
 function watch(){ vis.clear(); io.disconnect(); pane.querySelectorAll('.k,.mvp').forEach(k=>io.observe(k)); }
-let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('#pane .k,#pane .mvp'); hov=k; if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); });
-(function loop(){ const t=performance.now()/1000; let i=0; vis.forEach(k=>{ i++; if(k===hov) return; k.style.setProperty('--mx',(.5+.33*Math.sin(t*.7+i*1.3)).toFixed(3)); k.style.setProperty('--my',(.45+.22*Math.sin(t*.9+i*.7)).toFixed(3)); }); requestAnimationFrame(loop); })();
+let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('#pane .k,#pane .mvp'); hov=k; if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; k.style.setProperty('--pd',Math.min(1,Math.hypot(x,y)*2).toFixed(3)); });
+(function loop(){ const t=performance.now()/1000; let i=0; vis.forEach(k=>{ i++; if(k===hov) return; k.style.setProperty('--mx',(.5+.33*Math.sin(t*.7+i*1.3)).toFixed(3)); k.style.setProperty('--my',(.45+.22*Math.sin(t*.9+i*.7)).toFixed(3)); k.style.setProperty('--pd',Math.min(1,Math.hypot(.33*Math.sin(t*.7+i*1.3),.22*Math.sin(t*.9+i*.7)-.05)*2.4).toFixed(3)); }); requestAnimationFrame(loop); })();
 
 WAND.ready.then(()=>{ if(TAB==='foil'||TAB==='mix') draw(); });
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });

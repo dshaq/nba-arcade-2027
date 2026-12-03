@@ -512,6 +512,8 @@ function duelCard(side, foot, cls=''){
   if(team) return `<div class="rc16 dcard tcard16 ${cls}" style="--tc:${side.tc}"><div class="rc-in"><div class="rc-top"><span class="nm" style="${nm.length>9?`font-size:${Math.max(3.6,46/nm.length).toFixed(1)}px`:''}">${nm}</span></div>
     <div class="rc-art tlogo"><span class="wm">${side.short}</span>${img(side.img,'logo')}</div>
     <div class="rc-bot"><b>${foot}</b></div></div></div>`;
+  // players: the new big card (Card Studio base template), with the duel's stat line under it
+  if(!team && typeof pcard==='function') return `<div class="kduel ${cls}">${pcard(side.name,{noTap:1})}${foot?`<div class="kdf">${foot}</div>`:''}</div>`;
   return `<div class="rc16 dcard ${team?'r-gold':(typeof addOn==='function'?VERS.filter(v=>addOn(side.name,v.k)).map(v=>'u-'+v.k).join(' '):'')} ${cls}" style="--tc:${side.tc}"><div class="rc-in"><div class="rc-top"><span class="nm">${nm}</span></div>
     <div class="rc-art ${team?'logo':''}">${team?img(side.img,'logo'):face(side.team,side.name)}</div>
     <div class="rc-bot"><b>${foot}</b></div></div></div>`;
@@ -1017,6 +1019,12 @@ SCREENS.stats = stats;
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* duel cards: the roster card, big */
 .rc16.dcard{width:100%}
+.vs .f.dc:has(.kduel){aspect-ratio:auto;border:0;outline:0;overflow:visible;background:none;border-radius:0}
+.kduel{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:14%}
+.kduel .tcard.kc{width:100%}
+.kduel .kdf{font-size:6px;color:var(--green);background:#0b1020;border:2px solid #000;border-radius:6px;padding:4px 7px;white-space:nowrap}
+.ftr.p1 .kduel .tcard.kc .kbody{box-shadow:0 0 0 2px #000,0 0 0 4px #3cf,0 0 22px rgba(51,204,255,.6)}
+.f.dc.pick .kduel .tcard.kc .kbody{box-shadow:0 0 0 2px #000,0 0 0 4px #3cf,0 0 16px rgba(51,204,255,.6)}
 /* Home: cards hold still (the sway clipped them, and the page doesn't need it) */
 .home .rc16,.home .rc16 .rc-in::after{animation:none!important}
 .rc16.dcard .rc-top .nm{font-size:7px}

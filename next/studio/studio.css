@@ -165,7 +165,15 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 /* tilt-following glare that brightens the further you tilt (shared by the three) */
 .e-starlight .ov,.e-cosmos .ov,.e-sparkle .ov{display:block;mix-blend-mode:overlay;opacity:calc(.25 + var(--pd)*.7);background:radial-gradient(farthest-corner circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.75) 0%,rgba(255,255,255,.2) 30%,rgba(0,0,0,.35) 90%)}
 
-/* STARLIGHT overlay: faint starlight over the WHOLE card, frame and player included, that only lights up when tilted */
+/* STARLIGHT overlay (was a finish): three star layers screened straight onto the backdrop behind the player, no black */
+.k .ob .sl{inset:0;mix-blend-mode:screen;
+  background:var(--h-st1) calc(var(--mx)*-6cqw) calc(var(--my)*-6cqw)/100% 100%,var(--spec) calc(var(--mx)*60%) calc(var(--my)*160% + 10%)/180% 360%;
+  background-blend-mode:multiply;filter:brightness(calc(1.1 + var(--pd)*1.2)) saturate(1.5);opacity:calc(.6 + var(--pd)*.5)}
+.k .ob .sl::before,.k .ob .sl::after{content:'';position:absolute;inset:-8%;background-blend-mode:multiply;mix-blend-mode:screen}
+.k .ob .sl::before{background:var(--h-st2) calc(var(--mx)*-14cqw) calc(var(--my)*-14cqw)/100% 100%,var(--spec) calc(var(--mx)*90% + 20%) calc(var(--my)*200%)/180% 360%;filter:brightness(1.6) saturate(1.6)}
+.k .ob .sl::after{background:var(--h-st3) calc(var(--mx)*-24cqw) calc(var(--my)*-24cqw)/100% 100%,var(--spec) calc(var(--mx)*120% + 40%) calc(var(--my)*240% + 30%)/180% 360%;filter:brightness(calc(1.2 + var(--pd)*2)) saturate(1.7)}
+
+/* STARLIGHT SHEEN overlay: faint starlight over the WHOLE card, frame and player included, that only lights up when tilted */
 .o-starsheen .ovl,.k.o-starsheen .ovc{display:block}
 .k.o-starsheen .ovc{mix-blend-mode:color-dodge}
 .k .ovc .ss{position:absolute;inset:0;border-radius:4.5%/3.2%;mix-blend-mode:screen;background-blend-mode:multiply;

@@ -17,7 +17,7 @@ const OPEN_N={bg:3,fx:4,border:2,ovl:3,emb:2,sleeve:3};
 const lockOf=(slot,i)=> i<OPEN_N[slot]?null:UNLOCK[(i*3+slot.length)%UNLOCK.length];
 /* shop picks: the backdrops each foil is tuned for. Anything else is allowed, but the backdrop gets toned down */
 const ALL=['','glow','sky','checker','tiedye','argyle'];
-const PAIR={'':ALL,shine:ALL,confetti:ALL,glints:ALL,starlight:['','glow'],cosmos:['','sky'],sparkle:['','glow','checker'],holo:['','glow'],ice:['','glow'],gold:['','checker','glow'],
+const PAIR={'':ALL,shine:ALL,confetti:ALL,glints:ALL,cosmos:['','sky'],sparkle:['','glow','checker'],holo:['','glow'],ice:['','glow'],gold:['','checker','glow'],
   prizm:['','glow'],glitter:['','sky','checker'],galaxy:['glow',''],neon:['glow',''],sunset:['','sky'],disco:['glow','']};
 const clash=(bg,fx)=>!!fx && !(PAIR[fx]||ALL).includes(bg);
 const isPick=(bg,fx)=>!!fx && (PAIR[fx]||[]).includes(bg) && (PAIR[fx]||[]).length<ALL.length;

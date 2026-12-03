@@ -8,10 +8,11 @@ for(const k of ['prizm','team','ball','bulbs','filigree','ticket']){ const i=BOR
 // cut by Dave on Dec 1: Sunburst + Mode 7 Court backgrounds, Corner Glints + Glitter Dust overlays
 for(const [L,k] of [[BGS,'burst'],[BGS,'court'],[OVL,'glints'],[OVL,'dust']]){ const i=L.findIndex(f=>f[0]===k); if(i>=0) L.splice(i,1); }
 // Dec 2: holo-card style finishes (see holo.js)
-FIN.unshift(['starlight','STARLIGHT','From your photo: dozens of little 4- and 8-point stars on black, coloured blue to green to gold to red down the card. Tilt and the colour band slides across them, and the big flares blaze at an angle.'],
-  ['cosmos','COSMOS','Holo bubbles and stars that glow in the background\'s own colours plus a shifting rainbow, in three layers that move at different speeds.'],
+// Dec 3: Starlight moved from Finishes to Overlays (Dave), without its black backdrop
+FIN.unshift(['cosmos','COSMOS','Holo bubbles and stars that glow in the background\'s own colours plus a shifting rainbow, in three layers that move at different speeds.'],
   ['sparkle','SPARKLE','Two fields of glitter that only catch the light where you tilt, answering opposite angles, so it flickers like real glitter foil.']);
-SC.OVL.unshift(['starsheen','STARLIGHT SHEEN','Faint starlight over the whole card, frame and player included. Invisible head-on; it appears as you tilt, like the foil layer on a real holo card.',()=>({card:'<i class="ss"></i><i class="ss"></i>'})]);
+SC.OVL.unshift(['starlight','STARLIGHT','From your photo: dozens of little 4- and 8-point stars, coloured blue to green to gold to red down the card, floating over the backdrop behind him. Tilt and the colour band slides across them, and the big flares blaze at an angle.',()=>({back:'<i class="sl"></i>'})],
+  ['starsheen','STARLIGHT SHEEN','Faint starlight over the whole card, frame and player included. Invisible head-on; it appears as you tilt, like the foil layer on a real holo card.',()=>({card:'<i class="ss"></i><i class="ss"></i>'})]);
 BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing flag in the team\'s colours.']);
 // extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
 [['Luka','Doncic','LAL','G'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]

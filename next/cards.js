@@ -146,7 +146,7 @@ function attachTilt(host, getEl, amt=1){
   let mode='idle', last=0, down=false;
   const set=(px,py,live)=>{ const el=getEl(); if(!el) return; el.classList.toggle('live',!!live);
     el.style.transform=`rotateY(${(px-.5)*30*amt}deg) rotateX(${(.5-py)*22*amt}deg)`;
-    el.style.setProperty('--px',px); el.style.setProperty('--py',py); el.style.setProperty('--go', live?.85:.3); };
+    el.style.setProperty('--px',px); el.style.setProperty('--py',py); el.style.setProperty('--mx',px); el.style.setProperty('--my',py); el.style.setProperty('--go', live?.85:.3); };
   const rel=e=>{ const el=getEl(); if(!el) return [.5,.5]; const r=el.getBoundingClientRect(); return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]; };
   host.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'||down){ mode='hand'; last=performance.now(); set(...rel(e),true); } });
   host.addEventListener('pointerdown',e=>{ down=true; mode='hand'; set(...rel(e),true); });

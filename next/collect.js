@@ -59,14 +59,30 @@ function cardFace({src, name, team, tc, cls='', tap='', ov='', logo=false, lv=''
     <div class="nmp"><div class="hf"></div><div class="nt">${nm}<small style="font-size:${fitCq(T,4.6,78)}">${T}</small></div><img class="runb" src="img/leaf-fall.png" alt=""></div>
     <div class="gl"></div></div><div class="glare"></div>${lv}</div>`;
 }
+/* The new big card (Card Studio's base template), default look for now: silver LV 1 frame, Dots background,
+   no finish. Cut-out player with his head breaking out of the top; falls back to the portrait if he has no cut-out. */
+const POSN = {G:'GUARD', F:'FORWARD', C:'CENTER'};
 function pcard(n, o={}){
   const p=P(n); if(!p||!p.n) return '';
-  const L=pxLv(n);
-  const on = k => o.upTo!=null ? VK[k].lv<=o.upTo && k!=='base' : addOn(n,k);
-  return cardFace({src:pimg(p.t,p.n), name:p.n, team:TEAM_FULL[p.t]||p.t, tc:p.c, ov:o.ov||'',
-    cls:VERS.filter(v=>on(v.k)).map(v=>'u-'+v.k).join(' '), tap:o.noTap?'':`data-pn="${escA(p.n)}"`,
-    lv:o.lv===true?`<span class="lvg ${L.max?'max':''}" title="Player level">${L.lv}</span>`:''});
+  const L=pxLv(n), src=pimg(p.t,p.n), cut=cutURL(p.t,p.n), N=p.n.trim(), sp=N.indexOf(' ');
+  const f=(sp>0?N.slice(0,sp):'').toUpperCase(), l=(sp>0?N.slice(sp+1):N).toUpperCase();
+  const tm=`${(TEAM_FULL[p.t]||p.t).toUpperCase()}${POSN[p.p]?' · '+POSN[p.p]:''}`;
+  return `<div class="tcard kc" ${o.noTap?'':`data-pn="${escA(p.n)}"`} style="--tc:${p.c||'#1d428a'};--cut:url('${cut}')">
+    <div class="kbody"><div class="kfr"></div><div class="kin"><div class="kart"><img class="kbgi" src="${src}" onerror="picFail(this)" alt=""></div></div>
+      <div class="kplt"><div class="ktw">${p.t}</div><div class="ktx"><span class="kfn">${f}</span><span class="kln" style="font-size:${Math.min(16,108/Math.max(4,l.length)).toFixed(2)}cqw">${l}</span><span class="ktm">${tm}</span></div></div></div>
+    <div class="kpp"><img src="${cut}" alt="" onload="kcHead(this)" onerror="kcCutErr(this)"><div class="kcrt"></div></div>
+    ${o.ov?`<div class="kov">${o.ov}</div>`:''}<div class="kgl"></div>${o.lv===true?`<span class="lvg ${L.max?'max':''}" title="Player level">${L.lv}</span>`:''}</div>`;
 }
+/* centre his head in the card (same rule as Card Studio) */
+const KC_HX={};
+function kcHead(img){ const c=img.closest('.kc'); if(!c) return; const k=img.src, put=v=>c.style.setProperty('--hx',v.toFixed(1)+'%');
+  if(KC_HX[k]!=null) return put(KC_HX[k]);
+  try{ const S=96, cv=document.createElement('canvas'); cv.width=cv.height=S; const g=cv.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
+    let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }
+    let sx=0,m=0; for(let y=top;y<Math.min(S,top+S*.3);y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ sx+=x; m++; }
+    KC_HX[k]=Math.max(-14,Math.min(14,(.5-(m?sx/m/S:.5))*75)); }catch(e){ KC_HX[k]=0; } put(KC_HX[k]); }
+function kcCutErr(im){ if(!im._alts) im._alts=picAlts(im.src,'cut'); const nx=im._alts.shift(), c=im.closest('.kc');
+  if(nx){ im.src=nx; if(c) c.style.setProperty('--cut',`url('${nx}')`); } else if(c) c.classList.add('nocut'); }
 /* 16-bit roster cards keep their own look (no filters) */
 const pxArt = n => '';
 
@@ -341,7 +357,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   -webkit-mask:radial-gradient(ellipse 34% 40% at 50% 52%,transparent 72%,#000 100%);mask:radial-gradient(ellipse 34% 40% at 50% 52%,transparent 72%,#000 100%);animation:twk 2.4s ease-in-out infinite}
 @keyframes twk{50%{opacity:.55}}
 
-.tcard .art .p1t{position:absolute;left:3px;top:3px;z-index:6;font-size:6px;color:#fff;background:#e94560;padding:2px 3px;border:1px solid #000;animation:blink .7s steps(2) infinite}
-.tcard .art .injb{position:absolute;left:-12%;right:-12%;top:50%;z-index:5;transform:translateY(-50%) rotate(-14deg);text-align:center;font-size:6px;letter-spacing:.06em;color:#1a1200;background:repeating-linear-gradient(45deg,#ffd93d 0 6px,#f5b400 6px 12px);border-top:1px solid #000;border-bottom:1px solid #000;padding:2px 0;box-shadow:0 2px 0 rgba(0,0,0,.4)}
-.tcard .art .injb.o{color:#fff;background:repeating-linear-gradient(45deg,#ff3b5c 0 6px,#c4122f 6px 12px);text-shadow:1px 1px 0 #000}
+.tcard .kov .p1t,.tcard .art .p1t{position:absolute;left:3px;top:3px;z-index:6;font-size:6px;color:#fff;background:#e94560;padding:2px 3px;border:1px solid #000;animation:blink .7s steps(2) infinite}
+.tcard .kov .injb,.tcard .art .injb{position:absolute;left:-12%;right:-12%;top:50%;z-index:5;transform:translateY(-50%) rotate(-14deg);text-align:center;font-size:6px;letter-spacing:.06em;color:#1a1200;background:repeating-linear-gradient(45deg,#ffd93d 0 6px,#f5b400 6px 12px);border-top:1px solid #000;border-bottom:1px solid #000;padding:2px 0;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.tcard .kov .injb.o,.tcard .art .injb.o{color:#fff;background:repeating-linear-gradient(45deg,#ff3b5c 0 6px,#c4122f 6px 12px);text-shadow:1px 1px 0 #000}
 </style>`);

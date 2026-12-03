@@ -1,0 +1,38 @@
+/* NBA Arcade · NEXT · the new big card (base template from Card Studio): silver LV 1 frame, Dots background,
+   cut-out player whose head breaks out of the top, chrome name plate. Drawn by pcard() everywhere. */
+.tcard.kc{position:relative;width:100%;aspect-ratio:5/7;border-radius:4.5%/3.2%;container-type:inline-size;--mx:.5;--my:.4;overflow:visible;padding:0;background:none;box-shadow:none;
+  flex:none}
+/* body: everything that stays inside the card's outline (frame, art window, plate). The player and the overlay sit outside it. */
+.tcard.kc .kbody{position:absolute;inset:0;border-radius:inherit;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1.5px #000,0 12px 22px rgba(0,0,0,.5)}
+.tcard.kc .kfr{position:absolute;inset:0;background:linear-gradient(160deg,#eef1f6,#aab3c4 45%,#d8dee8 60%,#8e98ab)}
+/* art window: team-colour backdrop; finishes (.kfx1/.kfx2) paint here, behind the player */
+.tcard.kc .kin{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;border-radius:2.6cqw;overflow:hidden;background:#000;box-shadow:inset 0 0 0 .6cqw rgba(0,0,0,.8)}
+.tcard.kc .kart{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(circle,rgba(255,255,255,.14) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,radial-gradient(85% 70% at 50% 62%,color-mix(in srgb,var(--tc) 85%,#fff 15%),var(--tc) 45%,color-mix(in srgb,var(--tc) 45%,#000) 100%)}
+.tcard.kc .kart .kbgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.tcard.kc.nocut .kart .kbgi{opacity:1}
+.tcard.kc .kart .kwm{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-size:58cqw;line-height:.8;color:rgba(255,255,255,.08);white-space:nowrap}
+.tcard.kc .kfx1,.tcard.kc .kfx2,.tcard.kc .kov2{position:absolute;inset:0;pointer-events:none;display:none}
+.tcard.kc .kfx1{z-index:2}.tcard.kc .kfx2{z-index:3}
+/* the player: head rises past the top of the card, shoulders cut at the window sides */
+.tcard.kc .kpp{position:absolute;inset:0;z-index:8;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
+.tcard.kc .kpp img,.tcard.kc .kpp .kcrt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:26.5%;aspect-ratio:1}
+.tcard.kc .kpp img{filter:drop-shadow(1px 0 0 rgba(255,40,80,.35)) drop-shadow(-1px 0 0 rgba(40,140,255,.35)) drop-shadow(0 2cqw 2.5cqw rgba(0,0,0,.55))}
+.tcard.kc .kpp .kcrt{-webkit-mask:var(--cut) 0 0/100% 100%;mask:var(--cut) 0 0/100% 100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.tcard.kc.nocut .kpp{display:none}
+/* name plate A · chrome */
+.tcard.kc .kplt{position:absolute;left:5.5%;right:5.5%;bottom:5%;height:20%;z-index:5;border-radius:2.6cqw;overflow:hidden;background:linear-gradient(180deg,#0c1426,#03060c);box-shadow:inset 0 0 0 .6cqw rgba(255,255,255,.22),inset 0 .8cqw 0 rgba(255,255,255,.06)}
+.tcard.kc .kplt .ktw{position:absolute;right:-4%;top:50%;transform:translate(calc((var(--mx) - .5)*-14cqw),-50%);font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-size:30cqw;line-height:.8;color:var(--tc);opacity:.2;white-space:nowrap;-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+.tcard.kc .kplt .ktx{position:absolute;inset:0;padding:0 6%;display:flex;flex-direction:column;justify-content:center}
+.tcard.kc .kplt .kfn{font-size:2.6cqw;color:#a8c0e8;letter-spacing:.12em}
+.tcard.kc .kplt .kln{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;line-height:.82;white-space:nowrap;margin:1.2cqw 0 .6cqw;
+  background:linear-gradient(calc(100deg + (var(--mx) - .5)*90deg),#cfd6e4 0%,#fff 30%,#9aa5bb 42%,#fff 55%,#e8ecf3 70%,#8e98ab 100%) calc(var(--mx)*100%) 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .5cqw 0 #000)}
+.tcard.kc .kplt .ktm{font-size:2.2cqw;color:color-mix(in srgb,var(--tc) 35%,#fff);letter-spacing:.14em;white-space:nowrap}
+.tcard.kc .kov2{z-index:9;border-radius:inherit;overflow:hidden}
+.tcard.kc .kgl{position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;background:radial-gradient(circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.55),transparent 45%)}
+
+/* silver LV 1 frame with its moving shine */
+.tcard.kc .kfr::after{content:'';position:absolute;inset:0;background:linear-gradient(calc(110deg + var(--mx)*40deg),transparent 35%,rgba(255,255,255,.75) 48%,transparent 60%)}
+.tcard.kc .kov{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;z-index:9;border-radius:2.6cqw;overflow:hidden;pointer-events:none}
+.tcard.kc .lvg{z-index:11}
+.cw>.tcard.kc{height:auto}

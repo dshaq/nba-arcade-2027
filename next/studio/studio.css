@@ -330,7 +330,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .om{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.om span{font-size:4.5px;padding:3px 5px;border-radius:5px;border:1.5px solid}
 .om .keep{color:var(--keep,#5cff8a);border-color:var(--keep,#5cff8a)}.om .cut{color:var(--cut,#ff4d5a);border-color:var(--cut,#ff4d5a)}
 
-/* BLACK VOID vortex strip (12 frames tall), stepped so the arms swirl inward */
-.k .art .vx{position:absolute;left:0;top:0;width:100%;height:1200%;display:block;background-size:100% 100%;image-rendering:pixelated;animation:vx 2.4s steps(12) infinite}
-@keyframes vx{to{transform:translateY(-100%)}}
-@media (prefers-reduced-motion:reduce){.k .art .vx{animation:none}}
+/* BLACK VORTEX: three layers of dithered darkness, moved only by the tilt; the further forward, the more it shifts and turns */
+.k .art .vx{position:absolute;inset:-10%;display:block;background-size:100% 100%;image-rendering:pixelated;will-change:transform}
+.k .art .vx0{transform:translate(calc((var(--mx) - .5)*-2cqw),calc((var(--my) - .5)*-2cqw))}
+.k .art .vx1{transform:translate(calc((var(--mx) - .5)*-5cqw),calc((var(--my) - .5)*-5cqw)) rotate(calc((var(--mx) - .5)*6deg))}
+.k .art .vx2{transform:translate(calc((var(--mx) - .5)*-9cqw),calc((var(--my) - .5)*-9cqw)) rotate(calc((var(--mx) - .5)*12deg))}

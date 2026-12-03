@@ -123,7 +123,7 @@ function paint(fn){ const c=document.createElement('canvas'); c.width=W0; c.heig
   g.putImageData(d,0,0); return c.toDataURL(); }
 const BGS=[
  ['dots','DOTS','The current one: team colour with a dot screen. (The light rays it used to have are now the SPOTLIGHT overlay.)',null],
- ['vortex','BLACK VORTEX','A swirling 16-bit black hole: three dark spiral arms with a faint violet edge, pixel-dithered, swirling inward like an old SNES portal. Made for the Black Void card.',null],
+ ['vortex','BLACK VORTEX','Dense, layered darkness: three heavily dithered layers of swirling black murk, each a touch lighter than the one behind it. They only move when you tilt the card, at different depths, so it feels deep. Made for the Black Void card.',null],
  ['glow','DITHER GLOW','Your original idea: a band of team colour glowing out of black, the edges breaking up in pixel dither, with scanlines.',P=>{ const R=[P.black,P.dark,P.deep,P.a,P.lite];
    return (x,y)=>{ const dy=Math.abs(y-H0*.55)/(H0*.5), dx=Math.abs(x-W0/2)/(W0*.5); return ramp(R,1.05-Math.pow(dy,1.6)-Math.pow(dx,4)*.35,x,y); }; }],
  ['sky','DITHER SKY','A SNES-style sky: bands of colour from deep at the top to bright at the bottom, blended with dither.',P=>{ const R=[P.dark,P.deep,P.a,P.lite,P.b];
@@ -145,16 +145,23 @@ const BGS=[
 const _bg={};
 let _ckm; function ckMask(){ if(_ckm) return _ckm; const c=document.createElement('canvas'); c.width=W0; c.height=H0; const g=c.getContext('2d'); g.fillStyle='#000';
   for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ if((Math.floor((x+6)/13)+Math.floor(y/13))%2===0) g.fillRect(x,y,1,1); } return _ckm=c.toDataURL(); }
-/* BLACK VOID backdrop: a 16-bit vortex. A dark spiral drawn at low resolution with ordered dither, 12 frames of palette-style phase shift
-   stacked in one tall strip, stepped through by CSS so the arms appear to swirl inward (like SNES palette cycling) */
-let _vx=null; const VORTEX=()=>_vx||(_vx=(()=>{ const W=64,H=68,N=12, cv=document.createElement('canvas'); cv.width=W; cv.height=H*N; const g=cv.getContext('2d'), im=g.createImageData(W,H*N);
-  const PAL=[[0,0,0],[4,4,8],[9,9,16],[16,15,26],[25,23,40],[37,33,58],[52,46,80],[72,64,108]], BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-  for(let f=0;f<N;f++) for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const dx=(x-W/2+.5)/W, dy=(y-H*.46+.5)/W, r=Math.hypot(dx,dy), a=Math.atan2(dy,dx);
-    const sp=a/(2*Math.PI)*3+Math.log(r+.02)*1.25+f/N; let b=.5+.5*Math.cos(2*Math.PI*sp);
-    const fall=Math.min(1,Math.max(0,(r-.05)/.5)); b=Math.pow(b,1.9)*(.2+.8*fall)*(1-Math.max(0,r-.62)*.9);
-    const lv=b*(PAL.length-1)+(BY[(y&3)*4+(x&3)]/16-.5)*.9, c=PAL[Math.max(0,Math.min(PAL.length-1,Math.round(lv)))], i=((f*H+y)*W+x)*4;
-    im.data[i]=c[0]; im.data[i+1]=c[1]; im.data[i+2]=c[2]; im.data[i+3]=255; }
-  g.putImageData(im,0,0); return cv.toDataURL('image/png'); })());
+/* BLACK VORTEX backdrop (Dec 3, v2): layered darkness. Three low-res, heavily dithered layers of swirling murk in near-black,
+   each a little lighter and sparser than the one behind it; they only move with the tilt, at different depths, so it feels deep. */
+let _vx=null; const VORTEX=()=>_vx||(_vx=(()=>{ const W=72,H=76, BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const hash=(x,y,s)=>{ let h=(x*374761393+y*668265263+s*982451653)|0; h=(h^(h>>>13))*1274126177|0; return ((h^(h>>>16))>>>0)/4294967295; };
+  const vn=(x,y,s)=>{ const xi=Math.floor(x), yi=Math.floor(y), fx=x-xi, fy=y-yi, u=fx*fx*(3-2*fx), v=fy*fy*(3-2*fy);
+    const a=hash(xi,yi,s), b=hash(xi+1,yi,s), c=hash(xi,yi+1,s), d=hash(xi+1,yi+1,s); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; };
+  const fbm=(x,y,s)=>{ let t=0,amp=.5,f=1; for(let o=0;o<4;o++){ t+=amp*vn(x*f,y*f,s+o); amp*=.5; f*=2; } return t; };
+  const layer=(PAL,seed,scale,twist,cut,alpha)=>{ const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), im=g.createImageData(W,H);
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const dx=(x-W/2)/W, dy=(y-H*.42)/W, r=Math.hypot(dx,dy), an=Math.atan2(dy,dx)+twist/(r+.12);
+      const sx=Math.cos(an)*r*scale, sy=Math.sin(an)*r*scale; let v=fbm(sx+5,sy+5,seed); v=(v-cut)/(1-cut); v*=Math.min(1,.35+r*1.6);
+      const lv=v*(PAL.length-1)+(BY[(y&3)*4+(x&3)]/16-.5)*1.15, k=Math.round(lv), i=(y*W+x)*4;
+      if(k<=0){ if(alpha){ im.data[i+3]=0; continue; } } const c=PAL[Math.max(0,Math.min(PAL.length-1,k))];
+      im.data[i]=c[0]; im.data[i+1]=c[1]; im.data[i+2]=c[2]; im.data[i+3]=255; }
+    g.putImageData(im,0,0); return cv.toDataURL('image/png'); };
+  return [layer([[0,0,0],[3,3,6],[7,7,12],[11,10,18]],11,5,.9,.25,false),
+          layer([[0,0,0],[8,8,14],[13,12,22],[20,18,32]],29,7,1.3,.42,true),
+          layer([[0,0,0],[16,15,26],[28,25,44]],47,10,1.8,.58,true)]; })());
 function bgURL(k,t){ const id=k+t; if(_bg[id]) return _bg[id]; const B=BGS.find(b=>b[0]===k); if(!B||!B[3]) return ''; return _bg[id]=paint(B[3](pal(t))); }
 
 
@@ -296,7 +303,7 @@ function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cl
   let h=baseCard({size,border,fx,p});
   const [f,l,t]=PLAYERS[p], n=f+' '+l;
   const t2=((window.BACKS2||{}).TC2||{})[t]; if(t2) h=h.replace('style="--tc:','style="--tc2:'+t2+';--tc:');
-  if(bg==='vortex'){ h=h.replace('<div class="art">',`<div class="art"><i class="vx" style="background-image:url(${VORTEX()})"></i>`); cls+=' bg-vortex'; }
+  if(bg==='vortex'){ const V=VORTEX(); h=h.replace('<div class="art">',`<div class="art">${V.map((u,i)=>`<i class="vx vx${i}" style="background-image:url(${u})"></i>`).join('')}`); cls+=' bg-vortex'; }
   else if(bg&&bg!=='dots'){ h=h.replace('<div class="art">',`<div class="art"><div class="bgx" style="background-image:url(${bgURL(bg,t)})"></div>`); cls+=' bg-'+bg+' bgon'; if(bg==='checker') h=h.replace('style="--tc','style="--ckm:url('+ckMask()+');--tc'); }
   const SM=window.WAND&&WAND.masks[mk||(t+'/'+n)];
   if(pfoil && (SM||FOILS[t+'/'+n])){ const m1=SM?SM.trim:fmask(t,n,'trim'), m2=SM?SM.white:fmask(t,n,'white');

@@ -12,10 +12,46 @@ const pidx=(f,l)=>PLAYERS.findIndex(p=>p[0]===f&&p[1]===l);
 
 /* ── picks: {id: 'keep'|'cut'}, saved on this device ── */
 let PK={}; try{ PK=JSON.parse(localStorage.getItem('studio-picks')||'{}')||{}; }catch(e){}
-const savePK=()=>{ try{ localStorage.setItem('studio-picks',JSON.stringify(PK)); }catch(e){} bar(); };
-const kc=id=>`<div class="kc" data-id="${id}"><button data-v="keep" class="${PK[id]==='keep'?'on':''}">KEEP</button><button data-v="cut" class="${PK[id]==='cut'?'on':''}">CUT</button></div>`;
-const tcls=id=>PK[id]||'';
-function wireKC(root=pane){ root.querySelectorAll('.kc').forEach(k=>k.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=k.dataset.id, v=b.dataset.v;
+const savePK=()=>{ try{ localStorage.setItem('studio-picks',JSON.stringify(PK)); }catch(e){} bar(); cloudSave(); };
+const kc=id=>{ const P=vPK(); return `<div class="kc" data-id="${id}"><button data-v="keep" class="${P[id]==='keep'?'on':''}">KEEP</button><button data-v="cut" class="${P[id]==='cut'?'on':''}">CUT</button></div>${others(id)}`; };
+const tcls=id=>vPK()[id]||'';
+
+/* ── shared picks (Dec 3): each signed-in person's picks + set changes are saved to the league database under their own name,
+      so Dave and Dan can see each other's. Signed out, picks stay on this device only. ── */
+const SB_URL='https://ipsngddnavymcmfbbcxu.supabase.co', SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlwc25nZGRuYXZ5bWNtZmJiY3h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDk3NDMsImV4cCI6MjA5MTc4NTc0M30.0MmQn49Y0FCn3r8GFI5XspZR12YwGWTcTbv765VoJEQ';
+const CROW='card-studio-picks';
+let ME=null, MYNAME='', PEOPLE={}, WHO=null, CLOUD='off';
+let _sb; function sb(){ if(_sb) return Promise.resolve(_sb); return new Promise((res,rej)=>{ if(window.supabase) return res(_sb=supabase.createClient(SB_URL,SB_ANON));
+  const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js'; sc.onload=()=>res(_sb=supabase.createClient(SB_URL,SB_ANON)); sc.onerror=rej; document.head.appendChild(sc); }); }
+const mine=()=>!WHO||WHO===ME;
+const vPK=()=>mine()?PK:((PEOPLE[WHO]||{}).picks||{});
+const vSET=()=>mine()?SETX:((PEOPLE[WHO]||{}).set||{});
+const nameOf=u=>u===ME?(MYNAME||'ME'):((PEOPLE[u]||{}).name||'?');
+function others(id){ const o=Object.entries(PEOPLE).filter(([u,r])=>u!==(WHO||ME)&&r.picks&&r.picks[id]); if(!o.length&&!(WHO&&WHO!==ME&&PK[id])) return '';
+  const list=o.map(([u,r])=>[nameOf(u),r.picks[id]]); if(WHO&&WHO!==ME&&PK[id]&&!o.some(([u])=>u===ME)) list.push([nameOf(ME),PK[id]]);
+  return `<div class="om">${list.map(([n,v])=>`<span class="${v}">${n.toUpperCase()}: ${v.toUpperCase()}</span>`).join('')}</div>`; }
+async function readRow(c){ const {data,error}=await c.from('leagues').select('state').eq('id',CROW).maybeSingle(); if(error) throw error; let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); return st||{}; }
+async function cloudLoad(){ try{ const c=await sb(); const {data:{session}}=await c.auth.getSession(); if(!session){ CLOUD='signed-out'; people(); return; }
+    ME=session.user.id; const {data:m}=await c.from('managers').select('display_name').eq('user_id',ME).maybeSingle(); MYNAME=(m&&m.display_name)||'Me';
+    const st=await readRow(c); PEOPLE=st.people||{}; const r=PEOPLE[ME];
+    if(r){ PK={...PK,...(r.picks||{})}; SETX={...SETX,...(r.set||{})}; try{ localStorage.setItem('studio-picks',JSON.stringify(PK)); localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} }
+    CLOUD='ok'; if(!r||JSON.stringify(r.picks||{})!==JSON.stringify(PK)||JSON.stringify(r.set||{})!==JSON.stringify(SETX)) cloudSave(true); else people();
+    const y=scrollY; draw(); bar(); scrollTo(0,y); }
+  catch(e){ console.warn('[studio] cloud load',e); CLOUD='error'; people(); } }
+let _st; function cloudSave(now){ if(!ME) return; clearTimeout(_st); CLOUD='saving'; people(); _st=setTimeout(async()=>{ try{ const c=await sb(); const st=await readRow(c); st.people=st.people||{};
+      st.people[ME]={name:MYNAME,picks:PK,set:SETX,at:new Date().toISOString()}; const {error}=await c.from('leagues').upsert({id:CROW,state:JSON.stringify(st)}); if(error) throw error;
+      PEOPLE=st.people; CLOUD='ok'; }catch(e){ console.warn('[studio] cloud save',e); CLOUD='error'; } people(); }, now?0:700); }
+async function refreshOthers(){ if(!ME) return; try{ const c=await sb(); const st=await readRow(c); const mineR=PEOPLE[ME]; PEOPLE=st.people||{}; if(mineR) PEOPLE[ME]=mineR; const y=scrollY; draw(); bar(); scrollTo(0,y); }catch(e){} }
+function people(){ const el=$('#people'); if(!el) return;
+  if(CLOUD==='signed-out'||CLOUD==='off'){ el.innerHTML=`<span class="st">Picks are saved on this device only. <a href="/" target="_blank" rel="noopener">Sign in to NBA Arcade</a> in this browser, then reload, to save them to the league and see everyone's.</span>`; return; }
+  if(CLOUD==='error'&&!ME){ el.innerHTML=`<span class="st">Couldn't reach the league. Picks are saved on this device for now.</span>`; return; }
+  const st={ok:'SAVED',saving:'SAVING…',error:'NOT SAVED · RETRYING ON NEXT CHANGE'}[CLOUD]||'';
+  const ids=[ME,...Object.keys(PEOPLE).filter(u=>u!==ME)];
+  el.innerHTML=`<span class="lb">PICKS</span>${ids.map(u=>`<button class="${(WHO||ME)===u?'on':''}" data-who="${u}">${nameOf(u).toUpperCase()}${u===ME?' (YOU)':''}</button>`).join('')}<button data-rf="1" title="Check for new picks">↻</button><span class="st ${CLOUD}">${(WHO&&WHO!==ME)?`VIEWING ${nameOf(WHO).toUpperCase()}'S PICKS (READ ONLY)`:st}</span>`;
+  el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{ WHO=b.dataset.who===ME?null:b.dataset.who; const y=scrollY; draw(); bar(); people(); scrollTo(0,y); });
+  el.querySelector('[data-rf]').onclick=()=>{ toast('Checking for new picks'); refreshOthers(); }; }
+addEventListener('focus',()=>{ if(ME) refreshOthers(); });
+function wireKC(root=pane){ root.querySelectorAll('.kc').forEach(k=>k.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(!mine()){ toast(`These are ${nameOf(WHO)}'s picks. Tap your name to change yours.`); return; } const id=k.dataset.id, v=b.dataset.v;
   PK[id]=PK[id]===v?undefined:v; if(!PK[id]) delete PK[id]; savePK();
   k.querySelectorAll('button').forEach(x=>x.classList.toggle('on',PK[id]===x.dataset.v)); const t=k.closest('.tile'); if(t){ t.classList.remove('keep','cut'); if(PK[id]) t.classList.add(PK[id]); } })); }
 
@@ -40,8 +76,8 @@ const SET0=[
  ['one','1 OF 1','CHASE','Sparkle foil and a gold frame, sealed in a graded slab numbered 1/1. Only one exists for each player.',{fx:'sparkle',border:'gold',sleeve:'slab',one:1}],
 ];
 let SETX={}; try{ SETX=JSON.parse(localStorage.getItem('studio-set')||'{}')||{}; }catch(e){}
-const saveSet=()=>{ try{ localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} };
-const setOpts=k=>{ const d=SET0.find(x=>x[0]===k)[4]; return {...d,...(SETX[k]||{})}; };
+const saveSet=()=>{ try{ localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} cloudSave(); };
+const setOpts=k=>{ const d=SET0.find(x=>x[0]===k)[4]; return {...d,...(vSET()[k]||{})}; };
 const setCard=(k,o)=>{ const c=setOpts(k); let h=card({...c,...o,bg:c.bg||'',cls:(c.cls||'')+(c.team==='1'?' v-team':'')}); if(c.one) h=h.replace(/<b>#[^<]*<\/b>/,'<b>1/1</b>').replace(' · BASE</span>',' · 1 OF 1</span>'); return h; };
 const TEAMV=[['holo','RAINBOW HOLO',{fx:'holo'},{fx:'holo',cls:'v-team'}],['prizm','PRIZM',{fx:'prizm'},{fx:'prizm',cls:'v-team'}],['ice','CRACKED ICE',{fx:'ice'},{fx:'ice',cls:'v-team'}],
   ['neon','NEON',{fx:'neon'},{fx:'neon',cls:'v-team'}],['disco','DISCO',{fx:'disco'},{fx:'disco',cls:'v-team'}],['cosmos','COSMOS',{fx:'cosmos'},{fx:'cosmos',cls:'v-team'}],
@@ -52,7 +88,7 @@ const SECTIONS=[['set','THE SET',SET0],['team','TEAM VERSIONS',TEAMV.map(([k,n])
 /* ── tabs ── */
 const TABS={set:'THE SET',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'set';
-const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>PK[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
+const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
   const on=$('#tabs .on'); if(on) $('#tabs').scrollLeft=on.offsetLeft-$('#tabs').clientWidth/2+on.offsetWidth/2; }
@@ -148,15 +184,15 @@ const VIEW={
  set(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0;
   const sel=(k,f,list,none)=>`<label>${({bg:'BACKGROUND',fx:'FINISH',border:'FRAME',ovl:'OVERLAY',team:'COLOURS'})[f]}<select data-sk="${k}" data-sf="${f}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v==='dots'?'':v}" ${String(setOpts(k)[f]||'')===String(v==='dots'?'':v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
   const tag={UNIFORM:'#3cc4ff',TEAM:'#ffd93d',CHASE:'#ff6fd8'};
-  pane.innerHTML=`<p class="intro">The ten cards every player gets, found in packs or unlocked. <b style="color:#3cc4ff">UNIFORM</b> cards look the same for every player; <b style="color:#ffd93d">TEAM</b> cards take his team's colours; the <b style="color:#ff6fd8">1 OF 1</b> is the chase. Pick a player to see his set. KEEP or CUT each one, or tap <b>CHANGE</b> to swap its pieces (your changes are saved on this device and go out with COPY PICKS).</p>
+  pane.innerHTML=`<p class="intro">The ten cards every player gets, found in packs or unlocked. <b style="color:#3cc4ff">UNIFORM</b> cards look the same for every player; <b style="color:#ffd93d">TEAM</b> cards take his team's colours; the <b style="color:#ff6fd8">1 OF 1</b> is the chase. Pick a player to see his set. KEEP or CUT each one, or tap <b>CHANGE</b> to swap its pieces (changes save with your picks and go out with COPY PICKS).</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    <div class="setrow">${SET0.map(([k,n])=>`<div style="width:64px" class="${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p,size:'sm'})}<p>${n}</p></div>`).join('')}</div>
    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${SET0.map(([k,n,ty,d],i)=>`<div class="tile ${tcls('set:'+k)}"><div class="cardbox ${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p})}</div>
-     <h3><span class="num">${String(i+1).padStart(2,'0')}</span> ${n} <i class="stag" style="color:${tag[ty]};border-color:${tag[ty]}">${ty}</i>${SETX[k]?' <i class="stag" style="color:#fff;border-color:#fff">CHANGED</i>':''}</h3><p>${d}</p>${kc('set:'+k)}
-     <details class="sx" ${MIX.so===k?'open':''} data-k="${k}"><summary>CHANGE</summary><div class="mx">${sel(k,'bg',BGS)}${sel(k,'fx',FIN,'NONE')}${sel(k,'border',BOR)}${sel(k,'ovl',OVL,'NONE')}${sel(k,'team',[['1','TEAM']],'ORIGINAL')}</div>${SETX[k]?`<button class="rs" data-rs="${k}">↺ BACK TO ORIGINAL</button>`:''}</details></div>`).join('')}</div>`;
+     <h3><span class="num">${String(i+1).padStart(2,'0')}</span> ${n} <i class="stag" style="color:${tag[ty]};border-color:${tag[ty]}">${ty}</i>${vSET()[k]?' <i class="stag" style="color:#fff;border-color:#fff">CHANGED</i>':''}</h3><p>${d}</p>${kc('set:'+k)}
+     <details class="sx" ${MIX.so===k?'open':''} data-k="${k}"><summary>CHANGE</summary><div class="mx">${sel(k,'bg',BGS)}${sel(k,'fx',FIN,'NONE')}${sel(k,'border',BOR)}${sel(k,'ovl',OVL,'NONE')}${sel(k,'team',[['1','TEAM']],'ORIGINAL')}</div>${vSET()[k]?`<button class="rs" data-rs="${k}">↺ BACK TO ORIGINAL</button>`:''}</details></div>`).join('')}</div>`;
   pane.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ MIX.sp=+b.dataset.sp; const y=scrollY; draw(); scrollTo(0,y); });
-  pane.querySelectorAll('[data-sk]').forEach(s=>s.onchange=()=>{ const k=s.dataset.sk, f=s.dataset.sf; SETX[k]={...(SETX[k]||{}),[f]:s.value}; saveSet(); MIX.so=k; const y=scrollY; draw(); scrollTo(0,y); });
-  pane.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ delete SETX[b.dataset.rs]; saveSet(); MIX.so=b.dataset.rs; const y=scrollY; draw(); scrollTo(0,y); bar(); }); },
+  pane.querySelectorAll('[data-sk]').forEach(s=>s.onchange=()=>{ if(!mine()){ toast('Switch to your own picks to change the set'); draw(); return; } const k=s.dataset.sk, f=s.dataset.sf; SETX[k]={...(SETX[k]||{}),[f]:s.value}; saveSet(); MIX.so=k; const y=scrollY; draw(); scrollTo(0,y); });
+  pane.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ if(!mine()) return; delete SETX[b.dataset.rs]; saveSet(); MIX.so=b.dataset.rs; const y=scrollY; draw(); scrollTo(0,y); bar(); }); },
  team(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), tf=MIX.tf||'holo', T=TEAMV.find(x=>x[0]===tf);
   pane.innerHTML=`<p class="intro">Team versions: a finish's own colours swapped for each player's <b>main</b> and <b>second</b> team colours. Pick a finish, compare the original (left) with the team version (right) on every player, then KEEP or CUT the team version. Any card in THE SET can use these: open CHANGE and set COLOURS to TEAM.</p>
    <div class="chips">${TEAMV.map(([k,n])=>`<button class="${k===tf?'on':''}" data-tf="${k}">${n}</button>`).join('')}</div>
@@ -186,10 +222,10 @@ const VIEW={
   g.innerHTML=R.map(([n,t])=>`<div class="tile" data-pl="${n}|${t}" style="gap:5px"><div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;${NP.has(t+'/'+n)?'outline:3px solid #ff3b5c;':''}background:repeating-conic-gradient(#ff2fb0 0 25%,#2fd0ff 0 50%) 0 0/16px 16px"><img loading="lazy" src="${pcut(t,n)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'NO CUT-OUT',style:'position:absolute;inset:0;display:grid;place-items:center;font-weight:normal;font-size:6px;background:#0b1a33;color:#ff8fa0'}))"></div><p style="font-size:5px;color:#fff">${n.toUpperCase()}${NP.has(t+'/'+n)?' <span style="color:#ff3b5c">· NEW PORTRAIT COMING</span>':''}</p></div>`).join('');
   g.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{ usePlayer(...el.dataset.pl.split('|')); go('base'); }); },
  picks(){ const txt=pickText();
-  pane.innerHTML=`<p class="intro">Everything you've marked, by section. Tap <b>COPY PICKS</b> and paste it to Claude; anything you haven't marked stays open.</p><div class="picks">${SECTIONS.map(([sk,name,L])=>{ const k=L.filter(i=>PK[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>PK[sk+':'+i[0]]==='cut').map(i=>i[1]), o=L.length-k.length-c.length;
+  pane.innerHTML=`<p class="intro">Everything you've marked, by section. Tap <b>COPY PICKS</b> and paste it to Claude; anything you haven't marked stays open.</p><div class="picks">${SECTIONS.map(([sk,name,L])=>{ const P=vPK(), k=L.filter(i=>P[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>P[sk+':'+i[0]]==='cut').map(i=>i[1]), o=L.length-k.length-c.length;
      return `<h4>${name}</h4><div class="ln"><b style="color:var(--keep)">KEEP</b> ${k.join(', ')||'—'}</div><div class="ln"><b style="color:var(--cut)">CUT</b> ${c.join(', ')||'—'}</div>${o?`<div class="ln" style="color:var(--t3)">${o} not marked</div>`:''}`; }).join('')}
    <textarea readonly id="ptxt">${txt}</textarea><div style="display:flex;gap:10px;margin-top:10px"><button class="gy" id="clr" style="font-family:var(--px);font-size:6px;padding:10px;border-radius:9px;border:2px solid var(--edge);background:#0b1a33;color:var(--t3);cursor:pointer">CLEAR ALL PICKS</button></div></div>`;
-  let arm=false; $('#clr').onclick=e=>{ if(!arm){ arm=true; e.target.textContent='TAP AGAIN TO CLEAR'; e.target.style.color='#ff4d5a'; return; } PK={}; savePK(); draw(); }; },
+  let arm=false; $('#clr').onclick=e=>{ if(!arm){ arm=true; e.target.textContent='TAP AGAIN TO CLEAR'; e.target.style.color='#ff4d5a'; return; } if(!mine()) return; PK={}; savePK(); draw(); }; },
 };
 
 /* ── HOLO MVP card ── */
@@ -209,11 +245,11 @@ function usePlayer(n,t){ const sp=n.indexOf(' ');
   PLAYERS[0]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM',fpOf(n),posOf(n)]; MIX.p=0; }
 
 /* ── copy-out ── */
-function pickText(){ const lines=['CARD STUDIO PICKS']; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>PK[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>PK[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
+function pickText(){ const P=vPK(), lines=['CARD STUDIO PICKS'+(ME?' · '+nameOf(WHO||ME).toUpperCase():'')]; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>P[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>P[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
   lines.push('',name); if(k.length) lines.push('  keep: '+k.join(', ')); if(c.length) lines.push('  cut: '+c.join(', ')); }
-  const ch=SET0.filter(([k])=>SETX[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}${o.team==='1'?', team colours':''}`); }); }
+  const ch=SET0.filter(([k])=>vSET()[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}${o.team==='1'?', team colours':''}`); }); }
   return lines.length>1?lines.join('\n'):'CARD STUDIO PICKS\n(nothing marked yet)'; }
-function bar(){ const v=Object.values(PK), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
+function bar(){ const v=Object.values(vPK()), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
   $('#bar').innerHTML=`<span><b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;
   $('#cp').onclick=()=>{ const t=pickText(); const done=()=>toast('Copied. Paste it to Claude.');
     const fall=()=>{ go('picks'); const a=$('#ptxt'); if(a){ a.focus(); a.select(); } toast('Select all and copy'); };
@@ -229,5 +265,5 @@ let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.clos
 
 
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });
-bar(); draw();
+bar(); draw(); people(); cloudLoad();
 })();

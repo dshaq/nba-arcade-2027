@@ -329,3 +329,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .people .st.ok{color:#5cff8a}.people .st.error{color:#ff4d5a}
 .om{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.om span{font-size:4.5px;padding:3px 5px;border-radius:5px;border:1.5px solid}
 .om .keep{color:var(--keep,#5cff8a);border-color:var(--keep,#5cff8a)}.om .cut{color:var(--cut,#ff4d5a);border-color:var(--cut,#ff4d5a)}
+
+/* BLACK VOID vortex strip (12 frames tall), stepped so the arms swirl inward */
+.k .art .vx{position:absolute;left:0;top:0;width:100%;height:1200%;display:block;background-size:100% 100%;image-rendering:pixelated;animation:vx 2.4s steps(12) infinite}
+@keyframes vx{to{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){.k .art .vx{animation:none}}

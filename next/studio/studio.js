@@ -66,7 +66,7 @@ const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]))
 const SET0=[
  ['base','BASE','UNIFORM','Dots backdrop and the silver frame. Every player starts here.',{}],
  ['gold','ALL GOLD','UNIFORM','Gold frame, etched-gold backdrop, a gold name plate and gold lettering.',{border:'gold',fx:'gold',cls:'v-gold'}],
- ['void','BLACK VOID','UNIFORM','Black chrome frame and a pure black window: just the player and a silver name plate, floating in nothing.',{border:'chrome',cls:'v-void'}],
+ ['void','BLACK VOID','UNIFORM','Black chrome frame and a swirling 16-bit black vortex behind him, pulling inward like a black hole. Just the player and a silver name plate, on the edge of nothing.',{border:'chrome',cls:'v-void'}],
  ['starlight','STARLIGHT','UNIFORM','The Starlight stars on a deep night-sky backdrop (the same for every team), in a gold frame.',{border:'gold',ovl:'starlight',cls:'v-night'}],
  ['ice','ICE','UNIFORM','Frosted, pale and cold: an icy backdrop for every team, with the ice finish over it, in the silver frame.',{fx:'ice',cls:'v-ice'}],
  ['tgalaxy','TEAM GALAXY','TEAM','Deep space tinted with the team\'s main colour, a nebula in both team colours, and a drifting starfield.',{fx:'tgalaxy'}],
@@ -78,7 +78,18 @@ const SET0=[
 let SETX={}; try{ SETX=JSON.parse(localStorage.getItem('studio-set')||'{}')||{}; }catch(e){}
 const saveSet=()=>{ try{ localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} cloudSave(); };
 const setOpts=k=>{ const d=SET0.find(x=>x[0]===k)[4]; return {...d,...(vSET()[k]||{})}; };
-const setCard=(k,o)=>{ const c=setOpts(k); let h=card({...c,...o,bg:c.bg||'',cls:(c.cls||'')+(c.team==='1'?' v-team':'')}); if(c.one) h=h.replace(/<b>#[^<]*<\/b>/,'<b>1/1</b>').replace(' · BASE</span>',' · 1 OF 1</span>'); return h; };
+/* BLACK VOID backdrop: a 16-bit vortex. A dark spiral drawn at low resolution with ordered dither, 12 frames of palette-style phase shift
+   stacked in one tall strip, stepped through by CSS so the arms appear to swirl inward (like SNES palette cycling) */
+const VORTEX=(()=>{ const W=64,H=68,N=12, cv=document.createElement('canvas'); cv.width=W; cv.height=H*N; const g=cv.getContext('2d'), im=g.createImageData(W,H*N);
+  const PAL=[[0,0,0],[4,4,8],[9,9,16],[16,15,26],[25,23,40],[37,33,58],[52,46,80],[72,64,108]], BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let f=0;f<N;f++) for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const dx=(x-W/2+.5)/W, dy=(y-H*.46+.5)/W, r=Math.hypot(dx,dy), a=Math.atan2(dy,dx);
+    const sp=a/(2*Math.PI)*3+Math.log(r+.02)*1.25+f/N; let b=.5+.5*Math.cos(2*Math.PI*sp);
+    const fall=Math.min(1,Math.max(0,(r-.05)/.5)); b=Math.pow(b,1.9)*(.2+.8*fall)*(1-Math.max(0,r-.62)*.9);
+    const lv=b*(PAL.length-1)+(BY[(y&3)*4+(x&3)]/16-.5)*.9, c=PAL[Math.max(0,Math.min(PAL.length-1,Math.round(lv)))], i=((f*H+y)*W+x)*4;
+    im.data[i]=c[0]; im.data[i+1]=c[1]; im.data[i+2]=c[2]; im.data[i+3]=255; }
+  g.putImageData(im,0,0); return cv.toDataURL('image/png'); })();
+const setCard=(k,o)=>{ const c=setOpts(k); let h=card({...c,...o,bg:c.bg||'',cls:(c.cls||'')+(c.team==='1'?' v-team':'')});
+  if(/\bv-void\b/.test(c.cls||'')&&!c.bg) h=h.replace('<div class="art">',`<div class="art"><i class="vx" style="background-image:url(${VORTEX})"></i>`); if(c.one) h=h.replace(/<b>#[^<]*<\/b>/,'<b>1/1</b>').replace(' · BASE</span>',' · 1 OF 1</span>'); return h; };
 const TEAMV=[['holo','RAINBOW HOLO',{fx:'holo'},{fx:'holo',cls:'v-team'}],['prizm','PRIZM',{fx:'prizm'},{fx:'prizm',cls:'v-team'}],['ice','CRACKED ICE',{fx:'ice'},{fx:'ice',cls:'v-team'}],
   ['neon','NEON',{fx:'neon'},{fx:'neon',cls:'v-team'}],['disco','DISCO',{fx:'disco'},{fx:'disco',cls:'v-team'}],['cosmos','COSMOS',{fx:'cosmos'},{fx:'cosmos',cls:'v-team'}],
   ['sparkle','SPARKLE',{fx:'sparkle'},{fx:'sparkle',cls:'v-team'}],['starlight','STARLIGHT',{ovl:'starlight',cls:'v-night'},{ovl:'starlight',cls:'v-night v-team'}],

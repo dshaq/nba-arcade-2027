@@ -459,7 +459,7 @@ function home(){
     <div class="row2">
       <div class="box duel" onclick="go('duel')">
         <h2>DUEL</h2>
-        <div class="vs"><div class="f dc ${pickA?'pick':''}">${duelCard(DUEL.a,'')}</div><i>VS</i><div class="f dc ${pickB?'pick':''}">${duelCard(DUEL.b,'')}</div></div>
+        <div class="vs"><div class="f dc ${pickA?'pick':''}">${duelCard(DUEL.a,'','',true)}</div><i>VS</i><div class="f dc ${pickB?'pick':''}">${duelCard(DUEL.b,'','',true)}</div></div>
         ${picksLeft ? `<div class="todo"><span class="w">!</span>MAKE YOUR PICK${picksLeft>1?' (x2)':''}</div>` : `<div class="todo ok"><span class="w">✓</span>PICKS IN</div>`}
       </div>
       <div class="box chal" onclick="go('wlc')">
@@ -855,17 +855,17 @@ setTimeout(async()=>{ if(start.done) return;
   if(!start.done){ if(miss.length && PARTS.some(p=>!LOADED.has(p))) showErr('still missing: '+PARTS.filter(p=>!LOADED.has(p)).join(', ')); start(); }
 }, 5000);
 </script>
-<script src="data.js?v=51" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=51" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=51" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=51" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=51" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
-<link rel="stylesheet" href="kcard.css?v=51">
-<script src="cards.js?v=51" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<script src="collect.js?v=51" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<script src="nba.js?v=51" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="trades.js?v=51"></script>
-<script src="gauntlet.js?v=51"></script>
-<script src="sfx.js?v=51"></script>
+<script src="data.js?v=54" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
+<script src="modes.js?v=54" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=54" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=54" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=54" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<link rel="stylesheet" href="kcard.css?v=54">
+<script src="cards.js?v=54" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<script src="collect.js?v=54" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="nba.js?v=54" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="trades.js?v=54"></script>
+<script src="gauntlet.js?v=54"></script>
+<script src="sfx.js?v=54"></script>
 </body>
 </html>

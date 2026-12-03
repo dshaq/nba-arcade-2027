@@ -506,13 +506,15 @@ function duelAvg(name, stat){
 const CITY={ATL:'ATLANTA',BOS:'BOSTON',BKN:'BROOKLYN',CHA:'CHARLOTTE',CHI:'CHICAGO',CLE:'CLEVELAND',DAL:'DALLAS',DEN:'DENVER',DET:'DETROIT',GSW:'GOLDEN STATE',GS:'GOLDEN STATE',HOU:'HOUSTON',IND:'INDIANA',LAC:'LA',LAL:'LOS ANGELES',MEM:'MEMPHIS',MIA:'MIAMI',MIL:'MILWAUKEE',MIN:'MINNESOTA',NOP:'NEW ORLEANS',NO:'NEW ORLEANS',NYK:'NEW YORK',NY:'NEW YORK',OKC:'OKLAHOMA CITY',ORL:'ORLANDO',PHI:'PHILADELPHIA',PHX:'PHOENIX',POR:'PORTLAND',SAC:'SACRAMENTO',SAS:'SAN ANTONIO',SA:'SAN ANTONIO',TOR:'TORONTO',UTA:'UTAH',UTAH:'UTAH',WAS:'WASHINGTON',WSH:'WASHINGTON'};
 const NICK={ATL:'HAWKS',BOS:'CELTICS',BKN:'NETS',CHA:'HORNETS',CHI:'BULLS',CLE:'CAVALIERS',DAL:'MAVERICKS',DEN:'NUGGETS',DET:'PISTONS',GSW:'WARRIORS',GS:'WARRIORS',HOU:'ROCKETS',IND:'PACERS',LAC:'CLIPPERS',LAL:'LAKERS',MEM:'GRIZZLIES',MIA:'HEAT',MIL:'BUCKS',MIN:'TIMBERWOLVES',NOP:'PELICANS',NO:'PELICANS',NYK:'KNICKS',NY:'KNICKS',OKC:'THUNDER',ORL:'MAGIC',PHI:'76ERS',PHX:'SUNS',POR:'TRAIL BLAZERS',SAC:'KINGS',SAS:'SPURS',SA:'SPURS',TOR:'RAPTORS',UTA:'JAZZ',UTAH:'JAZZ',WAS:'WIZARDS',WSH:'WIZARDS'};
 const cityOf = t => CITY[t] || t;
-function duelCard(side, foot, cls=''){
+function duelCard(side, foot, cls='', small=false){
   const team=!!side.img, p=team?null:P(side.name), rr=team?'gold':rarity(+p.f||0);
   const nm=team?cityOf(side.short):(p.s||side.short);
   if(team) return `<div class="rc16 dcard tcard16 ${cls}" style="--tc:${side.tc}"><div class="rc-in"><div class="rc-top"><span class="nm" style="${nm.length>9?`font-size:${Math.max(3.6,46/nm.length).toFixed(1)}px`:''}">${nm}</span></div>
     <div class="rc-art tlogo"><span class="wm">${side.short}</span>${img(side.img,'logo')}</div>
     <div class="rc-bot"><b>${foot}</b></div></div></div>`;
   // players: the new big card (Card Studio base template), with the duel's stat line under it
+  // Home's small Duel box: the small card
+  if(small && !team && typeof scard==='function') return `<div class="ksm ${cls}">${scard(side.name,{noTap:1,fm:'AVG'})}</div>`;
   if(!team && typeof pcard==='function') return `<div class="kduel ${cls}">${pcard(side.name,{noTap:1})}${foot?`<div class="kdf">${foot}</div>`:''}</div>`;
   return `<div class="rc16 dcard ${team?'r-gold':(typeof addOn==='function'?VERS.filter(v=>addOn(side.name,v.k)).map(v=>'u-'+v.k).join(' '):'')} ${cls}" style="--tc:${side.tc}"><div class="rc-in"><div class="rc-top"><span class="nm">${nm}</span></div>
     <div class="rc-art ${team?'logo':''}">${team?img(side.img,'logo'):face(side.team,side.name)}</div>
@@ -1020,6 +1022,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* duel cards: the roster card, big */
 .rc16.dcard{width:100%}
 .vs .f.dc:has(.kduel){aspect-ratio:auto;border:0;outline:0;overflow:visible;background:none;border-radius:0}
+.vs .f.dc:has(.ksm){aspect-ratio:auto;border:0;outline:0;overflow:visible;background:none;border-radius:0;width:clamp(58px,19vw,78px)}
+.ksm{width:100%}.ksm .rc16{width:100%}.vs .f.dc .ksm .rc16 .rc-bot{display:grid}.vs .f.dc .ksm img{height:auto}
+.f.dc.pick .ksm .rc16{box-shadow:0 0 0 2px #000,0 0 0 4px #3cf,0 0 14px rgba(51,204,255,.6)}
 .kduel{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:14%}
 .kduel .tcard.kc{width:100%}
 .kduel .kdf{font-size:6px;color:var(--green);background:#0b1020;border:2px solid #000;border-radius:6px;padding:4px 7px;white-space:nowrap}

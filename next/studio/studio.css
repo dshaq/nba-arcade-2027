@@ -266,10 +266,11 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .flipin>.fb{position:absolute;inset:0;transform:rotateY(180deg)}
 
 /* TEAM GALAXY + TEAM SUNSET (Dec 3 test): the classic Galaxy / Arcade Sunset rebuilt from the card's --tc (main) and --tc2 (second) team colours */
-.e-tgalaxy .fx1{display:block;mix-blend-mode:color;background:
-  radial-gradient(60% 50% at 25% 30%,color-mix(in srgb,var(--tc2,#fff) 85%,#fff),transparent 70%),
-  radial-gradient(60% 60% at 80% 70%,color-mix(in srgb,var(--tc) 70%,#fff),transparent 70%),
-  color-mix(in srgb,var(--tc) 55%,#000)}
+.k.e-tgalaxy .art{background:radial-gradient(90% 70% at 50% 55%,color-mix(in srgb,var(--tc) 30%,#05030c),#020108 75%)}
+.e-tgalaxy .fx1{display:block;mix-blend-mode:screen;opacity:.85;background:
+  radial-gradient(55% 45% at 22% 28%,color-mix(in srgb,var(--tc2,#fff) 80%,#fff),transparent 70%),
+  radial-gradient(60% 55% at 82% 72%,color-mix(in srgb,var(--tc) 65%,#fff),transparent 70%),
+  radial-gradient(35% 30% at 60% 40%,color-mix(in srgb,var(--tc) 40%,#fff),transparent 70%)}
 .e-tgalaxy .fx2{display:block;mix-blend-mode:screen;background:var(--stars) calc(var(--mx)*-12cqw) calc(var(--my)*-12cqw)/120% 120%}
 .e-tsunset .fx1{display:block;mix-blend-mode:hard-light;background:
   radial-gradient(22% 16% at 50% 66%,color-mix(in srgb,var(--tc2,#fff) 40%,#fff),var(--tc2,#fff) 60%,transparent 72%),
@@ -278,3 +279,31 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
   repeating-linear-gradient(90deg,color-mix(in srgb,var(--tc2,#fff) 70%,#fff) 0 .4cqw,transparent .4cqw 9cqw),
   repeating-linear-gradient(0deg,color-mix(in srgb,var(--tc2,#fff) 70%,#fff) 0 .4cqw,transparent .4cqw 5cqw);-webkit-mask:linear-gradient(transparent 68%,#000 100%);mask:linear-gradient(transparent 68%,#000 100%)}
 .k.bgon.e-tgalaxy .bgx,.k.bgon.e-tsunset .bgx{filter:saturate(.45) brightness(.62) contrast(.9)}
+
+/* ═══ THE SET (Dec 3) ═══ */
+.setrow{display:flex;gap:8px;overflow-x:auto;padding:22px 2px 8px;margin:10px 0 6px;scrollbar-width:none}
+.setrow>div{flex:none}.setrow p{font-size:4.5px;line-height:1.5;color:var(--t3);text-align:center;margin:6px 0 0}
+.stag{font-style:normal;font-size:4.5px;padding:2px 4px;border:1.5px solid;border-radius:4px;vertical-align:middle;margin-left:4px}
+.tile h3 .num{color:var(--t3)}
+.sx{margin-top:8px}.sx summary{font-size:5.5px;color:var(--t2);cursor:pointer;padding:6px 0}
+.sx .mx{grid-template-columns:1fr 1fr;margin:6px 0 0}
+.sx .rs{margin-top:8px;font-family:var(--px);font-size:5.5px;padding:7px 9px;border-radius:7px;border:2px solid var(--edge);background:#0b1a33;color:var(--t2);cursor:pointer}
+/* ALL GOLD: gold plate + gold lettering (frame + backdrop come from the gold frame and gold finish) */
+.k.v-gold .plate{background:linear-gradient(180deg,#3a2600,#110a00);box-shadow:inset 0 0 0 .6cqw rgba(255,214,102,.7),inset 0 .8cqw 0 rgba(255,240,190,.12)}
+.k.v-gold .plate .ln{background-image:linear-gradient(calc(100deg + (var(--mx) - .5)*90deg),#7a5200 0%,#fff2b0 28%,#d9a520 42%,#fff8d6 55%,#f5d061 70%,#8a5a00 100%)}
+.k.v-gold .plate .fn,.k.v-gold .plate .tm{color:#f5d061}.k.v-gold .plate .tw{color:#f5d061;opacity:.25}
+.k.sm.v-gold .tb{background:linear-gradient(180deg,#fff2b0,#d9a520 45%,#7a5200);color:#2a1a00;text-shadow:none}
+/* BLACK VOID: nothing behind him at all */
+.k.v-void .art,.k.sm.v-void .art{background:#000}.k.v-void .art .bgx,.k.v-void .fx1,.k.v-void .fx2{display:none}
+.k.v-void .pl img{filter:drop-shadow(0 0 1.4cqw rgba(255,255,255,.16))}
+.k.v-void .plate{background:#000;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3)}
+.k.v-void .plate .tw{display:none}.k.v-void .plate .fn,.k.v-void .plate .tm{color:#8e97a8}
+.k.sm.v-void .tb{background:#000;border-color:#000;color:#e8ecf3}
+/* STARLIGHT's backdrop: the same deep night sky for every team */
+.k.v-night .art,.k.sm.v-night .art{background:radial-gradient(80% 60% at 50% 70%,#16204a,#060a1e 60%,#010208)}
+.k.sm.v-night .tb{background:linear-gradient(180deg,#2a3a7a,#0c1430);}
+/* TEAM HOLO: the moving rainbow becomes a band of the team's own colours */
+.k.v-tspec{--spec:repeating-linear-gradient(172deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 45%,#fff) 9%,var(--tc2,#fff) 18%,color-mix(in srgb,var(--tc2,#fff) 50%,#fff) 27%,var(--tc) 36%,color-mix(in srgb,var(--tc) 60%,#000) 42%)}
+.k.v-ice .art,.k.sm.v-ice .art{background:radial-gradient(circle,rgba(255,255,255,.35) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,linear-gradient(170deg,#f4fbff,#bfe3f5 45%,#7fb3d6)}
+.k.v-ice .plate .tw{color:#bfe3f5}.k.v-ice .plate .tm{color:#cfeaf7}
+.k.v-tspec .art{background:radial-gradient(85% 70% at 50% 60%,color-mix(in srgb,var(--tc) 55%,#000),color-mix(in srgb,var(--tc) 20%,#000) 75%)}

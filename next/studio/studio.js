@@ -26,11 +26,28 @@ const LVL=[['w','PIXEL WASH']];
 const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['cart','C · CARTRIDGE opening']];
 const PDES=[['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
 const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]));
-const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
+/* ── THE SET (Dec 3): ten fixed cards per player instead of mix & match. Five look the same for everyone, four take the team's colours, one is the 1-of-1 chase ── */
+const SET0=[
+ ['base','BASE','UNIFORM','Dots backdrop and the silver frame. Every player starts here.',{}],
+ ['gold','ALL GOLD','UNIFORM','Gold frame, etched-gold backdrop, a gold name plate and gold lettering.',{border:'gold',fx:'gold',cls:'v-gold'}],
+ ['void','BLACK VOID','UNIFORM','Black chrome frame and a pure black window: just the player and a silver name plate, floating in nothing.',{border:'chrome',cls:'v-void'}],
+ ['starlight','STARLIGHT','UNIFORM','The Starlight stars on a deep night-sky backdrop (the same for every team), in a gold frame.',{border:'gold',ovl:'starlight',cls:'v-night'}],
+ ['ice','ICE','UNIFORM','Frosted, pale and cold: an icy backdrop for every team, with the ice finish over it, in the silver frame.',{fx:'ice',cls:'v-ice'}],
+ ['tgalaxy','TEAM GALAXY','TEAM','Deep space tinted with the team\'s main colour, a nebula in both team colours, and a drifting starfield.',{fx:'tgalaxy'}],
+ ['tsunset','TEAM SUNSET','TEAM','Arcade Sunset in the team\'s two colours.',{fx:'tsunset'}],
+ ['tchecker','TEAM CHECKER','TEAM','The big checker backdrop inside the checker frame, both in team colours.',{bg:'checker',border:'checker'}],
+ ['tholo','TEAM HOLO','TEAM','Cosmos bubbles and stars, with the rainbow swapped for the team\'s own colours.',{fx:'cosmos',cls:'v-tspec'}],
+ ['one','1 OF 1','CHASE','Sparkle foil and a gold frame, sealed in a graded slab numbered 1/1. Only one exists for each player.',{fx:'sparkle',border:'gold',sleeve:'slab',one:1}],
+];
+let SETX={}; try{ SETX=JSON.parse(localStorage.getItem('studio-set')||'{}')||{}; }catch(e){}
+const saveSet=()=>{ try{ localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} };
+const setOpts=k=>{ const d=SET0.find(x=>x[0]===k)[4]; return {...d,...(SETX[k]||{})}; };
+const setCard=(k,o)=>{ const c=setOpts(k); let h=card({...c,...o,bg:c.bg||''}); if(c.one) h=h.replace(/<b>#[^<]*<\/b>/,'<b>1/1</b>').replace(' · BASE</span>',' · 1 OF 1</span>'); return h; };
+const SECTIONS=[['set','THE SET',SET0],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',mask:'MASK MAKER',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM COLOURS',combo:'COMBOS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
-let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'base';
+const TABS={set:'THE SET',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM COLOURS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
+let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'set';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>PK[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -124,6 +141,18 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n])=>`<div class="tile ${tcls('open:'+k)}"><h3>${n}</h3>${kc('open:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
+ set(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0;
+  const sel=(k,f,list,none)=>`<label>${f.toUpperCase()}<select data-sk="${k}" data-sf="${f}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v==='dots'?'':v}" ${String(setOpts(k)[f]||'')===String(v==='dots'?'':v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  const tag={UNIFORM:'#3cc4ff',TEAM:'#ffd93d',CHASE:'#ff6fd8'};
+  pane.innerHTML=`<p class="intro">The ten cards every player gets, found in packs or unlocked. <b style="color:#3cc4ff">UNIFORM</b> cards look the same for every player; <b style="color:#ffd93d">TEAM</b> cards take his team's colours; the <b style="color:#ff6fd8">1 OF 1</b> is the chase. Pick a player to see his set. KEEP or CUT each one, or tap <b>CHANGE</b> to swap its pieces (your changes are saved on this device and go out with COPY PICKS).</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
+   <div class="setrow">${SET0.map(([k,n])=>`<div style="width:64px" class="${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p,size:'sm'})}<p>${n}</p></div>`).join('')}</div>
+   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${SET0.map(([k,n,ty,d],i)=>`<div class="tile ${tcls('set:'+k)}"><div class="cardbox ${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p})}</div>
+     <h3><span class="num">${String(i+1).padStart(2,'0')}</span> ${n} <i class="stag" style="color:${tag[ty]};border-color:${tag[ty]}">${ty}</i>${SETX[k]?' <i class="stag" style="color:#fff;border-color:#fff">CHANGED</i>':''}</h3><p>${d}</p>${kc('set:'+k)}
+     <details class="sx" ${MIX.so===k?'open':''} data-k="${k}"><summary>CHANGE</summary><div class="mx">${sel(k,'bg',BGS)}${sel(k,'fx',FIN,'NONE')}${sel(k,'border',BOR)}${sel(k,'ovl',OVL,'NONE')}</div>${SETX[k]?`<button class="rs" data-rs="${k}">↺ BACK TO ORIGINAL</button>`:''}</details></div>`).join('')}</div>`;
+  pane.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ MIX.sp=+b.dataset.sp; const y=scrollY; draw(); scrollTo(0,y); });
+  pane.querySelectorAll('[data-sk]').forEach(s=>s.onchange=()=>{ const k=s.dataset.sk, f=s.dataset.sf; SETX[k]={...(SETX[k]||{}),[f]:s.value}; saveSet(); MIX.so=k; const y=scrollY; draw(); scrollTo(0,y); });
+  pane.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ delete SETX[b.dataset.rs]; saveSet(); MIX.so=b.dataset.rs; const y=scrollY; draw(); scrollTo(0,y); bar(); }); },
  team(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI);
   const F=[['galaxy','GALAXY'],['tgalaxy','TEAM GALAXY'],['sunset','ARCADE SUNSET'],['tsunset','TEAM SUNSET']];
   pane.innerHTML=`<p class="intro">A test: <b>Galaxy</b> and <b>Arcade Sunset</b> rebuilt from each player's <b>own team colours</b> (his main colour and his second colour), next to the originals. Same card, same tilt; only the colours change per team.</p>
@@ -176,6 +205,7 @@ function usePlayer(n,t){ const sp=n.indexOf(' ');
 /* ── copy-out ── */
 function pickText(){ const lines=['CARD STUDIO PICKS']; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>PK[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>PK[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
   lines.push('',name); if(k.length) lines.push('  keep: '+k.join(', ')); if(c.length) lines.push('  cut: '+c.join(', ')); }
+  const ch=SET0.filter(([k])=>SETX[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}`); }); }
   return lines.length>1?lines.join('\n'):'CARD STUDIO PICKS\n(nothing marked yet)'; }
 function bar(){ const v=Object.values(PK), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
   $('#bar').innerHTML=`<span><b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;
@@ -191,7 +221,7 @@ function watch(){ vis.clear(); io.disconnect(); pane.querySelectorAll('.k,.mvp')
 let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('#pane .k,#pane .mvp'); hov=k; if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; k.style.setProperty('--pd',Math.min(1,Math.hypot(x,y)*2).toFixed(3)); });
 (function loop(){ const t=performance.now()/1000; let i=0; vis.forEach(k=>{ i++; if(k===hov) return; k.style.setProperty('--mx',(.5+.33*Math.sin(t*.7+i*1.3)).toFixed(3)); k.style.setProperty('--my',(.45+.22*Math.sin(t*.9+i*.7)).toFixed(3)); k.style.setProperty('--pd',Math.min(1,Math.hypot(.33*Math.sin(t*.7+i*1.3),.22*Math.sin(t*.9+i*.7)-.05)*2.4).toFixed(3)); }); requestAnimationFrame(loop); })();
 
-WAND.ready.then(()=>{ if(TAB==='foil'||TAB==='mix') draw(); });
+
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });
 bar(); draw();
 })();

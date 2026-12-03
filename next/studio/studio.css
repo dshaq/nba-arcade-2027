@@ -208,9 +208,9 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.bg-checker.e-holo .fx1,.k.bg-checker.e-holo .fx2{opacity:1}
 .k.hidepl .pl{display:none}
 /* checker border */
-.b-checker .fr{background:repeating-conic-gradient(var(--tc) 0 25%,#f4f6fb 0 50%) 0 0/9cqw 9cqw}
+.b-checker .fr{background:repeating-conic-gradient(color-mix(in srgb,var(--tc) 85%,#fff) 0 25%,#08090c 0 50%) 0 0/3.6cqw 3.6cqw;box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.6)}
 .b-checker .fr::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%) calc(var(--mx)*100%) 0/260% 100%;mix-blend-mode:overlay}
-.k.sm.b-checker .fr{background-size:12cqw 12cqw}
+.k.sm.b-checker .fr{background-size:5.2cqw 5.2cqw}
 
 /* ── stickers: season mark + award collector, top right of the name box ── */
 .k .plate .emc{position:absolute;right:3.2cqw;top:2.4cqw;z-index:3;display:flex;align-items:flex-start;pointer-events:none}
@@ -286,7 +286,7 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .stag{font-style:normal;font-size:4.5px;padding:2px 4px;border:1.5px solid;border-radius:4px;vertical-align:middle;margin-left:4px}
 .tile h3 .num{color:var(--t3)}
 .sx{margin-top:8px}.sx summary{font-size:5.5px;color:var(--t2);cursor:pointer;padding:6px 0}
-.sx .mx{grid-template-columns:1fr 1fr;margin:6px 0 0}
+.sx .mx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:6px 0 0}.sx .mx label{min-width:0}.sx .mx select{width:100%;min-width:0;max-width:100%}
 .sx .rs{margin-top:8px;font-family:var(--px);font-size:5.5px;padding:7px 9px;border-radius:7px;border:2px solid var(--edge);background:#0b1a33;color:var(--t2);cursor:pointer}
 /* ALL GOLD: gold plate + gold lettering (frame + backdrop come from the gold frame and gold finish) */
 .k.v-gold .plate{background:linear-gradient(180deg,#3a2600,#110a00);box-shadow:inset 0 0 0 .6cqw rgba(255,214,102,.7),inset 0 .8cqw 0 rgba(255,240,190,.12)}
@@ -307,3 +307,15 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.v-ice .art,.k.sm.v-ice .art{background:radial-gradient(circle,rgba(255,255,255,.35) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,linear-gradient(170deg,#f4fbff,#bfe3f5 45%,#7fb3d6)}
 .k.v-ice .plate .tw{color:#bfe3f5}.k.v-ice .plate .tm{color:#cfeaf7}
 .k.v-tspec .art{background:radial-gradient(85% 70% at 50% 60%,color-mix(in srgb,var(--tc) 55%,#000),color-mix(in srgb,var(--tc) 20%,#000) 75%)}
+
+/* ═══ TEAM VERSIONS (Dec 3): .v-team swaps a finish's fixed colours for the team's main (--tc) and second (--tc2) colours ═══ */
+.k.v-team{--tA:color-mix(in srgb,var(--tc) 80%,#fff);--tB:color-mix(in srgb,var(--tc2,#fff) 85%,#fff);--tL:color-mix(in srgb,var(--tc) 40%,#fff);--tD:color-mix(in srgb,var(--tc) 55%,#000);
+  --spec:repeating-linear-gradient(172deg,var(--tA) 0%,var(--tL) 9%,var(--tB) 18%,color-mix(in srgb,var(--tc2,#fff) 45%,#fff) 27%,var(--tA) 36%,var(--tD) 42%)}
+.k.v-team.e-holo .fx1{background:linear-gradient(calc(var(--mx)*120deg + 30deg),var(--tA),var(--tL),var(--tB),#fff,var(--tB),var(--tA)) calc(var(--mx)*100%) calc(var(--my)*100%)/300% 300%}
+.k.v-team.e-holo .ov{background:linear-gradient(calc(var(--mx)*120deg + 30deg),transparent 30%,var(--tA) 40%,#fff 50%,var(--tB) 60%,transparent 70%) calc(var(--mx)*100%) 0/250% 100%}
+.k.v-team.e-prizm .fx1{background:repeating-linear-gradient(calc(25deg + var(--mx)*40deg),var(--tA) 0 .8cqw,var(--tL) .8cqw 1.6cqw,var(--tB) 1.6cqw 2.4cqw,#fff 2.4cqw 3.2cqw,var(--tD) 3.2cqw 4cqw)}
+.k.v-team.e-ice .fx1{background:linear-gradient(calc(var(--mx)*180deg),var(--tA),var(--tB),#fff,var(--tL),var(--tB),var(--tA)) calc(var(--mx)*100%) 0/300% 300%}
+.k.v-team.e-neon .fx1{background:linear-gradient(160deg,var(--tB),var(--tD) 55%,var(--tA))}
+.k.v-team.e-neon .fx2{box-shadow:inset 0 0 0 .8cqw var(--tB),inset 0 0 4cqw var(--tB)}
+.k.v-team.e-neon .plate .ln{text-shadow:0 0 1cqw var(--tA),0 0 3cqw var(--tA)}
+.k.v-team.e-disco .fx2{background:linear-gradient(calc(var(--mx)*180deg),var(--tA),var(--tB),#fff,var(--tL),var(--tB)) calc(var(--mx)*100%) 0/300% 100%}

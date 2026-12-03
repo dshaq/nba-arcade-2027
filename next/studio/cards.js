@@ -278,7 +278,15 @@ function pxSticker(t){ if(_px[t]) return _px[t]; const svg=stickerSVG({t,shape:'
   img.src=_px[t]; return _px[t]; }
 function stickers(emb,t,awards=[]){ const e=EMB.find(x=>x[0]===emb); const list=[...awards.map(a=>{ const A=AWARDS.find(x=>x[0]===a); return A?stickerSVG({...A[2],t,label:A[2].label}):''; })];
   return `<div class="emc">${list.map(x=>`<span class="sk">${x}</span>`).join('')}${e?`<span class="sk">${e[3](t)}</span>`:''}</div>`; }
-const SLV=[['raw','RAW','No protection.'],['penny','PENNY SLEEVE','A thin soft sleeve, open at the top. Light glare as you tilt.'],['top','PENNY + TOPLOADER','Sleeved, then slid into a rigid toploader with a lip and thumb notch.']];
+const SLV=[['raw','RAW','No protection.'],['penny','PENNY SLEEVE','A thin soft sleeve, open at the top. Light glare as you tilt.'],['top','PENNY + TOPLOADER','Sleeved, then slid into a rigid toploader with a lip and thumb notch.'],
+ ['slab','GRADED SLAB','Sealed in a thick graded case with a label on top: set, player, card number, a grade out of 10 and a barcode. The acrylic edge has a fine sparkle, like a real slab.'],
+ ['onetouch','ONE-TOUCH','A clear magnetic case with a white tab on top carrying the NBA Arcade script. Thick bevelled edges catch the light.']];
+const GRADES=[['GEM MT',10],['MINT',9],['NM-MT',8.5],['GEM MT',10],['MINT',9.5]];
+function hashN(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return Math.abs(h); }
+function caseHtml(kind,f,l,t,tn){ const n=hashN(f+l), [gw,gn]=GRADES[n%GRADES.length], cert=String(1520000000+n%9999999), no=String(n%300+1).padStart(3,'0');
+  const bars=[...Array(34)].map((_,i)=>`<i style="width:${1+((n>>i)&1)+((n>>(i+3))&1)}px"></i>`).join('');
+  if(kind==='slab') return `<div class="cs slab"><div class="lbl"><div class="l1"><span>2026-27 NBA ARCADE · WINTER RUN</span><b>#${no}</b></div><div class="l2"><span>${(f+' '+l).toUpperCase()}</span><b>${gw}</b></div><div class="l3"><span>${(tn||t).toUpperCase()} · BASE</span><b class="g">${gn}</b></div><div class="l4"><span class="bc">${bars}</span><em>PXL</em><span>${cert}</span></div></div><div class="win"></div></div>`;
+  return `<div class="cs ot"><div class="tab"><span>NBA</span><b>Arcade</b></div><div class="win"></div></div>`; }
 
 function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cls='',bg='',awards=[],mk='',ovl=''}){
   let h=baseCard({size,border,fx,p});
@@ -291,6 +299,7 @@ function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cl
     h=h.replace('<div class="crt"></div>','<div class="crt"></div>'+layers.map(([k,m])=>`<i class="pf ${k}" style="--pm:url('${m}')"></i>`).join('')); }
   if(emb||awards.length){ if(size==='big') h=h.replace('<div class="plate">','<div class="plate">'+stickers(emb,t,awards)); else h=h.replace(/(<div class="tb"[^>]*>)/,'$1'+stickers(emb,t,awards.slice(0,1))); }
   if(sleeve==='penny'||sleeve==='top') h=h.replace(/<\/div>$/,`<div class="slv soft"></div>${sleeve==='top'?'<div class="slv hard"></div>':''}</div>`);
+  if(sleeve==='slab'||sleeve==='onetouch') h=h.replace(/<\/div>$/,caseHtml(sleeve,f,l,t,PLAYERS[p][3])+'</div>');
   const O=OVL.find(o=>o[0]===ovl); if(O){ const L=O[3]();
     if(L.back) h=h.replace(/(<div class="art">(?:<div class="bgx"[^>]*><\/div>)?)/,'$1<div class="ob">'+L.back+'</div>');
     if(L.front) h=h.replace('<div class="ov">','<div class="ovl">'+L.front+'</div><div class="ov">');

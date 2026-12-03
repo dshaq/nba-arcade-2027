@@ -37,3 +37,4 @@
 .tcard.kc .lvg{z-index:11}
 .cw>.tcard.kc{height:auto}
 .tcard.kc .ktx{text-align:left;align-items:flex-start}
+.tcard.kc .kgl,.tcard.kc .kov{-webkit-mask-image:linear-gradient(transparent 0,#000 20%);mask-image:linear-gradient(transparent 0,#000 20%)}

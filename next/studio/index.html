@@ -72,6 +72,9 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 /* background switcher on the finish / overlay / border tabs */
 .vbg{position:sticky;top:52px;z-index:40;display:flex;align-items:center;gap:8px;padding:8px 0;margin:-4px 0 6px;background:linear-gradient(#030f1f 75%,transparent)}
 .vbg>span{flex:none;font-size:5.5px;color:var(--t3)}.vbg .chips{flex:1;min-width:0}
+/* anything layered over the player fades out toward the top, so no hard line crosses his head where it rises past the card */
+.k .glare,.k .ov,.k .ovl,.k .ovc{-webkit-mask-image:linear-gradient(transparent 0,#000 20%);mask-image:linear-gradient(transparent 0,#000 20%)}
+.k .ovc .ss{-webkit-mask:none;mask:none}
 /* ── overlays ── */
 .k .ovl{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;z-index:9;overflow:hidden;pointer-events:none;border-radius:2.6cqw}
 .k.sm .ovl{left:4.5%;right:4.5%;top:4.5%;bottom:auto;height:58%;border-radius:0}
@@ -125,6 +128,26 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 
 /* combos grid */
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:18px 12px}.cgrid .tile h3{font-size:5.5px}
+/* ── hard cases: graded slab + one-touch ── */
+.cs{position:absolute;z-index:22;pointer-events:none;container-type:inline-size}
+.cs::before{content:'';position:absolute;inset:0;border-radius:inherit;border:5cqw solid transparent;
+  background:radial-gradient(circle,rgba(255,255,255,.9) 0 .25cqw,transparent .4cqw) 0 0/2.3cqw 2.9cqw,radial-gradient(circle,rgba(200,230,255,.7) 0 .2cqw,transparent .35cqw) 1.1cqw 1.4cqw/3.1cqw 2.6cqw,linear-gradient(160deg,rgba(235,242,250,.38),rgba(160,180,200,.18)) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0)}
+.cs::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 38%,transparent 46%,transparent 62%,rgba(255,255,255,.1) 67%,transparent 71%) calc(var(--mx)*100%) calc(var(--my)*100%)/240% 240%;
+  box-shadow:inset 0 0 0 .7cqw rgba(255,255,255,.6),inset 0 0 0 5cqw rgba(210,225,240,.06),inset 0 0 0 5.6cqw rgba(0,0,0,.35),0 3cqw 6cqw rgba(0,0,0,.55)}
+.cs.slab{left:-9%;right:-9%;top:-33%;bottom:-7%;border-radius:4cqw}
+.cs.slab .lbl{position:absolute;left:7%;right:7%;top:4.2%;height:17%;z-index:2;background:#fff;border:1.6cqw solid #d0222f;border-radius:1cqw;padding:1.6% 4%;display:flex;flex-direction:column;justify-content:space-between;color:#111;font-family:'Press Start 2P',monospace;box-shadow:0 0 0 .5cqw rgba(0,0,0,.4)}
+.cs.slab .lbl>div{display:flex;justify-content:space-between;align-items:center;gap:2cqw;font-size:2.5cqw;line-height:1;white-space:nowrap}
+.cs.slab .lbl span{overflow:hidden;text-overflow:ellipsis}.cs.slab .lbl b{font-weight:normal;flex:none}.cs.slab .lbl b.g{font-size:4cqw}
+.cs.slab .lbl .l4{font-size:2.2cqw}.cs.slab .bc{display:flex;gap:.35cqw;height:3.6cqw;align-items:stretch}.cs.slab .bc i{background:#111;display:block}
+.cs.slab .lbl em{font-style:normal;font-size:2.4cqw;color:#fff;background:#1d428a;padding:.8cqw 1.4cqw;border-radius:.8cqw}
+.cs.slab .win{position:absolute;left:6.2%;right:6.2%;top:24.5%;bottom:4.6%;border-radius:2cqw;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.45),0 0 0 .5cqw rgba(0,0,0,.4)}
+.cs.ot{left:-7%;right:-7%;top:-14%;bottom:-6%;border-radius:6cqw}
+.cs.ot .tab{position:absolute;left:50%;top:2.2%;transform:translateX(-50%);width:28%;height:8.5%;z-index:2;background:linear-gradient(#fff,#e9edf3);border-radius:1.5cqw;box-shadow:0 .6cqw 0 rgba(0,0,0,.25),inset 0 0 0 .4cqw rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.9}
+.cs.ot .tab span{font-family:'Press Start 2P',monospace;font-size:2cqw;color:#1d428a}.cs.ot .tab b{font-family:'Teko',sans-serif;font-style:italic;font-weight:700;font-size:7.5cqw;color:#d0222f;letter-spacing:.02em}
+.cs.ot .win{position:absolute;left:6.5%;right:6.5%;top:12.5%;bottom:5%;border-radius:3cqw;box-shadow:inset 0 0 0 .6cqw rgba(255,255,255,.5)}
+.slvwrap:has(.cs.slab){padding-top:30%}.slvwrap:has(.cs.ot){padding-top:15%}
+
 /* ── HOLO ENGINE finishes ── */
 /* the spectrum the stars take, top to bottom like the photo (blue → green → gold → red), mirrored so it repeats smoothly */
 .k{--spec:repeating-linear-gradient(172deg,#3a5bff 0%,#2fd3ff 8%,#3dff8a 16%,#ffe14d 24%,#ff8a2f 32%,#ff3d5a 40%,#ff3d5a 44%,#ff8a2f 52%,#ffe14d 60%,#3dff8a 68%,#2fd3ff 76%,#3a5bff 84%);--pd:.3}
@@ -257,7 +280,7 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 <svg width="0" height="0" style="position:absolute"><filter id="onlyR"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><filter id="onlyB"><feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
 <script src="../../balls.js"></script>
 <script src="backs.js?v=2"></script>
-<script src="cards.js?v=7"></script>
+<script src="cards.js?v=8"></script>
 <script src="holo.js?v=3"></script>
 <script src="wand.js?v=1"></script>
 <script src="studio.js?v=13"></script>

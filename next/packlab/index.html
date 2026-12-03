@@ -32,6 +32,9 @@ header a,.snd{font:inherit;font-size:6px;color:var(--t3);text-decoration:none;bo
 .cd{position:absolute;width:150px;aspect-ratio:5/7;perspective:900px;z-index:10;transition:transform .55s cubic-bezier(.2,.9,.3,1.2),left .55s,top .55s}
 .cd .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 .cd.up .in{transform:rotateY(180deg)}
+.cd:not(.up) .pl{visibility:hidden}.cd .pl{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* anything over the player fades out toward the top, so no line shows where his head rises past the card */
+.cd .glare{-webkit-mask:linear-gradient(transparent 0,#000 22%);mask:linear-gradient(transparent 0,#000 22%)}
 .cd .bk,.cd .fc{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid #000;overflow:hidden}
 .cd .bk{background:radial-gradient(circle at 50% 45%,#1d3a7a,#060c22 75%);box-shadow:inset 0 0 0 4px #e8ecf5,inset 0 0 0 7px #000}
 .cd .bk::before{content:'';position:absolute;inset:14%;border:2px solid rgba(255,255,255,.25);border-radius:50%}

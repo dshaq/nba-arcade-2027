@@ -2,7 +2,9 @@
 (function(){
 const {card:card0,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS,OVL}=SC;
 // cut by Dave on Nov 30: On Fire, Frozen, Glitch, Electric, Team Camo, Water, Speed Lines
-for(const k of ['fire','frozen','glitch','electric','camo','water','speed']){ const i=FIN.findIndex(f=>f[0]===k); if(i>=0) FIN.splice(i,1); }
+for(const k of ['fire','frozen','glitch','electric','camo','water','speed','tiedye']){ const i=FIN.findIndex(f=>f[0]===k); if(i>=0) FIN.splice(i,1); }
+// cut by Dave on Dec 2: Tie-Dye finish; Prizm Frame, Team Stripes, Basketball, Marquee Lights, Filigree, Ticket Stub borders
+for(const k of ['prizm','team','ball','bulbs','filigree','ticket']){ const i=BOR.findIndex(f=>f[0]===k); if(i>=0) BOR.splice(i,1); }
 // cut by Dave on Dec 1: Sunburst + Mode 7 Court backgrounds, Corner Glints + Glitter Dust overlays
 for(const [L,k] of [[BGS,'burst'],[BGS,'court'],[OVL,'glints'],[OVL,'dust']]){ const i=L.findIndex(f=>f[0]===k); if(i>=0) L.splice(i,1); }
 /* one background for every card in the studio, so finishes and overlays can be judged on each (a card that names its own background keeps it) */
@@ -32,7 +34,7 @@ function wireKC(root=pane){ root.querySelectorAll('.kc').forEach(k=>k.querySelec
 const BACKITEMS=[['standard','STANDARD (red plaques)'],['redkeys','STANDARD · RED KEYS'],['series','TEAM SERIES']];
 const MVPITEMS=[['mvp','HOLO MVP']];
 const LVL=[['w','PIXEL WASH']];
-const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['gacha','B · CAPSULE MACHINE opening'],['cart','C · CARTRIDGE opening']];
+const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['cart','C · CARTRIDGE opening']];
 const PDES=[['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
 const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES]];
 

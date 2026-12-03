@@ -8,6 +8,9 @@ for(const k of ['prizm','team','ball','bulbs','filigree','ticket']){ const i=BOR
 // cut by Dave on Dec 1: Sunburst + Mode 7 Court backgrounds, Corner Glints + Glitter Dust overlays
 for(const [L,k] of [[BGS,'burst'],[BGS,'court'],[OVL,'glints'],[OVL,'dust']]){ const i=L.findIndex(f=>f[0]===k); if(i>=0) L.splice(i,1); }
 // Dec 2: holo-card style finishes (see holo.js)
+// Dec 3: team-colour versions of Galaxy and Arcade Sunset (test)
+FIN.push(['tgalaxy','TEAM GALAXY','Galaxy in the player\'s team colours: a nebula in his two team colours over deep space in a dark shade of his main colour, with the same drifting starfield.',1],
+  ['tsunset','TEAM SUNSET','Arcade Sunset in the player\'s team colours: the sky fades from a dark shade of his main colour into his second colour, with a glowing sun and grid floor to match.',1]);
 // Dec 3: Starlight moved from Finishes to Overlays (Dave), without its black backdrop
 FIN.unshift(['cosmos','COSMOS','Holo bubbles and stars that glow in the background\'s own colours plus a shifting rainbow, in three layers that move at different speeds.'],
   ['sparkle','SPARKLE','Two fields of glitter that only catch the light where you tilt, answering opposite angles, so it flickers like real glitter foil.']);

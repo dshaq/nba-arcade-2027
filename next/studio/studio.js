@@ -29,7 +29,7 @@ const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]))
 const SECTIONS=[['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['foil','PORTRAIT FOIL',PFOIL],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',mask:'MASK MAKER',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',combo:'COMBOS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',foil:'PORTRAIT FOIL',mask:'MASK MAKER',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM COLOURS',combo:'COMBOS',mix:'MIX & MATCH',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'base';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>PK[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -124,6 +124,11 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n])=>`<div class="tile ${tcls('open:'+k)}"><h3>${n}</h3>${kc('open:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
+ team(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI);
+  const F=[['galaxy','GALAXY'],['tgalaxy','TEAM GALAXY'],['sunset','ARCADE SUNSET'],['tsunset','TEAM SUNSET']];
+  pane.innerHTML=`<p class="intro">A test: <b>Galaxy</b> and <b>Arcade Sunset</b> rebuilt from each player's <b>own team colours</b> (his main colour and his second colour), next to the originals. Same card, same tilt; only the colours change per team.</p>
+   <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:14px">${[['fin:tgalaxy','TEAM GALAXY'],['fin:tsunset','TEAM SUNSET']].map(([id,n])=>`<div class="tile ${tcls(id)}"><h3>${n}</h3>${kc(id)}</div>`).join('')}</div>
+   ${pl.map(i=>`<h2 class="sec">${(PLAYERS[i][0]+' '+PLAYERS[i][1]).toUpperCase()} · ${PLAYERS[i][3].toUpperCase()}</h2><div class="cgrid" style="grid-template-columns:repeat(4,1fr);gap:8px">${F.map(([f,fn])=>`<div class="tile"><div class="cardbox">${card({p:i,fx:f})}</div><h3>${fn}</h3></div>`).join('')}</div>`).join('')}`; },
  combo(){ const p=MIX.cp??pidx('Luka','Doncic'), pl=[0,1,2,...[3,4,5,6,7].filter(i=>PLAYERS[i])], fb=MIX.cf||'';
   const fins=fb?FIN.filter(f=>f[0]===fb):FIN;
   pane.innerHTML=`<p class="intro">Every <b>background</b> (down) with every <b>finish</b> (across), so the great pairs and the garish ones are easy to spot. KEEP or CUT a pair under it. When a full finish (holo, prizm, galaxy…) goes on a busy pixel background, the background is now <b>dimmed and calmed automatically</b> so the finish leads; switch that off to compare.</p>

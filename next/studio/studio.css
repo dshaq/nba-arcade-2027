@@ -264,3 +264,17 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .flipbox.on .flipin{transform:rotateY(180deg)}
 .flipin>.fa,.flipin>.fb{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flipin>.fb{position:absolute;inset:0;transform:rotateY(180deg)}
+
+/* TEAM GALAXY + TEAM SUNSET (Dec 3 test): the classic Galaxy / Arcade Sunset rebuilt from the card's --tc (main) and --tc2 (second) team colours */
+.e-tgalaxy .fx1{display:block;mix-blend-mode:color;background:
+  radial-gradient(60% 50% at 25% 30%,color-mix(in srgb,var(--tc2,#fff) 85%,#fff),transparent 70%),
+  radial-gradient(60% 60% at 80% 70%,color-mix(in srgb,var(--tc) 70%,#fff),transparent 70%),
+  color-mix(in srgb,var(--tc) 55%,#000)}
+.e-tgalaxy .fx2{display:block;mix-blend-mode:screen;background:var(--stars) calc(var(--mx)*-12cqw) calc(var(--my)*-12cqw)/120% 120%}
+.e-tsunset .fx1{display:block;mix-blend-mode:hard-light;background:
+  radial-gradient(22% 16% at 50% 66%,color-mix(in srgb,var(--tc2,#fff) 40%,#fff),var(--tc2,#fff) 60%,transparent 72%),
+  linear-gradient(180deg,color-mix(in srgb,var(--tc) 45%,#000),color-mix(in srgb,var(--tc) 80%,#fff) 55%,var(--tc2,#fff))}
+.e-tsunset .fx2{display:block;mix-blend-mode:screen;background:
+  repeating-linear-gradient(90deg,color-mix(in srgb,var(--tc2,#fff) 70%,#fff) 0 .4cqw,transparent .4cqw 9cqw),
+  repeating-linear-gradient(0deg,color-mix(in srgb,var(--tc2,#fff) 70%,#fff) 0 .4cqw,transparent .4cqw 5cqw);-webkit-mask:linear-gradient(transparent 68%,#000 100%);mask:linear-gradient(transparent 68%,#000 100%)}
+.k.bgon.e-tgalaxy .bgx,.k.bgon.e-tsunset .bgx{filter:saturate(.45) brightness(.62) contrast(.9)}

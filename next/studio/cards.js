@@ -125,15 +125,8 @@ const BGS=[
  ['dots','DOTS','The current one: team colour with a dot screen. (The light rays it used to have are now the SPOTLIGHT overlay.)',null],
  ['glow','DITHER GLOW','Your original idea: a band of team colour glowing out of black, the edges breaking up in pixel dither, with scanlines.',P=>{ const R=[P.black,P.dark,P.deep,P.a,P.lite];
    return (x,y)=>{ const dy=Math.abs(y-H0*.55)/(H0*.5), dx=Math.abs(x-W0/2)/(W0*.5); return ramp(R,1.05-Math.pow(dy,1.6)-Math.pow(dx,4)*.35,x,y); }; }],
- ['sky','DITHER SKY','A bright 16-bit sky that runs from the team colour at the top into its second colour at the bottom, with chunky pixel clouds drifting past. The bright partner to Dither Glow.',P=>{
-   const top=mixc(P.a,[0,0,0],.15), R=[top,P.a,mixc(P.a,P.b,.35),mixc(P.a,P.b,.7),P.b,mixc(P.b,[255,255,255],.35)];
-   // clouds: a few puffs each, white with a tinted underside
-   const CL=[[8,15,[[0,0,5],[6,-2,6],[13,0,5],[4,2,5],[10,3,5]]],[49,30,[[0,0,4],[5,-2,5],[11,0,4],[6,2,4]]],[2,47,[[0,0,4],[5,-1,5],[10,1,4]]],[52,57,[[0,0,5],[6,-2,5],[11,1,4]]]];
-   const cw=[255,255,255], cs=mixc(P.b,[255,255,255],.55), co=mixc(P.a,[0,0,0],.25);
-   const inCloud=(x,y)=>{ for(const [cx,cy,puffs] of CL) for(const [dx,dy,r] of puffs){ const X=x-(cx+dx), Y=y-(cy+dy); if(X*X+Y*Y*1.6<=r*r) return [cy+dy, r, Y]; } return null; };
-   return (x,y)=>{ const c=inCloud(x,y);
-     if(c){ const [,r,Y]=c; if(!inCloud(x,y-1)||!inCloud(x-1,y)||!inCloud(x+1,y)) return inCloud(x,y+1)?mixc(cw,co,.08):co; return Y>r*.25?cs:cw; }
-     return ramp(R,Math.pow(y/H0,.95),x,y); }; }],
+ ['sky','DITHER SKY','A SNES-style sky: bands of colour from deep at the top to bright at the bottom, blended with dither.',P=>{ const R=[P.dark,P.deep,P.a,P.lite,P.b];
+   return (x,y)=>ramp(R,Math.pow(y/H0,1.1),x,y); }],
  ['checker','BIG CHECKER','Big team-colour squares with a pixel bevel on each one. With a finish on, every other square turns to foil.',P=>{ const S=13;
    return (x,y)=>{ const cx=Math.floor((x+6)/S), cy=Math.floor(y/S), on=(cx+cy)%2, lx=(x+6)%S, ly=y%S; let c=on?P.a:P.deep;
      if(lx===0||ly===0) c=mixc(c,[255,255,255],.22); else if(lx===S-1||ly===S-1) c=mixc(c,[0,0,0],.3); return c; }; }],

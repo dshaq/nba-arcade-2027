@@ -1,27 +1,11 @@
 /* Card Studio · tabs, KEEP / CUT picks and the copy-out list */
 (function(){
 const {card:card0,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS,OVL}=SC;
-// cut by Dave on Nov 30: On Fire, Frozen, Glitch, Electric, Team Camo, Water, Speed Lines
-for(const k of ['fire','frozen','glitch','electric','camo','water','speed','tiedye']){ const i=FIN.findIndex(f=>f[0]===k); if(i>=0) FIN.splice(i,1); }
-// cut by Dave on Dec 2: Tie-Dye finish; Prizm Frame, Team Stripes, Basketball, Marquee Lights, Filigree, Ticket Stub borders
-for(const k of ['prizm','team','ball','bulbs','filigree','ticket']){ const i=BOR.findIndex(f=>f[0]===k); if(i>=0) BOR.splice(i,1); }
-// cut by Dave on Dec 1: Sunburst + Mode 7 Court backgrounds, Corner Glints + Glitter Dust overlays
-for(const [L,k] of [[BGS,'burst'],[BGS,'court'],[OVL,'glints'],[OVL,'dust']]){ const i=L.findIndex(f=>f[0]===k); if(i>=0) L.splice(i,1); }
 /* one background for every card in the studio, so finishes and overlays can be judged on each (a card that names its own background keeps it) */
 let VBG=''; try{ VBG=localStorage.getItem('studio-viewbg')||''; }catch(e){} if(VBG&&!BGS.some(b=>b[0]===VBG)) VBG='';
 const card=o=>card0(o.bg===undefined?{...o,bg:VBG}:o);
-// Dec 2: holo-card style finishes (see holo.js)
-FIN.unshift(['starlight','STARLIGHT','From your photo: dozens of little 4- and 8-point stars on black, coloured blue to green to gold to red down the card. Tilt and the colour band slides across them, and the big flares blaze at an angle.'],
-  ['cosmos','COSMOS','Holo bubbles and stars that glow in the background\'s own colours plus a shifting rainbow, in three layers that move at different speeds.'],
-  ['sparkle','SPARKLE','Two fields of glitter that only catch the light where you tilt, answering opposite angles, so it flickers like real glitter foil.']);
-SC.OVL.unshift(['starsheen','STARLIGHT SHEEN','Faint starlight over the whole card, frame and player included. Invisible head-on; it appears as you tilt, like the foil layer on a real holo card.',()=>({card:'<i class="ss"></i><i class="ss"></i>'})]);
-BOR.push(['checker','CHECKER','A team-colour checkerboard frame, like a racing flag in the team\'s colours.']);
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
-// extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
-[['Luka','Doncic','LAL','G'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]
-  .forEach(([f,l,t,p])=>PLAYERS.push([f,l,t,TN[t][0],TN[t][1],'7:30 PM','45',p]));
-Object.entries(SC.SPR).forEach(([k,v])=>document.documentElement.style.setProperty('--spr-'+k,v));
 const EDI=PLAYERS.length; PLAYERS.push(PLAYERS[0].slice());
 const FOILP=PLAYERS.map((_,i)=>i).filter(hasFoil).sort((a,b)=>(PLAYERS[b][1]==='Doncic')-(PLAYERS[a][1]==='Doncic'));
 const pidx=(f,l)=>PLAYERS.findIndex(p=>p[0]===f&&p[1]===l);

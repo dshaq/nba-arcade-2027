@@ -498,7 +498,7 @@ const PLAYERS = [
   {id:1822,name:"Joan Beringer",pos:"C",team:"MIN",ppg:3.0,rpg:2.5,apg:0.3,spg:0.2,bpg:0.5},
   // New Orleans Pelicans
   {id:1901,name:"Zion Williamson",pos:"PF",team:"NOP",ppg:26.5,rpg:9.5,apg:5.5,spg:1.0,bpg:0.8},
-  {id:1902,name:"Dejounte Murray",pos:"SG",team:"NOP",ppg:22.0,rpg:6.0,apg:7.0,spg:2.0,bpg:0.5},
+  {id:1902,name:"Dejounte Murray",pos:"SG",team:"PHX",ppg:22.0,rpg:6.0,apg:7.0,spg:2.0,bpg:0.5},
   {id:1903,name:"Trey Murphy III",pos:"G",team:"NOP",ppg:19.5,rpg:5.0,apg:3.5,spg:1.0,bpg:0.5},
   {id:1904,name:"Jordan Poole",pos:"SG",team:"NOP",ppg:18.5,rpg:3.5,apg:5.5,spg:1.0,bpg:0.3},
   {id:1905,name:"Herb Jones",pos:"SF",team:"NOP",ppg:13.0,rpg:5.5,apg:3.5,spg:1.8,bpg:0.8},
@@ -604,7 +604,7 @@ const PLAYERS = [
   {id:2321,name:"Dominick Barlow",pos:"F",team:"PHI",ppg:4.0,rpg:2.5,apg:0.5,spg:0.3,bpg:0.4},
   // Phoenix Suns
   {id:2401,name:"Devin Booker",pos:"SG",team:"PHX",ppg:27.5,rpg:5.5,apg:7.0,spg:1.0,bpg:0.4},
-  {id:2402,name:"Jalen Green",pos:"SG",team:"PHX",ppg:23.0,rpg:4.5,apg:4.5,spg:0.9,bpg:0.3},
+  {id:2402,name:"Jalen Green",pos:"SG",team:"NOP",ppg:23.0,rpg:4.5,apg:4.5,spg:0.9,bpg:0.3},
   {id:2403,name:"Miles Bridges",pos:"SF",team:"PHX",ppg:21.5,rpg:7.5,apg:3.5,spg:1.0,bpg:0.6},
   {id:2404,name:"Mark Williams",pos:"C",team:"PHX",ppg:16.5,rpg:10.5,apg:1.5,spg:0.6,bpg:2.0},
   {id:2405,name:"Kennedy Chandler",pos:"PG",team:"PHX",ppg:15.5,rpg:4.0,apg:7.5,spg:1.8,bpg:0.4},

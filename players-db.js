@@ -53,7 +53,7 @@ const PLAYERS_DB = [
 {n:"Darryn Peterson",t:"UTA",r:47,fpPG:25.3,gp:73,projFP:1846.9},
 {n:"Alex Sarr",t:"WAS",r:48,fpPG:27.9,gp:66,projFP:1841.4},
 {n:"Chet Holmgren",t:"OKC",r:49,fpPG:28,gp:65,projFP:1820},
-{n:"Jalen Green",t:"PHX",r:50,fpPG:28.3,gp:64,projFP:1811.2},
+{n:"Jalen Green",t:"NOP",r:50,fpPG:28.3,gp:64,projFP:1811.2},
 {n:"Ty Jerome",t:"MEM",r:51,fpPG:28.2,gp:64,projFP:1804.8},
 {n:"Darius Acuff Jr.",t:"SAC",r:52,fpPG:24.6,gp:73,projFP:1795.8},
 {n:"Derik Queen",t:"NOP",r:53,fpPG:23.2,gp:76,projFP:1763.2},

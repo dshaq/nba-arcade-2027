@@ -315,9 +315,14 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.v-team.e-holo .ov{background:linear-gradient(calc(var(--mx)*120deg + 30deg),transparent 30%,var(--tA) 40%,#fff 50%,var(--tB) 60%,transparent 70%) calc(var(--mx)*100%) 0/250% 100%}
 .k.v-team.e-prizm .fx1{background:repeating-linear-gradient(calc(25deg + var(--mx)*40deg),var(--tA) 0 .8cqw,var(--tL) .8cqw 1.6cqw,var(--tB) 1.6cqw 2.4cqw,#fff 2.4cqw 3.2cqw,var(--tD) 3.2cqw 4cqw)}
 .k.v-team.e-ice .fx1{background:linear-gradient(calc(var(--mx)*180deg),var(--tA),var(--tB),#fff,var(--tL),var(--tB),var(--tA)) calc(var(--mx)*100%) 0/300% 300%}
-.k.v-team.e-neon .fx1{background:linear-gradient(160deg,var(--tB),var(--tD) 55%,var(--tA))}
-.k.v-team.e-neon .fx2{box-shadow:inset 0 0 0 .8cqw var(--tB),inset 0 0 4cqw var(--tB)}
-.k.v-team.e-neon .plate .ln{text-shadow:0 0 1cqw var(--tA),0 0 3cqw var(--tA)}
+/* TEAM NEON (v2, stronger): the backdrop drops into a dark room so the team-colour tubes can blaze; two tubes (main colour inside, second colour outside) */
+.k.v-team.e-neon{--gA:color-mix(in srgb,var(--tc) 55%,#fff);--gB:color-mix(in srgb,var(--tc2,#fff) 60%,#fff)}
+@supports (color:oklch(from red l c h)){ .k.v-team.e-neon{--gA:oklch(from var(--tc) .82 calc(c*2.4) h);--gB:oklch(from var(--tc2,#fff) .85 calc(c*2) h)} }
+.k.v-team.e-neon .fx1{mix-blend-mode:normal;opacity:.82;background:radial-gradient(80% 65% at 50% 55%,color-mix(in srgb,var(--tc) 35%,#000),#020205 80%)}
+.k.v-team.e-neon .fx2{box-shadow:inset 0 0 0 .9cqw var(--gB),inset 0 0 3.5cqw var(--gB),inset 0 0 0 2.4cqw transparent,inset 0 0 0 3.2cqw var(--gA),inset 0 0 7cqw var(--gA)}
+.k.v-team.e-neon .fx2::before{content:'';position:absolute;inset:2.6cqw;border:.7cqw solid var(--gA);border-radius:1.6cqw;box-shadow:0 0 2cqw var(--gA),inset 0 0 2cqw var(--gA);filter:brightness(1.2)}
+.k.v-team.e-neon .plate .ln{text-shadow:0 0 .4cqw #fff,0 0 1.4cqw var(--gA),0 0 3.4cqw var(--gA)}
+.k.v-team.e-neon .pl img{filter:drop-shadow(0 0 1.6cqw color-mix(in srgb,var(--gA) 55%,transparent))}
 .k.v-team.e-disco .fx2{background:linear-gradient(calc(var(--mx)*180deg),var(--tA),var(--tB),#fff,var(--tL),var(--tB)) calc(var(--mx)*100%) 0/300% 100%}
 
 /* shared picks bar */

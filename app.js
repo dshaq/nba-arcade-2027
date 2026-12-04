@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120202;
+const APP_BUILD = 2026120401;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -5469,6 +5469,9 @@ const FUTURES_DUELS = ['WEST A','WEST B','WEST C','EAST A','EAST B','EAST C'].ma
   id:'cup26-'+g.toLowerCase().replace(' ','-'), open:`2026-11-0${i+1}`, lockAt:`2026-11-0${i+1}T23:59:59-05:00`,  // one per day; really locks at that day's first tip-off
   title:`NBA CUP · ${g.replace(' ',' GROUP ')}`, question:`Who will win NBA Cup ${g[0]+g.slice(1,4).toLowerCase()} Group ${g.slice(-1)}?`,
   options:CUP_GROUPS[g], cupGroup:g }));
+// Dec 4: who wins the whole Cup, from the eight teams in the knockout round (set by Dan). The commissioner marks the winner after the final.
+FUTURES_DUELS.push({ id:'cup26-champ', open:'2026-12-04', lockAt:'2026-12-04T23:59:59-05:00', title:'NBA CUP · CHAMPION',
+  question:'Who will win the NBA Cup?', options:['PHI','ATL','BOS','DET','SAS','DAL','MEM','POR'], won:'WON THE NBA CUP', decided:'WHEN THE CUP FINAL IS PLAYED' });
 function futureState(f){ return ((leagueState.futures||{})[f.id]) || {}; }
 // Each futures question is a one-day thing, like the Daily Duel: open on its day, locked at that day's first tip-off
 function futLockTime(f){
@@ -5514,11 +5517,11 @@ function futureCardHtml(f){
   let foot;
   if(settled){
     const right = picks.filter(([,v])=>v===st.result).map(([id])=>mgr(id)).filter(Boolean);
-    foot = `<div class="fd-note" style="color:#ffd93d">🏆 ${escHtmlBB(futureOptLabel(st.result)).toUpperCase()} WON THE GROUP</div>
+    foot = `<div class="fd-note" style="color:#ffd93d">🏆 ${escHtmlBB(futureOptLabel(st.result)).toUpperCase()} ${f.won||'WON THE GROUP'}</div>
       <div class="fd-lab">CALLED IT · ${right.length}</div><div class="fd-row">${right.length ? right.map(m=>`<span title="${escHtmlBB(m.display_name)}">${avatarEl(m.display_name, m.color||'#4a9eff', 24, 7, m.icon||null, m.photo||null)}</span>`).join('') : '<em>Nobody saw it coming.</em>'}</div>`;
   } else if(mine){
     // Like the Daily Duel, a pick is locked in the moment you make it
-    foot = `<div class="fd-note">🔒 LOCKED IN: ${escHtmlBB(futureOptLabel(mine)).toUpperCase()} · RESULT POSTS WHEN THE GROUP IS DECIDED</div>`;
+    foot = `<div class="fd-note">🔒 LOCKED IN: ${escHtmlBB(futureOptLabel(mine)).toUpperCase()} · RESULT POSTS ${f.decided||'WHEN THE GROUP IS DECIDED'}</div>`;
   } else if(locked){
     foot = `<div class="fd-note">🔒 PICKS LOCKED · YOU DIDN'T PICK</div>`;
   } else {

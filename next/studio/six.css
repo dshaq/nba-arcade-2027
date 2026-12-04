@@ -23,15 +23,20 @@
 .k.sm.th-neon .tb{background:#05060a;border-color:#05060a;color:#fff;text-shadow:0 0 1cqw var(--thA),0 0 2.4cqw var(--thA)}
 
 /* ── FIRE ── */
-.k.th-fire .art{background:#060303}
-.k.th-fire .thl.smoke{opacity:.75}
-.k.th-fire .thl.emb{inset:-20% 0;background-repeat:repeat;animation:themb 7s linear infinite}
-@keyframes themb{to{background-position:0 -100%}}
-.k.th-fire .thx .side{inset:-4% -8.8% -4% -8.8%;transform:translate(calc((var(--mx) - .5)*-3cqw),0);filter:drop-shadow(0 0 1.6cqw color-mix(in srgb,var(--thA) 55%,transparent))}
-.k.th-fire .fr{background:radial-gradient(120% 80% at 50% 110%,color-mix(in srgb,var(--thA) 45%,#1a0d08),#120a08 55%,#070505)}
-.k.th-fire .fr::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 3cqw,color-mix(in srgb,var(--thA) 30%,transparent) 3cqw 3.3cqw,transparent 3.3cqw 7cqw);mix-blend-mode:screen;opacity:.6}
-.k.th-fire .in{box-shadow:0 0 0 .5cqw color-mix(in srgb,var(--thA) 80%,#fff),0 0 3cqw var(--thA)}
-.k.th-fire .plate{background:linear-gradient(180deg,#140a07,#070404);box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--thA) 70%,transparent),inset 0 -2cqw 3cqw color-mix(in srgb,var(--thA) 30%,transparent)}
+/* fire v2: the grid covers the card plus a margin (7/78 cells each side, 8/109 top, 11/109 bottom) */
+.k .thfront{position:absolute;inset:-7.34% -8.98% -10.09% -8.98%;z-index:7;pointer-events:none}
+.k .thtop{position:absolute;inset:-7.34% -8.98% -10.09% -8.98%;z-index:9;pointer-events:none}
+.k .thfront .thl,.k .thtop .thl{inset:0}
+.k.th-fire .thfront .ff{filter:drop-shadow(0 0 1.4cqw color-mix(in srgb,var(--thA) 55%,transparent))}
+.k.th-fire .art::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 45% at 50% 105%,color-mix(in srgb,var(--thA) 45%,transparent),transparent 70%);mix-blend-mode:screen;pointer-events:none}
+.k.th-fire .art{background:#080303}
+.k.th-fire .art .thl.fa{inset:0;transform:translate(calc((var(--mx) - .5)*-1.5cqw),0) scale(1.03)}
+.k.th-fire .thl.eL,.k.th-fire .thl.eR{transition:opacity .2s}
+.k.th-fire .thl.eL{opacity:clamp(0,calc((.5 - var(--mx))*3.2),1);transform:translate(calc((var(--mx) - .5)*-6cqw),calc((var(--my) - .5)*-3cqw))}
+.k.th-fire .thl.eR{opacity:clamp(0,calc((var(--mx) - .5)*3.2),1);transform:translate(calc((var(--mx) - .5)*-6cqw),calc((var(--my) - .5)*-3cqw))}
+.k.th-fire .fr{background:radial-gradient(circle,rgba(255,255,255,.05) 0 .5cqw,transparent .6cqw) 0 0/2.2cqw 2.2cqw,linear-gradient(160deg,#2b2640,#1b1830 40%,#15122a);box-shadow:inset 0 0 0 .7cqw #0a0814,inset .9cqw .9cqw 0 rgba(255,255,255,.06),inset -.9cqw -.9cqw 0 rgba(0,0,0,.35)}
+.k.th-fire .in{box-shadow:0 0 0 .7cqw #0a0814,0 0 0 1.2cqw #3a3456}
+.k.th-fire .plate{background:linear-gradient(180deg,#1b1424,#0b0910);box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--thA) 70%,transparent),inset 0 -2cqw 3cqw color-mix(in srgb,var(--thA) 30%,transparent)}
 .k.th-fire .plate .tw{display:none}
 .k.th-fire .plate .ln{background:linear-gradient(180deg,#fff 10%,color-mix(in srgb,var(--thA) 40%,#fff) 45%,var(--thA) 75%,color-mix(in srgb,var(--thA) 60%,#000)) 0 0/100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1.4cqw color-mix(in srgb,var(--thA) 70%,transparent))}
 .k.th-fire .plate .fn,.k.th-fire .plate .tm{color:color-mix(in srgb,var(--thA) 55%,#fff)}

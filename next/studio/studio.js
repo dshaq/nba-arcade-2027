@@ -76,7 +76,7 @@ const SET0=[
  ['tsunset','TEAM SUNSET','TEAM','Arcade Sunset in the team\'s two colours.',{fx:'tsunset'}],
  ['tchecker','TEAM CHECKER','TEAM','The big checker backdrop inside a small black-and-team-colour checker frame.',{bg:'checker',border:'checker'}],
  ['tholo','TEAM HOLO','TEAM','Cosmos bubbles and stars, with the rainbow swapped for the team\'s own colours.',{fx:'cosmos',cls:'v-tspec'}],
- ['one','1 OF 1','CHASE','Sparkle foil and a gold frame, sealed in a graded slab numbered 1/1. Only one exists for each player.',{fx:'sparkle',border:'gold',sleeve:'slab',one:1}],
+ ['free','FREE SLOT','OPEN','An open slot to play with: it starts as Sparkle foil in a gold frame. Open CHANGE and build whatever you like.',{fx:'sparkle',border:'gold'}],
 ];
 let SETX={}; try{ SETX=JSON.parse(localStorage.getItem('studio-set')||'{}')||{}; }catch(e){}
 const saveSet=()=>{ try{ localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} cloudSave(); };
@@ -191,8 +191,8 @@ const VIEW={
    <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
  set(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0;
   const sel=(k,f,list,none)=>`<label>${({bg:'BACKGROUND',fx:'FINISH',border:'FRAME',ovl:'OVERLAY',team:'FINISH COLOURS',bteam:'FRAME COLOURS',np:'NAME PLATE'})[f]}<select data-sk="${k}" data-sf="${f}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v==='dots'?'':v}" ${String(setOpts(k)[f]||'')===String(v==='dots'?'':v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
-  const tag={UNIFORM:'#3cc4ff',TEAM:'#ffd93d',CHASE:'#ff6fd8'};
-  pane.innerHTML=`<p class="intro">The ten cards every player gets, found in packs or unlocked. <b style="color:#3cc4ff">UNIFORM</b> cards look the same for every player; <b style="color:#ffd93d">TEAM</b> cards take his team's colours; the <b style="color:#ff6fd8">1 OF 1</b> is the chase. Pick a player to see his set. KEEP or CUT each one, or tap <b>CHANGE</b> to swap its pieces (changes save with your picks and go out with COPY PICKS).</p>
+  const tag={UNIFORM:'#3cc4ff',TEAM:'#ffd93d',CHASE:'#ff6fd8',OPEN:'#ff6fd8'};
+  pane.innerHTML=`<p class="intro">The ten cards every player gets, found in packs or unlocked. <b style="color:#3cc4ff">UNIFORM</b> cards look the same for every player; <b style="color:#ffd93d">TEAM</b> cards take his team's colours; the <b style="color:#ff6fd8">FREE SLOT</b> is open to build anything. Pick a player to see his set. KEEP or CUT each one, or tap <b>CHANGE</b> to swap its pieces (changes save with your picks and go out with COPY PICKS).</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    <div class="setrow">${SET0.map(([k,n])=>`<div style="width:64px" class="${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p,size:'sm'})}<p>${n}</p></div>`).join('')}</div>
    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${SET0.map(([k,n,ty,d],i)=>`<div class="tile ${tcls('set:'+k)}"><div class="cardbox ${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p})}</div>

@@ -309,8 +309,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.v-tspec .art{background:radial-gradient(85% 70% at 50% 60%,color-mix(in srgb,var(--tc) 55%,#000),color-mix(in srgb,var(--tc) 20%,#000) 75%)}
 
 /* ═══ TEAM VERSIONS (Dec 3): .v-team swaps a finish's fixed colours for the team's main (--tc) and second (--tc2) colours ═══ */
-.k.v-team{--tA:color-mix(in srgb,var(--tc) 80%,#fff);--tB:color-mix(in srgb,var(--tc2,#fff) 85%,#fff);--tL:color-mix(in srgb,var(--tc) 40%,#fff);--tD:color-mix(in srgb,var(--tc) 55%,#000);
-  --spec:repeating-linear-gradient(172deg,var(--tA) 0%,var(--tL) 9%,var(--tB) 18%,color-mix(in srgb,var(--tc2,#fff) 45%,#fff) 27%,var(--tA) 36%,var(--tD) 42%)}
+.k.v-team,.k.vb-team{--tA:color-mix(in srgb,var(--tc) 80%,#fff);--tB:color-mix(in srgb,var(--tc2,#fff) 85%,#fff);--tL:color-mix(in srgb,var(--tc) 40%,#fff);--tD:color-mix(in srgb,var(--tc) 55%,#000)}
+.k.v-team{--spec:repeating-linear-gradient(172deg,var(--tA) 0%,var(--tL) 9%,var(--tB) 18%,color-mix(in srgb,var(--tc2,#fff) 45%,#fff) 27%,var(--tA) 36%,var(--tD) 42%)}
 .k.v-team.e-holo .fx1{background:linear-gradient(calc(var(--mx)*120deg + 30deg),var(--tA),var(--tL),var(--tB),#fff,var(--tB),var(--tA)) calc(var(--mx)*100%) calc(var(--my)*100%)/300% 300%}
 .k.v-team.e-holo .ov{background:linear-gradient(calc(var(--mx)*120deg + 30deg),transparent 30%,var(--tA) 40%,#fff 50%,var(--tB) 60%,transparent 70%) calc(var(--mx)*100%) 0/250% 100%}
 .k.v-team.e-prizm .fx1{background:repeating-linear-gradient(calc(25deg + var(--mx)*40deg),var(--tA) 0 .8cqw,var(--tL) .8cqw 1.6cqw,var(--tB) 1.6cqw 2.4cqw,#fff 2.4cqw 3.2cqw,var(--tD) 3.2cqw 4cqw)}
@@ -335,3 +335,17 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k .art .vx0{transform:translate(calc((var(--mx) - .5)*-2cqw),calc((var(--my) - .5)*-2cqw))}
 .k .art .vx1{transform:translate(calc((var(--mx) - .5)*-5cqw),calc((var(--my) - .5)*-5cqw)) rotate(calc((var(--mx) - .5)*6deg))}
 .k .art .vx2{transform:translate(calc((var(--mx) - .5)*-9cqw),calc((var(--my) - .5)*-9cqw)) rotate(calc((var(--mx) - .5)*12deg))}
+
+/* TEAM FRAMES (Dec 3): .vb-team recolours a frame in the team's main + second colours */
+.k.vb-team.b-neon .fr{background:color-mix(in srgb,var(--tc) 12%,#05030a)}
+.k.vb-team.b-neon .fr::after{box-shadow:0 0 0 .5cqw var(--tB),0 0 2cqw var(--tB),inset 0 0 1.6cqw var(--tB)}
+.k.vb-team.b-neon .in{box-shadow:0 0 0 .5cqw var(--tA),0 0 2.4cqw var(--tA)}
+.k.vb-team.b-pixel .fr{background:var(--tA);box-shadow:inset 2cqw 2cqw 0 var(--tB),inset -2cqw -2cqw 0 var(--tD)}
+.k.vb-team.b-holo .fr{background:conic-gradient(from calc(var(--mx)*360deg) at calc(var(--mx)*100%) calc(var(--my)*100%),var(--tA),var(--tL),var(--tB),#fff,var(--tB),var(--tD),var(--tA))}
+.k.vb-team.b-chrome .fr{background:linear-gradient(160deg,#08090c,color-mix(in srgb,var(--tc) 55%,#1a1d24) 22%,#0b0c10 36%,color-mix(in srgb,var(--tc) 45%,#c8cfdc) 50%,#0a0b0f 64%,color-mix(in srgb,var(--tc) 40%,#1a1d24) 80%,#050608) calc(var(--mx)*100%) 0/220% 220%}
+.k.vb-team.b-chrome .in{box-shadow:0 0 0 .5cqw var(--tB)}
+.k.vb-team.b-wood .in{box-shadow:0 0 0 .9cqw #fff,0 0 0 1.8cqw var(--tc)}
+.k.vb-team.b-marble .in{box-shadow:0 0 0 .7cqw var(--tB)}
+.k.vb-team.b-carbon .fr{background:linear-gradient(45deg,rgba(255,255,255,.08) 25%,transparent 25% 50%,rgba(255,255,255,.08) 50% 75%,transparent 75%) 0 0/2.4cqw 2.4cqw,linear-gradient(-45deg,rgba(0,0,0,.6) 25%,transparent 25% 50%,rgba(0,0,0,.6) 50% 75%,transparent 75%) 0 0/2.4cqw 2.4cqw,color-mix(in srgb,var(--tc) 45%,#15171c)}
+.k.vb-team.b-carbon .in{box-shadow:0 0 0 .5cqw var(--tB)}
+.k.vb-team.b-frost .fr{background:var(--frost) center/cover,linear-gradient(160deg,#fff,var(--tL) 50%,#fff)}

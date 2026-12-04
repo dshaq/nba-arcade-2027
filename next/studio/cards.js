@@ -37,6 +37,17 @@ set('--wood',cv(300,420,(g,w,h)=>{ for(let p=0;p<w;p+=38){ const base=[201,138,7
 set('--marble',cv(300,420,(g,w,h)=>{ g.fillStyle='#f3f1ee'; g.fillRect(0,0,w,h); g.lineCap='round';
   for(let i=0;i<16;i++){ g.strokeStyle=`rgba(${R()<.3?'170,140,90':'110,115,125'},${.15+R()*.35})`; g.lineWidth=.5+R()*2.5; g.filter=`blur(${R()<.5?0:1}px)`; g.beginPath(); let x=R()*w,y=0; g.moveTo(x,y); while(y<h){ x+=(R()-.45)*40; y+=20+R()*30; g.lineTo(x,y); } g.stroke(); } g.filter='none'; }),'image/jpeg');
 
+/* black marble: near-black stone with faint smoky clouds and crisp white veins that branch (Dec 3) */
+set('--bmarble',cv(300,420,(g,w,h)=>{ g.fillStyle='#0b0b0e'; g.fillRect(0,0,w,h);
+  for(let i=0;i<22;i++){ const x=R()*w,y=R()*h,r=30+R()*90, rg=g.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,`rgba(${R()<.5?'40,40,46':'26,26,32'},.55)`); rg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=rg; g.fillRect(0,0,w,h); }
+  g.lineCap='round'; g.lineJoin='round';
+  const vein=(x,y,dx,len,wd,a,blur)=>{ g.filter=blur?'blur(1.2px)':'none'; g.strokeStyle=`rgba(245,245,250,${a})`; g.lineWidth=wd; g.beginPath(); g.moveTo(x,y);
+    for(let k=0;k<len;k++){ const px=x,py=y; x+=dx*12+(R()-.5)*9; y+=16+R()*14; g.quadraticCurveTo(px+(R()-.5)*10,(py+y)/2,x,y); if(R()<.1&&wd>.8) { const sx=x,sy=y; g.stroke(); vein(sx,sy,(R()-.5)*1.6,4+Math.floor(R()*6),wd*.5,a*.8,false); g.filter=blur?'blur(1.2px)':'none'; g.strokeStyle=`rgba(245,245,250,${a})`; g.lineWidth=wd; g.beginPath(); g.moveTo(x,y); } } g.stroke(); };
+  const dg=()=>(R()<.5?-1:1)*(1.1+R()*1.1), st=()=>R()*w*1.6-w*.3;
+  for(let i=0;i<9;i++) vein(st(),-10,dg(),26,3.2,.22,true);
+  for(let i=0;i<14;i++) vein(st(),-10,dg(),26,1.5,.85,false);
+  for(let i=0;i<14;i++) vein(R()*w,R()*h*.8,dg(),6,.7,.55,false); g.filter='none'; }),'image/jpeg');
+
 /* ── catalogue ── */
 const FIN=[
  ['shine','CHROME SHINE','A bright streak of light sweeps the whole card as you tilt it. The simplest upgrade.'],

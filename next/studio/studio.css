@@ -389,3 +389,13 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.np-ice .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#0d2a4a;filter:none}
 .k.np-ice .plate .fn,.k.np-ice .plate .tm{color:#2c5577}.k.np-ice .plate .tw{color:#5a8fb3;opacity:.25}
 .k.sm.np-team .tb{background:var(--tc);color:#fff}.k.sm.np-ice .tb{background:#cfeaf7;color:#0d2a4a;text-shadow:none}.k.sm.np-pixel .tb{background:#000;color:var(--nA)}
+
+/* MATTE WHITE frame: flat, no streak, the faintest paper grain */
+.b-matte .fr{background:radial-gradient(circle,rgba(0,0,0,.035) 0 .25cqw,transparent .3cqw) 0 0/1.1cqw 1.1cqw,radial-gradient(circle,rgba(0,0,0,.025) 0 .2cqw,transparent .25cqw) .55cqw .55cqw/1.1cqw 1.1cqw,#f3f3ef;box-shadow:inset 0 0 0 .35cqw rgba(0,0,0,.06)}
+.b-matte .in{box-shadow:0 0 0 .4cqw rgba(0,0,0,.18)}
+.k.vb-team.b-matte .fr{background:radial-gradient(circle,rgba(0,0,0,.05) 0 .25cqw,transparent .3cqw) 0 0/1.1cqw 1.1cqw,var(--tc)}
+/* BLACK MARBLE frame: polished, so a soft gloss slides across as you tilt */
+.b-bmarble .fr{background:var(--bmarble) center/cover,#0b0b0e}
+.b-bmarble .fr::after{content:'';position:absolute;inset:0;background:linear-gradient(calc(110deg + var(--mx)*40deg),transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%)}
+.b-bmarble .in{box-shadow:0 0 0 .55cqw #eceef2}
+.k.vb-team.b-bmarble .in{box-shadow:0 0 0 .55cqw var(--tB)}

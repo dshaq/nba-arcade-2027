@@ -16,6 +16,7 @@ FIN.unshift(['cosmos','COSMOS','Holo bubbles and stars that glow in the backgrou
   ['sparkle','SPARKLE','Two fields of glitter that only catch the light where you tilt, answering opposite angles, so it flickers like real glitter foil.']);
 SC.OVL.unshift(['starlight','STARLIGHT','From your photo: dozens of little 4- and 8-point stars, coloured blue to green to gold to red down the card, floating over the backdrop behind him. Tilt and the colour band slides across them, and the big flares blaze at an angle.',()=>({back:'<i class="sl"></i>'})],
   ['starsheen','STARLIGHT SHEEN','Faint starlight over the whole card, frame and player included. Invisible head-on; it appears as you tilt, like the foil layer on a real holo card.',()=>({card:'<i class="ss"></i><i class="ss"></i>'})]);
+BOR.push(['matte','MATTE WHITE','Solid white with a soft matte finish: no shine, no streak, just clean and flat, like a premium print.'],['bmarble','BLACK MARBLE','Polished black stone with crisp white veins that branch across it, and a thin white trim around the picture.']);
 BOR.push(['checker','CHECKER','Small checks in the team colour and black, like a racing flag in the team\'s colours.']);
 // extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
 [['Luka','Doncic','LAL','G'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]

@@ -118,7 +118,7 @@ const DES=[
  ['fire','FIRE','16-bit flames in his team colours (green fire for Boston) roaring up behind him and licking out past the sides of the card, smoke curling at the top, embers rising, a charred frame glowing at the seams and a red-hot name.',
    P=>{ const Z=fireArt(P.t,P.p); return {cls:'th th-fire', art:L('d1',Z.back)+L('d2',Z.f2)+L('d3',Z.f1)+L('d2 smoke',Z.smoke)+L('emb',Z.embers,'background-size:60% auto'), out:L('side',Z.side)}; },
   '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',
-   P=>{ const p={A:[40,120,255],B:[180,230,255]}, Z=fireArt(P.t,p); return {cls:'th th-fire th-blue', art:L('d1',Z.back)+L('d2',Z.f2)+L('d3',Z.f1)+L('d2 smoke',Z.smoke)+L('emb',Z.embers,'background-size:60% auto'), out:L('side',Z.side)}; }],
+   P=>{ const p={A:[40,120,255],B:[180,230,255]}, Z=fireArt(P.t,p); return {cls:'th th-fire th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:L('d1',Z.back)+L('d2',Z.f2)+L('d3',Z.f1)+L('d2 smoke',Z.smoke)+L('emb',Z.embers,'background-size:60% auto'), out:L('side',Z.side)}; }],
  ['ice','ICE','Frozen solid: pale cracked ice with his team colour glowing in the cracks, frost growing in from the corners over the frame, glints that catch the light as you tilt, an ice-block name plate and icicles hanging off the bottom of the card.',
    P=>{ const Z=iceArt(P.t,P.p); return {cls:'th th-ice', art:L('d1',Z.back)+L('spk',Z.sparks,'background-size:60% auto'), over:L('frost',Z.frost), out:L('icic',Z.ic)}; },
   '✦ BLACK ICE','Ice gone dark: glossy black ice with the team colour burning bright in the cracks.',

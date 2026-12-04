@@ -408,6 +408,6 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ac .atag{display:flex;flex-wrap:wrap;gap:3px;min-height:0}.ac .atag b{font-weight:normal;font-size:4px;padding:2px 4px;border-radius:4px;border:1.5px solid}
 .ac .atag .m{color:#ff4d5a;border-color:#ff4d5a}.ac .atag .q{color:#ffb347;border-color:#ffb347}
 .ac.miss .slot{outline:2px dashed #ff4d5a;outline-offset:2px;border-radius:6px}
-.ac .abt{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ac .abt{display:grid;grid-template-columns:1fr;gap:4px}
 .ac .abt button{font-family:var(--px);font-size:4.5px;padding:6px 2px;border-radius:6px;border:1.5px solid var(--edge);background:#0b1a33;color:var(--t3);cursor:pointer}
 .ac .abt button.on[data-mk="redo"]{border-color:#ffb347;color:#ffb347;background:#2a1a05}.ac .abt button.on[data-mk="fit"]{border-color:#3cc4ff;color:#3cc4ff;background:#05203a}

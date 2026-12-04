@@ -231,9 +231,9 @@ const VIEW={
    <div><div class="rowsm">${[MIX.p,...[0,1,2].filter(x=>x!==MIX.p)].slice(0,3).map(p=>`<div style="width:96px" class="${MIX.sleeve?'slvwrap':''}">${card({...MIX,size:'sm',p})}</div>`).join('')}</div><div class="lab">SMALL</div></div></div>`;
   pane.querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{ MIX[s.dataset.m]=s.dataset.m==='p'?+s.value:s.value; draw(); }); },
  async all(){ const cols=MIX.ac||3, tf=MIX.at||'', fl=MIX.af||'';
-  pane.innerHTML=`<p class="intro">Every player on the base card, team by team, so you can check how each one sits in his card. <b style="color:#ff4d5a">NO PORTRAIT</b> = we don't have him yet. <b style="color:#ffb347">REDO QUEUED</b> = on your list of portraits to re-make. Tap <b>REDO</b> to flag a portrait to re-make, or <b>FIX FIT</b> if he sits wrong in the card; both save with your picks and go out with COPY PICKS.</p>
+  pane.innerHTML=`<p class="intro">Every player on the base card, team by team, so you can check how each one sits in his card. <b style="color:#ff4d5a">NO PORTRAIT</b> = we don't have him yet. <b style="color:#ffb347">REDO QUEUED</b> = on your list of portraits to re-make. Tap <b>REDO</b> to flag a portrait to re-make; it saves with your picks and goes out with COPY PICKS. If someone sits wrong in his card, send Claude his name and the change (e.g. "Tatum: left 3, up 2, bigger 5").</p>
    <div class="chips" id="atm"></div>
-   <div class="chips" style="margin-top:6px">${[['','EVERYONE'],['miss','NO PORTRAIT'],['queued','REDO QUEUED'],['redo','MARKED REDO'],['fit','MARKED FIX FIT']].map(([k,n])=>`<button class="${fl===k?'on':''}" data-af="${k}">${n}</button>`).join('')}<span style="flex:1"></span>${[2,3,4].map(c=>`<button class="${cols===c?'on':''}" data-ac="${c}">${c} ACROSS</button>`).join('')}</div>
+   <div class="chips" style="margin-top:6px">${[['','EVERYONE'],['miss','NO PORTRAIT'],['queued','REDO QUEUED'],['redo','MARKED REDO']].map(([k,n])=>`<button class="${fl===k?'on':''}" data-af="${k}">${n}</button>`).join('')}<span style="flex:1"></span>${[2,3,4].map(c=>`<button class="${cols===c?'on':''}" data-ac="${c}">${c} ACROSS</button>`).join('')}</div>
    <div id="allg"><p class="intro">Loading every player…</p></div>`;
   pane.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{ MIX.af=b.dataset.af; draw(); });
   pane.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{ MIX.ac=+b.dataset.ac; draw(); });
@@ -250,7 +250,7 @@ const VIEW={
   const byT={}; list.forEach(x=>(byT[x.t]=byT[x.t]||[]).push(x));
   $('#allg').innerHTML=Object.entries(byT).map(([t,L])=>`<h2 class="sec">${(TN[t]||[t])[0].toUpperCase()} · ${L.length}</h2><div class="allg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${L.map(x=>`<div class="ac ${x.miss?'miss':''}" data-k="${x.k}"><div class="slot"></div>
      <div class="an">${x.n}</div><div class="atag">${x.miss?'<b class="m">NO PORTRAIT</b>':''}${x.q?'<b class="q">REDO QUEUED</b>':''}</div>
-     <div class="abt"><button data-mk="redo" class="${P['redo:'+x.k]?'on':''}">REDO</button><button data-mk="fit" class="${P['fit:'+x.k]?'on':''}">FIX FIT</button></div></div>`).join('')}</div>`).join('')||'<p class="intro">Nobody here.</p>';
+     <div class="abt"><button data-mk="redo" class="${P['redo:'+x.k]?'on':''}">REDO</button></div></div>`).join('')}</div>`).join('')||'<p class="intro">Nobody here.</p>';
   /* draw each card only when it scrolls near the screen (500 cards at once would be slow) */
   const io2=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io2.unobserve(e.target); const el=e.target.closest('.ac'), k=el.dataset.k, i=k.indexOf('/'), t=k.slice(0,i), n=k.slice(i+1), sp=n.indexOf(' ');
     PLAYERS[EDI]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM',fpOf(n),posOf(n)];

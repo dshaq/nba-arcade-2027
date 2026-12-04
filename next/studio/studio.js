@@ -91,11 +91,11 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
   ['neon','NEON','A dark glass box; his name is a glowing neon tube in the team\'s main colour, with the second colour on the small lines.'],['neonc','NEON SOLID','The letters themselves are the bright team colour (bright green TATUM), glowing on black.'],
   ['neon2','NEON · 2ND COLOUR','The neon tube in the team\'s second colour instead (gold for Boston, orange for OKC).'],['team','TEAM PLATE','The box filled with the team colour, white letters, trimmed in the second colour.'],
   ['pixel','8-BIT','His name in the pixel font, bright team colour with a hard shadow, like a game title screen.'],['ice','ICE','A frosted pale box with deep-blue letters.']];
-const SECTIONS=[['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
+const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={set:'THE SET',all:'ALL PLAYERS',np:'NAME PLATES',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
-let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'set';
+const TABS={six:'THE SIX',set:'THE SET',all:'ALL PLAYERS',np:'NAME PLATES',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
+let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'six';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -189,6 +189,14 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n])=>`<div class="tile ${tcls('open:'+k)}"><h3>${n}</h3>${kc('open:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
+ six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;
+  pane.innerHTML=`<p class="intro">The six cards every player gets, in order of rarity. Each one is a whole design (frame, name plate, background and effects) built from <b>his team's colours</b>; the portrait never changes. Next to each is its <b style="color:#ffd93d">✦ shiny</b>: a rarer parallel of the same card. Tilt the cards (or move your mouse over them). KEEP or CUT anything.</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
+   <div class="setrow">${D.map(([k,n,,f])=>`<div style="width:64px">${SIX.build(f,p,'sm')}<p>${n}</p></div>`).join('')}</div>
+   ${D.map(([k,n,d,f,sn,sd,sf],i)=>`<h2 class="sec"><span style="color:var(--t3)">${i+1} ·</span> ${n}</h2><div class="sixrow">
+     <div class="six tile ${tcls('six:'+k)}"><div class="cardbox">${SIX.build(f,p)}</div><h3>${n}</h3><p>${d}</p>${kc('six:'+k)}</div>
+     <div class="six tile ${tcls('six:'+k+'+')}"><div class="cardbox">${SIX.build(sf,p)}</div><h3 class="sh">${n} ${sn}</h3><p>${sd}</p>${kc('six:'+k+'+')}</div></div>`).join('')}`;
+  pane.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ MIX.sp=+b.dataset.sp; const y=scrollY; draw(); scrollTo(0,y); }); },
  set(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0;
   const sel=(k,f,list,none)=>`<label>${({bg:'BACKGROUND',fx:'FINISH',border:'FRAME',ovl:'OVERLAY',team:'FINISH COLOURS',bteam:'FRAME COLOURS',np:'NAME PLATE'})[f]}<select data-sk="${k}" data-sf="${f}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v==='dots'?'':v}" ${String(setOpts(k)[f]||'')===String(v==='dots'?'':v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
   const tag={UNIFORM:'#3cc4ff',TEAM:'#ffd93d',CHASE:'#ff6fd8',OPEN:'#ff6fd8'};

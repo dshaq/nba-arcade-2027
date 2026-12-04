@@ -1,0 +1,91 @@
+/* THE SIX (Dec 4) · theme layers. --thA = team main colour made bright, --thB = accent made bright, --thD = main colour darkened */
+.k.th{isolation:isolate}
+.k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}
+.k .thl.d1{transform:translate(calc((var(--mx) - .5)*-2cqw),calc((var(--my) - .5)*-2cqw))}
+.k .thl.d2{transform:translate(calc((var(--mx) - .5)*-5cqw),calc((var(--my) - .5)*-4cqw))}
+.k .thl.d3{transform:translate(calc((var(--mx) - .5)*-9cqw),calc((var(--my) - .5)*-6cqw))}
+.k.th .art .wm,.k.th .art .bgx{display:none}
+/* things that reach out past the card sit behind it, so only the part beyond the edges shows */
+.k .thx{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.k .thover{position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:4.5%/3.2%;overflow:hidden}
+.k.sm .thx,.k.sm .thover .frost{display:none}
+
+/* ── NEON ── */
+.k.th-neon .art{background:#05040c}
+.k.th-neon .thl.rain{inset:-20% 0 0 0;background-repeat:repeat;opacity:.45;animation:thrain 1.6s linear infinite}
+@keyframes thrain{to{background-position:-12% 100%}}
+.k.th-neon .fr{background:linear-gradient(160deg,#0b0a14,#05050a)}
+.k.th-neon .fr::after{content:'';position:absolute;inset:1.8%;border-radius:6%/4.5%;box-shadow:0 0 0 .55cqw var(--thB),0 0 2.2cqw var(--thB),inset 0 0 1.8cqw var(--thB)}
+.k.th-neon .in{box-shadow:0 0 0 .55cqw var(--thA),0 0 2.8cqw var(--thA)}
+.k.th-neon .plate{box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--thA) 60%,transparent),0 0 2.4cqw color-mix(in srgb,var(--thA) 35%,transparent)}
+.k.th-neon .pl img{filter:drop-shadow(0 0 1.2cqw color-mix(in srgb,var(--thA) 55%,transparent)) drop-shadow(0 2cqw 2.5cqw rgba(0,0,0,.55))}
+.k .th-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.k.sm.th-neon .tb{background:#05060a;border-color:#05060a;color:#fff;text-shadow:0 0 1cqw var(--thA),0 0 2.4cqw var(--thA)}
+
+/* ── FIRE ── */
+.k.th-fire .art{background:#060303}
+.k.th-fire .thl.smoke{opacity:.75}
+.k.th-fire .thl.emb{inset:-20% 0;background-repeat:repeat;animation:themb 7s linear infinite}
+@keyframes themb{to{background-position:0 -100%}}
+.k.th-fire .thx .side{inset:-4% -8.8% -4% -8.8%;transform:translate(calc((var(--mx) - .5)*-3cqw),0);filter:drop-shadow(0 0 1.6cqw color-mix(in srgb,var(--thA) 55%,transparent))}
+.k.th-fire .fr{background:radial-gradient(120% 80% at 50% 110%,color-mix(in srgb,var(--thA) 45%,#1a0d08),#120a08 55%,#070505)}
+.k.th-fire .fr::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 3cqw,color-mix(in srgb,var(--thA) 30%,transparent) 3cqw 3.3cqw,transparent 3.3cqw 7cqw);mix-blend-mode:screen;opacity:.6}
+.k.th-fire .in{box-shadow:0 0 0 .5cqw color-mix(in srgb,var(--thA) 80%,#fff),0 0 3cqw var(--thA)}
+.k.th-fire .plate{background:linear-gradient(180deg,#140a07,#070404);box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--thA) 70%,transparent),inset 0 -2cqw 3cqw color-mix(in srgb,var(--thA) 30%,transparent)}
+.k.th-fire .plate .tw{display:none}
+.k.th-fire .plate .ln{background:linear-gradient(180deg,#fff 10%,color-mix(in srgb,var(--thA) 40%,#fff) 45%,var(--thA) 75%,color-mix(in srgb,var(--thA) 60%,#000)) 0 0/100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1.4cqw color-mix(in srgb,var(--thA) 70%,transparent))}
+.k.th-fire .plate .fn,.k.th-fire .plate .tm{color:color-mix(in srgb,var(--thA) 55%,#fff)}
+.k.sm.th-fire .tb{background:linear-gradient(180deg,#1a0c08,#070404);color:color-mix(in srgb,var(--thA) 35%,#fff);text-shadow:0 0 1.4cqw var(--thA)}
+
+/* ── ICE ── */
+.k.th-ice .art{background:#cfe9f7}
+.k.th-ice .thl.spk{inset:0;background-repeat:repeat;opacity:calc(.15 + var(--pd)*1.2);transform:translate(calc((var(--mx) - .5)*-6cqw),calc((var(--my) - .5)*-6cqw))}
+.k.th-ice .fr{background:var(--frost) center/cover,linear-gradient(160deg,#fff,color-mix(in srgb,var(--thA) 25%,#dff3ff) 50%,#fff)}
+.k.th-ice .fr::after{content:'';position:absolute;inset:0;background:linear-gradient(calc(110deg + var(--mx)*40deg),transparent 35%,rgba(255,255,255,.8) 48%,transparent 60%)}
+.k.th-ice .in{box-shadow:0 0 0 .5cqw #fff,0 0 0 1cqw color-mix(in srgb,var(--thA) 45%,#bfe3f5)}
+.k.th-ice .thover .frost{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;opacity:.85}
+.k.th-ice .thx .icic{position:absolute;inset:auto 3% -9% 3%;height:10%;background-size:100% 100%;image-rendering:pixelated;filter:drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.4))}
+.k.th-ice .plate{background:linear-gradient(180deg,#fafeff,#c4e4f5 60%,#a0cee8);box-shadow:inset 0 0 0 .5cqw #fff,inset 0 .8cqw 0 rgba(255,255,255,.9)}
+.k.th-ice .plate .tw{display:none}
+.k.th-ice .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:color-mix(in srgb,var(--thD) 75%,#0a1c33);filter:drop-shadow(0 .4cqw 0 rgba(255,255,255,.8))}
+.k.th-ice .plate .fn,.k.th-ice .plate .tm{color:color-mix(in srgb,var(--thD) 60%,#2c5577)}
+.k.sm.th-ice .tb{background:#d8f0fb;color:color-mix(in srgb,var(--thD) 75%,#0a1c33);text-shadow:none}
+/* BLACK ICE */
+.k.th-bice .art{background:#04060b}
+.k.th-bice .fr{background:linear-gradient(160deg,#0b1018,#1c2636 30%,#06080d 50%,#2a3446 70%,#05070b) calc(var(--mx)*100%) 0/220% 220%}
+.k.th-bice .in{box-shadow:0 0 0 .5cqw color-mix(in srgb,var(--thA) 70%,#fff),0 0 2.4cqw var(--thA)}
+.k.th-bice .plate{background:linear-gradient(180deg,#0e1520,#05080d);box-shadow:inset 0 0 0 .5cqw rgba(190,225,255,.5)}
+.k.th-bice .plate .ln{color:#e6f4ff;filter:drop-shadow(0 0 1.2cqw var(--thA))}
+.k.th-bice .plate .fn,.k.th-bice .plate .tm{color:color-mix(in srgb,var(--thA) 50%,#cfe6ff)}
+.k.th-bice .thover .frost{opacity:.5}
+.k.sm.th-bice .tb{background:#070b12;color:#e6f4ff;text-shadow:0 0 1.2cqw var(--thA)}
+
+/* ── BLACKOUT ── */
+.k.th-void .art{background:#000}
+.k.th-void .thl.ash{inset:-30% 0 0 0;background-repeat:repeat;opacity:.7;animation:thash 14s linear infinite}
+@keyframes thash{to{background-position:6% -100%}}
+.k.th-void .thx{box-shadow:0 0 6cqw 1cqw rgba(0,0,0,.85),0 0 9cqw color-mix(in srgb,var(--thA) 22%,transparent);border-radius:4.5%/3.2%}
+.k.th-void .thx .tout{inset:-6.6% -7.2%;transform:translate(calc((var(--mx) - .5)*3cqw),calc((var(--my) - .5)*3cqw))}
+.k.th-void .fr{background:var(--thFr) center/100% 100%,#050407}
+.k.th-void .fr::after{content:'';position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 45%,transparent 40%,rgba(0,0,0,.6))}
+.k.th-void .in{box-shadow:0 0 0 .45cqw #000,0 0 3.5cqw color-mix(in srgb,var(--thA) 45%,transparent)}
+.k.th-void .plate{background:#000;box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--thA) 30%,#222)}
+.k.th-void .plate .tw{display:none}
+.k.th-void .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#d9d6dd;filter:none;text-shadow:0 0 1.6cqw color-mix(in srgb,var(--thA) 70%,transparent),0 .4cqw 0 #000}
+.k.th-void .plate .fn,.k.th-void .plate .tm{color:#77737e}
+.k.th-void .pl img{filter:drop-shadow(0 0 1.6cqw rgba(0,0,0,.95)) drop-shadow(0 0 3cqw color-mix(in srgb,var(--thA) 30%,transparent))}
+.k.sm.th-void .tb{background:#000;border-color:#000;color:#d9d6dd;text-shadow:0 0 1.4cqw var(--thA)}
+.k.th-red{--thA:rgb(220,30,40)!important}
+
+/* ── PLATINUM (Gold's shiny) ── */
+.k.th-plat .fr{background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 3px,rgba(255,255,255,.3) 3px 4px),linear-gradient(125deg,#8a919c,#e9edf3 18%,#ffffff 30%,#b9c1cc 42%,#6f7783 55%,#dfe5ee 68%,#fbfdff 76%,#9aa3b0 88%,#7a828e) calc(var(--mx)*100%) calc(var(--my)*100%)/260% 260%}
+.k.th-plat .fx1{filter:saturate(0) brightness(1.15) contrast(1.05)}
+.k.th-plat .art .bgx{filter:saturate(0) brightness(1.1)!important}
+.k.th-plat .plate .ln{background-image:linear-gradient(calc(100deg + (var(--mx) - .5)*90deg),#9aa3b0 0%,#fff 28%,#c9d0da 42%,#fff 55%,#e6ebf2 70%,#7d8592 100%)}
+.k.th-plat .ov::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff 0 .3cqw,transparent .5cqw) 12% 18%/26cqw 26cqw,radial-gradient(circle,#fff 0 .25cqw,transparent .45cqw) 70% 60%/31cqw 31cqw;opacity:calc(var(--pd)*1.2);mix-blend-mode:screen}
+
+/* the page */
+.sixrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin:14px 0 26px;padding:26px 6px 0}
+.sixrow .six{min-width:0;display:flex;flex-direction:column;gap:6px}
+.sixrow h3{margin:10px 0 0;font-size:7px;font-weight:normal}.sixrow h3 .rk{color:var(--t3)}.sixrow h3.sh{color:#ffd93d}
+.sixrow p{margin:0;font-size:5px;line-height:1.8;color:var(--t2)}

@@ -476,7 +476,7 @@ function missions(){
     <div class="panel"><div class="sec">TODAY · RESETS 12 AM ET</div>
       <div class="bigbar"><div class="pbar" id="pbar">${MIS().map((m,i)=>`<span class="${i<n?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
       <div class="reward">${all?(S.bonus?`✓ REWARD CLAIMED · ${S.bonusTo&&S.bonusTo!=='baller'?`+${FULL_BONUS} EXP TO ${P(S.bonusTo).n.toUpperCase()}`:`+${FULL_BONUS} EXP TO YOUR BALLER`} · +1 PACK`:''):`FILL THE BAR: <b>+${FULL_BONUS} EXP</b> (YOUR BALLER OR ANY PLAYER) AND A <b>CARD PACK</b>`}</div>
-      ${all&&!S.bonus?'<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claim()">OPEN REWARD ${chestSvg(CHEST_SHUT,14)}</button></div>':''}
+      ${all&&!S.bonus?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claim()" style="display:inline-flex;align-items:center;justify-content:center;gap:10px">OPEN REWARD ${chestSvg(CHEST_SHUT,14)}</button></div>`:''}
     </div>
     <div class="panel"><div class="sec">DAILY</div>
       ${MIS().map(m=>`<div class="mis"><span class="ic">${m.ic}</span><div class="tx"><b>${m.t}</b><span>${m.d}</span></div>

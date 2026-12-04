@@ -65,8 +65,8 @@ const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]))
 /* ── THE SET (Dec 3): ten fixed cards per player instead of mix & match. Five look the same for everyone, four take the team's colours, one is the 1-of-1 chase ── */
 const SET0=[
  ['base','BASE','UNIFORM','Dots backdrop and the silver frame. Every player starts here.',{}],
- ['gold','ALL GOLD','UNIFORM','Gold frame, etched-gold backdrop, a gold name plate and gold lettering.',{border:'gold',fx:'gold',cls:'v-gold'}],
- ['void','BLACK VOID','UNIFORM','Black chrome frame and a swirling 16-bit black vortex behind him, pulling inward like a black hole. Just the player and a silver name plate, on the edge of nothing.',{border:'chrome',cls:'v-void',bg:'vortex'}],
+ ['gold','ALL GOLD','UNIFORM','Gold frame, etched-gold backdrop, a gold name plate and gold lettering.',{border:'gold',fx:'gold',cls:'v-gold',np:'gold'}],
+ ['void','BLACK VOID','UNIFORM','Black chrome frame and a swirling 16-bit black vortex behind him, pulling inward like a black hole. Just the player and a silver name plate, on the edge of nothing.',{border:'chrome',cls:'v-void',bg:'vortex',np:'void'}],
  ['starlight','STARLIGHT','UNIFORM','The Starlight stars on a deep night-sky backdrop (the same for every team), in a gold frame.',{border:'gold',ovl:'starlight',cls:'v-night'}],
  ['ice','ICE','UNIFORM','Frosted, pale and cold: an icy backdrop for every team, with the ice finish over it, in the silver frame.',{fx:'ice',cls:'v-ice'}],
  ['tgalaxy','TEAM GALAXY','TEAM','Deep space tinted with the team\'s main colour, a nebula in both team colours, and a drifting starfield.',{fx:'tgalaxy'}],
@@ -78,16 +78,20 @@ const SET0=[
 let SETX={}; try{ SETX=JSON.parse(localStorage.getItem('studio-set')||'{}')||{}; }catch(e){}
 const saveSet=()=>{ try{ localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} cloudSave(); };
 const setOpts=k=>{ const d=SET0.find(x=>x[0]===k)[4]; return {...d,...(vSET()[k]||{})}; };
-const setCard=(k,o)=>{ const c=setOpts(k); let h=card({...c,...o,bg:c.bg||'',cls:(c.cls||'')+(c.team==='1'?' v-team':'')+(c.bteam==='1'?' vb-team':'')}); if(c.one) h=h.replace(/<b>#[^<]*<\/b>/,'<b>1/1</b>').replace(' · BASE</span>',' · 1 OF 1</span>'); return h; };
+const setCard=(k,o)=>{ const c=setOpts(k); let h=card({...c,...o,bg:c.bg||'',cls:(c.cls||'')+(c.team==='1'?' v-team':'')+(c.bteam==='1'?' vb-team':'')+(c.np?' np-'+c.np:'')}); if(c.one) h=h.replace(/<b>#[^<]*<\/b>/,'<b>1/1</b>').replace(' · BASE</span>',' · 1 OF 1</span>'); return h; };
 const TEAMV=[['holo','RAINBOW HOLO',{fx:'holo'},{fx:'holo',cls:'v-team'}],['prizm','PRIZM',{fx:'prizm'},{fx:'prizm',cls:'v-team'}],['ice','CRACKED ICE',{fx:'ice'},{fx:'ice',cls:'v-team'}],
   ['neon','NEON',{fx:'neon'},{fx:'neon',cls:'v-team'}],['disco','DISCO',{fx:'disco'},{fx:'disco',cls:'v-team'}],['cosmos','COSMOS',{fx:'cosmos'},{fx:'cosmos',cls:'v-team'}],
   ['sparkle','SPARKLE',{fx:'sparkle'},{fx:'sparkle',cls:'v-team'}],['starlight','STARLIGHT',{ovl:'starlight',cls:'v-night'},{ovl:'starlight',cls:'v-night v-team'}],
   ['galaxy','GALAXY',{fx:'galaxy'},{fx:'tgalaxy'}],['sunset','ARCADE SUNSET',{fx:'sunset'},{fx:'tsunset'}],
   ...[['neon','NEON'],['pixel','8-BIT'],['holo','HOLO'],['chrome','BLACK CHROME'],['carbon','CARBON FIBER'],['wood','HARDWOOD'],['marble','MARBLE'],['frost','FROSTED']].map(([b,n])=>['f-'+b,n+' FRAME',{border:b},{border:b,cls:'vb-team'}])];
-const SECTIONS=[['set','THE SET',SET0],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
+const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, with the team abbreviation behind.'],['gold','GOLD','Gold lettering on a dark gold box with gold trim.'],['void','BLACK','Silver lettering on pure black, nothing else.'],
+  ['neon','NEON','A dark glass box; his name is a glowing neon tube in the team\'s main colour, with the second colour on the small lines.'],['neonc','NEON SOLID','The letters themselves are the bright team colour (bright green TATUM), glowing on black.'],
+  ['neon2','NEON · 2ND COLOUR','The neon tube in the team\'s second colour instead (gold for Boston, orange for OKC).'],['team','TEAM PLATE','The box filled with the team colour, white letters, trimmed in the second colour.'],
+  ['pixel','8-BIT','His name in the pixel font, bright team colour with a hard shadow, like a game title screen.'],['ice','ICE','A frosted pale box with deep-blue letters.']];
+const SECTIONS=[['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={set:'THE SET',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={set:'THE SET',np:'NAME PLATES',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'set';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -183,17 +187,23 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
  set(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0;
-  const sel=(k,f,list,none)=>`<label>${({bg:'BACKGROUND',fx:'FINISH',border:'FRAME',ovl:'OVERLAY',team:'FINISH COLOURS',bteam:'FRAME COLOURS'})[f]}<select data-sk="${k}" data-sf="${f}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v==='dots'?'':v}" ${String(setOpts(k)[f]||'')===String(v==='dots'?'':v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  const sel=(k,f,list,none)=>`<label>${({bg:'BACKGROUND',fx:'FINISH',border:'FRAME',ovl:'OVERLAY',team:'FINISH COLOURS',bteam:'FRAME COLOURS',np:'NAME PLATE'})[f]}<select data-sk="${k}" data-sf="${f}">${none?`<option value="">${none}</option>`:''}${list.map(([v,n])=>`<option value="${v==='dots'?'':v}" ${String(setOpts(k)[f]||'')===String(v==='dots'?'':v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
   const tag={UNIFORM:'#3cc4ff',TEAM:'#ffd93d',CHASE:'#ff6fd8'};
   pane.innerHTML=`<p class="intro">The ten cards every player gets, found in packs or unlocked. <b style="color:#3cc4ff">UNIFORM</b> cards look the same for every player; <b style="color:#ffd93d">TEAM</b> cards take his team's colours; the <b style="color:#ff6fd8">1 OF 1</b> is the chase. Pick a player to see his set. KEEP or CUT each one, or tap <b>CHANGE</b> to swap its pieces (changes save with your picks and go out with COPY PICKS).</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    <div class="setrow">${SET0.map(([k,n])=>`<div style="width:64px" class="${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p,size:'sm'})}<p>${n}</p></div>`).join('')}</div>
    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${SET0.map(([k,n,ty,d],i)=>`<div class="tile ${tcls('set:'+k)}"><div class="cardbox ${setOpts(k).sleeve?'slvwrap':''}">${setCard(k,{p})}</div>
      <h3><span class="num">${String(i+1).padStart(2,'0')}</span> ${n} <i class="stag" style="color:${tag[ty]};border-color:${tag[ty]}">${ty}</i>${vSET()[k]?' <i class="stag" style="color:#fff;border-color:#fff">CHANGED</i>':''}</h3><p>${d}</p>${kc('set:'+k)}
-     <details class="sx" ${MIX.so===k?'open':''} data-k="${k}"><summary>CHANGE</summary><div class="mx">${sel(k,'bg',BGS)}${sel(k,'fx',FIN,'NONE')}${sel(k,'border',BOR)}${sel(k,'ovl',OVL,'NONE')}${sel(k,'team',[['1','TEAM']],'ORIGINAL')}${sel(k,'bteam',[['1','TEAM']],'ORIGINAL')}</div>${vSET()[k]?`<button class="rs" data-rs="${k}">↺ BACK TO ORIGINAL</button>`:''}</details></div>`).join('')}</div>`;
+     <details class="sx" ${MIX.so===k?'open':''} data-k="${k}"><summary>CHANGE</summary><div class="mx">${sel(k,'bg',BGS)}${sel(k,'fx',FIN,'NONE')}${sel(k,'border',BOR)}${sel(k,'ovl',OVL,'NONE')}${sel(k,'team',[['1','TEAM']],'ORIGINAL')}${sel(k,'bteam',[['1','TEAM']],'ORIGINAL')}${sel(k,'np',NPS.slice(1),'CHROME')}</div>${vSET()[k]?`<button class="rs" data-rs="${k}">↺ BACK TO ORIGINAL</button>`:''}</details></div>`).join('')}</div>`;
   pane.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ MIX.sp=+b.dataset.sp; const y=scrollY; draw(); scrollTo(0,y); });
   pane.querySelectorAll('[data-sk]').forEach(s=>s.onchange=()=>{ if(!mine()){ toast('Switch to your own picks to change the set'); draw(); return; } const k=s.dataset.sk, f=s.dataset.sf; SETX[k]={...(SETX[k]||{}),[f]:s.value}; saveSet(); MIX.so=k; const y=scrollY; draw(); scrollTo(0,y); });
   pane.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{ if(!mine()) return; delete SETX[b.dataset.rs]; saveSet(); MIX.so=b.dataset.rs; const y=scrollY; draw(); scrollTo(0,y); bar(); }); },
+ np(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0;
+  pane.innerHTML=`<p class="intro">Styles for the <b>name box</b>. Neon and 8-bit use the player's own team colours, so they change with every team. KEEP or CUT each one; any card in THE SET can use them under CHANGE → NAME PLATE.</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
+   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px">${NPS.map(([k,n,d])=>{ const id='np:'+(k||'chrome'); return `<div class="tile ${tcls(id)}"><div class="cardbox">${card({p,cls:k?'np-'+k:''})}</div><h3>${n}</h3><p>${d}</p>${kc(id)}</div>`; }).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><div class="setrow">${NPS.map(([k,n])=>`<div style="width:64px">${card({p,size:'sm',cls:k?'np-'+k:''})}<p>${n}</p></div>`).join('')}</div>`;
+  pane.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ MIX.sp=+b.dataset.sp; const y=scrollY; draw(); scrollTo(0,y); }); },
  team(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), tf=MIX.tf||'holo', T=TEAMV.find(x=>x[0]===tf);
   pane.innerHTML=`<p class="intro">Team versions: a finish's own colours swapped for each player's <b>main</b> and <b>second</b> team colours. Pick a finish, compare the original (left) with the team version (right) on every player, then KEEP or CUT the team version. Any card in THE SET can use these: open CHANGE and set FINISH COLOURS or FRAME COLOURS to TEAM.</p>
    <div class="chips">${TEAMV.map(([k,n])=>`<button class="${k===tf?'on':''}" data-tf="${k}">${n}</button>`).join('')}</div>
@@ -248,7 +258,7 @@ function usePlayer(n,t){ const sp=n.indexOf(' ');
 /* ── copy-out ── */
 function pickText(){ const P=vPK(), lines=['CARD STUDIO PICKS'+(ME?' · '+nameOf(WHO||ME).toUpperCase():'')]; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>P[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>P[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
   lines.push('',name); if(k.length) lines.push('  keep: '+k.join(', ')); if(c.length) lines.push('  cut: '+c.join(', ')); }
-  const ch=SET0.filter(([k])=>vSET()[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}${o.team==='1'?', team finish colours':''}${o.bteam==='1'?', team frame colours':''}`); }); }
+  const ch=SET0.filter(([k])=>vSET()[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}${o.team==='1'?', team finish colours':''}${o.bteam==='1'?', team frame colours':''}${o.np?', name plate '+nm(NPS,o.np):''}`); }); }
   return lines.length>1?lines.join('\n'):'CARD STUDIO PICKS\n(nothing marked yet)'; }
 function bar(){ const v=Object.values(vPK()), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
   $('#bar').innerHTML=`<span><b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;

@@ -289,16 +289,16 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .sx .mx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:6px 0 0}.sx .mx label{min-width:0}.sx .mx select{width:100%;min-width:0;max-width:100%}
 .sx .rs{margin-top:8px;font-family:var(--px);font-size:5.5px;padding:7px 9px;border-radius:7px;border:2px solid var(--edge);background:#0b1a33;color:var(--t2);cursor:pointer}
 /* ALL GOLD: gold plate + gold lettering (frame + backdrop come from the gold frame and gold finish) */
-.k.v-gold .plate{background:linear-gradient(180deg,#3a2600,#110a00);box-shadow:inset 0 0 0 .6cqw rgba(255,214,102,.7),inset 0 .8cqw 0 rgba(255,240,190,.12)}
-.k.v-gold .plate .ln{background-image:linear-gradient(calc(100deg + (var(--mx) - .5)*90deg),#7a5200 0%,#fff2b0 28%,#d9a520 42%,#fff8d6 55%,#f5d061 70%,#8a5a00 100%)}
-.k.v-gold .plate .fn,.k.v-gold .plate .tm{color:#f5d061}.k.v-gold .plate .tw{color:#f5d061;opacity:.25}
-.k.sm.v-gold .tb{background:linear-gradient(180deg,#fff2b0,#d9a520 45%,#7a5200);color:#2a1a00;text-shadow:none}
+.k.np-gold .plate{background:linear-gradient(180deg,#3a2600,#110a00);box-shadow:inset 0 0 0 .6cqw rgba(255,214,102,.7),inset 0 .8cqw 0 rgba(255,240,190,.12)}
+.k.np-gold .plate .ln{background-image:linear-gradient(calc(100deg + (var(--mx) - .5)*90deg),#7a5200 0%,#fff2b0 28%,#d9a520 42%,#fff8d6 55%,#f5d061 70%,#8a5a00 100%)}
+.k.np-gold .plate .fn,.k.np-gold .plate .tm{color:#f5d061}.k.np-gold .plate .tw{color:#f5d061;opacity:.25}
+.k.sm.np-gold .tb{background:linear-gradient(180deg,#fff2b0,#d9a520 45%,#7a5200);color:#2a1a00;text-shadow:none}
 /* BLACK VOID: nothing behind him at all */
 .k.v-void .art,.k.sm.v-void .art{background:#000}.k.v-void .art .bgx,.k.v-void .fx1,.k.v-void .fx2{display:none}
 .k.v-void .pl img{filter:drop-shadow(0 0 1.4cqw rgba(255,255,255,.16))}
-.k.v-void .plate{background:#000;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3)}
-.k.v-void .plate .tw{display:none}.k.v-void .plate .fn,.k.v-void .plate .tm{color:#8e97a8}
-.k.sm.v-void .tb{background:#000;border-color:#000;color:#e8ecf3}
+.k.np-void .plate{background:#000;box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3)}
+.k.np-void .plate .tw{display:none}.k.np-void .plate .fn,.k.np-void .plate .tm{color:#8e97a8}
+.k.sm.np-void .tb{background:#000;border-color:#000;color:#e8ecf3}
 /* STARLIGHT's backdrop: the same deep night sky for every team */
 .k.v-night .art,.k.sm.v-night .art{background:radial-gradient(80% 60% at 50% 70%,#16204a,#060a1e 60%,#010208)}
 .k.sm.v-night .tb{background:linear-gradient(180deg,#2a3a7a,#0c1430);}
@@ -349,3 +349,38 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.vb-team.b-carbon .fr{background:linear-gradient(45deg,rgba(255,255,255,.08) 25%,transparent 25% 50%,rgba(255,255,255,.08) 50% 75%,transparent 75%) 0 0/2.4cqw 2.4cqw,linear-gradient(-45deg,rgba(0,0,0,.6) 25%,transparent 25% 50%,rgba(0,0,0,.6) 50% 75%,transparent 75%) 0 0/2.4cqw 2.4cqw,color-mix(in srgb,var(--tc) 45%,#15171c)}
 .k.vb-team.b-carbon .in{box-shadow:0 0 0 .5cqw var(--tB)}
 .k.vb-team.b-frost .fr{background:var(--frost) center/cover,linear-gradient(160deg,#fff,var(--tL) 50%,#fff)}
+
+/* ═══ NAME PLATES (Dec 3): np-* classes restyle the name box. --nA = the team main colour pushed bright, --nB = the second colour pushed bright ═══ */
+.k[class*="np-neon"]{--nA:color-mix(in srgb,var(--tc) 55%,#fff);--nB:color-mix(in srgb,var(--tc2,#fff) 60%,#fff)}
+@supports (color:oklch(from red l c h)){ .k[class*="np-neon"],.k.np-pixel{--nA:oklch(from var(--tc) .86 calc(c*2.4) h);--nB:oklch(from var(--tc2,#fff) .88 calc(c*2) h)} }
+/* NEON: dark glass plate, the surname as a glowing tube in the team's main colour */
+.k.np-neon .plate,.k.np-neon2 .plate{background:linear-gradient(180deg,#07080d,#020305);box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.12),inset 0 0 3cqw rgba(0,0,0,.8)}
+.k.np-neon .plate .tw,.k.np-neon2 .plate .tw{display:none}
+.k.np-neon .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;
+  text-shadow:0 0 .4cqw #fff,0 0 1.2cqw var(--nA),0 0 2.6cqw var(--nA),0 0 5cqw var(--nA);-webkit-text-stroke:.35cqw var(--nA);paint-order:stroke fill}
+.k.np-neon .plate .fn,.k.np-neon .plate .tm{color:var(--nB);text-shadow:0 0 1.2cqw var(--nB)}
+/* NEON 2: the same, in the team's second colour */
+.k.np-neon2 .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;
+  text-shadow:0 0 .4cqw #fff,0 0 1.2cqw var(--nB),0 0 2.6cqw var(--nB),0 0 5cqw var(--nB);-webkit-text-stroke:.35cqw var(--nB);paint-order:stroke fill}
+.k.np-neon2 .plate .fn,.k.np-neon2 .plate .tm{color:var(--nA);text-shadow:0 0 1.2cqw var(--nA)}
+/* NEON SOLID: the letters themselves are the bright team colour (bright green TATUM), glowing */
+.k.np-neonc .plate{background:linear-gradient(180deg,#07080d,#020305);box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--nA) 40%,transparent)}
+.k.np-neonc .plate .tw{display:none}
+.k.np-neonc .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--nA);filter:none;text-shadow:0 0 1.4cqw var(--nA),0 0 3.4cqw color-mix(in srgb,var(--nA) 60%,transparent)}
+.k.np-neonc .plate .fn,.k.np-neonc .plate .tm{color:#e8ecf3}
+.k.sm[class*="np-neon"] .tb{background:#05060a;border-color:#05060a;color:#fff;text-shadow:0 0 1cqw var(--nA),0 0 2.4cqw var(--nA)}
+.k.sm.np-neonc .tb{color:var(--nA)}.k.sm.np-neon2 .tb{text-shadow:0 0 1cqw var(--nB),0 0 2.4cqw var(--nB)}
+/* TEAM PLATE: the box filled with the team colour, white letters, second-colour trim */
+.k.np-team .plate{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 85%,#fff),var(--tc) 45%,color-mix(in srgb,var(--tc) 60%,#000));box-shadow:inset 0 0 0 .6cqw var(--tc2,#fff)}
+.k.np-team .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.6))}
+.k.np-team .plate .fn,.k.np-team .plate .tm{color:#fff}.k.np-team .plate .tw{color:#000;opacity:.15}
+/* 8-BIT: pixel font, bright team colour with a hard drop shadow, like a game's title screen */
+.k.np-pixel .plate{background:#000;box-shadow:inset 0 0 0 .8cqw var(--tc2,#fff),inset 0 0 0 1.6cqw #000}
+.k.np-pixel .plate .tw{display:none}
+.k.np-pixel .plate .ln{font-family:'Press Start 2P',monospace;font-weight:normal;font-size:min(8.5cqw,var(--lnpx,8.5cqw))!important;line-height:1.1;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--nA);filter:none;text-shadow:.6cqw .6cqw 0 color-mix(in srgb,var(--tc) 40%,#000)}
+.k.np-pixel .plate .fn,.k.np-pixel .plate .tm{color:#fff}
+/* ICE: frosted pale box, deep-blue letters */
+.k.np-ice .plate{background:linear-gradient(180deg,#f2fbff,#c4e6f7 60%,#9fd0ea);box-shadow:inset 0 0 0 .5cqw #fff}
+.k.np-ice .plate .ln{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#0d2a4a;filter:none}
+.k.np-ice .plate .fn,.k.np-ice .plate .tm{color:#2c5577}.k.np-ice .plate .tw{color:#5a8fb3;opacity:.25}
+.k.sm.np-team .tb{background:var(--tc);color:#fff}.k.sm.np-ice .tb{background:#cfeaf7;color:#0d2a4a;text-shadow:none}.k.sm.np-pixel .tb{background:#000;color:var(--nA)}

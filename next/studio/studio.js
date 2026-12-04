@@ -94,7 +94,7 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
 const SECTIONS=[['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON EMBLEM',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={set:'THE SET',np:'NAME PLATES',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={set:'THE SET',all:'ALL PLAYERS',np:'NAME PLATES',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'EMBLEM',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'set';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -230,6 +230,34 @@ const VIEW={
    <div class="stage"><div><div style="width:min(280px,72vw)" class="${MIX.sleeve?'slvwrap':''}">${card(MIX)}</div><div class="lab">BIG</div></div>
    <div><div class="rowsm">${[MIX.p,...[0,1,2].filter(x=>x!==MIX.p)].slice(0,3).map(p=>`<div style="width:96px" class="${MIX.sleeve?'slvwrap':''}">${card({...MIX,size:'sm',p})}</div>`).join('')}</div><div class="lab">SMALL</div></div></div>`;
   pane.querySelectorAll('[data-m]').forEach(s=>s.onchange=()=>{ MIX[s.dataset.m]=s.dataset.m==='p'?+s.value:s.value; draw(); }); },
+ async all(){ const cols=MIX.ac||3, tf=MIX.at||'', fl=MIX.af||'';
+  pane.innerHTML=`<p class="intro">Every player on the base card, team by team, so you can check how each one sits in his card. <b style="color:#ff4d5a">NO PORTRAIT</b> = we don't have him yet. <b style="color:#ffb347">REDO QUEUED</b> = on your list of portraits to re-make. Tap <b>REDO</b> to flag a portrait to re-make, or <b>FIX FIT</b> if he sits wrong in the card; both save with your picks and go out with COPY PICKS.</p>
+   <div class="chips" id="atm"></div>
+   <div class="chips" style="margin-top:6px">${[['','EVERYONE'],['miss','NO PORTRAIT'],['queued','REDO QUEUED'],['redo','MARKED REDO'],['fit','MARKED FIX FIT']].map(([k,n])=>`<button class="${fl===k?'on':''}" data-af="${k}">${n}</button>`).join('')}<span style="flex:1"></span>${[2,3,4].map(c=>`<button class="${cols===c?'on':''}" data-ac="${c}">${c} ACROSS</button>`).join('')}</div>
+   <div id="allg"><p class="intro">Loading every player…</p></div>`;
+  pane.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{ MIX.af=b.dataset.af; draw(); });
+  pane.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{ MIX.ac=+b.dataset.ac; draw(); });
+  const [idx,np]=await Promise.all([fetch('/cutouts/index.json?'+Date.now()).then(r=>r.json()).catch(()=>[]),fetch('/cutouts/needs-portrait.json?'+Date.now()).then(r=>r.json()).catch(()=>({players:[]})),roster()]);
+  if(TAB!=='all') return;
+  const Q=new Set(np.players.map(p=>p.team+'/'+p.name)), have=new Set(idx);
+  const all=new Map(); idx.forEach(k=>all.set(k,1)); np.players.forEach(p=>all.set(p.team+'/'+p.name,1)); ALL_EXTRA.forEach(k=>all.set(k,1));
+  let list=[...all.keys()].map(k=>{ const i=k.indexOf('/'); return {k,t:k.slice(0,i),n:k.slice(i+1),miss:!have.has(k),q:Q.has(k)}; }).sort((a,b)=>a.t.localeCompare(b.t)||a.n.split(' ').slice(-1)[0].localeCompare(b.n.split(' ').slice(-1)[0]));
+  const teams=[...new Set(list.map(x=>x.t))];
+  $('#atm').innerHTML=`<button class="${tf?'':'on'}" data-at="">ALL ${list.length}</button>`+teams.map(t=>`<button class="${tf===t?'on':''}" data-at="${t}">${t}</button>`).join('');
+  $('#atm').querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{ MIX.at=b.dataset.at; draw(); });
+  const P=vPK(); if(tf) list=list.filter(x=>x.t===tf);
+  if(fl==='miss') list=list.filter(x=>x.miss); if(fl==='queued') list=list.filter(x=>x.q); if(fl==='redo') list=list.filter(x=>P['redo:'+x.k]); if(fl==='fit') list=list.filter(x=>P['fit:'+x.k]);
+  const byT={}; list.forEach(x=>(byT[x.t]=byT[x.t]||[]).push(x));
+  $('#allg').innerHTML=Object.entries(byT).map(([t,L])=>`<h2 class="sec">${(TN[t]||[t])[0].toUpperCase()} · ${L.length}</h2><div class="allg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${L.map(x=>`<div class="ac ${x.miss?'miss':''}" data-k="${x.k}"><div class="slot"></div>
+     <div class="an">${x.n}</div><div class="atag">${x.miss?'<b class="m">NO PORTRAIT</b>':''}${x.q?'<b class="q">REDO QUEUED</b>':''}</div>
+     <div class="abt"><button data-mk="redo" class="${P['redo:'+x.k]?'on':''}">REDO</button><button data-mk="fit" class="${P['fit:'+x.k]?'on':''}">FIX FIT</button></div></div>`).join('')}</div>`).join('')||'<p class="intro">Nobody here.</p>';
+  /* draw each card only when it scrolls near the screen (500 cards at once would be slow) */
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; io2.unobserve(e.target); const el=e.target.closest('.ac'), k=el.dataset.k, i=k.indexOf('/'), t=k.slice(0,i), n=k.slice(i+1), sp=n.indexOf(' ');
+    PLAYERS[EDI]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM',fpOf(n),posOf(n)];
+    e.target.innerHTML=card({p:EDI,bg:''}); const kk=e.target.querySelector('.k'); if(kk){ vis.add(kk); io.observe(kk); } }),{rootMargin:'600px 0px'});
+  pane.querySelectorAll('.ac .slot').forEach(s=>io2.observe(s));
+  pane.querySelectorAll('.ac [data-mk]').forEach(b=>b.onclick=()=>{ if(!mine()){ toast(`These are ${nameOf(WHO)}'s marks. Tap your name to change yours.`); return; }
+    const id=b.dataset.mk+':'+b.closest('.ac').dataset.k; if(PK[id]) delete PK[id]; else PK[id]=b.dataset.mk; b.classList.toggle('on',!!PK[id]); savePK(); }); },
  async cut(){ pane.innerHTML='<p class="intro">Every player\'s cut-out on a bright test pattern, so anything left behind (or cut off) stands out. Red outline = new portrait coming. Tap one to see him on the base card.</p><div class="grid" id="cg" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px"></div>';
   const R=await roster(), NP=await fetch('/cutouts/needs-portrait.json?'+Date.now()).then(r=>r.json()).then(d=>new Set(d.players.map(p=>p.team+'/'+p.name))).catch(()=>new Set());
   const g=$('#cg'); if(!g) return;
@@ -252,6 +280,7 @@ window.mvpHead=img=>{ const k=img.closest('.mvp'); try{ const S=96, c=document.c
   k.style.setProperty('--hx',Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*90)).toFixed(1)+'%'); }catch(e){} };
 
 /* ── roster (players with cut-outs) ── */
+const ALL_EXTRA=['ORL/Kevin Porter Jr.','SAC/Gabe Vincent','UTA/Cam Thomas','MEM/Lawson Lovering'];
 let _R,_RR; function roster(){ return _R||(_R=fetch('../data.js?v=2').then(r=>r.text()).then(t=>(_RR=JSON.parse(t.match(/const RAW = (\[[\s\S]*?\]);/)[1]).filter(r=>r[0]))).catch(()=>[])); }
 roster();
 const posOf=n=>((_RR||[]).find(r=>r[0]===n)||[])[2]||'F', fpOf=n=>String(Math.round(((_RR||[]).find(r=>r[0]===n)||[])[3]||40));
@@ -261,9 +290,10 @@ function usePlayer(n,t){ const sp=n.indexOf(' ');
 /* ── copy-out ── */
 function pickText(){ const P=vPK(), lines=['CARD STUDIO PICKS'+(ME?' · '+nameOf(WHO||ME).toUpperCase():'')]; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>P[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>P[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
   lines.push('',name); if(k.length) lines.push('  keep: '+k.join(', ')); if(c.length) lines.push('  cut: '+c.join(', ')); }
+  for(const [m,lab] of [['redo','PORTRAITS TO REDO'],['fit','PLAYERS TO FIX IN THE CARD']]){ const L=Object.keys(P).filter(k=>k.startsWith(m+':')).map(k=>k.slice(m.length+1)).sort(); if(L.length) lines.push('',lab,...L.map(x=>'  '+x.replace('/',' · '))); }
   const ch=SET0.filter(([k])=>vSET()[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}${o.team==='1'?', team finish colours':''}${o.bteam==='1'?', team frame colours':''}${o.np?', name plate '+nm(NPS,o.np):''}`); }); }
   return lines.length>1?lines.join('\n'):'CARD STUDIO PICKS\n(nothing marked yet)'; }
-function bar(){ const v=Object.values(vPK()), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
+function bar(){ const v=Object.values(vPK()).filter(x=>x==='keep'||x==='cut'), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
   $('#bar').innerHTML=`<span><b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;
   $('#cp').onclick=()=>{ const t=pickText(); const done=()=>toast('Copied. Paste it to Claude.');
     const fall=()=>{ go('picks'); const a=$('#ptxt'); if(a){ a.focus(); a.select(); } toast('Select all and copy'); };

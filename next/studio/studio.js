@@ -3,7 +3,10 @@
 const {card:card0,FIN,BOR,PFOIL,EMB,SLV,PLAYERS,TN,pcut,hasFoil,BGS,OVL}=SC;
 /* one background for every card in the studio, so finishes and overlays can be judged on each (a card that names its own background keeps it) */
 let VBG=''; try{ VBG=localStorage.getItem('studio-viewbg')||''; }catch(e){} if(VBG&&!BGS.some(b=>b[0]===VBG)) VBG='';
-const card=o=>card0(o.bg===undefined?{...o,bg:VBG}:o);
+const card=o=>{ let h=card0(o.bg===undefined?{...o,bg:VBG}:o);
+  /* the 8-bit plate's pixel font is much wider than Teko, so long surnames get a smaller size */
+  if(/np-pixel/.test(o.cls||'')) h=h.replace(/class="ln" style="font-size:([\d.]+)cqw"/,(m,x)=>`class="ln" style="font-size:${Math.min(8.5,x*.7).toFixed(2)}cqw"`);
+  return h; };
 const {finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2}=BACKS2;
 const $=s=>document.querySelector(s), pane=$('#pane');
 const EDI=PLAYERS.length; PLAYERS.push(PLAYERS[0].slice());

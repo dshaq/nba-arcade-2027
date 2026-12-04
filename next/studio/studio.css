@@ -377,7 +377,7 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 /* 8-BIT: pixel font, bright team colour with a hard drop shadow, like a game's title screen */
 .k.np-pixel .plate{background:#000;box-shadow:inset 0 0 0 .8cqw var(--tc2,#fff),inset 0 0 0 1.6cqw #000}
 .k.np-pixel .plate .tw{display:none}
-.k.np-pixel .plate .ln{font-family:'Press Start 2P',monospace;font-weight:normal;font-size:min(8.5cqw,var(--lnpx,8.5cqw))!important;line-height:1.1;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--nA);filter:none;text-shadow:.6cqw .6cqw 0 color-mix(in srgb,var(--tc) 40%,#000)}
+.k.np-pixel .plate .ln{font-family:'Press Start 2P',monospace;font-weight:normal;line-height:1.1;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--nA);filter:none;text-shadow:.6cqw .6cqw 0 color-mix(in srgb,var(--tc) 40%,#000)}
 .k.np-pixel .plate .fn,.k.np-pixel .plate .tm{color:#fff}
 /* ICE: frosted pale box, deep-blue letters */
 .k.np-ice .plate{background:linear-gradient(180deg,#f2fbff,#c4e6f7 60%,#9fd0ea);box-shadow:inset 0 0 0 .5cqw #fff}

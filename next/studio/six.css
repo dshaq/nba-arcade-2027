@@ -157,3 +157,8 @@
 .k.th-ice2 .fr::after{content:'';position:absolute;inset:0;background:linear-gradient(calc(110deg + var(--mx)*40deg),transparent 38%,rgba(255,255,255,.55) 48%,transparent 58%);mix-blend-mode:screen}
 /* singed fire borders */
 .k.th-fb .fr::before{content:'';position:absolute;inset:0;background:var(--fbTex) 0 0/100% 100%;image-rendering:pixelated;z-index:1;pointer-events:none}
+
+/* ICE · CRACKED (the original finish, Dec 5): clean team-colour glow behind the shards, no dot screen; shards a touch bolder */
+.k.th-icec .art,.k.sm.th-icec .art{background:radial-gradient(85% 70% at 50% 58%,color-mix(in srgb,var(--tc) 70%,#bfe6ff),var(--tc) 50%,color-mix(in srgb,var(--tc) 40%,#04101e) 100%)}
+.k.th-icec.th-bice .art,.k.sm.th-icec.th-bice .art{background:radial-gradient(85% 70% at 50% 58%,color-mix(in srgb,var(--tc) 25%,#0b1220),#03050a 80%)}
+.k.th-icec .fx1{opacity:1}.k.th-icec .fx2{opacity:.95}

@@ -162,3 +162,5 @@
 .k.th-icec .art,.k.sm.th-icec .art{background:radial-gradient(85% 70% at 50% 58%,color-mix(in srgb,var(--tc) 70%,#bfe6ff),var(--tc) 50%,color-mix(in srgb,var(--tc) 40%,#04101e) 100%)}
 .k.th-icec.th-bice .art,.k.sm.th-icec.th-bice .art{background:radial-gradient(85% 70% at 50% 58%,color-mix(in srgb,var(--tc) 25%,#0b1220),#03050a 80%)}
 .k.th-icec .fx1{opacity:1}.k.th-icec .fx2{opacity:.95}
+
+.k.th-neon .art .nb{inset:0;transform:none}

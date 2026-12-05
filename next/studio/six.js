@@ -270,6 +270,75 @@ function singe(t){ return memo('singe'+t,()=>{ const {A}=teamPal(t), e=glow(A,.5
   return url(px(w,h,(x,y)=>{ const edge=Math.min(x,w-1-x,y,h-1-y), n=fbm(x*.12,y*.12,191,3), g=hash(x,y,193), soot=n+(y/h)*.35-edge*.02;
     if(soot>.78) return [10,7,6,215]; if(soot>.66) return [24,18,15,150]; if(g<.05) return [0,0,0,90]; if(g>.985) return [255,255,255,40]; if(g<.004&&soot>.55) return e.map(Math.round).concat(255); return null; })); }); }
 
+/* ══ NEON alternates (Dec 5, from Dave's references) · live canvases behind him, in his team colours ══
+   OUTRUN: striped sunset sun, pixel city skyline, mountain outlines, a neon grid floor rolling toward you.
+   SIGNS : a dark tiled wall of pixel neon signs (team letters, his name down the side, a ball, a star, an arrow) that pulse and light letter by letter.
+   TUBES : a dark grid wall with neon bracket shapes and bars; light runs along the tubes. */
+const PXF={A:'010101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111','0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101010','7':'111001010010010','8':'010101010101010','9':'010101011001110','-':'000000111000000','.':'000000000000010',"'":'010010000000000',' ':'000000000000000'};
+let NEON_N=0; const NSIMS={};
+function neonLive(t,mode,synth){ const id='nz'+(++NEON_N); return `<canvas class="thl fcv nb" data-neon="${id}" data-t="${t}" data-mode="${mode}"${synth?' data-synth="1"':''} width="${FT.wx1-FT.wx0}" height="${FT.wy1-FT.wy0}"></canvas>`; }
+function neonInit(cb){ const t=cb.dataset.t, mode=cb.dataset.mode, synth=!!cb.dataset.synth, bw=cb.width, bh=cb.height, P=teamPal(t); SEED=71+t.charCodeAt(0)*3+t.charCodeAt(1);
+  const A=synth?[255,60,200]:glow(P.A,.6,1), B=synth?[60,235,255]:glow(P.B,.64,1);
+  const name=((cb.closest('.k')?.querySelector('.ln')?.textContent)||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,10);
+  return {mode,A:A.map(Math.round),B:B.map(Math.round),t,name,bw,bh,cb,ib:cb.getContext('2d').createImageData(bw,bh),seed:rnd()*100}; }
+function neonDraw(S,tm){ const {bw,bh,A,B}=S, D=S.ib.data; const buf=new Float32Array(bw*bh*3);
+  const set=(x,y,c,k=1)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=bw||y>=bh) return; const i=(y*bw+x)*3; buf[i]=buf[i]*(1-k)+c[0]*k; buf[i+1]=buf[i+1]*(1-k)+c[1]*k; buf[i+2]=buf[i+2]*(1-k)+c[2]*k; };
+  const add=(x,y,c,k)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=bw||y>=bh) return; const i=(y*bw+x)*3; buf[i]=Math.min(255,buf[i]+c[0]*k); buf[i+1]=Math.min(255,buf[i+1]+c[1]*k); buf[i+2]=Math.min(255,buf[i+2]+c[2]*k); };
+  // a neon tube pixel: white-hot core plus a soft halo of its colour
+  const tube=(x,y,c,on=1)=>{ if(on<=0) return; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const d=Math.abs(dx)+Math.abs(dy); if(d&&d<=3) add(x+dx,y+dy,c,on*(d===1?.28:d===2?.12:.05)); } set(x,y,mix(c,[255,255,255],.45*on),on); };
+  const text=(str,x,y,sc,c,on=1,vert=false,lit=99)=>{ let cx=x,cy=y; [...str].forEach((ch,n)=>{ const g=PXF[ch]||PXF[' ']; if(n<lit) for(let r=0;r<5;r++) for(let q=0;q<3;q++) if(g[r*3+q]==='1') for(let a=0;a<sc;a++) for(let b=0;b<sc;b++) tube(cx+q*sc+a,cy+r*sc+b,c,on); if(vert) cy+=6*sc; else cx+=4*sc; }); };
+  const line=(x0,y0,x1,y1,c,on=1)=>{ const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let i=0;i<=n;i++) tube(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c,on); };
+  if(S.mode==='outrun'){ const hz=Math.round(bh*.6), cx=bw/2;
+    for(let y=0;y<hz;y++) for(let x=0;x<bw;x++){ const v=y/hz; set(x,y,dith([[4,2,10],mix([20,6,40],A,.15),mix([50,14,80],A,.25),mix([90,30,120],B,.25)],v*v*1.05,x,y)); }
+    // stepped cloud bars
+    for(let k=0;k<9;k++){ const y=Math.floor(hash(k,1,7)*hz*.7), x=Math.floor(hash(k,2,7)*bw), w=6+Math.floor(hash(k,3,7)*14); for(let i=0;i<w;i++) for(let j=0;j<2;j++) set(x+i-w/2,y+j,mix([40,10,70],A,.2)); }
+    // the sun: accent colour on top melting into the main colour, sliced by widening gaps
+    const sy=hz*.5, r=bw*.42; for(let y=Math.floor(sy-r);y<hz;y++) for(let x=Math.floor(cx-r);x<=cx+r;x++){ const d=Math.hypot(x-cx,y-sy); if(d>r) continue; const v=(y-(sy-r))/(2*r), rel=y-sy; if(rel>0){ const band=Math.floor(Math.pow(rel,.75)*1.4)%3; if(band===0&&rel>2) continue; } set(x,y,mix(mix(B,[255,240,170],.3),A,Math.min(1,v*1.15))); }
+    // skyline: dark towers with neon outlines and lit windows
+    SEED=11; let x=Math.floor(bw*.08); while(x<bw*.92){ const w=3+Math.floor(rnd()*5), h=Math.floor(hz*(.18+rnd()*.42)*(1-Math.abs(x-cx)/bw*.8)), y0=hz-h;
+      for(let yy=y0;yy<hz;yy++) for(let xx=x;xx<x+w;xx++) set(xx,yy,[6,4,14]); for(let yy=y0;yy<hz;yy++){ set(x,yy,B,.8); set(x+w-1,yy,B,.8); } for(let xx=x;xx<x+w;xx++) set(xx,y0,B);
+      for(let yy=y0+2;yy<hz-2;yy+=3) for(let xx=x+1;xx<x+w-1;xx+=2) if(hash(xx,yy,5)<.35) set(xx,yy,mix(B,[255,255,255],.3),.9); x+=w+(rnd()<.3?1:0); }
+    // mountain outlines
+    for(let xx=0;xx<bw;xx++){ const m=hz-2-Math.abs(((xx+3)%18)-9)*.5; set(xx,Math.round(m),A,.7); }
+    // the floor: dark, with a grid that rolls toward you
+    for(let y=hz;y<bh;y++) for(let xx=0;xx<bw;xx++) set(xx,y,[4,2,10]);
+    const thin=(x0,y0,x1,y1,c,k)=>{ const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=y0+(y1-y0)*i/n; set(x,y,c,k); add(x+1,y,c,.12); add(x-1,y,c,.12); } };
+    for(let xx=-bw*1.5;xx<=bw*2.5;xx+=14) thin(cx+(xx-cx)*.1,hz,xx,bh+8,A,.9);
+    const off=(tm*.9)%1; for(let k=0;k<7;k++){ const z=(k+1-off)/7, y=Math.round(hz+Math.pow(z,2.2)*(bh-hz+6)); if(y>hz&&y<bh) for(let xx=0;xx<bw;xx++){ set(xx,y,A,.9); add(xx,y-1,A,.12); add(xx,y+1,A,.12); } }
+    line(0,hz,bw,hz,mix(A,[255,255,255],.3),1);
+  } else if(S.mode==='signs'){
+    // dark tiled wall
+    for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const tile=(x%5===0||y%5===0); let c=tile?[16,15,22]:[9,8,13]; if(!tile&&hash(Math.floor(x/5),Math.floor(y/5),3)<.15) c=[12,11,17]; set(x,y,c); }
+    const p=(ph,sp=1.3)=>.72+.28*Math.sin(tm*sp+ph);
+    // team letters, top left, lighting up letter by letter on a slow loop
+    const ab=S.t, cyc=(tm*.5)%6, lit=cyc<4?Math.floor(cyc/4*(ab.length+1))+1:99; text(ab,3,3,2,A,p(0),false,lit);
+    // his name down the right side
+    text(S.name.slice(0,7),bw-6,3,1,B,p(1.7),true);
+    // a basketball sign, left side
+    const bx=9, by=bh*.52, br=6; for(let a=0;a<48;a++){ const an=a/48*6.283; tube(bx+Math.cos(an)*br,by+Math.sin(an)*br,mix(B,[255,150,40],synthless(S)?.0:.0),p(3)); }
+    line(bx-br,by,bx+br,by,B,p(3)); line(bx,by-br,bx,by+br,B,p(3));
+    // a star, upper right
+    const st=[[0,-5],[1.5,-1.5],[5,-1.5],[2.3,.8],[3.3,4.5],[0,2.3],[-3.3,4.5],[-2.3,.8],[-5,-1.5],[-1.5,-1.5],[0,-5]]; const sx=bw-16, sy=bh*.3; for(let i=0;i<st.length-1;i++) line(sx+st[i][0],sy+st[i][1],sx+st[i+1][0],sy+st[i+1][1],[255,255,255],p(5,1.7));
+    // an arrow, lower right, and a bar sign, lower left
+    const ax=bw-12, ay=bh*.68; line(ax,ay,ax,ay+12,A,p(2)); line(ax-3,ay+3,ax,ay,A,p(2)); line(ax+3,ay+3,ax,ay,A,p(2));
+    line(3,bh-6,22,bh-6,A,p(4)); line(3,bh-3,22,bh-3,B,p(4.6));
+  } else {
+    // TUBES: dark grid wall, corner brackets, bars and chevrons; a bright pulse runs along each tube
+    for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const g=(x%6===0||y%6===0); set(x,y,g?mix([10,10,18],A,.06):[5,5,10]); }
+    const paths=[ [[3,16],[3,3],[16,3]], [[bw-17,3],[bw-4,3],[bw-4,16]], [[3,bh-17],[3,bh-4],[16,bh-4]], [[bw-17,bh-4],[bw-4,bh-4],[bw-4,bh-17]],
+      [[8,bh*.4],[8,bh*.62]], [[bw-9,bh*.36],[bw-9,bh*.6]], [[20,bh-9],[bw-21,bh-9]], [[6,9],[12,9]], [[bw-13,9],[bw-7,9]] ];
+    paths.forEach((P2,k)=>{ const col=k%2?B:A; let segs=[], L=0; for(let i=0;i<P2.length-1;i++){ const [x0,y0]=P2[i],[x1,y1]=P2[i+1], n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let j=0;j<=n;j++) segs.push([x0+(x1-x0)*j/n,y0+(y1-y0)*j/n]); }
+      const head=((tm*22+k*13)%(segs.length+20)); segs.forEach(([x,y],j)=>{ const d=Math.abs(j-head); tube(x,y,col,.7+(d<4?.3*(1-d/4):0)); if(d<2) set(x,y,[255,255,255]); }); });
+    // chevrons
+    for(let k=0;k<3;k++){ const x=bw/2-9+k*6, y=bh-17; line(x,y,x+3,y+3,B,.6+.4*((Math.floor(tm*3)-k)%3===0)); line(x+3,y+3,x,y+6,B,.6+.4*((Math.floor(tm*3)-k)%3===0)); }
+  }
+  for(let i=0,j=0;i<buf.length;i+=3,j+=4){ D[j]=buf[i]; D[j+1]=buf[i+1]; D[j+2]=buf[i+2]; D[j+3]=255; } S.cb.getContext('2d').putImageData(S.ib,0,0); }
+function synthless(){ return true; }
+let _nl=0; (function neonLoop(ts){ requestAnimationFrame(neonLoop); if(ts-_nl<70) return; _nl=ts;
+  const seen=new Set(); document.querySelectorAll('canvas.nb[data-neon]').forEach(cb=>{ const id=cb.dataset.neon; seen.add(id); const rc=cb.getBoundingClientRect(); if(rc.bottom<-200||rc.top>innerHeight+200) return;
+    const S=NSIMS[id]||(NSIMS[id]=neonInit(cb)); if(S.cb!==cb) S.cb=cb; neonDraw(S,ts/1000); });
+  for(const k in NSIMS) if(!seen.has(k)) delete NSIMS[k]; })(0);
+
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
 function cracks(g,w,h,n,col,glowc){ SEED=5; for(let i=0;i<n;i++){ let x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2; g.beginPath(); g.moveTo(x,y);
     for(let k=0;k<6+rnd()*8;k++){ a+=(rnd()-.5)*1.1; x+=Math.cos(a)*(4+rnd()*8); y+=Math.sin(a)*(4+rnd()*8); g.lineTo(x,y); }
@@ -317,10 +386,22 @@ const DES=[
    P=>({o:{}}),
   '✦ REFRACTOR','Base, but the backdrop runs with fine rainbow refractor lines that slide as you tilt.',
    P=>({o:{fx:'prizm'}})],
- ['neon','NEON','A whole card of neon: a rainy night city behind him, skyline and tall signs lit in his team colours, a steady double neon tube around the picture and his name as a glowing tube. No flicker.',
+ ['neon','NEON · NIGHT CITY','A whole card of neon: a rainy night city behind him, skyline and tall signs lit in his team colours, a steady double neon tube around the picture and his name as a glowing tube. No flicker.',
    P=>{ const Z=neonArt(P.t,P.p); return {cls:'th th-neon np-neon', art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; },
   '✦ SYNTHWAVE','The same night city in the classic 80s pink and cyan, whatever the team.',
    P=>{ const p={A:[255,47,180],B:[47,232,255]}, Z=neonArt(P.t,p); return {cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; }],
+ ['neono','NEON · OUTRUN','An 80s outrun sunset: a striped sun in his team colours behind a pixel city skyline with neon outlines and lit windows, mountain outlines, and a neon grid floor rolling toward you.',
+   P=>({cls:'th th-neon np-neon', art:neonLive(P.t,'outrun'), over:'<i class="th-scan"></i>'}),
+  '✦ SYNTHWAVE','The same scene in the classic 80s pink and cyan, whatever the team.',
+   P=>({cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:neonLive(P.t,'outrun',1), over:'<i class="th-scan"></i>'})],
+ ['neons','NEON · SIGN WALL','A dark tiled wall of pixel neon signs: his team letters (lighting up one by one), his name down the side, a basketball, a star, an arrow and bars, all gently pulsing in his team colours.',
+   P=>({cls:'th th-neon np-neon', art:neonLive(P.t,'signs'), over:'<i class="th-scan"></i>'}),
+  '✦ SYNTHWAVE','The same scene in the classic 80s pink and cyan, whatever the team.',
+   P=>({cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:neonLive(P.t,'signs',1), over:'<i class="th-scan"></i>'})],
+ ['neont','NEON · TUBES','A dark grid wall with neon bracket corners, bars and chevrons in his team colours; a pulse of light runs along each tube.',
+   P=>({cls:'th th-neon np-neon', art:neonLive(P.t,'tubes'), over:'<i class="th-scan"></i>'}),
+  '✦ SYNTHWAVE','The same scene in the classic 80s pink and cyan, whatever the team.',
+   P=>({cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:neonLive(P.t,'tubes',1), over:'<i class="th-scan"></i>'})],
  ['fire','FIRE · CURRENT BORDER','A wall of live pixel fire behind him filling the picture, in his team colours, inside a smouldering charcoal frame whose ember veins glow and fade. Nothing breaks out of the card. Tilt left and right to see the embers.',
    P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',

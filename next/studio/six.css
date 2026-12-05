@@ -104,3 +104,15 @@
 .k.th-skin .art::after{display:none}
 .k.th-skin .plate{background:linear-gradient(180deg,#0b0d0c,#030404);box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--thA) 45%,transparent)}
 .k.sm.th-skin .thfront{display:none}
+
+/* FIRE v5: live canvases. Front canvas covers the card plus 3/64 each side and 14/90 above */
+.k.th-live .thfront{inset:-14.286% -7.5% -7.143% -7.5%}
+.k.th-live .fcv{image-rendering:pixelated}
+.k .fcv{image-rendering:pixelated;width:100%;height:100%;display:block}
+.k.th-live .art .fb{inset:0;transform:none}
+.k.th-live .fr{background:color-mix(in srgb,var(--thA) 10%,#050406)}.k.th-live .fr::after{display:none}
+.k.th-live .in{box-shadow:none}
+.k.th-live .art::after{display:none}
+.k.th-live .plate{background:linear-gradient(180deg,#0b0c0d,#030404);box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--thA) 45%,transparent)}
+.k.th-live .thtop{inset:-6% -6% -4% -6%}
+.k.sm.th-live .thfront{display:none}

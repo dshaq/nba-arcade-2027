@@ -164,3 +164,15 @@
 .k.th-icec .fx1{opacity:1}.k.th-icec .fx2{opacity:.95}
 
 .k.th-neon .art .nb{inset:0;transform:none}
+
+/* BLACKOUT options (Dec 5): worn stone frame, bone-white lettering, a hint of team colour */
+.k.th-blk .art .vb{inset:0;transform:none}
+.k.th-blk .fr{background:var(--stFr) 0 0/100% 100%;image-rendering:pixelated}.k.th-blk .fr::after{display:none}
+.k.th-blk .in{box-shadow:0 0 0 .5cqw #050407,0 0 0 .9cqw #3a3640}
+.k.th-blk .plate{background:linear-gradient(180deg,#0c0b0e,#050407);box-shadow:inset 0 0 0 .45cqw #3a3640,inset 0 -.5cqw 0 color-mix(in srgb,var(--thA) 55%,transparent)}
+.k.th-blk .plate .ln{color:#ebe3cf;text-shadow:0 .4cqw 0 #000;filter:none}
+.k.th-blk .plate .fn,.k.th-blk .plate .tm{color:#8a8478}
+.k.th-eclipse .in{box-shadow:0 0 0 .5cqw #050407,0 0 0 .9cqw #8a6a2c}
+.k.th-eclipse .plate .ln{color:#f1d38a}
+.k.sm.th-blk .fr{background:#1a181d}
+.k.th-blk .thx{display:none}

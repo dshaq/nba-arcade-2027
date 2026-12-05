@@ -339,6 +339,43 @@ let _nl=0; (function neonLoop(ts){ requestAnimationFrame(neonLoop); if(ts-_nl<70
     const S=NSIMS[id]||(NSIMS[id]=neonInit(cb)); if(S.cb!==cb) S.cb=cb; neonDraw(S,ts/1000); });
   for(const k in NSIMS) if(!seen.has(k)) delete NSIMS[k]; })(0);
 
+/* ══ BLACKOUT options (Dec 5, from Dave's references: dark, mysterious, astrological, medieval) · live canvases ══
+   HOLE : a pure black hole behind his head inside slowly turning grey-violet swirls, four-point stars twinkling around it.
+   HALO : stepped dark arches radiating from behind him like a shrine, pulsing slowly outward, dust drifting.
+   ABYSS: square layers receding into endless black, dark orbs drifting past.
+   A hint of team colour in the stars / innermost ring / deepest rim. The ✦ ECLIPSE shiny gilds those accents in old gold. */
+let VOID_N=0; const VSIMS={};
+function voidLive(t,mode,gold){ const id='vz'+(++VOID_N); return `<canvas class="thl fcv vb" data-void="${id}" data-t="${t}" data-mode="${mode}"${gold?' data-gold="1"':''} width="${FT.wx1-FT.wx0}" height="${FT.wy1-FT.wy0}"></canvas>`; }
+function voidInit(cb){ const t=cb.dataset.t, gold=!!cb.dataset.gold, bw=cb.width, bh=cb.height, P=teamPal(t); SEED=91+t.charCodeAt(0);
+  const acc=gold?[226,184,92]:glow(P.A,.6,.9).map(Math.round);
+  const stars=[...Array(14)].map(()=>({x:rnd()*bw,y:rnd()*bh,p:rnd()*6,s:rnd()<.35?2:1,team:rnd()<.3}));
+  const orbs=[...Array(9)].map(()=>({x:rnd()*bw,y:rnd()*bh,r:2+rnd()*5,v:.03+rnd()*.05,p:rnd()*6}));
+  return {mode:cb.dataset.mode,acc,gold,bw,bh,cb,stars,orbs,ib:cb.getContext('2d').createImageData(bw,bh)}; }
+function voidDraw(S,tm){ const {bw,bh,acc}=S, D=S.ib.data, cx=bw/2, cy=bh*.36;
+  const G=[[2,2,4],[8,8,12],[16,15,22],[26,25,34],[40,38,50],[60,57,72],[90,86,104]];
+  const put=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=bw||y>=bh) return; const o=(y*bw+x)*4; D[o]=c[0]; D[o+1]=c[1]; D[o+2]=c[2]; D[o+3]=255; };
+  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const dx=x-cx, dy=(y-cy)*1.05, r=Math.hypot(dx,dy)/bw, an=Math.atan2(dy,dx); let c;
+    if(S.mode==='hole'){ if(r<.3){ c=G[0]; } else { const a2=an-tm*.15+r*6, sw=.5+.5*Math.sin(an*2-Math.log(r+.05)*5-tm*.6+fbm(r*6,an,201,2)*2), ring=Math.exp(-Math.pow((r-.34)/.05,2));
+        const arm=Math.pow(sw,3); let v=(.25+arm*.85)*Math.max(.15,1.3-r*1.2)+ring*.6+(fbm(x*.15,y*.15,203,2)-.5)*.25; c=dith(G,Math.min(.99,v),x,y); if(ring>.55&&((x*3+y+Math.floor(tm*5))%7===0)) c=mix(c,acc,.5); } }
+    else if(S.mode==='halo'){ const k=r*7-tm*.3, band=Math.floor(k), f=k-band; const lvl=6-Math.floor(r*6.5); c=G[Math.max(1,Math.min(6,lvl))];
+      if(f<.1) c=G[0]; if(r<.22) c=mix(G[5],acc,.25); if(y>bh*.72) c=mix(c,G[0],Math.min(1,(y-bh*.72)/(bh*.28))); }
+    else { const d=Math.max(Math.abs(x-cx)/(bw/2),Math.abs(y-cy)/(bh*.6)), z=Math.log(d+.02)*3+tm*.4, band=Math.floor(z), f=z-band;
+      c=G[Math.max(1,Math.min(6,1+Math.floor(d*6)))]; if(f<.16) c=G[0]; if(d<.18) c=G[0]; if(d>.17&&d<.2) c=mix(G[1],acc,.4);
+      const n=fbm(x*.25,y*.25,207,2); if(n>.68&&d>.3) c=mix(c,G[0],.5); }
+    const o=(y*bw+x)*4; D[o]=c[0]; D[o+1]=c[1]; D[o+2]=c[2]; D[o+3]=255; }
+  if(S.mode==='abyss'||S.mode==='hole') for(const b of S.orbs){ b.y-=b.v; if(b.y<-b.r) { b.y=bh+b.r; b.x=Math.random()*bw; } for(let y=-b.r;y<=b.r;y++) for(let x=-b.r;x<=b.r;x++){ const d=Math.hypot(x,y); if(d<=b.r) put(b.x+x,b.y+y,d>b.r-1?G[2]:G[0]); } if(S.mode==='hole') break; }
+  // four-point stars that twinkle
+  for(const s of S.stars){ const tw=.5+.5*Math.sin(tm*1.6+s.p), c=s.team?mix(acc,[255,255,255],.3):[230,228,240]; if(tw<.15) continue; const L=Math.round(s.s*(1+tw*1.5));
+    put(s.x,s.y,[255,255,255]); for(let k=1;k<=L;k++){ const cc=mix(c,G[0],k/(L+1)); put(s.x+k,s.y,cc); put(s.x-k,s.y,cc); put(s.x,s.y+k,cc); put(s.x,s.y-k,cc); } }
+  S.cb.getContext('2d').putImageData(S.ib,0,0); }
+let _vl=0; (function voidLoop(ts){ requestAnimationFrame(voidLoop); if(ts-_vl<70) return; _vl=ts;
+  const seen=new Set(); document.querySelectorAll('canvas.vb[data-void]').forEach(cb=>{ const id=cb.dataset.void; seen.add(id); const rc=cb.getBoundingClientRect(); if(rc.bottom<-200||rc.top>innerHeight+200) return;
+    const S=VSIMS[id]||(VSIMS[id]=voidInit(cb)); if(S.cb!==cb) S.cb=cb; voidDraw(S,ts/1000); });
+  for(const k in VSIMS) if(!seen.has(k)) delete VSIMS[k]; })(0);
+/* worn stone frame: dark grainy slate, lighter worn patches and chipped edges */
+function stoneFrame(t,gold){ return memo('stone'+(gold?'g':'')+t,()=>{ const w=80,h=112; return url(px(w,h,(x,y)=>{ const n=fbm(x*.18,y*.18,211,3), g=hash(x,y,213), edge=Math.min(x,y,w-1-x,h-1-y);
+    let c=dith([[14,13,16],[24,22,26],[36,33,38],[52,48,54]],n*.9+(edge<2?.25:0),x,y); if(g<.06) c=[8,8,10]; if(g>.97) c=[70,66,72]; if(edge===0) c=gold?[150,120,60]:[60,57,64]; if(edge===1&&gold&&hash(x,y,9)<.5) c=[110,88,44]; return c; })); }); }
+
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
 function cracks(g,w,h,n,col,glowc){ SEED=5; for(let i=0;i<n;i++){ let x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2; g.beginPath(); g.moveTo(x,y);
     for(let k=0;k<6+rnd()*8;k++){ a+=(rnd()-.5)*1.1; x+=Math.cos(a)*(4+rnd()*8); y+=Math.sin(a)*(4+rnd()*8); g.lineTo(x,y); }
@@ -434,7 +471,19 @@ const DES=[
    P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'frost'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
   '✦ BLACK ICE','The same frost on black ice.',
    P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'frost'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
- ['blackout','BLACKOUT','A black hole tearing the card open: a faint ring of his team colour around a pit of nothing, black tendrils creeping in from the frame and reaching out past the card\'s edges, ash drifting up, a cracked black frame with the team colour seeping through.',
+ ['voidh','BLACKOUT · BLACK HOLE','A pure black hole behind his head inside slow-turning grey-violet swirls, with four-point stars twinkling around it (a few in his team colour) and a dark orb drifting past. Worn stone frame.',
+   P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'hole')}),
+  '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',
+   P=>({cls:'th th-void th-blk th-eclipse', vars:`--stFr:url(${stoneFrame(P.t,1)});--thA:rgb(226,184,92)`, art:voidLive(P.t,'hole',1)})],
+ ['voida','BLACKOUT · HALO','Dark stepped arches radiating out from behind him like a shrine, pulsing slowly outward, the innermost ring touched with his team colour, stars glinting in the dark. Worn stone frame.',
+   P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo')}),
+  '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',
+   P=>({cls:'th th-void th-blk th-eclipse', vars:`--stFr:url(${stoneFrame(P.t,1)});--thA:rgb(226,184,92)`, art:voidLive(P.t,'halo',1)})],
+ ['voidl','BLACKOUT · ABYSS','Layer upon layer of blackness: squares receding endlessly into the dark behind him, the deepest rim in his team colour, dark orbs drifting up past him. Worn stone frame.',
+   P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'abyss')}),
+  '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',
+   P=>({cls:'th th-void th-blk th-eclipse', vars:`--stFr:url(${stoneFrame(P.t,1)});--thA:rgb(226,184,92)`, art:voidLive(P.t,'abyss',1)})],
+ ['blackout','BLACKOUT · FIRST TRY','A black hole tearing the card open: a faint ring of his team colour around a pit of nothing, black tendrils creeping in from the frame and reaching out past the card\'s edges, ash drifting up, a cracked black frame with the team colour seeping through.',
    P=>{ const Z=voidArt(P.t,P.p); return {cls:'th th-void', vars:`--thFr:url(${Z.frame})`, art:L('d1',Z.hole)+L('d3',Z.tin)+L('ash',Z.ash,'background-size:55% auto'), out:L('tout',Z.tout)}; },
   '✦ RED STORM','The same black hole with a blood-red storm in it, for every team.',
    P=>{ const Z=voidArt(P.t,P.p,1); return {cls:'th th-void th-red', vars:`--thFr:url(${Z.frame})`, art:L('d1',Z.hole)+L('d3',Z.tin)+L('ash',Z.ash,'background-size:55% auto'), out:L('tout',Z.tout)}; }],

@@ -177,6 +177,14 @@ let _fl=0; (function fireLoop(ts){ requestAnimationFrame(fireLoop); if(ts-_fl<80
    frost crystals grow off its edges, icicles hang off the bottom and drip, a cluster of ice shards rises behind him with the team
    colour glowing in their cores, and snow drifts down. Same grid and canvases as Fire. ══ */
 let ICE_N=0; const ISIMS={};
+/* a frame made of pixel ice: pale faceted ice, lit top-left and shaded bottom-right, white cracks and a few in the team colour */
+function iceFrame(t,black){ return memo('ifr'+(black?'b':'')+t,()=>{ const {A}=teamPal(t), a=glow(A,.6,.95), w=80,h=112;
+  const R=black?[[6,9,16],[14,20,34],[26,36,58],[48,64,96],[90,116,156]]:[[110,160,206],[146,192,230],[182,218,244],[214,236,250],[246,252,255]];
+  const c=px(w,h,(x,y)=>{ const f=fbm(Math.floor(x/3)*.3,Math.floor(y/3)*.3,171,2), lit=1-(x/w*.5+y/h*.5); let v=f*.7+lit*.45; if(x<2||y<2) v=1; if(x>w-3||y>h-3) v=.05; return dith(R,v,x,y); });
+  const g=c.getContext('2d'); SEED=181+t.charCodeAt(0); g.lineCap='square';
+  for(let k=0;k<16;k++){ let x=rnd()*w,y=rnd()<.5?rnd()*10:h-rnd()*24; if(rnd()<.5){ x=rnd()<.5?rnd()*6:w-rnd()*6; y=rnd()*h; } let an=rnd()*6.28; const col=k<3?css(a):(black?'#9fc0ea':'#ffffff');
+    g.fillStyle=col; for(let j=0;j<6+rnd()*10;j++){ x+=Math.cos(an); y+=Math.sin(an); an+=(rnd()-.5)*.7; g.fillRect(Math.round(x),Math.round(y),1,1); } }
+  return url(c); }); }
 function iceLive(t,black,mode){ const id='iz'+(++ICE_N);
   return {art:`<canvas class="thl fcv ib" data-ice="${id}" data-t="${t}" data-mode="${mode||'crystal'}"${black?' data-black="1"':''} width="${FT.wx1-FT.wx0}" height="${FT.wy1-FT.wy0}"></canvas>`,
           front:''}; }
@@ -208,6 +216,26 @@ function iceInit(cb){ const t=cb.dataset.t, black=!!cb.dataset.black, mode=cb.da
     for(const [b0,t0,ty,w] of front) blade(b0*bw,t0*bw,ty*bh,w,0);
     // a rubble line of small chunks at the bottom
     for(let x=0;x<bw;x+=5+rnd()*6) blade(x,x+(rnd()-.5)*8,bh*(.78+rnd()*.1),5+rnd()*3,0);
+  } else if(mode==='lake'){
+    // FROZEN LAKE: looking down into deep, clear ice. Dark water far below, columns of trapped white bubbles, long straight plate cracks,
+    // and the team colour glowing up from the deep in soft pools.
+    const deep=black?[[0,0,2],[2,3,8],[5,7,14],[9,12,22]]:[[6,18,40],[12,32,64],[22,52,92],[38,78,124]];
+    const pools=[[.2,.75],[.82,.3],[.75,.85],[.12,.2]].map(([x,y])=>[x*bw,y*bh]);
+    for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const n=fbm(x*.07,y*.07,141,3); let v=n*.9; let pg=0; for(const [px,py] of pools){ const d=Math.hypot(x-px,y-py)/18; pg=Math.max(pg,1-d); }
+      let c=dith(deep,v,x,y); if(pg>0){ c=mix(c,team,Math.min(.6,pg*pg*.7)); if(((x+y)&1)&&pg>.55) c=mix(c,teamL,.3); } put(x,y,c,1); }
+    // bubbles: small vertical strings of white dots, bigger near the top of each string
+    for(let k=0;k<26;k++){ const x=Math.floor(rnd()*bw); let y=Math.floor(rnd()*bh); const n=4+Math.floor(rnd()*9); for(let j=0;j<n;j++){ y-=2+Math.floor(rnd()*2); const sz=j>n-3?2:1, c=black?[150,170,200]:[220,236,250]; for(let a=0;a<sz;a++) for(let b=0;b<sz;b++) put(x+a,y+b,c,2); } }
+    // long, straight-ish plate cracks: a bright white line with a pale halo
+    for(let k=0;k<7;k++){ let x=rnd()*bw,y=rnd()*bh,an=rnd()*6.28; for(let j=0;j<60;j++){ x+=Math.cos(an); y+=Math.sin(an); an+=(rnd()-.5)*.08; put(Math.round(x),Math.round(y),[245,250,255],3); put(Math.round(x),Math.round(y)+1,black?[40,56,84]:[120,160,200],2); if(rnd()<.03){ let bx=x,by=y,ba=an+(rnd()<.5?-1:1)*1.2; for(let q=0;q<10+rnd()*14;q++){ bx+=Math.cos(ba); by+=Math.sin(ba); put(Math.round(bx),Math.round(by),[230,240,252],3); } } } }
+  } else if(mode==='frost'){
+    // FROST FEATHERS: pale ice with fern-like frost growing in from the corners and edges, and a few team-colour cracks across the middle
+    const base=black?[[8,12,20],[14,20,32],[22,30,46]]:[[70,110,156],[94,134,178],[118,158,198]];
+    for(let y=0;y<bh;y++) for(let x=0;x<bw;x++) put(x,y,dith(base,fbm(x*.09,y*.09,151,3),x,y),1);
+    const fern=(x,y,an,len,depth)=>{ for(let j=0;j<len;j++){ x+=Math.cos(an); y+=Math.sin(an); an+=(rnd()-.5)*.15; put(Math.round(x),Math.round(y),black?[160,190,230]:[255,255,255],3); put(Math.round(x)+1,Math.round(y)+1,black?[50,70,100]:[170,204,232],2);
+        if(depth<2&&j%3===1&&len-j>3){ fern(x,y,an+.95,Math.floor((len-j)*.45),depth+1); fern(x,y,an-.95,Math.floor((len-j)*.45),depth+1); } } };
+    const seeds=[[0,0,.8],[bw,0,2.3],[0,bh,-.8],[bw,bh,-2.3],[0,bh*.5,0],[bw,bh*.45,3.14],[bw*.5,0,1.57]];
+    for(const [x,y,an] of seeds) for(let k=0;k<3;k++) fern(x,y,an+(rnd()-.5)*.9,14+rnd()*14,0);
+    for(let k=0;k<4;k++){ let x=bw*(.3+rnd()*.4),y=bh*(.3+rnd()*.4),an=rnd()*6.28; for(let j=0;j<30+rnd()*25;j++){ x+=Math.cos(an); y+=Math.sin(an); an+=(rnd()-.5)*.4; put(Math.round(x),Math.round(y),team,9); put(Math.round(x)+1,Math.round(y),black?[2,4,10]:[40,64,104],0); } }
   } else {
     const base=black?[[8,12,20],[14,20,32],[22,30,46],[32,42,62]]:[[150,170,192],[178,196,214],[204,220,234],[228,238,248]];
     for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const n=fbm(Math.floor(x/2)*.2,Math.floor(y/2)*.2,131,3); put(x,y,base[Math.min(3,Math.floor(n*4.6))],1); }
@@ -236,6 +264,11 @@ let _il=0; (function iceLoop(ts){ requestAnimationFrame(iceLoop); if(ts-_il<80) 
     const rc=cb.getBoundingClientRect(); if(rc.bottom<-200||rc.top>innerHeight+200) return;
     const S=ISIMS[id]||(ISIMS[id]=iceInit(cb)); if(S.cb!==cb){ S.cb=cb; } iceDraw(S,ts/1000); });
   for(const k in ISIMS) if(!seen.has(k)) delete ISIMS[k]; })(0);
+
+/* singed texture for the fire borders: soot blotches thicker at the bottom and edges, grit, a few burnt-through specks */
+function singe(t){ return memo('singe'+t,()=>{ const {A}=teamPal(t), e=glow(A,.55,.95), w=80,h=112;
+  return url(px(w,h,(x,y)=>{ const edge=Math.min(x,w-1-x,y,h-1-y), n=fbm(x*.12,y*.12,191,3), g=hash(x,y,193), soot=n+(y/h)*.35-edge*.02;
+    if(soot>.78) return [10,7,6,215]; if(soot>.66) return [24,18,15,150]; if(g<.05) return [0,0,0,90]; if(g>.985) return [255,255,255,40]; if(g<.004&&soot>.55) return e.map(Math.round).concat(255); return null; })); }); }
 
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
 function cracks(g,w,h,n,col,glowc){ SEED=5; for(let i=0;i<n;i++){ let x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2; g.beginPath(); g.moveTo(x,y);
@@ -293,25 +326,29 @@ const DES=[
   '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',
    P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
  ['fire2','FIRE · BORDER 1 · EMBER STEEL','Same fire. Border: smooth warm gunmetal with a soft bevel, and a thin line of his team colour glowing along the inside edge that slowly breathes, like metal near a fire.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb1', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
+   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb1', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The same border with white-blue flames.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb1', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
+   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb1', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
  ['fire3','FIRE · BORDER 2 · HEATED METAL','Same fire. Border: metal heated by the fire, dark team colour at the top warming to a glowing team colour at the bottom, with a slow heat shimmer.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb2', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
+   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb2', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The same border with white-blue flames.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb2', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
+   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb2', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
  ['fire4','FIRE · BORDER 3 · SCORCHED SILVER','Same fire. Border: the base silver frame, scorched with soot rising from the bottom and a faint glow of team colour where the heat hits it.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
+   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The same border with white-blue flames.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb3', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['ice','ICE · A','Option A · a mass of tall ice blades behind him, each with a bright face and a shadow face, under a dusky sky. The light that sweeps across the ice is his team colour. Sleek frosted frame with a team-colour pinline.',
-   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'crystal'); return {cls:'th th-ice th-ice2', art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
-  '✦ BLACK ICE','The same blades in glossy black ice; the sweeping light is still his team colour.',
-   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'crystal'); return {cls:'th th-ice th-ice2 th-bice', art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
- ['iceb','ICE · B','Option B · top-down cracked ice, like your 4th image: pale ice plates with fine white crackle, and deep dark cracks radiating from an impact behind him, his team colour glowing along them. Sleek frosted frame with a team-colour pinline.',
-   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'crack'); return {cls:'th th-ice th-ice2', art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
+   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb3', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
+ ['iceb','ICE · 1 · IMPACT','Top-down cracked ice: pale plates with fine white crackle, deep dark cracks radiating from an impact behind him, his team colour glowing along them. Frame made of pixel ice.',
+   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'crack'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
   '✦ BLACK ICE','The same shattered ice in black, the team colour burning in the cracks.',
-   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'crack'); return {cls:'th th-ice th-ice2 th-bice', art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
+   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'crack'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
+ ['icel','ICE · 2 · FROZEN LAKE','Looking down into deep, clear lake ice: dark water far below, strings of trapped white bubbles, long straight plate cracks, and his team colour glowing up from the deep. Frame made of pixel ice.',
+   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'lake'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
+  '✦ BLACK ICE','The same frozen lake gone pitch black, the team colour glowing up from the depths.',
+   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'lake'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
+ ['icef','ICE · 3 · FROST FEATHERS','Pale ice with fern-like frost feathers growing in from the corners and edges, and a few cracks across the middle glowing in his team colour. Frame made of pixel ice.',
+   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'frost'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
+  '✦ BLACK ICE','The same frost on black ice.',
+   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'frost'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
  ['blackout','BLACKOUT','A black hole tearing the card open: a faint ring of his team colour around a pit of nothing, black tendrils creeping in from the frame and reaching out past the card\'s edges, ash drifting up, a cracked black frame with the team colour seeping through.',
    P=>{ const Z=voidArt(P.t,P.p); return {cls:'th th-void', vars:`--thFr:url(${Z.frame})`, art:L('d1',Z.hole)+L('d3',Z.tin)+L('ash',Z.ash,'background-size:55% auto'), out:L('tout',Z.tout)}; },
   '✦ RED STORM','The same black hole with a blood-red storm in it, for every team.',

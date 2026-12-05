@@ -130,3 +130,24 @@
 .k.sm.th-ice .fr{background:linear-gradient(160deg,#f4fbff,color-mix(in srgb,var(--thA) 22%,#cfe9f7) 50%,#f4fbff)}.k.sm.th-bice .fr{background:linear-gradient(160deg,#1c2636,#06080d 50%,#2a3446)}
 .k.sm.th-neon .fr{background:#06050c;box-shadow:inset 0 0 0 1.2cqw var(--thB)}.k.sm.th-neon .fr::after{display:none}
 .k.sm.th-void .fr{background:#030205}.k.sm.th-void .fr::after{display:none}
+
+/* Ice v5: team-colour pinline inside the frosted frame */
+.k.th-ice2 .in{box-shadow:0 0 0 .5cqw #fff,0 0 0 1cqw var(--thA)}
+.k.th-ice2.th-bice .in{box-shadow:0 0 0 .5cqw color-mix(in srgb,var(--thA) 70%,#fff),0 0 2.4cqw var(--thA)}
+.k.th-ice2 .plate{box-shadow:inset 0 0 0 .5cqw #fff,inset 0 -.6cqw 0 var(--thA)}
+
+/* FIRE border options (Dec 5): the canvas frame is hidden; the border is CSS */
+.k.th-fb .thfront{display:none}
+.k.th-fb .fr::after{display:none}
+.k.fb1 .fr{background:linear-gradient(160deg,#5a5550,#3b3734 30%,#2c2927 55%,#46413c 80%,#2e2a27);box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.5),inset .7cqw .7cqw 0 rgba(255,255,255,.12),inset -.7cqw -.7cqw 0 rgba(0,0,0,.3)}
+.k.fb1 .in{box-shadow:0 0 0 .45cqw #1b1918,0 0 0 .9cqw var(--thA),0 0 2.6cqw var(--thA);animation:fbBreath 3.2s ease-in-out infinite}
+.k.fb1 .plate{box-shadow:inset 0 0 0 .45cqw color-mix(in srgb,var(--thA) 70%,transparent)}
+@keyframes fbBreath{50%{box-shadow:0 0 0 .45cqw #1b1918,0 0 0 .9cqw color-mix(in srgb,var(--thA) 55%,#000),0 0 1cqw color-mix(in srgb,var(--thA) 40%,transparent)}}
+.k.fb2 .fr{background:linear-gradient(180deg,color-mix(in srgb,var(--thA) 18%,#1c1a1a) 0%,color-mix(in srgb,var(--thA) 35%,#221c1a) 45%,color-mix(in srgb,var(--thA) 75%,#3a1e10) 85%,color-mix(in srgb,var(--thA) 70%,#fff) 100%);animation:fbHeat 2.6s ease-in-out infinite}
+.k.fb2 .in{box-shadow:0 0 0 .5cqw color-mix(in srgb,var(--thA) 30%,#120e0c),0 0 2cqw color-mix(in srgb,var(--thA) 40%,transparent)}
+.k.fb2 .plate{box-shadow:inset 0 0 0 .45cqw color-mix(in srgb,var(--thA) 80%,#fff),0 0 2cqw color-mix(in srgb,var(--thA) 45%,transparent)}
+@keyframes fbHeat{50%{filter:brightness(1.18) saturate(1.15)}}
+.k.fb3 .fr{background:linear-gradient(0deg,rgba(14,10,8,.95) 0%,rgba(30,22,18,.75) 18%,rgba(40,32,28,.35) 40%,transparent 62%),radial-gradient(70% 30% at 50% 100%,color-mix(in srgb,var(--thA) 55%,transparent),transparent 70%),linear-gradient(160deg,#eef1f6,#aab3c4 45%,#d8dee8 60%,#8e98ab)}
+.k.fb3 .in{box-shadow:0 0 0 .45cqw #24201e,0 .8cqw 2.4cqw color-mix(in srgb,var(--thA) 45%,transparent)}
+.k.fb3 .plate{box-shadow:inset 0 0 0 .45cqw rgba(255,255,255,.25)}
+.k.sm.fb1 .fr{background:#3b3734}.k.sm.fb2 .fr{background:linear-gradient(180deg,#1c1a1a,color-mix(in srgb,var(--thA) 75%,#3a1e10))}.k.sm.fb3 .fr{background:linear-gradient(0deg,#1e1612,#aab3c4 55%)}

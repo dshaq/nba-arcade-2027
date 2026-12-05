@@ -180,44 +180,54 @@ let ICE_N=0; const ISIMS={};
 function iceLive(t,black){ const id='iz'+(++ICE_N);
   return {art:`<canvas class="thl fcv ib" data-ice="${id}" data-t="${t}"${black?' data-black="1"':''} width="${FT.wx1-FT.wx0}" height="${FT.wy1-FT.wy0}"></canvas>`,
           front:`<canvas class="thl fcv if" data-ice="${id}" width="${FT.W}" height="${FT.H}"></canvas>`}; }
-function iceInit(cb,cf){ const t=cb.dataset.t, black=!!cb.dataset.black, {A}=teamPal(t), {W:GW,H:GH,cx0,cw,cy0,ch,wx0,wx1,wy1}=FT; SEED=41+t.charCodeAt(0)+t.charCodeAt(1);
-  const tint=c=>mix(c,glow(A,.6,.7),.22).map(Math.round), a=glow(A,.55,.9).map(Math.round), aL=glow(A,.75,.8).map(Math.round);
-  // ice levels 1..6 (dark edge → white highlight); 7 = team glow (cores and cracks)
-  const pal=black?[null,[6,9,16],[14,20,34],[26,36,58],[46,62,92],[90,116,156],[200,225,250],a]
-                 :[null,tint([40,92,140]),tint([86,150,196]),tint([138,196,230]),tint([186,226,246]),tint([224,244,253]),[255,255,255],a];
-  const M=new Uint8Array(GW*GH), shine=new Float32Array(GW*GH);   // static ice shapes, plus how strongly each cell catches the moving light
-  const put=(x,y,l,s)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=GW||y>=GH) return; const i=y*GW+x; if(l>M[i]){ M[i]=l; shine[i]=s; } };
-  const shard=(bx,by,w,h,lean)=>{ for(let k=0;k<=h;k++){ const v=k/h, y=by-k, xc=bx+lean*k, half=w*(1-v); for(let x=Math.floor(xc-half);x<=Math.ceil(xc+half);x++){ const d=(x-xc)/Math.max(.5,half); if(Math.abs(d)>1) continue;
-      const face=d<0?(d<-.55?2:3):(d>.6?4:5), core=Math.abs(d)<.18&&v<.75; put(x,y,core?7:face,d<0?.4:1); } } };
-  // shards behind him: a cluster on the floor of the picture, tallest in the middle
-  for(let x=wx0-2;x<wx1;){ const w=5+rnd()*5, c=1-Math.abs(x-(wx0+wx1)/2)/((wx1-wx0)/2); shard(x+w*.6,wy1+1,w,(14+c*36)*(.6+rnd()*.5),(rnd()-.5)*.18+(x-(wx0+wx1)/2)*.009); x+=w*(.9+rnd()*.6); }
-  // frost crystals growing off the frame
-  for(let x=cx0+1;x<cx0+cw-1;x+=3+rnd()*4){ const big=x>cx0+cw*.7; shard(x,cy0,big?2.2+rnd()*2:1.2+rnd()*.8,big?6+rnd()*10:1+rnd()*3,(rnd()-.5)*.3); }
-  for(let y=cy0+3;y<cy0+ch-3;y+=5+rnd()*5){ const bl=y>cy0+ch*.38&&y<cy0+ch*.5, br=y>cy0+ch*.24&&y<cy0+ch*.34;
-    const sideL=(len)=>{ for(let k=0;k<len;k++) put(cx0-k,y-k*.35,k<len-1?4:6,1); }, sideR=(len)=>{ for(let k=0;k<len;k++) put(cx0+cw-1+k,y-k*.35,k<len-1?4:6,1); };
-    sideL(bl?3+rnd()*4:1+rnd()*1.5); sideR(br?3+rnd()*5:1+rnd()*1.5); }
-  // icicles hanging off the bottom edge
-  const tips=[]; for(let x=cx0+2;x<cx0+cw-2;x+=2+rnd()*3){ const len=2+Math.floor(rnd()*rnd()*12), w=1+rnd()*1.3; for(let k=0;k<len;k++){ const half=w*(1-k/len); for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++) if(Math.abs(dx)<=half+.2) put(x+dx,cy0+ch+k,dx<0?3:dx>0?5:6,1); } if(len>5) tips.push([Math.round(x),cy0+ch+len]); }
-  const bw=cb.width, bh=cb.height, bg=new Uint8ClampedArray(bw*bh*4), R=black?[[1,2,5],[3,5,10],[6,10,18],[10,16,28]]:[tint([10,28,52]),tint([16,44,78]),tint([26,66,108]),tint([40,92,140])];
-  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const c=dith(R,Math.pow(y/bh,1.3)*.95+(fbm(x*.1,y*.1,61,3)-.5)*.45,x,y), o=(y*bw+x)*4; bg[o]=c[0]; bg[o+1]=c[1]; bg[o+2]=c[2]; bg[o+3]=255; }
-  const frameC=black?[[8,12,20],[16,24,38],[30,42,64],[70,92,128]]:[tint([70,128,176]),tint([120,180,220]),tint([176,222,246]),[240,250,255]];
-  return {M,shine,pal,bg,frameC,tips,cb,cf,drops:tips.map(([x,y])=>({x,y,d:y,v:0,w:Math.random()*4})),snow:[...Array(22)].map(()=>({x:Math.random()*GW,y:Math.random()*GH,v:.15+Math.random()*.3,p:Math.random()*6})),
+/* v3 (from Dave's references): a thick block of ice for a frame (lumpy outline, white rim, snow piled on top), thin white cracks,
+   icicles hanging from the top edge into the picture and off the bottom, frozen ice behind him, ice chips floating around the card. */
+function iceInit(cb,cf){ const t=cb.dataset.t, black=!!cb.dataset.black, {A}=teamPal(t), {W:GW,H:GH,cx0,cw,cy0,ch,wx0,wx1,wy0,wy1,py0,py1}=FT; SEED=41+t.charCodeAt(0)+t.charCodeAt(1);
+  const tint=(c,k=.2)=>mix(c,glow(A,.6,.7),k).map(Math.round), a=glow(A,.6,.9).map(Math.round);
+  // levels: 1 deep · 2 dark ice · 3 ice · 4 light ice · 5 pale · 6 white · 7 team glow (in the cracks)
+  const pal=black?[null,[4,6,12],[10,15,26],[20,30,48],[40,56,84],[110,140,180],[215,235,255],a]
+                 :[null,tint([24,58,104]),tint([52,104,160]),tint([92,152,206]),tint([150,200,238]),tint([205,234,252]),[255,255,255],a];
+  const M=new Uint8Array(GW*GH), FR=new Uint8Array(GW*GH);   // FR marks cells that belong to the ice frame / icicles (drawn in front)
+  const set=(x,y,l,f)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=GW||y>=GH) return; const i=y*GW+x; M[i]=l; if(f) FR[i]=1; };
+  // the block: the card's frame band, its outer edge pushed out by a lumpy amount
+  const lump=(u,s)=>2+Math.floor(fbm(u*.13,s,77,3)*6)-1;
+  for(let y=cy0-10;y<cy0+ch+7;y++) for(let x=cx0-7;x<cx0+cw+7;x++){ const inWin=x>=wx0&&x<wx1&&y>=wy0&&y<wy1, inPl=x>=wx0&&x<wx1&&y>=py0&&y<py1; if(inWin||inPl) continue;
+    const ol=cx0-Math.max(0,lump(y,1)), or=cx0+cw-1+Math.max(0,lump(y,2)), ot=cy0-Math.max(0,lump(x,3))-Math.round(Math.max(0,fbm(x*.2,9,81,2)-.45)*12), ob=cy0+ch-1+Math.max(0,lump(x,4)-1);
+    if(x<ol||x>or||y<ot||y>ob) continue;
+    const edge=x===ol||x===or||y===ot||y===ob||x===ol+1&&rnd()<.5||y===ot+1, inner=(Math.abs(x-wx0)<=1||Math.abs(x-wx1+1)<=1)&&y>=wy0-1&&y<=py1||(Math.abs(y-wy0)<=1||Math.abs(y-wy1+1)<=1||Math.abs(y-py0)<=1||Math.abs(y-py1+1)<=1)&&x>=wx0-1&&x<=wx1;
+    const n=fbm(x*.18,y*.18,91,3); let l=n<.42?2:n<.58?3:4; if(inner) l=5; if(edge) l=6; if(y<=cy0+1&&y>=ot) l=(y-ot<2||fbm(x*.4,y*.4,95,2)<.55)?6:5;   // snow on top
+    set(x,y,l,1); }
+  // white cracks across the frame and the ice behind him (team colour glows faintly along some)
+  const crack=(x,y,ang,n,inFrame)=>{ for(let k=0;k<n;k++){ x+=Math.cos(ang); y+=Math.sin(ang); ang+=(rnd()-.5)*.5; const i=Math.round(y)*GW+Math.round(x); if(i<0||i>=GW*GH) return; if(M[i]||!inFrame) set(x,y,rnd()<.15?7:6,FR[i]); if(rnd()<.06) crack(x,y,ang+(rnd()<.5?-1:1),Math.floor(n*.4),inFrame); } };
+  for(let k=0;k<7;k++) crack(cx0+rnd()*cw,rnd()<.5?cy0+1:cy0+ch-2,(rnd()-.5)*2+(rnd()<.5?.6:-2.5),18+rnd()*20,1);
+  const BG=new Uint8Array((wx1-wx0)*(wy1-wy0)), bw=wx1-wx0, bh=wy1-wy0;
+  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const n=fbm(x*.11,y*.11,101,3), f=fbm(x*.05+y*.03,y*.05,103,2); BG[y*bw+x]=n<.42?1:n<.56?2:(f>.6?3:2); }
+  const bcrack=(x,y,ang,n)=>{ for(let k=0;k<n;k++){ x+=Math.cos(ang); y+=Math.sin(ang); ang+=(rnd()-.5)*.45; const xi=Math.round(x), yi=Math.round(y); if(xi<0||yi<0||xi>=bw||yi>=bh) return; BG[yi*bw+xi]=rnd()<.2?7:6; if(rnd()<.05) bcrack(x,y,ang+(rnd()<.5?-1.1:1.1),Math.floor(n*.5)); } };
+  for(let k=0;k<5;k++) bcrack(rnd()*bw,rnd()*bh,rnd()*Math.PI*2,25+rnd()*35);
+  // icicles: from the top edge down into the picture (near the corners, clear of his face) and off the bottom edge
+  const icicle=(x,y0,len,w)=>{ for(let k=0;k<len;k++){ const half=w*(1-k/len); for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++){ if(Math.abs(dx)>half+.25) continue; set(x+dx,y0+k,dx<0?4:dx>0?3:6,1); } } };
+  const tips=[];
+  for(const [f,len] of [[.1,10],[.17,6],[.24,14],[.32,5],[.72,8],[.8,16],[.88,7],[.94,11]]){ const x=Math.round(cx0+cw*f), l=Math.round(len*(.7+rnd()*.6)); icicle(x,wy0-1,l,2.2+rnd()*1.4); tips.push([x,wy0-1+l]); }
+  for(let x=cx0+3;x<cx0+cw-3;x+=3+rnd()*4){ const l=Math.floor(3+rnd()*rnd()*14); icicle(Math.round(x),cy0+ch,l,1.2+rnd()*1.4); if(l>6) tips.push([Math.round(x),cy0+ch+l]); }
+  const R=black?[[1,2,5],[3,5,10],[6,10,18]]:[tint([8,16,34],.12),tint([12,24,48],.12),tint([18,34,64],.12)];
+  return {M,FR,BG,pal,tips,cb,cf,black,drops:tips.map(([x,y])=>({x,y,d:y,v:0,w:Math.random()*5})),
+    chips:[...Array(16)].map(()=>({x:Math.random()*GW,y:Math.random()*GH,vx:(Math.random()-.5)*.06,vy:-.03-Math.random()*.05,p:Math.random()*6,s:Math.random()<.3?2:1})),
+    snow:[...Array(18)].map(()=>({x:Math.random()*bw,y:Math.random()*bh,v:.12+Math.random()*.2,p:Math.random()*6})),
     ib:cb.getContext('2d').createImageData(bw,bh),iF:cf.getContext('2d').createImageData(GW,GH)}; }
-function iceDraw(S,tm){ const {W:GW,H:GH,cx0,cw,cy0,ch,wx0,wx1,wy0,wy1,py0,py1}=FT, M=S.M, pal=S.pal, band=((tm*.22)%1.6)-.3;
-  const lit=(x,y,i)=>{ const l=M[i]; if(!l) return 0; const p=(x/GW*.6+(1-y/GH)*.4); const hit=Math.abs(p-band)<.06; if(l===7) return 7; return hit&&S.shine[i]>.5?Math.min(6,l+2):l; };
-  const B=S.ib.data, bw=S.cb.width, bh=S.cb.height;
-  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const gx=x+wx0, gy=y+wy0, i=gy*GW+gx, o=(y*bw+x)*4, l=lit(gx,gy,i); let c;
-    if(l){ c=pal[l]; if(l===7&&Math.sin(tm*2+gx*.3)>.6) c=mix(c,[255,255,255],.35); } else c=[S.bg[o],S.bg[o+1],S.bg[o+2]]; B[o]=c[0]; B[o+1]=c[1]; B[o+2]=c[2]; B[o+3]=255; }
-  for(const f of S.snow){ f.y+=f.v; f.x+=Math.sin(tm+f.p)*.08; if(f.y>GH){ f.y=0; f.x=Math.random()*GW; } const x=Math.floor(f.x)-wx0, y=Math.floor(f.y)-wy0; if(x>=0&&y>=0&&x<bw&&y<bh){ const o=(y*bw+x)*4; B[o]=B[o+1]=B[o+2]=235; } }
+function iceDraw(S,tm){ const {W:GW,H:GH,wx0,wx1,wy0,wy1,py0,py1}=FT, M=S.M, pal=S.pal, band=((tm*.2)%1.8)-.4, bw=wx1-wx0, bh=wy1-wy0;
+  const sweep=(x,y)=>Math.abs((x/GW*.55+(1-y/GH)*.45)-band)<.045;
+  const B=S.ib.data;
+  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ let l=S.BG[y*bw+x]; if(l<6&&sweep(x+wx0,y+wy0)) l=Math.min(5,l+2); if(l===7&&Math.sin(tm*2.2+x*.4+y*.2)<.2) l=6; const c=pal[l], o=(y*bw+x)*4; B[o]=c[0]; B[o+1]=c[1]; B[o+2]=c[2]; B[o+3]=255; }
+  for(const f of S.snow){ f.y+=f.v; f.x+=Math.sin(tm+f.p)*.06; if(f.y>=bh){ f.y=0; f.x=Math.random()*bw; } const o=(Math.floor(f.y)*bw+Math.floor(f.x))*4; B[o]=B[o+1]=B[o+2]=240; }
   S.cb.getContext('2d').putImageData(S.ib,0,0);
   const Fd=S.iF.data; Fd.fill(0);
-  for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){ const o=(y*GW+x)*4, i=y*GW+x, inWin=x>=wx0&&x<wx1&&y>=wy0&&y<wy1, inPl=x>=wx0&&x<wx1&&y>=py0&&y<py1; if(inWin||inPl) continue;
-    const l=lit(x,y,i); if(l){ const c=pal[l]; Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; continue; }
-    if(x>=cx0&&x<cx0+cw&&y>=cy0&&y<cy0+ch){ const n=vn(x*.32,y*.32,9)*.65+vn(x*.9,y*.9,13)*.35, p=(x/GW*.6+(1-y/GH)*.4), hit=Math.abs(p-band)<.05;
-      const k=hit?3:n<.4?0:n<.62?1:2, c=S.frameC[k]; Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; } }
-  // drips: a drop gathers at an icicle tip, falls, and starts again
-  for(const d of S.drops){ d.w-=.08; if(d.w>0) continue; d.v+=.12; d.d+=d.v; if(d.d>GH+2){ d.d=d.y; d.v=0; d.w=2+Math.random()*5; }
-    const y=Math.floor(d.d); if(y>=0&&y<GH){ const o=(y*GW+d.x)*4; Fd[o]=210; Fd[o+1]=240; Fd[o+2]=255; Fd[o+3]=255; } }
+  for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){ const i=y*GW+x; if(!S.FR[i]) continue; let l=M[i]; if(l<6&&sweep(x,y)) l=Math.min(6,l+2); if(l===7&&Math.sin(tm*2.2+x*.4)<.2) l=6;
+    const c=pal[l], o=i*4; Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; }
+  for(const d of S.drops){ d.w-=.08; if(d.w>0) continue; d.v+=.1; d.d+=d.v; if(d.d>GH+2||(S.FR[Math.floor(d.d)*GW+d.x]===0&&d.d>wy0&&d.d<py1&&d.x>wx0&&d.x<wx1&&d.d>wy1)){ d.d=d.y; d.v=0; d.w=2+Math.random()*6; }
+    const y=Math.floor(d.d); if(y>=0&&y<GH){ const o=(y*GW+d.x)*4; Fd[o]=200; Fd[o+1]=235; Fd[o+2]=255; Fd[o+3]=255; } }
+  for(const c of S.chips){ c.x+=c.vx+Math.sin(tm*.7+c.p)*.03; c.y+=c.vy; if(c.y<0){ c.y=GH-1; c.x=Math.random()*GW; } const xi=Math.floor(c.x), yi=Math.floor(c.y); if(S.FR[yi*GW+xi]) continue;
+    const inCard=xi>=wx0-6&&xi<wx1+6&&yi>=wy0-8&&yi<py1+8; if(inCard) continue; const tw=Math.sin(tm*3+c.p)>-.3;
+    for(let dy=0;dy<c.s;dy++) for(let dx=0;dx<c.s;dx++){ const o=((yi+dy)*GW+xi+dx)*4; if(o<0||o>=Fd.length) continue; const col=tw?pal[5]:pal[4]; Fd[o]=col[0]; Fd[o+1]=col[1]; Fd[o+2]=col[2]; Fd[o+3]=255; } }
   S.cf.getContext('2d').putImageData(S.iF,0,0); }
 let _il=0; (function iceLoop(ts){ requestAnimationFrame(iceLoop); if(ts-_il<80) return; _il=ts;
   const seen=new Set(); document.querySelectorAll('canvas.ib[data-ice]').forEach(cb=>{ const id=cb.dataset.ice; seen.add(id); const cf=cb.closest('.k')?.querySelector('canvas.if[data-ice="'+id+'"]'); if(!cf) return;
@@ -280,7 +290,7 @@ const DES=[
    P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',
    P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['ice','ICE','A frozen card, alive like Fire: the frame is encased in ice that shimmers as light sweeps across it, frost crystals grow off its edges, icicles hang off the bottom and drip, a cluster of ice shards rises behind him with his team colour glowing in their cores, and snow drifts down. Tilt for glints.',
+ ['ice','ICE','A frozen card, from your references: the frame is a thick block of ice with a lumpy edge, a white rim and snow piled on top, thin white cracks run through it, icicles hang from the top into the picture and off the bottom (and drip), frozen cracked ice behind him, ice chips floating around the card, and a shimmer of light that sweeps across it all.',
    P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t); return {cls:'th th-ice th-ice2', art:Q.art, front:Q.front, top:L('spk',Z.sparks,'background-size:60% auto')}; },
   '✦ BLACK ICE','The same frozen card in glossy black ice, with the team colour burning bright in the shard cores.',
    P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1); return {cls:'th th-ice th-ice2 th-bice', art:Q.art, front:Q.front, top:L('spk',Z.sparks,'background-size:60% auto')}; }],

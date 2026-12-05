@@ -318,4 +318,5 @@ let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.clos
 
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });
 bar(); draw(); people(); cloudLoad();
+SIX.ready.then(()=>{ if(TAB==='six'){ const y=scrollY; draw(); scrollTo(0,y); } });
 })();

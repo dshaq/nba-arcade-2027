@@ -94,3 +94,13 @@
 .sixrow .six{min-width:0;display:flex;flex-direction:column;gap:6px}
 .sixrow h3{margin:10px 0 0;font-size:7px;font-weight:normal}.sixrow h3 .rk{color:var(--t3)}.sixrow h3.sh{color:#ffd93d}
 .sixrow p{margin:0;font-size:5px;line-height:1.8;color:var(--t2)}
+
+/* FIRE v4: Dave's frame artwork. Its frame box sits at (5, 68.5)–(407, 686) inside the 412×691 image */
+.k.th-skin .thfront{inset:-11.09% -1.244% -.81% -1.244%}
+.k.th-skin .thfront .ff{filter:none;image-rendering:pixelated}
+.k.th-skin .thtop{inset:-6% -6% -4% -6%}
+.k.th-skin .fr{background:#060508}.k.th-skin .fr::after{display:none}
+.k.th-skin .in{box-shadow:none}
+.k.th-skin .art::after{display:none}
+.k.th-skin .plate{background:linear-gradient(180deg,#0b0d0c,#030404);box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--thA) 45%,transparent)}
+.k.sm.th-skin .thfront{display:none}

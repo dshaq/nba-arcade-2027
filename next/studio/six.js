@@ -96,6 +96,22 @@ function fire2(t,P,blue){ return memo('fire2'+(blue?'b':'')+t+JSON.stringify(P),
   const emb=(seed)=>px(GW,GH,(x,y)=>{ if(inPlate(x,y)) return null; const edge=Math.min(Math.abs(x-cx(0)),Math.abs(x-cx(1)))<10||y>cy(.45), h=hash(x,y,seed); const p=edge?.0045:.0004; return h<p*.35?R[6]:h<p*.7?R[5]:h<p?R[4]:null; });
   return {art:url(art),front:url(front),eL:url(emb(41)),eR:url(emb(59))}; }); }
 
+/* ══ FIRE v4 (Dec 4): Dave's own fire frame (made in Grok), cleaned up and recoloured for every team. The artwork is the frame and the
+   fire; the picture window and the name plate are cut out of it, so the fire burns behind him and around the plate. ══ */
+const FIREIMG=new Image(); FIREIMG.src='assets/fire-frame.png?v=1';
+const READY=new Promise(r=>{ FIREIMG.onload=r; FIREIMG.onerror=r; });
+function fireSkin(t,P,blue){ if(!FIREIMG.naturalWidth) return ''; return memo('skin'+(blue?'b':'')+t+JSON.stringify(P),()=>{ const {A}=P, w=FIREIMG.naturalWidth, h=FIREIMG.naturalHeight;
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(FIREIMG,0,0); const d=g.getImageData(0,0,w,h), D=d.data;
+  const R=blue?[[4,8,30],[10,20,70],[20,50,150],[40,95,220],[70,140,255],[120,185,255],[185,225,255],[245,250,255]]
+    :[glow(A,.06,.8),glow(A,.13),glow(A,.22),glow(A,.33),glow(A,.45),glow(mix(A,W,.2),.6),glow(mix(A,W,.45),.77),[250,255,238]];
+  for(let i=0;i<D.length;i+=4){ if(!D[i+3]) continue; const L=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/255, c2=R[Math.min(7,Math.floor(Math.min(.999,L*1.08)*8))]; D[i]=c2[0]; D[i+1]=c2[1]; D[i+2]=c2[2]; }
+  g.putImageData(d,0,0); return c.toDataURL('image/png'); }); }
+function fireBack(t,P,blue){ return memo('fback'+(blue?'b':'')+t+JSON.stringify(P),()=>{ const {A}=P;
+  const R=blue?[[2,3,10],[4,7,20],[8,14,36],[14,26,60]]:[mix(A,K,.95),mix(A,K,.88),mix(A,K,.78),mix(A,K,.62)];
+  const art=px(64,68,(x,y)=>dith(R,Math.pow(y/68,1.6)*.95+(fbm(x*.09,y*.09,blue?7:3,3)-.5)*.5,x,y));
+  const emb=(seed)=>px(72,100,(x,y)=>{ const edge=(x<9||x>62)&&y<92, h=hash(x,y,seed), p=edge?.012:(y<70&&y>40?.0012:0); return h<p*.4?[255,255,240]:h<p?(blue?[150,200,255]:glow(A,.7)):null; });
+  return {art:url(art),eL:url(emb(41)),eR:url(emb(59))}; }); }
+
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
 function cracks(g,w,h,n,col,glowc){ SEED=5; for(let i=0;i<n;i++){ let x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2; g.beginPath(); g.moveTo(x,y);
     for(let k=0;k<6+rnd()*8;k++){ a+=(rnd()-.5)*1.1; x+=Math.cos(a)*(4+rnd()*8); y+=Math.sin(a)*(4+rnd()*8); g.lineTo(x,y); }
@@ -147,10 +163,10 @@ const DES=[
    P=>{ const Z=neonArt(P.t,P.p); return {cls:'th th-neon np-neon', art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; },
   '✦ SYNTHWAVE','The same night city in the classic 80s pink and cyan, whatever the team.',
    P=>{ const p={A:[255,47,180],B:[47,232,255]}, Z=neonArt(P.t,p); return {cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; }],
- ['fire','FIRE','Chunky 16-bit flames in his team colours (green fire for Boston) burning up behind him from the floor of the picture, with a few small flames wrapping around the frame. Tilt left and right to see the embers.',
-   P=>{ const Z=fire2(P.t,P.p); return {cls:'th th-fire', art:L('fa',Z.art), front:L('ff',Z.front), top:L('eL',Z.eL)+L('eR',Z.eR)}; },
+ ['fire','FIRE','Your fire frame: the whole frame is burning and a big fire rises behind him from the bottom of the picture, recoloured in his team colours (as drawn for Boston). Tilt left and right to see the embers.',
+   P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-skin', art:L('fa',Z.art), front:L('ff',fireSkin(P.t,P.p)), top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',
-   P=>{ const Z=fire2(P.t,P.p,1); return {cls:'th th-fire th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:L('fa',Z.art), front:L('ff',Z.front), top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
+   P=>{ const Z=fireBack(P.t,P.p,1); return {cls:'th th-fire th-skin th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:L('fa',Z.art), front:L('ff',fireSkin(P.t,P.p,1)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
  ['ice','ICE','Frozen solid: pale cracked ice with his team colour glowing in the cracks, frost growing in from the corners over the frame, glints that catch the light as you tilt, an ice-block name plate and icicles hanging off the bottom of the card.',
    P=>{ const Z=iceArt(P.t,P.p); return {cls:'th th-ice', art:L('d1',Z.back)+L('spk',Z.sparks,'background-size:60% auto'), over:L('frost',Z.frost), out:L('icic',Z.ic)}; },
   '✦ BLACK ICE','Ice gone dark: glossy black ice with the team colour burning bright in the cracks.',
@@ -176,5 +192,5 @@ function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t)}, D=fn(P);
   if(D.front) h=h.replace('<div class="pl">','<div class="thfront">'+D.front+'</div><div class="pl">');
   if(D.top) h=h.replace('<div class="ov">','<div class="thtop">'+D.top+'</div><div class="ov">');
   return h; }
-window.SIX={DES,build};
+window.SIX={DES,build,ready:READY};
 })();

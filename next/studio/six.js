@@ -134,13 +134,10 @@ function fireInit(id,cb,cf){ const t=cb.dataset.t, blue=!!cb.dataset.blue, {pal,
 /* v6: instead of a particle sim (reads as static at this size), the fire is drawn as pixel-art flame tongues, like Dave's drawing,
    and each frame they sway, stretch and flicker. The frame itself burns: a mottled band of flame colours that crawls upward. */
 const FT={W:92,H:136,cx0:6,cw:80,cy0:16,ch:112}; FT.wx0=FT.cx0+5; FT.wx1=FT.cx0+FT.cw-5; FT.wy0=FT.cy0+6; FT.wy1=FT.cy0+82; FT.py0=FT.cy0+84; FT.py1=FT.cy0+107;
-function fireTongues(seed){ SEED=seed; const T=[], {cx0,cw,cy0,ch,wx0,wx1,wy1}=FT;
-  // bonfire: a wide clump of tall tongues on the floor of the picture, tallest in the middle
-  for(let x=wx0+1;x<wx1-1;){ const w=3+rnd()*4, c=1-Math.abs(x-(wx0+wx1)/2)/((wx1-wx0)/2); T.push({x:x+w*.5,y:wy1+2,w,h:(14+c*34)*(.6+rnd()*.6),lean:(x-(wx0+wx1)/2)*.004,ph:rnd()*6,sp:.7+rnd()*.8}); x+=w*(.75+rnd()*.5); }
-  // the frame: little tufts all the way round, bigger licks in a few spots (top-right corner tallest, like the drawing)
-  const tuft=(x,y,h,lean,w)=>T.push({x,y,w:w||1.6+rnd()*1.4,h,lean,ph:rnd()*6,sp:.9+rnd()*.9,frame:1});
-  for(let x=cx0+2;x<cx0+cw-2;x+=2.4+rnd()*2.6){ const big=x>cx0+cw*.76; tuft(x,cy0+1,big?(8+rnd()*16):(2+rnd()*5),0,big?2.4+rnd()*1.6:0); }
-  for(let y=cy0+4;y<cy0+ch-2;y+=3+rnd()*3){ const bl=(y>cy0+ch*.38&&y<cy0+ch*.5), br=(y>cy0+ch*.26&&y<cy0+ch*.36); tuft(cx0,y,bl?7+rnd()*6:2+rnd()*3,-.35); tuft(cx0+cw-1,y,br?8+rnd()*6:2+rnd()*3,.35); }
+function fireTongues(seed){ SEED=seed; const T=[], {wx0,wx1,wy0,wy1}=FT, mid=(wx0+wx1)/2, hw=(wx1-wx0)/2, H=wy1-wy0;
+  // Dec 5: all the fire lives behind him and fills the picture. Back row: tall tongues reaching near the top; front row: shorter, hotter.
+  for(let x=wx0-3;x<wx1+3;){ const w=4+rnd()*5, c=1-Math.min(1,Math.abs(x-mid)/hw); T.push({x:x+w*.5,y:wy1+3,w,h:H*(.62+c*.3)*(.75+rnd()*.35),lean:(x-mid)*.006,ph:rnd()*6,sp:.6+rnd()*.6}); x+=w*(.8+rnd()*.5); }
+  for(let x=wx0-2;x<wx1+2;){ const w=3+rnd()*4; T.push({x:x+w*.5,y:wy1+2,w,h:H*(.25+rnd()*.3),lean:(rnd()-.5)*.2,ph:rnd()*6,sp:.9+rnd()*.8}); x+=w*(.8+rnd()*.6); }
   return T; }
 function fireRaster(S,tm){ const {W:GW,H:GH}=FT, F=S.F; F.fill(0);
   for(const q of S.T){ const flick=1+.22*Math.sin(tm*q.sp*5.1+q.ph)+.12*Math.sin(tm*q.sp*11.3+q.ph*2), h=q.h*flick; if(h<1) continue;
@@ -157,15 +154,18 @@ function fireInit(id,cb,cf){ const t=cb.dataset.t, blue=!!cb.dataset.blue, {A}=t
   const bw=cb.width, bh=cb.height, bg=new Uint8ClampedArray(bw*bh*4), R=blue?[[2,3,10],[4,7,20],[8,14,36],[14,26,60]]:[mix(A,K,.95),mix(A,K,.88),mix(A,K,.78),mix(A,K,.62)];
   for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const c=dith(R,Math.pow(y/bh,1.6)*.95+(fbm(x*.1,y*.1,blue?7:3,3)-.5)*.5,x,y), o=(y*bw+x)*4; bg[o]=c[0]; bg[o+1]=c[1]; bg[o+2]=c[2]; bg[o+3]=255; }
   const S={F:new Uint8Array(FT.W*FT.H),pal,bg,cb,cf,T:fireTongues(blue?29:17+t.charCodeAt(0)),sp:[...Array(14)].map(()=>({x:0,y:0,v:0,p:Math.random()*6})),
-    frame:blue?[[6,10,30],[12,24,70],[24,50,140]]:[mix(A,K,.86),glow(A,.18,.8),glow(A,.3)].map(c=>c.map(Math.round)),ib:cb.getContext('2d').createImageData(bw,bh),iF:cf.getContext('2d').createImageData(FT.W,FT.H)};
+    frame:blue?[[10,11,16],[18,19,26]]:[[14,12,12],[24,21,20]],ib:cb.getContext('2d').createImageData(bw,bh),iF:cf.getContext('2d').createImageData(FT.W,FT.H)};
   return S; }
 function fireDraw(S,tm){ fireRaster(S,tm); const {W:GW,H:GH,cx0,cw,cy0,ch,wx0,wx1,wy0,wy1,py0,py1}=FT, F=S.F, pal=S.pal, B=S.ib.data, bw=S.cb.width, bh=S.cb.height;
   for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const v=F[(y+wy0)*GW+x+wx0], o=(y*bw+x)*4; if(v){ const c=pal[v]; B[o]=c[0]; B[o+1]=c[1]; B[o+2]=c[2]; } else { B[o]=S.bg[o]; B[o+1]=S.bg[o+1]; B[o+2]=S.bg[o+2]; } B[o+3]=255; }
   S.cb.getContext('2d').putImageData(S.ib,0,0);
-  const Fd=S.iF.data, crawl=tm*9; for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){ const o=(y*GW+x)*4, v=F[y*GW+x], inWin=x>=wx0&&x<wx1&&y>=wy0&&y<wy1, inPl=x>=wx0&&x<wx1&&y>=py0&&y<py1;
-    if(inWin||inPl){ Fd[o+3]=0; continue; } const inCard=x>=cx0&&x<cx0+cw&&y>=cy0&&y<cy0+ch;
-    if(v){ const c=pal[v]; Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; continue; }
-    if(inCard){ const n=vn(x*.35,(y+crawl)*.22,9)*.7+vn(x*.9,(y+crawl*1.6)*.5,13)*.3, k=n<.42?0:n<.6?1:2, c=S.frame[k]; Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; } else Fd[o+3]=0; }
+  const Fd=S.iF.data; for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){ const o=(y*GW+x)*4, inWin=x>=wx0&&x<wx1&&y>=wy0&&y<wy1, inPl=x>=wx0&&x<wx1&&y>=py0&&y<py1, inCard=x>=cx0&&x<cx0+cw&&y>=cy0&&y<cy0+ch;
+    if(inWin||inPl||!inCard){ Fd[o+3]=0; continue; }
+    // smouldering: charcoal, with ember veins that glow and fade in slow waves
+    const vein=Math.abs(vn(x*.16,y*.16,9)-.5)<.022||Math.abs(vn(x*.1+40,y*.1,19)-.5)<.016, glowv=.5+.5*Math.sin(tm*1.4+vn(x*.08,y*.08,23)*9);
+    let c; if(vein){ const k=glowv>.8?3:glowv>.45?2:1; c=pal[k]; } else { const n=vn(x*.5,y*.5,31); c=n<.5?S.frame[0]:S.frame[1]; if(n>.86&&glowv>.9) c=pal[1]; }
+    const edge=x===cx0||x===cx0+cw-1||y===cy0||y===cy0+ch-1; if(edge) c=[8,6,6];
+    Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; }
   S.cf.getContext('2d').putImageData(S.iF,0,0); }
 let _fl=0; (function fireLoop(ts){ requestAnimationFrame(fireLoop); if(ts-_fl<80) return; _fl=ts;
   const seen=new Set(); document.querySelectorAll('canvas.fb[data-fire]').forEach(cb=>{ const id=cb.dataset.fire; seen.add(id); const cf=cb.closest('.k')?.querySelector('canvas.ff[data-fire="'+id+'"]'); if(!cf) return;
@@ -179,60 +179,46 @@ let _fl=0; (function fireLoop(ts){ requestAnimationFrame(fireLoop); if(ts-_fl<80
 let ICE_N=0; const ISIMS={};
 function iceLive(t,black){ const id='iz'+(++ICE_N);
   return {art:`<canvas class="thl fcv ib" data-ice="${id}" data-t="${t}"${black?' data-black="1"':''} width="${FT.wx1-FT.wx0}" height="${FT.wy1-FT.wy0}"></canvas>`,
-          front:`<canvas class="thl fcv if" data-ice="${id}" width="${FT.W}" height="${FT.H}"></canvas>`}; }
+          front:''}; }
 /* v3 (from Dave's references): a thick block of ice for a frame (lumpy outline, white rim, snow piled on top), thin white cracks,
    icicles hanging from the top edge into the picture and off the bottom, frozen ice behind him, ice chips floating around the card. */
-function iceInit(cb,cf){ const t=cb.dataset.t, black=!!cb.dataset.black, {A}=teamPal(t), {W:GW,H:GH,cx0,cw,cy0,ch,wx0,wx1,wy0,wy1,py0,py1}=FT; SEED=41+t.charCodeAt(0)+t.charCodeAt(1);
-  const tint=(c,k=.2)=>mix(c,glow(A,.6,.7),k).map(Math.round), a=glow(A,.6,.9).map(Math.round);
-  // levels: 1 deep · 2 dark ice · 3 ice · 4 light ice · 5 pale · 6 white · 7 team glow (in the cracks)
+/* Ice v4 (Dec 5): sleek frosted frame (CSS, like the first Ice), and a huge iceberg behind him: faceted pixel ice rising out of a dark
+   sea under a night sky, the team colour glowing in its cracks and in a faint aurora. Light sweeps across the berg, the water ripples,
+   snow drifts. Everything stays inside the picture. */
+function iceInit(cb,cf){ const t=cb.dataset.t, black=!!cb.dataset.black, {A}=teamPal(t), bw=cb.width, bh=cb.height; SEED=41+t.charCodeAt(0)+t.charCodeAt(1);
+  const tint=(c,k=.18)=>mix(c,glow(A,.6,.7),k).map(Math.round), a=glow(A,.6,.95).map(Math.round);
   const pal=black?[null,[4,6,12],[10,15,26],[20,30,48],[40,56,84],[110,140,180],[215,235,255],a]
-                 :[null,tint([24,58,104]),tint([52,104,160]),tint([92,152,206]),tint([150,200,238]),tint([205,234,252]),[255,255,255],a];
-  const M=new Uint8Array(GW*GH), FR=new Uint8Array(GW*GH);   // FR marks cells that belong to the ice frame / icicles (drawn in front)
-  const set=(x,y,l,f)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=GW||y>=GH) return; const i=y*GW+x; M[i]=l; if(f) FR[i]=1; };
-  // the block: the card's frame band, its outer edge pushed out by a lumpy amount
-  const lump=(u,s)=>2+Math.floor(fbm(u*.13,s,77,3)*6)-1;
-  for(let y=cy0-10;y<cy0+ch+7;y++) for(let x=cx0-7;x<cx0+cw+7;x++){ const inWin=x>=wx0&&x<wx1&&y>=wy0&&y<wy1, inPl=x>=wx0&&x<wx1&&y>=py0&&y<py1; if(inWin||inPl) continue;
-    const ol=cx0-Math.max(0,lump(y,1)), or=cx0+cw-1+Math.max(0,lump(y,2)), ot=cy0-Math.max(0,lump(x,3))-Math.round(Math.max(0,fbm(x*.2,9,81,2)-.45)*12), ob=cy0+ch-1+Math.max(0,lump(x,4)-1);
-    if(x<ol||x>or||y<ot||y>ob) continue;
-    const edge=x===ol||x===or||y===ot||y===ob||x===ol+1&&rnd()<.5||y===ot+1, inner=(Math.abs(x-wx0)<=1||Math.abs(x-wx1+1)<=1)&&y>=wy0-1&&y<=py1||(Math.abs(y-wy0)<=1||Math.abs(y-wy1+1)<=1||Math.abs(y-py0)<=1||Math.abs(y-py1+1)<=1)&&x>=wx0-1&&x<=wx1;
-    const n=fbm(x*.18,y*.18,91,3); let l=n<.42?2:n<.58?3:4; if(inner) l=5; if(edge) l=6; if(y<=cy0+1&&y>=ot) l=(y-ot<2||fbm(x*.4,y*.4,95,2)<.55)?6:5;   // snow on top
-    set(x,y,l,1); }
-  // white cracks across the frame and the ice behind him (team colour glows faintly along some)
-  const crack=(x,y,ang,n,inFrame)=>{ for(let k=0;k<n;k++){ x+=Math.cos(ang); y+=Math.sin(ang); ang+=(rnd()-.5)*.5; const i=Math.round(y)*GW+Math.round(x); if(i<0||i>=GW*GH) return; if(M[i]||!inFrame) set(x,y,rnd()<.15?7:6,FR[i]); if(rnd()<.06) crack(x,y,ang+(rnd()<.5?-1:1),Math.floor(n*.4),inFrame); } };
-  for(let k=0;k<7;k++) crack(cx0+rnd()*cw,rnd()<.5?cy0+1:cy0+ch-2,(rnd()-.5)*2+(rnd()<.5?.6:-2.5),18+rnd()*20,1);
-  const BG=new Uint8Array((wx1-wx0)*(wy1-wy0)), bw=wx1-wx0, bh=wy1-wy0;
-  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const n=fbm(x*.11,y*.11,101,3), f=fbm(x*.05+y*.03,y*.05,103,2); BG[y*bw+x]=n<.42?1:n<.56?2:(f>.6?3:2); }
-  const bcrack=(x,y,ang,n)=>{ for(let k=0;k<n;k++){ x+=Math.cos(ang); y+=Math.sin(ang); ang+=(rnd()-.5)*.45; const xi=Math.round(x), yi=Math.round(y); if(xi<0||yi<0||xi>=bw||yi>=bh) return; BG[yi*bw+xi]=rnd()<.2?7:6; if(rnd()<.05) bcrack(x,y,ang+(rnd()<.5?-1.1:1.1),Math.floor(n*.5)); } };
-  for(let k=0;k<5;k++) bcrack(rnd()*bw,rnd()*bh,rnd()*Math.PI*2,25+rnd()*35);
-  // icicles: from the top edge down into the picture (near the corners, clear of his face) and off the bottom edge
-  const icicle=(x,y0,len,w)=>{ for(let k=0;k<len;k++){ const half=w*(1-k/len); for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++){ if(Math.abs(dx)>half+.25) continue; set(x+dx,y0+k,dx<0?4:dx>0?3:6,1); } } };
-  const tips=[];
-  for(const [f,len] of [[.1,10],[.17,6],[.24,14],[.32,5],[.72,8],[.8,16],[.88,7],[.94,11]]){ const x=Math.round(cx0+cw*f), l=Math.round(len*(.7+rnd()*.6)); icicle(x,wy0-1,l,2.2+rnd()*1.4); tips.push([x,wy0-1+l]); }
-  for(let x=cx0+3;x<cx0+cw-3;x+=3+rnd()*4){ const l=Math.floor(3+rnd()*rnd()*14); icicle(Math.round(x),cy0+ch,l,1.2+rnd()*1.4); if(l>6) tips.push([Math.round(x),cy0+ch+l]); }
-  const R=black?[[1,2,5],[3,5,10],[6,10,18]]:[tint([8,16,34],.12),tint([12,24,48],.12),tint([18,34,64],.12)];
-  return {M,FR,BG,pal,tips,cb,cf,black,drops:tips.map(([x,y])=>({x,y,d:y,v:0,w:Math.random()*5})),
-    chips:[...Array(16)].map(()=>({x:Math.random()*GW,y:Math.random()*GH,vx:(Math.random()-.5)*.06,vy:-.03-Math.random()*.05,p:Math.random()*6,s:Math.random()<.3?2:1})),
-    snow:[...Array(18)].map(()=>({x:Math.random()*bw,y:Math.random()*bh,v:.12+Math.random()*.2,p:Math.random()*6})),
-    ib:cb.getContext('2d').createImageData(bw,bh),iF:cf.getContext('2d').createImageData(GW,GH)}; }
-function iceDraw(S,tm){ const {W:GW,H:GH,wx0,wx1,wy0,wy1,py0,py1}=FT, M=S.M, pal=S.pal, band=((tm*.2)%1.8)-.4, bw=wx1-wx0, bh=wy1-wy0;
-  const sweep=(x,y)=>Math.abs((x/GW*.55+(1-y/GH)*.45)-band)<.045;
-  const B=S.ib.data;
-  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ let l=S.BG[y*bw+x]; if(l<6&&sweep(x+wx0,y+wy0)) l=Math.min(5,l+2); if(l===7&&Math.sin(tm*2.2+x*.4+y*.2)<.2) l=6; const c=pal[l], o=(y*bw+x)*4; B[o]=c[0]; B[o+1]=c[1]; B[o+2]=c[2]; B[o+3]=255; }
+                 :[null,tint([22,50,92]),tint([48,96,150]),tint([92,152,206]),tint([156,206,240]),tint([212,238,252]),[255,255,255],a];
+  const water=Math.round(bh*.8), peaks=[[.86,.04,1],[.14,.12,.9],[.5,.3,.7],[.32,.22,.6]].map(([x,y,s])=>[x*bw,y*bh,s]);
+  const top=x=>{ let m=1e9; for(const [px,py,s] of peaks){ const v=py+Math.abs(x-px)*(.7/s)+(hash(Math.floor(x/3),7,51)-.5)*2.4; if(v<m) m=v; } return m; };
+  const nearest=x=>{ let best=null,m=1e9; for(const p of peaks){ const v=p[1]+Math.abs(x-p[0])*.7/p[2]; if(v<m){ m=v; best=p; } } return best; };
+  const M=new Uint8Array(bw*bh), shine=new Float32Array(bw*bh);
+  for(let x=0;x<bw;x++){ const t0=top(x), p=nearest(x), lit=x<p[0];
+    for(let y=Math.max(0,Math.floor(t0));y<water;y++){ const d=(y-t0)/(water-t0+1), n=fbm(x*.14,y*.14,111,3), facet=fbm(x*.05+y*.08,y*.05,113,2);
+      let l=lit?(d<.12?6:facet>.55?5:4):(d<.1?4:facet>.55?3:2); if(n<.32) l=Math.max(1,l-1); if(y-t0<1.2) l=6;
+      M[y*bw+x]=l; shine[y*bw+x]=lit?1:.5; } }
+  // crevasses and cracks, a few glowing with the team colour
+  const crack=(x,y,ang,n)=>{ for(let k=0;k<n;k++){ x+=Math.cos(ang); y+=Math.sin(ang); ang+=(rnd()-.5)*.5; const xi=Math.round(x), yi=Math.round(y); if(xi<0||yi<0||xi>=bw||yi>=water||!M[yi*bw+xi]) return; M[yi*bw+xi]=rnd()<.35?7:1; if(rnd()<.06) crack(x,y,ang+(rnd()<.5?-1:1),Math.floor(n*.5)); } };
+  for(const [px,py] of peaks){ crack(px,py+3,Math.PI/2+(rnd()-.5)*.6,30+rnd()*25); crack(px+(rnd()-.5)*8,py+10,Math.PI/2+(rnd()-.5)*1.2,15+rnd()*15); }
+  const sky=black?[[1,2,5],[3,5,10],[6,9,18]]:[tint([4,8,20],.1),tint([8,16,36],.12),tint([14,26,54],.15)];
+  const bg=new Uint8ClampedArray(bw*bh*4);
+  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const o=(y*bw+x)*4; let c=dith(sky,y/water*.9,x,y); if(hash(x,y,121)<.006&&y<water*.6) c=[200,215,240]; bg[o]=c[0]; bg[o+1]=c[1]; bg[o+2]=c[2]; bg[o+3]=255; }
+  return {M,shine,pal,bg,water,a,black,cb,cf,snow:[...Array(20)].map(()=>({x:Math.random()*bw,y:Math.random()*bh,v:.1+Math.random()*.18,p:Math.random()*6})),ib:cb.getContext('2d').createImageData(bw,bh)}; }
+function iceDraw(S,tm){ const bw=S.cb.width, bh=S.cb.height, B=S.ib.data, M=S.M, pal=S.pal, W2=S.water, band=((tm*.16)%1.8)-.4;
+  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const o=(y*bw+x)*4, i=y*bw+x; let c;
+    if(y<W2){ const l=M[i];
+      if(l){ let k=l; if(k<6&&S.shine[i]>.6&&Math.abs((x/bw*.6+(1-y/bh)*.4)-band)<.05) k=Math.min(6,k+2); if(k===7&&Math.sin(tm*2+x*.3+y*.2)<-.2) k=4; c=pal[k]; }
+      else { c=[S.bg[o],S.bg[o+1],S.bg[o+2]]; const au=Math.sin(x*.09+tm*.6)*4+bh*.22; if(Math.abs(y-au)<3&&((x+y)&1)) c=mix(c,S.a,.28); } }
+    else { // the sea: dark water, a faint upside-down reflection of the berg, ripples that drift
+      const ry=2*W2-y, rl=ry>=0&&ry<W2?M[ry*bw+x]:0, rip=Math.sin(x*.5+y*1.7-tm*2.4)>.82;
+      c=S.black?[3,5,10]:mix(pal[1],[0,0,0],.55); if(rl&&((x+y)&1)) c=mix(c,pal[Math.min(4,rl)],.45); if(rip) c=mix(c,pal[5],.5); }
+    B[o]=c[0]; B[o+1]=c[1]; B[o+2]=c[2]; B[o+3]=255; }
   for(const f of S.snow){ f.y+=f.v; f.x+=Math.sin(tm+f.p)*.06; if(f.y>=bh){ f.y=0; f.x=Math.random()*bw; } const o=(Math.floor(f.y)*bw+Math.floor(f.x))*4; B[o]=B[o+1]=B[o+2]=240; }
-  S.cb.getContext('2d').putImageData(S.ib,0,0);
-  const Fd=S.iF.data; Fd.fill(0);
-  for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){ const i=y*GW+x; if(!S.FR[i]) continue; let l=M[i]; if(l<6&&sweep(x,y)) l=Math.min(6,l+2); if(l===7&&Math.sin(tm*2.2+x*.4)<.2) l=6;
-    const c=pal[l], o=i*4; Fd[o]=c[0]; Fd[o+1]=c[1]; Fd[o+2]=c[2]; Fd[o+3]=255; }
-  for(const d of S.drops){ d.w-=.08; if(d.w>0) continue; d.v+=.1; d.d+=d.v; if(d.d>GH+2||(S.FR[Math.floor(d.d)*GW+d.x]===0&&d.d>wy0&&d.d<py1&&d.x>wx0&&d.x<wx1&&d.d>wy1)){ d.d=d.y; d.v=0; d.w=2+Math.random()*6; }
-    const y=Math.floor(d.d); if(y>=0&&y<GH){ const o=(y*GW+d.x)*4; Fd[o]=200; Fd[o+1]=235; Fd[o+2]=255; Fd[o+3]=255; } }
-  for(const c of S.chips){ c.x+=c.vx+Math.sin(tm*.7+c.p)*.03; c.y+=c.vy; if(c.y<0){ c.y=GH-1; c.x=Math.random()*GW; } const xi=Math.floor(c.x), yi=Math.floor(c.y); if(S.FR[yi*GW+xi]) continue;
-    const inCard=xi>=wx0-6&&xi<wx1+6&&yi>=wy0-8&&yi<py1+8; if(inCard) continue; const tw=Math.sin(tm*3+c.p)>-.3;
-    for(let dy=0;dy<c.s;dy++) for(let dx=0;dx<c.s;dx++){ const o=((yi+dy)*GW+xi+dx)*4; if(o<0||o>=Fd.length) continue; const col=tw?pal[5]:pal[4]; Fd[o]=col[0]; Fd[o+1]=col[1]; Fd[o+2]=col[2]; Fd[o+3]=255; } }
-  S.cf.getContext('2d').putImageData(S.iF,0,0); }
+  S.cb.getContext('2d').putImageData(S.ib,0,0); }
 let _il=0; (function iceLoop(ts){ requestAnimationFrame(iceLoop); if(ts-_il<80) return; _il=ts;
-  const seen=new Set(); document.querySelectorAll('canvas.ib[data-ice]').forEach(cb=>{ const id=cb.dataset.ice; seen.add(id); const cf=cb.closest('.k')?.querySelector('canvas.if[data-ice="'+id+'"]'); if(!cf) return;
+  const seen=new Set(); document.querySelectorAll('canvas.ib[data-ice]').forEach(cb=>{ const id=cb.dataset.ice; seen.add(id); const cf=null;
     const rc=cb.getBoundingClientRect(); if(rc.bottom<-200||rc.top>innerHeight+200) return;
-    const S=ISIMS[id]||(ISIMS[id]=iceInit(cb,cf)); if(S.cb!==cb){ S.cb=cb; S.cf=cf; } iceDraw(S,ts/1000); });
+    const S=ISIMS[id]||(ISIMS[id]=iceInit(cb,cf)); if(S.cb!==cb){ S.cb=cb; } iceDraw(S,ts/1000); });
   for(const k in ISIMS) if(!seen.has(k)) delete ISIMS[k]; })(0);
 
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
@@ -286,14 +272,14 @@ const DES=[
    P=>{ const Z=neonArt(P.t,P.p); return {cls:'th th-neon np-neon', art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; },
   '✦ SYNTHWAVE','The same night city in the classic 80s pink and cyan, whatever the team.',
    P=>{ const p={A:[255,47,180],B:[47,232,255]}, Z=neonArt(P.t,p); return {cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; }],
- ['fire','FIRE','Live pixel fire laid out like your drawing: the whole frame burns, flames lick up off the top (hottest at the top-right corner) and a bonfire rises behind him from the bottom of the picture, all in his team colours. Tilt left and right to see the embers.',
+ ['fire','FIRE','A wall of live pixel fire behind him filling the picture, in his team colours, inside a smouldering charcoal frame whose ember veins glow and fade. Nothing breaks out of the card. Tilt left and right to see the embers.',
    P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',
    P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['ice','ICE','A frozen card, from your references: the frame is a thick block of ice with a lumpy edge, a white rim and snow piled on top, thin white cracks run through it, icicles hang from the top into the picture and off the bottom (and drip), frozen cracked ice behind him, ice chips floating around the card, and a shimmer of light that sweeps across it all.',
-   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t); return {cls:'th th-ice th-ice2', art:Q.art, front:Q.front, top:L('spk',Z.sparks,'background-size:60% auto')}; },
-  '✦ BLACK ICE','The same frozen card in glossy black ice, with the team colour burning bright in the shard cores.',
-   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1); return {cls:'th th-ice th-ice2 th-bice', art:Q.art, front:Q.front, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
+ ['ice','ICE','A sleek frosted frame, and behind him a huge iceberg rising out of a dark sea under a night sky: faceted pixel ice with his team colour glowing in its cracks and in a faint aurora. Light sweeps across the berg, the water ripples and snow drifts. Tilt for glints on the frame.',
+   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t); return {cls:'th th-ice th-ice2', art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
+  '✦ BLACK ICE','The same iceberg in glossy black ice under a starless sky, the team colour burning bright in its cracks.',
+   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1); return {cls:'th th-ice th-ice2 th-bice', art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
  ['blackout','BLACKOUT','A black hole tearing the card open: a faint ring of his team colour around a pit of nothing, black tendrils creeping in from the frame and reaching out past the card\'s edges, ash drifting up, a cracked black frame with the team colour seeping through.',
    P=>{ const Z=voidArt(P.t,P.p); return {cls:'th th-void', vars:`--thFr:url(${Z.frame})`, art:L('d1',Z.hole)+L('d3',Z.tin)+L('ash',Z.ash,'background-size:55% auto'), out:L('tout',Z.tout)}; },
   '✦ RED STORM','The same black hole with a blood-red storm in it, for every team.',

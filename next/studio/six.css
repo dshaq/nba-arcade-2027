@@ -107,6 +107,7 @@
 
 /* FIRE v5: live canvases. Front canvas covers the card plus 3/64 each side and 14/90 above */
 .k.th-live .thfront{inset:-14.286% -7.5% -7.143% -7.5%}
+.k.th-live .thtop{inset:0;overflow:hidden;border-radius:4.5%/3.2%}
 .k.th-live .fcv{image-rendering:pixelated}
 .k .fcv{image-rendering:pixelated;width:100%;height:100%;display:block}
 .k.th-live .art .fb{inset:0;transform:none}
@@ -114,14 +115,18 @@
 .k.th-live .in{box-shadow:none}
 .k.th-live .art::after{display:none}
 .k.th-live .plate{background:linear-gradient(180deg,#0b0c0d,#030404);box-shadow:inset 0 0 0 .4cqw color-mix(in srgb,var(--thA) 45%,transparent)}
-.k.th-live .thtop{inset:-6% -6% -4% -6%}
+
 .k.sm.th-live .thfront{display:none}
 
 /* ICE v2: live canvases on the same grid as Fire */
 .k.th-ice2 .thfront{inset:-14.286% -7.5% -7.143% -7.5%}
 .k.th-ice2 .art .ib{inset:0;transform:none}
-.k.th-ice2 .fr{background:#0d2238}.k.th-ice2 .fr::after{display:none}
-.k.th-ice2 .in{box-shadow:none}
 .k.th-ice2 .thtop{inset:0}
 .k.th-ice2 .thtop .spk{inset:0;-webkit-mask:linear-gradient(90deg,#000 9%,transparent 14%,transparent 86%,#000 91%);mask:linear-gradient(90deg,#000 9%,transparent 14%,transparent 86%,#000 91%);background-repeat:repeat;opacity:calc(var(--pd)*1.4);transform:translate(calc((var(--mx) - .5)*-6cqw),calc((var(--my) - .5)*-6cqw));image-rendering:pixelated}
 .k.sm.th-ice2 .thfront{display:none}
+
+/* small cards: the white sticker border is the base design; each theme gets its own frame colour instead */
+.k.sm.th-fire .fr{background:#141010}.k.sm.th-fire .fr::after{display:none}
+.k.sm.th-ice .fr{background:linear-gradient(160deg,#f4fbff,color-mix(in srgb,var(--thA) 22%,#cfe9f7) 50%,#f4fbff)}.k.sm.th-bice .fr{background:linear-gradient(160deg,#1c2636,#06080d 50%,#2a3446)}
+.k.sm.th-neon .fr{background:#06050c;box-shadow:inset 0 0 0 1.2cqw var(--thB)}.k.sm.th-neon .fr::after{display:none}
+.k.sm.th-void .fr{background:#030205}.k.sm.th-void .fr::after{display:none}

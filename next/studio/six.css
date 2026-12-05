@@ -176,3 +176,11 @@
 .k.th-eclipse .plate .ln{color:#f1d38a}
 .k.sm.th-blk .fr{background:#1a181d}
 .k.th-blk .thx{display:none}
+
+/* ICE (Dec 5): natural white-blue ice, cracks in the team colour */
+.k.th-icec .art,.k.sm.th-icec .art{background:radial-gradient(90% 75% at 50% 45%,#f6fbff,#d6ecf8 50%,#a9cfe8 100%)}
+.k.th-icec.e-ice .fx1{mix-blend-mode:normal;opacity:1;filter:drop-shadow(0 0 .35cqw color-mix(in srgb,var(--tc) 80%,#000)) drop-shadow(0 0 .35cqw var(--tc)) saturate(1.3);background:linear-gradient(calc(var(--mx)*180deg),color-mix(in srgb,var(--tc) 85%,#000),var(--tc),color-mix(in srgb,var(--tc) 70%,#fff),var(--tc),color-mix(in srgb,var(--tc) 85%,#000)) calc(var(--mx)*100%) 0/300% 300%}
+.k.th-icec.e-ice .fx2{mix-blend-mode:multiply;opacity:.3}
+.k.th-icec.th-bice .art,.k.sm.th-icec.th-bice .art{background:radial-gradient(90% 75% at 50% 45%,#1a2230,#070a10 80%)}
+.k.th-icec.th-bice.e-ice .fx1{background:linear-gradient(calc(var(--mx)*180deg),var(--thA),color-mix(in srgb,var(--thA) 60%,#fff),var(--thA)) calc(var(--mx)*100%) 0/300% 300%}
+.k.th-icec.th-bice.e-ice .fx2{mix-blend-mode:screen;opacity:.25}

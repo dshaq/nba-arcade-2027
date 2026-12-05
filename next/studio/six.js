@@ -180,10 +180,10 @@ let ICE_N=0; const ISIMS={};
 /* a frame made of pixel ice: pale faceted ice, lit top-left and shaded bottom-right, white cracks and a few in the team colour */
 function iceFrame(t,black){ return memo('ifr'+(black?'b':'')+t,()=>{ const {A}=teamPal(t), a=glow(A,.6,.95), w=80,h=112;
   const R=black?[[6,9,16],[14,20,34],[26,36,58],[48,64,96],[90,116,156]]:[[110,160,206],[146,192,230],[182,218,244],[214,236,250],[246,252,255]];
-  const c=px(w,h,(x,y)=>{ const f=fbm(Math.floor(x/3)*.3,Math.floor(y/3)*.3,171,2), lit=1-(x/w*.5+y/h*.5); let v=f*.7+lit*.45; if(x<2||y<2) v=1; if(x>w-3||y>h-3) v=.05; return dith(R,v,x,y); });
+  const c=px(w,h,(x,y)=>{ const bx=Math.floor(x/4), by=Math.floor(y/4), f=fbm(bx*.35,by*.35,171,2), lit=1-(x/w*.35+y/h*.35); let v=f*.55+lit*.4; if(x<1||y<1) v=1; if(x>w-2||y>h-2) v=.1; return R[Math.max(0,Math.min(R.length-1,Math.round(v*(R.length-1))))]; });
   const g=c.getContext('2d'); SEED=181+t.charCodeAt(0); g.lineCap='square';
-  for(let k=0;k<16;k++){ let x=rnd()*w,y=rnd()<.5?rnd()*10:h-rnd()*24; if(rnd()<.5){ x=rnd()<.5?rnd()*6:w-rnd()*6; y=rnd()*h; } let an=rnd()*6.28; const col=k<3?css(a):(black?'#9fc0ea':'#ffffff');
-    g.fillStyle=col; for(let j=0;j<6+rnd()*10;j++){ x+=Math.cos(an); y+=Math.sin(an); an+=(rnd()-.5)*.7; g.fillRect(Math.round(x),Math.round(y),1,1); } }
+  for(let k=0;k<10;k++){ const side=k%4; let x=side===0?3+rnd()*3:side===1?w-6+rnd()*3:4+rnd()*(w-8), y=side<2?6+rnd()*(h-12):(side===2?3+rnd()*3:h-6+rnd()*3); let an=side<2?Math.PI/2+(rnd()-.5):(rnd()-.5);
+    g.fillStyle=black?'#9fc0ea':'#ffffff'; for(let j=0;j<5+rnd()*7;j++){ x+=Math.cos(an); y+=Math.sin(an); an+=(rnd()-.5)*.5; const xi=Math.round(x), yi=Math.round(y); if(xi<3||yi<3||xi>w-4||yi>h-4) break; g.fillRect(xi,yi,1,1); } }
   return url(c); }); }
 function iceLive(t,black,mode){ const id='iz'+(++ICE_N);
   return {art:`<canvas class="thl fcv ib" data-ice="${id}" data-t="${t}" data-mode="${mode||'crystal'}"${black?' data-black="1"':''} width="${FT.wx1-FT.wx0}" height="${FT.wy1-FT.wy0}"></canvas>`,
@@ -455,22 +455,10 @@ const DES=[
    P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
   '✦ BLUE FLAME','The same border with white-blue flames.',
    P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb3', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['icec','ICE · CRACKED (THE BASIS)','The original Cracked Ice, back as the Ice card: the backdrop breaks into glassy shards whose edges catch his team colour and shift as you tilt. No dots, just a clean team-colour glow behind the ice, in the pixel-ice frame.',
+ ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards, the cracks between them in his team colour (green for Boston) and catching the light as you tilt. Pixel-ice frame.',
    P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec v-team',vars:`--iceFr:url(${iceFrame(P.t)})`}),
-  '✦ BLACK ICE','The same shards over black, the team colour sharp on every edge.',
+  '✦ BLACK ICE','The same shattered ice in black, the team colour sharp in every crack.',
    P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`})],
- ['iceb','ICE · 1 · IMPACT','Top-down cracked ice: pale plates with fine white crackle, deep dark cracks radiating from an impact behind him, his team colour glowing along them. Frame made of pixel ice.',
-   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'crack'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
-  '✦ BLACK ICE','The same shattered ice in black, the team colour burning in the cracks.',
-   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'crack'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
- ['icel','ICE · 2 · FROZEN LAKE','Looking down into deep, clear lake ice: dark water far below, strings of trapped white bubbles, long straight plate cracks, and his team colour glowing up from the deep. Frame made of pixel ice.',
-   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'lake'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
-  '✦ BLACK ICE','The same frozen lake gone pitch black, the team colour glowing up from the depths.',
-   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'lake'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
- ['icef','ICE · 3 · FROST FEATHERS','Pale ice with fern-like frost feathers growing in from the corners and edges, and a few cracks across the middle glowing in his team colour. Frame made of pixel ice.',
-   P=>{ const Z=iceArt(P.t,P.p), Q=iceLive(P.t,0,'frost'); return {cls:'th th-ice th-ice2', vars:`--iceFr:url(${iceFrame(P.t)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; },
-  '✦ BLACK ICE','The same frost on black ice.',
-   P=>{ const Z=iceArt(P.t,P.p,1), Q=iceLive(P.t,1,'frost'); return {cls:'th th-ice th-ice2 th-bice', vars:`--iceFr:url(${iceFrame(P.t,1)})`, art:Q.art, top:L('spk',Z.sparks,'background-size:60% auto')}; }],
  ['voidh','BLACKOUT · BLACK HOLE','A pure black hole behind his head inside slow-turning grey-violet swirls, with four-point stars twinkling around it (a few in his team colour) and a dark orb drifting past. Worn stone frame.',
    P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'hole')}),
   '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',

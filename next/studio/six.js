@@ -398,10 +398,11 @@ function tiltOf(el){ const k=el.closest('.k'); if(!k) return {pd:0,mx:.5,my:.5,l
    lettering. Tubes have a white-hot core and a halo in the team colours; tilting surges the glow and slides a shine across
    the acrylic. Vector, so it stays crisp and sleek. ══ */
 function neonSignArt(kind,t){
-  if(kind==='checker'||kind==='diamond'){ const N=4, S=100/N; let sq='', tb='', ta='';
-    for(let r=-1;r<=N+1;r++) for(let c=-1;c<=N;c++){ const x=c*S, y=r*S*1.0; if(((r+c)%2+2)%2) sq+=`<rect x="${x+1.2}" y="${y+1.2}" width="${S-2.4}" height="${S-2.4}" rx="2.2"/>`; else tb+=`<rect x="${x+2.6}" y="${y+2.6}" width="${S-5.2}" height="${S-5.2}" rx="1.6"/>`; }
+  if(kind==='checker'||kind==='diamond'){ const N=4, S=100/N; let sq='', tb='', en='', mk='';
+    for(let r=-1;r<=N+1;r++) for(let c=-1;c<=N;c++){ const x=c*S, y=r*S*1.0; if(((r+c)%2+2)%2){ const R=`x="${x+1.2}" y="${y+1.2}" width="${S-2.4}" height="${S-2.4}" rx="2.2"`; sq+=`<rect ${R}/>`; mk+=`<rect ${R} fill="#fff"/>`; en+=`<rect ${R} pathLength="100" style="--o:${(c*23+r*11)%100}"/>`; } else tb+=`<rect x="${x+2.6}" y="${y+2.6}" width="${S-5.2}" height="${S-5.2}" rx="1.6"/>`; }
     const rot=kind==='diamond'?' transform="rotate(45 50 50) scale(1.25)" transform-origin="50 50"':'';
-    return `<svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g${rot}><g class="nsq">${sq}</g><g class="tA">${sq}</g><g class="tB thin">${tb}</g></g></svg>`; }
+    const mask=`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g${rot.replace(' transform-origin="50 50"','').replace('rotate(45 50 50) scale(1.25)','translate(50 50) rotate(45) scale(1.25) translate(-50 -50)')}>${mk}</g></svg>`)}`;
+    return `<div class="nholo" style="-webkit-mask-image:url('${mask}');mask-image:url('${mask}')"></div><svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g${rot}><g class="tA">${sq}</g><g class="tB thin">${tb}</g><g class="tE">${en}</g></g></svg>`; }
   if(kind==='ball') return `<svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g class="tA">
       <circle cx="50" cy="48" r="44"/><path d="M6 48 H94"/><path d="M50 4 V92"/><path d="M20 16 Q38 48 20 80"/><path d="M80 16 Q62 48 80 80"/></g>
       <g class="tB"><path d="M8 92 H30"/><path d="M70 92 H92"/><circle cx="12" cy="12" r="1.6"/><circle cx="88" cy="14" r="1.6"/><circle cx="90" cy="70" r="1.3"/><circle cx="9" cy="62" r="1.3"/></g></svg>`;
@@ -530,6 +531,9 @@ function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t),ln:PLAYERS[p
     if(L.length>10&&L.includes('-')){ const [a,b]=L.split(/-(.+)/); const f=Math.min(12,78/Math.max(a.length+1,b.length)).toFixed(2); return `<span class="ln two" style="font-size:${f}cqw">${a}-<br>${b}</span>`; }
     if(L.length>9){ const f=Math.min(16,112/L.length/.78).toFixed(2); return `<span class="ln cond" style="font-size:${f}cqw">${L}</span>`; }
     return m; });
+  if(/\bth-ns\b/.test(D.cls||'')){
+    h=h.replace('<div class="fr"></div>','<div class="fr"><svg class="nsen ens-o" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2.8" y="2.4" width="94.4" height="95.2" rx="4.2" ry="3" pathLength="100"/><rect class="e2" x="2.8" y="2.4" width="94.4" height="95.2" rx="4.2" ry="3" pathLength="100"/></svg></div>');
+    h=h.replace('<div class="in">','<div class="in"><svg class="nsen ens-i" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x=".9" y=".7" width="98.2" height="98.6" rx="4" ry="2.8" pathLength="100"/><rect class="e2" x=".9" y=".7" width="98.2" height="98.6" rx="4" ry="2.8" pathLength="100"/></svg>'); }
   if(D.art) h=h.replace('<div class="art">','<div class="art">'+D.art);
   if(D.out) h=h.replace('<div class="body">','<div class="thx">'+D.out+'</div><div class="body">');
   if(D.over) h=h.replace('<div class="pl">','<div class="thover">'+D.over+'</div><div class="pl">');

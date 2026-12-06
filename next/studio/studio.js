@@ -313,7 +313,15 @@ let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add
 const vis=new Set(); const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
 function watch(){ vis.clear(); io.disconnect(); pane.querySelectorAll('.k,.mvp').forEach(k=>io.observe(k)); }
 let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('#pane .k,#pane .mvp'); hov=k; if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; k.style.setProperty('--pd',Math.min(1,Math.hypot(x,y)*2).toFixed(3)); });
-(function loop(){ const t=performance.now()/1000; let i=0; vis.forEach(k=>{ i++; if(k===hov) return; k.style.setProperty('--mx',(.5+.33*Math.sin(t*.7+i*1.3)).toFixed(3)); k.style.setProperty('--my',(.45+.22*Math.sin(t*.9+i*.7)).toFixed(3)); k.style.setProperty('--pd',Math.min(1,Math.hypot(.33*Math.sin(t*.7+i*1.3),.22*Math.sin(t*.9+i*.7)-.05)*2.4).toFixed(3)); }); requestAnimationFrame(loop); })();
+/* idle sway (Dec 5): a gentle drift that swings out to the "sweet spot" every ~7s so every card shows off its tilt moment;
+   on a phone, the phone's own tilt drives every visible card */
+let DEV=null; const devOn=e=>{ if(e.gamma==null) return; DEV={mx:Math.max(0,Math.min(1,.5+e.gamma/50)),my:Math.max(0,Math.min(1,.5+(e.beta-40)/50))}; };
+addEventListener('deviceorientation',devOn);
+document.addEventListener('touchstart',()=>{ try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(e){} },{once:true});
+(function loop(){ const t=performance.now()/1000; let i=0; vis.forEach(k=>{ i++; if(k===hov) return; let mx,my;
+    if(DEV){ mx=DEV.mx; my=DEV.my; }
+    else { const cyc=(t+i*1.7)%7, swing=cyc>5.2?Math.sin((cyc-5.2)/1.8*Math.PI):0; mx=.5+.3*Math.sin(t*.7+i*1.3)+swing*.2*Math.sign(Math.sin(i*2.1)+.01); my=.45+.2*Math.sin(t*.9+i*.7)-swing*.25; }
+    k.style.setProperty('--mx',mx.toFixed(3)); k.style.setProperty('--my',my.toFixed(3)); k.style.setProperty('--pd',Math.min(1,Math.hypot(mx-.5,my-.5)*2.4).toFixed(3)); }); requestAnimationFrame(loop); })();
 
 
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });

@@ -139,15 +139,19 @@ function fireTongues(seed){ SEED=seed; const T=[], {wx0,wx1,wy0,wy1}=FT, mid=(wx
   for(let x=wx0-3;x<wx1+3;){ const w=4+rnd()*5, c=1-Math.min(1,Math.abs(x-mid)/hw); T.push({x:x+w*.5,y:wy1+3,w,h:H*(.62+c*.3)*(.75+rnd()*.35),lean:(x-mid)*.006,ph:rnd()*6,sp:.6+rnd()*.6}); x+=w*(.8+rnd()*.5); }
   for(let x=wx0-2;x<wx1+2;){ const w=3+rnd()*4; T.push({x:x+w*.5,y:wy1+2,w,h:H*(.25+rnd()*.3),lean:(rnd()-.5)*.2,ph:rnd()*6,sp:.9+rnd()*.8}); x+=w*(.8+rnd()*.6); }
   return T; }
-function fireRaster(S,tm){ const {W:GW,H:GH}=FT, F=S.F; F.fill(0);
-  for(const q of S.T){ const flick=1+.22*Math.sin(tm*q.sp*5.1+q.ph)+.12*Math.sin(tm*q.sp*11.3+q.ph*2), h=q.h*flick; if(h<1) continue;
+function fireRaster(S,tm){ const {W:GW,H:GH}=FT, F=S.F; F.fill(0); const TL=tiltOf(S.cb); S.fl=(S.fl||0)*.85+Math.min(1,TL.pd*1.1+TL.lean*.6)*.15; const flare=1+S.fl*.75;
+  for(const q of S.T){ const flick=1+.22*Math.sin(tm*q.sp*5.1+q.ph)+.12*Math.sin(tm*q.sp*11.3+q.ph*2), h=q.h*flick*flare; if(h<1) continue;
     for(let y=Math.floor(q.y-h);y<=q.y;y++){ if(y<0||y>=GH) continue; const v=(q.y-y)/h;
       const xc=q.x+q.lean*(q.y-y)+Math.sin(v*3.4-tm*q.sp*3.2+q.ph)*q.w*.6*v, half=q.w*Math.pow(1-v,.6)*(.85+.15*Math.sin(v*7-tm*4+q.ph)); if(half<.45) continue;
       for(let x=Math.floor(xc-half);x<=Math.ceil(xc+half);x++){ if(x<0||x>=GW) continue; const d=Math.abs(x-xc)/half; if(d>1) continue;
-        const heat=(1-d*d)*(1.15-v*.95)*(q.frame?.8:1), lv=Math.max(1,Math.min(7,Math.round(heat*7.4))), i=y*GW+x; if(lv>F[i]) F[i]=lv; } } }
+        const heat=(1-d*d)*(1.15-v*.95)*(q.frame?.8:1)*(1+S.fl*.25), lv=Math.max(1,Math.min(7,Math.round(heat*7.4))), i=y*GW+x; if(lv>F[i]) F[i]=lv; } } }
+  // a flick throws a spray of sparks up across the whole picture
+  if(TL.burst){ for(let n=0;n<40;n++) S.sp.push({x:FT.wx0+Math.random()*(FT.wx1-FT.wx0),y:FT.wy1-Math.random()*20,v:1.2+Math.random()*2.2,p:Math.random()*6,dx:(Math.random()-.5)*1.6,life:1}); }
+  for(const k of S.sp) if(k.life!==undefined){ k.x+=k.dx; k.v*=.97; k.life-=.03; }
+  S.sp=S.sp.filter(k=>k.life===undefined||k.life>0);
   // sparks: a few cells that rise off the flame tips
-  for(const k of S.sp){ k.y-=k.v; k.x+=Math.sin(tm*3+k.p)*.15; if(k.y<2){ const q=S.T[Math.floor(Math.random()*S.T.length)]; k.x=q.x; k.y=q.y-q.h; k.v=.35+Math.random()*.5; }
-    const i=Math.floor(k.y)*GW+Math.floor(k.x); if(i>=0&&i<GW*GH&&!F[i]) F[i]=k.y%9<5?5:4; } }
+  for(const k of S.sp){ k.y-=k.v; k.x+=Math.sin(tm*3+k.p)*.15; if(k.y<2&&k.life!==undefined){ k.life=0; continue; } if(k.y<2){ const q=S.T[Math.floor(Math.random()*S.T.length)]; k.x=q.x; k.y=q.y-q.h; k.v=.35+Math.random()*.5; }
+    const i=Math.floor(k.y)*GW+Math.floor(k.x); if(i>=0&&i<GW*GH&&!F[i]) F[i]=k.life!==undefined?(k.life>.5?7:6):(k.y%9<5?5:4); } }
 function fireInit(id,cb,cf){ const t=cb.dataset.t, blue=!!cb.dataset.blue, {A}=teamPal(t);
   const pal=blue?[null,[16,34,110],[28,64,180],[44,110,240],[90,160,255],[150,205,255],[210,236,255],[255,255,255]]
     :[null,glow(A,.18,.85),glow(A,.3),glow(A,.42),glow(A,.54),glow(mix(A,W,.3),.7),glow(mix(A,W,.55),.86),[255,255,240]].map(c=>c&&c.map(Math.round));
@@ -281,11 +285,11 @@ function neonInit(cb){ const t=cb.dataset.t, mode=cb.dataset.mode, synth=!!cb.da
   const A=synth?[255,60,200]:glow(P.A,.6,1), B=synth?[60,235,255]:glow(P.B,.64,1);
   const name=((cb.closest('.k')?.querySelector('.ln')?.textContent)||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,10);
   return {mode,A:A.map(Math.round),B:B.map(Math.round),t,name,bw,bh,cb,ib:cb.getContext('2d').createImageData(bw,bh),seed:rnd()*100}; }
-function neonDraw(S,tm){ const {bw,bh,A,B}=S, D=S.ib.data; const buf=new Float32Array(bw*bh*3);
+function neonDraw(S,tm){ const {bw,bh,A,B}=S, D=S.ib.data; const buf=new Float32Array(bw*bh*3); const TL=tiltOf(S.cb); S.sg=(S.sg||0)*.8+TL.pd*.2; const surge=1+S.sg*1.1;
   const set=(x,y,c,k=1)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=bw||y>=bh) return; const i=(y*bw+x)*3; buf[i]=buf[i]*(1-k)+c[0]*k; buf[i+1]=buf[i+1]*(1-k)+c[1]*k; buf[i+2]=buf[i+2]*(1-k)+c[2]*k; };
   const add=(x,y,c,k)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=bw||y>=bh) return; const i=(y*bw+x)*3; buf[i]=Math.min(255,buf[i]+c[0]*k); buf[i+1]=Math.min(255,buf[i+1]+c[1]*k); buf[i+2]=Math.min(255,buf[i+2]+c[2]*k); };
   // a neon tube pixel: white-hot core plus a soft halo of its colour
-  const tube=(x,y,c,on=1)=>{ if(on<=0) return; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const d=Math.abs(dx)+Math.abs(dy); if(d&&d<=3) add(x+dx,y+dy,c,on*(d===1?.28:d===2?.12:.05)); } set(x,y,mix(c,[255,255,255],.45*on),on); };
+  const tube=(x,y,c,on=1)=>{ if(on<=0) return; for(let dy=-3;dy<=3;dy++) for(let dx=-3;dx<=3;dx++){ const d=Math.abs(dx)+Math.abs(dy); if(d&&d<=4) add(x+dx,y+dy,c,on*surge*(d===1?.28:d===2?.12:d===3?.05:.02*S.sg)); } set(x,y,mix(c,[255,255,255],.45*on),on); };
   const text=(str,x,y,sc,c,on=1,vert=false,lit=99)=>{ let cx=x,cy=y; [...str].forEach((ch,n)=>{ const g=PXF[ch]||PXF[' ']; if(n<lit) for(let r=0;r<5;r++) for(let q=0;q<3;q++) if(g[r*3+q]==='1') for(let a=0;a<sc;a++) for(let b=0;b<sc;b++) tube(cx+q*sc+a,cy+r*sc+b,c,on); if(vert) cy+=6*sc; else cx+=4*sc; }); };
   const line=(x0,y0,x1,y1,c,on=1)=>{ const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let i=0;i<=n;i++) tube(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c,on); };
   if(S.mode==='outrun'){ const hz=Math.round(bh*.6), cx=bw/2;
@@ -332,6 +336,8 @@ function neonDraw(S,tm){ const {bw,bh,A,B}=S, D=S.ib.data; const buf=new Float32
     // chevrons
     for(let k=0;k<3;k++){ const x=bw/2-9+k*6, y=bh-17; line(x,y,x+3,y+3,B,.6+.4*((Math.floor(tm*3)-k)%3===0)); line(x+3,y+3,x,y+6,B,.6+.4*((Math.floor(tm*3)-k)%3===0)); }
   }
+  // the hidden sign: at the sweet spot an 'MVP' sign blinks on above his shoulder
+  if(TL.peak>0){ const on=Math.min(1,TL.peak*1.8), y0=3; for(let x=2;x<27;x++){ tube(x,y0-2,B,on*.8); tube(x,y0+12,B,on*.8); } for(let y=y0-2;y<=y0+12;y++){ tube(2,y,B,on*.8); tube(26,y,B,on*.8); } text('MVP',4,y0+1,2,[255,255,255],on); }
   for(let i=0,j=0;i<buf.length;i+=3,j+=4){ D[j]=buf[i]; D[j+1]=buf[i+1]; D[j+2]=buf[i+2]; D[j+3]=255; } S.cb.getContext('2d').putImageData(S.ib,0,0); }
 function synthless(){ return true; }
 let _nl=0; (function neonLoop(ts){ requestAnimationFrame(neonLoop); if(ts-_nl<70) return; _nl=ts;
@@ -351,20 +357,22 @@ function voidInit(cb){ const t=cb.dataset.t, gold=!!cb.dataset.gold, bw=cb.width
   const stars=[...Array(14)].map(()=>({x:rnd()*bw,y:rnd()*bh,p:rnd()*6,s:rnd()<.35?2:1,team:rnd()<.3}));
   const orbs=[...Array(9)].map(()=>({x:rnd()*bw,y:rnd()*bh,r:2+rnd()*5,v:.03+rnd()*.05,p:rnd()*6}));
   return {mode:cb.dataset.mode,acc,gold,bw,bh,cb,stars,orbs,ib:cb.getContext('2d').createImageData(bw,bh)}; }
-function voidDraw(S,tm){ const {bw,bh,acc}=S, D=S.ib.data, cx=bw/2, cy=bh*.36;
+function voidDraw(S,tm0){ const {bw,bh,acc}=S, D=S.ib.data, cx=bw/2, cy=bh*.36; const TL=tiltOf(S.cb); S.ph=(S.ph||tm0)+(.07+TL.pd*.5+TL.flick*1.2)*(S.lt?Math.min(.2,tm0-S.lt):.07); S.lt=tm0; const tm=S.ph; S.bu=Math.max((S.bu||0)*.9,TL.peak,TL.flick*.8); const lift=TL.pd*.25;
   const G=[[2,2,4],[8,8,12],[16,15,22],[26,25,34],[40,38,50],[60,57,72],[90,86,104]];
   const put=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=bw||y>=bh) return; const o=(y*bw+x)*4; D[o]=c[0]; D[o+1]=c[1]; D[o+2]=c[2]; D[o+3]=255; };
   for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const dx=x-cx, dy=(y-cy)*1.05, r=Math.hypot(dx,dy)/bw, an=Math.atan2(dy,dx); let c;
     if(S.mode==='hole'){ if(r<.3){ c=G[0]; } else { const a2=an-tm*.15+r*6, sw=.5+.5*Math.sin(an*2-Math.log(r+.05)*5-tm*.6+fbm(r*6,an,201,2)*2), ring=Math.exp(-Math.pow((r-.34)/.05,2));
-        const arm=Math.pow(sw,3); let v=(.25+arm*.85)*Math.max(.15,1.3-r*1.2)+ring*.6+(fbm(x*.15,y*.15,203,2)-.5)*.25; c=dith(G,Math.min(.99,v),x,y); if(ring>.55&&((x*3+y+Math.floor(tm*5))%7===0)) c=mix(c,acc,.5); } }
+        const arm=Math.pow(sw,3); let v=(.25+arm*.85+lift)*Math.max(.15,1.3-r*1.2)+ring*(.6+S.bu*.6)+(fbm(x*.15,y*.15,203,2)-.5)*.25; c=dith(G,Math.min(.99,v),x,y); if(ring>.55&&((x*3+y+Math.floor(tm*5))%7===0)) c=mix(c,acc,.5); if(S.bu>.05){ const wave=Math.exp(-Math.pow((r-.34-S.bu*.3)/.06,2)); c=mix(c,mix(acc,[255,255,255],.35),Math.min(1,S.bu*(ring+wave)*1.2)); } } }
     else if(S.mode==='halo'){ const k=r*7-tm*.3, band=Math.floor(k), f=k-band; const lvl=6-Math.floor(r*6.5); c=G[Math.max(1,Math.min(6,lvl))];
-      if(f<.1) c=G[0]; if(r<.22) c=mix(G[5],acc,.25); if(y>bh*.72) c=mix(c,G[0],Math.min(1,(y-bh*.72)/(bh*.28))); }
+      if(f<.1) c=G[0]; if(r<.22) c=mix(G[5],acc,.25+S.bu*.6); if(y>bh*.72) c=mix(c,G[0],Math.min(1,(y-bh*.72)/(bh*.28))); }
     else { const d=Math.max(Math.abs(x-cx)/(bw/2),Math.abs(y-cy)/(bh*.6)), z=Math.log(d+.02)*3+tm*.4, band=Math.floor(z), f=z-band;
-      c=G[Math.max(1,Math.min(6,1+Math.floor(d*6)))]; if(f<.16) c=G[0]; if(d<.18) c=G[0]; if(d>.17&&d<.2) c=mix(G[1],acc,.4);
+      c=G[Math.max(1,Math.min(6,1+Math.floor(d*6)))]; if(f<.16) c=G[0]; if(d<.18) c=G[0]; if(d>.17&&d<.2+S.bu*.06) c=mix(G[1],acc,.4+S.bu*.6);
       const n=fbm(x*.25,y*.25,207,2); if(n>.68&&d>.3) c=mix(c,G[0],.5); }
     const o=(y*bw+x)*4; D[o]=c[0]; D[o+1]=c[1]; D[o+2]=c[2]; D[o+3]=255; }
   if(S.mode==='abyss'||S.mode==='hole') for(const b of S.orbs){ b.y-=b.v; if(b.y<-b.r) { b.y=bh+b.r; b.x=Math.random()*bw; } for(let y=-b.r;y<=b.r;y++) for(let x=-b.r;x<=b.r;x++){ const d=Math.hypot(x,y); if(d<=b.r) put(b.x+x,b.y+y,d>b.r-1?G[2]:G[0]); } if(S.mode==='hole') break; }
   // four-point stars that twinkle
+  // stars get pulled in as the card tilts, streaking toward the hole
+  const pull=Math.max(0,TL.pd-.35)*.9+TL.flick; for(const s of S.stars){ if(pull>.05){ const dx=cx-s.x, dy=cy-s.y, d=Math.hypot(dx,dy)||1; for(let k=1;k<4;k++) put(s.x-dx/d*k*pull*2,s.y-dy/d*k*pull*2,mix(acc,G[0],.3+k*.2)); s.x+=dx/d*pull*.9; s.y+=dy/d*pull*.9; if(d<6){ s.x=Math.random()*bw; s.y=Math.random()<.5?2:bh-2; } } }
   for(const s of S.stars){ const tw=.5+.5*Math.sin(tm*1.6+s.p), c=s.team?mix(acc,[255,255,255],.3):[230,228,240]; if(tw<.15) continue; const L=Math.round(s.s*(1+tw*1.5));
     put(s.x,s.y,[255,255,255]); for(let k=1;k<=L;k++){ const cc=mix(c,G[0],k/(L+1)); put(s.x+k,s.y,cc); put(s.x-k,s.y,cc); put(s.x,s.y+k,cc); put(s.x,s.y-k,cc); } }
   S.cb.getContext('2d').putImageData(S.ib,0,0); }
@@ -375,6 +383,15 @@ let _vl=0; (function voidLoop(ts){ requestAnimationFrame(voidLoop); if(ts-_vl<70
 /* worn stone frame: dark grainy slate, lighter worn patches and chipped edges */
 function stoneFrame(t,gold){ return memo('stone'+(gold?'g':'')+t,()=>{ const w=80,h=112; return url(px(w,h,(x,y)=>{ const n=fbm(x*.18,y*.18,211,3), g=hash(x,y,213), edge=Math.min(x,y,w-1-x,h-1-y);
     let c=dith([[14,13,16],[24,22,26],[36,33,38],[52,48,54]],n*.9+(edge<2?.25:0),x,y); if(g<.06) c=[8,8,10]; if(g>.97) c=[70,66,72]; if(edge===0) c=gold?[150,120,60]:[60,57,64]; if(edge===1&&gold&&hash(x,y,9)<.5) c=[110,88,44]; return c; })); }); }
+
+/* ══ TILT MOMENTS (Dec 5): every live card reads its own tilt each frame. pd = how far from straight-on (0..1),
+   lean = forward tilt (top of the card toward you), flick = a burst set when the card is moved fast, decaying over ~1s. ══ */
+const TLS=new WeakMap();
+function tiltOf(el){ const k=el.closest('.k'); if(!k) return {pd:0,mx:.5,my:.5,lean:0,flick:0,peak:0}; const st=k.style, mx=+st.getPropertyValue('--mx')||.5, my=+st.getPropertyValue('--my')||.5, pd=+st.getPropertyValue('--pd')||0;
+  let T=TLS.get(k); const now=performance.now(); if(!T){ T={mx,my,t:now,flick:0,peak:0,fired:0}; TLS.set(k,T); }
+  const dt=Math.max(16,now-T.t)/1000, v=Math.hypot(mx-T.mx,my-T.my)/dt; T.flick=Math.max(T.flick*Math.pow(.25,dt),Math.min(1,(v-1.4)/2.5)); T.mx=mx; T.my=my; T.t=now;
+  T.peak=Math.max(0,Math.min(1,(pd-.72)/.2)); const fresh=T.flick>.35&&now-T.fired>700; if(fresh) T.fired=now;
+  return {pd,mx,my,lean:Math.max(0,Math.min(1,(.5-my)*2.4)),flick:T.flick,burst:fresh,peak:T.peak}; }
 
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
 function cracks(g,w,h,n,col,glowc){ SEED=5; for(let i=0;i<n;i++){ let x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2; g.beginPath(); g.moveTo(x,y);

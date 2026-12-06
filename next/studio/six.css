@@ -184,3 +184,19 @@
 .k.th-icec.th-bice .art,.k.sm.th-icec.th-bice .art{background:radial-gradient(90% 75% at 50% 45%,#1a2230,#070a10 80%)}
 .k.th-icec.th-bice.e-ice .fx1{background:linear-gradient(calc(var(--mx)*180deg),var(--thA),color-mix(in srgb,var(--thA) 60%,#fff),var(--thA)) calc(var(--mx)*100%) 0/300% 300%}
 .k.th-icec.th-bice.e-ice .fx2{mix-blend-mode:screen;opacity:.25}
+
+/* ══ TILT MOMENTS (Dec 5) ══ */
+/* ICE: the cracks spread outward from behind his head as you tilt; at a steep angle light flashes through the ice */
+.k.th-icec.e-ice .fx1{-webkit-mask:var(--ice) center/cover,radial-gradient(circle at 50% 32%,#000 calc(18% + var(--pd)*95%),transparent calc(24% + var(--pd)*100%));mask:var(--ice) center/cover,radial-gradient(circle at 50% 32%,#000 calc(18% + var(--pd)*95%),transparent calc(24% + var(--pd)*100%));-webkit-mask-composite:source-in;mask-composite:intersect}
+.k.th-icec .ov::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(80% 65% at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.95),color-mix(in srgb,var(--tc) 45%,rgba(255,255,255,.6)) 35%,transparent 72%);mix-blend-mode:screen;opacity:clamp(0,calc((var(--pd) - .68)*3.2),.7)}
+.k.th-icec .ov{display:block}
+/* GOLD: a bright glint sweeps across at one angle and sparkles pop on the gold */
+.k.v-gold .ov::after,.k.th-plat .ov::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent calc(var(--mx)*140% - 45%),rgba(255,250,220,.7) calc(var(--mx)*140% - 33%),#fff calc(var(--mx)*140% - 30%),rgba(255,250,220,.7) calc(var(--mx)*140% - 27%),transparent calc(var(--mx)*140% - 15%));mix-blend-mode:screen;opacity:clamp(0,calc((var(--pd) - .35)*2.2),1);z-index:3}
+.k.v-gold .ov,.k.th-plat .ov{display:block}
+.k.v-gold .ov::before{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:clamp(0,calc((var(--pd) - .55)*3),1);
+  background:radial-gradient(circle,#fff 0 .35cqw,rgba(255,220,120,.8) .5cqw,transparent 1.4cqw) 14% 22%/100% 100% no-repeat,radial-gradient(circle,#fff 0 .3cqw,rgba(255,220,120,.8) .45cqw,transparent 1.2cqw) 82% 40%/100% 100% no-repeat,radial-gradient(circle,#fff 0 .35cqw,rgba(255,220,120,.8) .5cqw,transparent 1.4cqw) 30% 88%/100% 100% no-repeat,radial-gradient(circle,#fff 0 .25cqw,transparent 1cqw) 70% 92%/100% 100% no-repeat,radial-gradient(circle,#fff 0 .3cqw,transparent 1.1cqw) 90% 12%/100% 100% no-repeat}
+.k.v-gold .plate .ln{filter:drop-shadow(0 0 calc(var(--pd)*2cqw) rgba(255,220,120,.7))}
+
+/* neon frame surges with tilt; blackout frame glows faintly at the extreme */
+.k.th-neon .in{box-shadow:0 0 0 .55cqw var(--thA),0 0 calc(2.8cqw + var(--pd)*5cqw) var(--thA)}
+.k.th-blk .in{box-shadow:0 0 0 .5cqw #050407,0 0 0 .9cqw #3a3640,0 0 calc(clamp(0,(var(--pd) - .6)*2.5,1)*6cqw) color-mix(in srgb,var(--thA) 70%,transparent)}

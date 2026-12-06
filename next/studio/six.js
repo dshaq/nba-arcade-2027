@@ -393,6 +393,17 @@ function tiltOf(el){ const k=el.closest('.k'); if(!k) return {pd:0,mx:.5,my:.5,l
   T.peak=Math.max(0,Math.min(1,(pd-.72)/.2)); const fresh=T.flick>.35&&now-T.fired>700; if(fresh) T.fired=now;
   return {pd,mx,my,lean:Math.max(0,Math.min(1,(.5-my)*2.4)),flick:T.flick,burst:fresh,peak:T.peak}; }
 
+/* ══ NEON SIGN (Dec 6): the whole card is one neon sign. A glossy black acrylic board on four metal standoffs, a neon tube
+   bent around its edge and another around the picture, a big neon shape glowing behind him, and his name bent in tube
+   lettering. Tubes have a white-hot core and a halo in the team colours; tilting surges the glow and slides a shine across
+   the acrylic. Vector, so it stays crisp and sleek. ══ */
+function neonSignArt(kind,t){
+  if(kind==='ball') return `<svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g class="tA">
+      <circle cx="50" cy="48" r="44"/><path d="M6 48 H94"/><path d="M50 4 V92"/><path d="M20 16 Q38 48 20 80"/><path d="M80 16 Q62 48 80 80"/></g>
+      <g class="tB"><path d="M8 92 H30"/><path d="M70 92 H92"/><circle cx="12" cy="12" r="1.6"/><circle cx="88" cy="14" r="1.6"/><circle cx="90" cy="70" r="1.3"/><circle cx="9" cy="62" r="1.3"/></g></svg>`;
+  return `<svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><text class="tA nst" x="50" y="70" text-anchor="middle">${t}</text>
+      <g class="tB"><path d="M6 8 H20 M6 8 V22"/><path d="M94 8 H80 M94 8 V22"/><path d="M14 90 L24 90"/><path d="M76 90 L86 90"/></g></svg>`; }
+
 /* ══ ICE · a frozen block: pale cracked ice with the team colour glowing in the cracks, frost in the corners, icicles hanging off the bottom ══ */
 function cracks(g,w,h,n,col,glowc){ SEED=5; for(let i=0;i<n;i++){ let x=rnd()*w,y=rnd()*h,a=rnd()*Math.PI*2; g.beginPath(); g.moveTo(x,y);
     for(let k=0;k<6+rnd()*8;k++){ a+=(rnd()-.5)*1.1; x+=Math.cos(a)*(4+rnd()*8); y+=Math.sin(a)*(4+rnd()*8); g.lineTo(x,y); }
@@ -440,6 +451,14 @@ const DES=[
    P=>({o:{}}),
   '✦ REFRACTOR','Base, but the backdrop runs with fine rainbow refractor lines that slide as you tilt.',
    P=>({o:{fx:'prizm'}})],
+ ['nsb','NEON SIGN · BALL','The whole card is a neon sign: a glossy black acrylic board on metal standoffs, a neon tube around its edge and another around the picture, a big neon basketball glowing behind him, and his name bent in tube lettering, all in his team colours. Tilt to surge the glow.',
+   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('ball',P.t)}),
+  '✦ SYNTHWAVE','The same sign in hot pink and cyan.',
+   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('ball',P.t)})],
+ ['nst','NEON SIGN · TEAM','The same neon sign, with the team letters bent in giant neon tubes behind him instead of the ball.',
+   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('team',P.t)}),
+  '✦ SYNTHWAVE','The same sign in hot pink and cyan.',
+   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('team',P.t)})],
  ['neon','NEON · NIGHT CITY','A whole card of neon: a rainy night city behind him, skyline and tall signs lit in his team colours, a steady double neon tube around the picture and his name as a glowing tube. No flicker.',
    P=>{ const Z=neonArt(P.t,P.p); return {cls:'th th-neon np-neon', art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; },
   '✦ SYNTHWAVE','The same night city in the classic 80s pink and cyan, whatever the team.',
@@ -499,7 +518,7 @@ const DES=[
 ];
 
 /* build one design's card for player p */
-function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t)}, D=fn(P);
+function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t),ln:PLAYERS[p][1]}, D=fn(P);
   let h=card({...(D.o||{}),p,size:size||'big',cls:D.cls||''});
   const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, ga=glow(A,.62), gb=glow(B,.66);
   h=h.replace('style="','style="--thA:'+css(ga)+';--thB:'+css(gb)+';--thD:'+css(mix(A,K,.55))+';'+(D.vars?D.vars+';':''));

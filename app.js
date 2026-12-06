@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120401;
+const APP_BUILD = 2026120601;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -10477,6 +10477,16 @@ function applyWlcPoolTweaks(weekKey, pool){
 // Hand-picked weeks: theme + 25 players in tier order (first 5 = $5 ... last 5 = $1).
 // Generating that week proposes this pool; it still goes through the usual approve step.
 const WLC_SET_POOLS = {
+  // Relegation Zone: the 5 worst records (SAC 2-19, UTA 5-18, MIL 5-18, LAC 5-16, CHA 5-15).
+  // Columns = teams in that order; each team's top 5 by this season's FP/G run down the $5..$1 rows.
+  // Players with no games this season skipped (Beal, Simmons).
+  '2026-12-07': {theme:'Relegation Zone', tiers:[
+    ['Domantas Sabonis','Keyonte George','Tyler Herro','Brook Lopez','Moussa Diabate'],
+    ['Darius Acuff Jr.','Lauri Markkanen',"Kel'el Ware",'Rui Hachimura','Naz Reid'],
+    ['Zach LaVine','Darryn Peterson','Jaime Jaquez Jr.','Brandon Ingram','Grayson Allen'],
+    ["De'Aaron Fox",'Ace Bailey','Brayden Burries','Kris Dunn','Coby White'],
+    ["De'Andre Hunter",'Jaxson Hayes','Kyle Kuzma','Isaiah Jackson','Brandon Miller'],
+  ]},
   // 2nd Banana: each team's 2nd-best player by this season's FP/G (games through Nov 29), the 5 worst
   // records left out (SAC, MIL, UTA, CHA, LAC). Long-term injuries skipped: Mobley → Allen (CLE), Barrett → Quickley (TOR)
   '2026-11-30': {theme:'2nd Banana', tiers:[

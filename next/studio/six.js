@@ -398,6 +398,10 @@ function tiltOf(el){ const k=el.closest('.k'); if(!k) return {pd:0,mx:.5,my:.5,l
    lettering. Tubes have a white-hot core and a halo in the team colours; tilting surges the glow and slides a shine across
    the acrylic. Vector, so it stays crisp and sleek. ══ */
 function neonSignArt(kind,t){
+  if(kind==='checker'||kind==='diamond'){ const N=4, S=100/N; let sq='', tb='', ta='';
+    for(let r=-1;r<=N+1;r++) for(let c=-1;c<=N;c++){ const x=c*S, y=r*S*1.0; if(((r+c)%2+2)%2) sq+=`<rect x="${x+1.2}" y="${y+1.2}" width="${S-2.4}" height="${S-2.4}" rx="2.2"/>`; else tb+=`<rect x="${x+2.6}" y="${y+2.6}" width="${S-5.2}" height="${S-5.2}" rx="1.6"/>`; }
+    const rot=kind==='diamond'?' transform="rotate(45 50 50) scale(1.25)" transform-origin="50 50"':'';
+    return `<svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g${rot}><g class="nsq">${sq}</g><g class="tA">${sq}</g><g class="tB thin">${tb}</g></g></svg>`; }
   if(kind==='ball') return `<svg class="nsvg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><g class="tA">
       <circle cx="50" cy="48" r="44"/><path d="M6 48 H94"/><path d="M50 4 V92"/><path d="M20 16 Q38 48 20 80"/><path d="M80 16 Q62 48 80 80"/></g>
       <g class="tB"><path d="M8 92 H30"/><path d="M70 92 H92"/><circle cx="12" cy="12" r="1.6"/><circle cx="88" cy="14" r="1.6"/><circle cx="90" cy="70" r="1.3"/><circle cx="9" cy="62" r="1.3"/></g></svg>`;
@@ -451,14 +455,14 @@ const DES=[
    P=>({o:{}}),
   '✦ REFRACTOR','Base, but the backdrop runs with fine rainbow refractor lines that slide as you tilt.',
    P=>({o:{fx:'prizm'}})],
- ['nsb','NEON SIGN · BALL','The whole card is a neon sign: a glossy black acrylic board on metal standoffs, a neon tube around its edge and another around the picture, a big neon basketball glowing behind him, and his name bent in tube lettering, all in his team colours. Tilt to surge the glow.',
-   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('ball',P.t)}),
+ ['nsb','NEON SIGN · CHECKER','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square outlined in tube, the rest a dim inner tube), and his name lit up in neon, all in his team colours. Tilt to surge the glow.',
+   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t)}),
   '✦ SYNTHWAVE','The same sign in hot pink and cyan.',
-   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('ball',P.t)})],
- ['nst','NEON SIGN · TEAM','The same neon sign, with the team letters bent in giant neon tubes behind him instead of the ball.',
-   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('team',P.t)}),
+   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('checker',P.t)})],
+ ['nst','NEON SIGN · DIAMOND','The same neon sign, with the checkerboard turned on its corner into big neon diamonds.',
+   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('diamond',P.t)}),
   '✦ SYNTHWAVE','The same sign in hot pink and cyan.',
-   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('team',P.t)})],
+   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('diamond',P.t)})],
  ['neon','NEON · NIGHT CITY','A whole card of neon: a rainy night city behind him, skyline and tall signs lit in his team colours, a steady double neon tube around the picture and his name as a glowing tube. No flicker.',
    P=>{ const Z=neonArt(P.t,P.p); return {cls:'th th-neon np-neon', art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; },
   '✦ SYNTHWAVE','The same night city in the classic 80s pink and cyan, whatever the team.',
@@ -522,6 +526,10 @@ function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t),ln:PLAYERS[p
   let h=card({...(D.o||{}),p,size:size||'big',cls:D.cls||''});
   const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, ga=glow(A,.62), gb=glow(B,.66);
   h=h.replace('style="','style="--thA:'+css(ga)+';--thB:'+css(gb)+';--thD:'+css(mix(A,K,.55))+';'+(D.vars?D.vars+';':''));
+  if(/\bth-ns\b/.test(D.cls||'')&&size!=='sm') h=h.replace(/<span class="ln" style="font-size:[\d.]+cqw">([^<]*)<\/span>/,(m,L)=>{
+    if(L.length>10&&L.includes('-')){ const [a,b]=L.split(/-(.+)/); const f=Math.min(12,78/Math.max(a.length+1,b.length)).toFixed(2); return `<span class="ln two" style="font-size:${f}cqw">${a}-<br>${b}</span>`; }
+    if(L.length>9){ const f=Math.min(16,112/L.length/.78).toFixed(2); return `<span class="ln cond" style="font-size:${f}cqw">${L}</span>`; }
+    return m; });
   if(D.art) h=h.replace('<div class="art">','<div class="art">'+D.art);
   if(D.out) h=h.replace('<div class="body">','<div class="thx">'+D.out+'</div><div class="body">');
   if(D.over) h=h.replace('<div class="pl">','<div class="thover">'+D.over+'</div><div class="pl">');

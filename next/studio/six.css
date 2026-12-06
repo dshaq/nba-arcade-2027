@@ -231,3 +231,12 @@
 
 /* long surnames: solid neon letters (outline tubes get muddy at small sizes) */
 .k.th-ns.ns-long .plate .ln{color:var(--nc);-webkit-text-stroke:0}
+
+/* Neon Sign v2 (Dec 6): checker tubes; name as solid lit neon (no outline overlaps); long names on two lines or condensed */
+.k .nsvg .nsq{fill:color-mix(in srgb,var(--thA) 14%,transparent);stroke:none}
+.k .nsvg .tA rect{stroke-width:1.1}.k .nsvg .thin{stroke-width:.7;opacity:.55}
+.k.th-ns .plate .ln{color:var(--nc);-webkit-text-stroke:0;letter-spacing:.02em}
+.k.th-ns .plate .ln.two{line-height:.9;white-space:normal}
+.k.th-ns .plate .ln.cond{display:inline-block;transform:scaleX(.78);transform-origin:0 50%;white-space:nowrap}
+.k.th-ns .plate .tx{justify-content:center}
+.k.th-ns .plate:has(.ln.two) .ln{margin:.6cqw 0 .4cqw}.k.th-ns .plate::after{bottom:3%}

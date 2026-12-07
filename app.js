@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120603;
+const APP_BUILD = 2026120604;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -10275,7 +10275,9 @@ function statDateObj(d){
 // Pool names come from the projections file and may differ from BDL names
 // (accents, punctuation), so match exactly first, then by normalized name.
 function wlcFindPlayer(name){
-  return PLAYERS.find(p=>p.name===name) || PLAYERS.find(p=>normName(p.name)===normName(name)) || null;
+  const noSfx = n => normName(n).replace(/ (jr|sr|ii|iii|iv)$/,'');
+  return PLAYERS.find(p=>p.name===name) || PLAYERS.find(p=>normName(p.name)===normName(name))
+      || PLAYERS.find(p=>noSfx(p.name)===noSfx(name)) || null;
 }
 function etDateStr(d){ return (d||new Date()).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,''); }
 // [first, last] game dates of a WLC week as YYYYMMDD (Mon..Sun)
@@ -10486,12 +10488,14 @@ const WLC_SET_POOLS = {
   // Relegation Zone: the 5 worst records (SAC 2-19, UTA 5-18, MIL 5-18, LAC 5-16, CHA 5-15).
   // Columns = teams in that order; each team's 5 run down the $5..$1 rows by this season's FP/G.
   // Dave's swaps (Dec 6): SAC +Achiuwa +Murray -LaVine -Fox, UTA +Nurkic -Markkanen, LAC +Garland -I. Jackson.
+  // Rechecked Dec 6 against each player's real team from this season's box scores (the built-in list
+  // had stale teams): Derrick Jones Jr. (13.2) over Dunn (12.0) at LAC, Myles Turner (12.9) over Kuzma (12.7) at MIL.
   '2026-12-07': {theme:'Relegation Zone', tiers:[
     ['Domantas Sabonis','Keyonte George','Tyler Herro','Darius Garland','Moussa Diabate'],
-    ['Darius Acuff Jr.','Darryn Peterson',"Kel'el Ware",'Brook Lopez','Naz Reid'],
-    ["De'Andre Hunter",'Ace Bailey','Jaime Jaquez Jr.','Rui Hachimura','Grayson Allen'],
-    ['Precious Achiuwa','Jaxson Hayes','Brayden Burries','Brandon Ingram','Coby White'],
-    ['Keegan Murray','Jusuf Nurkic','Kyle Kuzma','Kris Dunn','Brandon Miller'],
+    ['Darius Acuff Jr.','Darryn Peterson',"Kel'el Ware",'Brandon Ingram','Naz Reid'],
+    ["De'Andre Hunter",'Jaxson Hayes','Jaime Jaquez Jr.','Brook Lopez','Grayson Allen'],
+    ['Precious Achiuwa','Ace Bailey','Brayden Burries','Rui Hachimura','Coby White'],
+    ['Keegan Murray','Jusuf Nurkic','Myles Turner','Derrick Jones Jr.','Brandon Miller'],
   ]},
   // 2nd Banana: each team's 2nd-best player by this season's FP/G (games through Nov 29), the 5 worst
   // records left out (SAC, MIL, UTA, CHA, LAC). Long-term injuries skipped: Mobley → Allen (CLE), Barrett → Quickley (TOR)

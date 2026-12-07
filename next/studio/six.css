@@ -318,3 +318,18 @@
   -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%);filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.4cqw rgba(255,214,110,.95))}
 .k.th-plat .thover .twk{filter:drop-shadow(0 0 1cqw var(--thA)) drop-shadow(0 0 .4cqw var(--thA))}
 .k.sm .thover .twk{display:none}
+
+/* ICE border v8 (Dec 7): a thin, clean pane of ice you can almost see through, no pixels */
+.k.th-ice2.ice7 .fr{image-rendering:auto;
+  background:linear-gradient(155deg,rgba(240,250,255,.62) 0%,rgba(200,232,250,.26) 28%,rgba(225,243,255,.4) 52%,rgba(185,220,242,.2) 74%,rgba(235,248,255,.5) 100%),
+    linear-gradient(0deg,color-mix(in srgb,var(--thA) 10%,transparent),color-mix(in srgb,var(--thA) 10%,transparent));
+  -webkit-backdrop-filter:blur(3px) saturate(1.2);backdrop-filter:blur(3px) saturate(1.2);
+  box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.85),inset 0 0 0 .7cqw rgba(170,215,240,.35),inset .8cqw .8cqw 1.6cqw rgba(255,255,255,.35),inset -.8cqw -.8cqw 1.6cqw rgba(120,170,210,.25),0 0 0 .2cqw rgba(140,195,230,.55)}
+.k.th-ice2.ice7 .fr::after{background:linear-gradient(calc(110deg + var(--mx)*40deg),transparent 40%,rgba(255,255,255,.4) 49%,transparent 56%);opacity:.8}
+.k.th-ice2.ice7 .in{box-shadow:0 0 0 .3cqw rgba(255,255,255,.85),0 0 0 .6cqw rgba(160,210,240,.45),0 0 1.6cqw rgba(200,235,255,.45)}
+.k.th-ice2.ice7 .plate{background:linear-gradient(180deg,rgba(240,250,255,.55),rgba(200,230,250,.32));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:inset 0 0 0 .3cqw rgba(255,255,255,.8),inset 0 -.5cqw 0 color-mix(in srgb,var(--thA) 45%,transparent)}
+/* black ice: the same pane, dark */
+.k.th-ice2.ice7.th-bice .fr{background:linear-gradient(155deg,rgba(60,80,105,.55),rgba(10,16,26,.42) 30%,rgba(40,56,78,.5) 55%,rgba(8,12,20,.4) 78%,rgba(70,92,120,.5));
+  box-shadow:inset 0 0 0 .3cqw rgba(190,225,255,.55),inset 0 0 0 .7cqw rgba(60,90,130,.35),inset .8cqw .8cqw 1.6cqw rgba(160,200,240,.18),0 0 0 .2cqw rgba(90,130,170,.5)}
+.k.th-ice2.ice7.th-bice .plate{background:linear-gradient(180deg,rgba(24,34,48,.75),rgba(6,10,16,.8))}
+.k.sm.th-ice2.ice7 .fr{background:linear-gradient(160deg,rgba(240,250,255,.7),rgba(200,232,250,.4) 50%,rgba(235,248,255,.65))}

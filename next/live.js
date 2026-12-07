@@ -111,7 +111,7 @@ function sync(){
   const sorted=[...mgrs].sort((a,b)=>(String(a.id)===mid?-2:String(a.id)===oppId?-1:order.indexOf(String(a.id)))-(String(b.id)===mid?-2:String(b.id)===oppId?-1:order.indexOf(String(b.id))));
   TEAMS.length=0; for(const k in OTHER) delete OTHER[k];
   sorted.forEach((m,i)=>{ const me=String(m.id)===mid;
-    TEAMS.push({m:m.display_name, team:m.team_name||m.display_name, me, ch:me?undefined:chFor(m), mid:String(m.id), bot:!!m.bot});
+    TEAMS.push({m:(m.display_name||'').replace(' (CPU)',''), team:m.team_name||m.display_name, me, ch:me?undefined:chFor(m), mid:String(m.id), bot:!!m.bot});
     if(!me){ const act=(ls.active?.[m.id]||W.autoActiveFor(m.id)).map(nameOf).filter(Boolean);
       OTHER[i]=[...act, ...(ls.rosters?.[m.id]||[]).map(nameOf).filter(n=>n && !act.includes(n))]; } });
   const meM=mgrs.find(m=>String(m.id)===mid)||{}, opM=mgrs.find(m=>String(m.id)===oppId)||{};
@@ -154,7 +154,7 @@ function syncDuel(ls, mid, nameOf, today){
   LIVE.duel=duel||null;
   if(duel){
     const lbl=labels[duel.stat]||String(duel.stat||'').toUpperCase()||'FP';
-    Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||'Daily Duel', a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':`WHO HAS MORE ${({pra:'POINTS + REBOUNDS + ASSISTS',dd:'POINTS + REBOUNDS + ASSISTS','reb+ast':'REBOUNDS + ASSISTS','stl+blk':'STEALS + BLOCKS',pts:'POINTS',reb:'REBOUNDS',ast:'ASSISTS',fp:'FANTASY POINTS',tpm:'3-POINTERS',ftm:'FREE THROWS',parlay:'POINTS'})[duel.stat]||lbl} TODAY?`});
+    Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||'Daily Duel', a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':duel.stat==='fp'?'WHO EARNS MORE FANTASY POINTS?':`WHO HAS MORE ${({pra:'POINTS + REBOUNDS + ASSISTS',dd:'POINTS + REBOUNDS + ASSISTS','reb+ast':'REBOUNDS + ASSISTS','stl+blk':'STEALS + BLOCKS',pts:'POINTS',reb:'REBOUNDS',ast:'ASSISTS',fp:'FANTASY POINTS',tpm:'3-POINTERS',ftm:'FREE THROWS',parlay:'POINTS'})[duel.stat]||lbl} TODAY?`});
     const tips=[DUEL.a.team,DUEL.b.team].map(t=>GAMES[t]?.time).filter(Boolean).sort(); DUEL.lock=tips[0]||'TIP-OFF';
     const val = s => { if(duel.type==='team'){ const g=GAMES[s.team]; return g&&g.score?+g.score.split('-')[0]:0; }
       const lv=E('livePlayerStats')?.[s.pid]; let v=lv?W.getDuelStatValue(lv, duel.stat):null; if(v==null) v=W.getDuelStatValue(W.findSavedStat(s.pid, LIVE.today), duel.stat); return v||0; };
@@ -370,8 +370,9 @@ function muBox(home, away, w){
   const T = id => TEAMS.find(t=>t.mid===String(id)) || {team:'?', m:'?'};
   const col = (mid) => { const L=side(mid), tot=L.reduce((s,x)=>s+x.fp,0), t=T(mid);
     return `<div class="mbc"><div class="mbh"><span class="av" data-ch="${chOf(t)}"></span><div><b>${t.team.toUpperCase()}</b><small>${t.m.toUpperCase()}</small></div><em>${Math.round(tot)}</em></div>
+      <div class="mbr mbhd"><span>PLAYER</span><small>TEAM</small><b>FP</b></div>
       ${L.map(x=>`<div class="mbr ${x.fp?'':'z'}"><span>${x.n}${x.on?'':' <i>GONE</i>'}</span><small>${x.t}</small><b>${x.fp}</b></div>`).join('')||'<div class="mbr z"><span>No players</span></div>'}</div>`; };
-  const o=overlay(`<div class="sheet" style="--c:var(--orange)"><h3>WEEK ${w} · BOX SCORE</h3><p>${fmtD(wr.mon)} – ${fmtD(wr.sun)} · FP each player earned while in the line-up</p>
+  const o=overlay(`<div class="sheet" style="--c:var(--orange)"><h3 style="text-align:center">WEEK ${w} · BOX SCORE</h3><p style="text-align:center">${fmtD(wr.mon)} – ${fmtD(wr.sun)}</p>
     <div class="mbox">${col(home)}${col(away)}</div><button class="btn" onclick="this.closest('.ov').remove()">CLOSE</button></div>`);
   o.querySelectorAll('.av[data-ch]').forEach(el=>{ try{ el.appendChild(ballerCv(el.dataset.ch,2)); }catch(x){} });
 }

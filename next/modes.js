@@ -437,9 +437,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cbar button{font-size:6px;line-height:1.6;padding:8px 9px;border-radius:7px;border:2px solid var(--edge);background:var(--card);color:var(--t2);cursor:pointer}
 .cbar button.save{border-color:#1f7a45;color:#7dffa0;background:#0a2a1a}
 .cbar button.save.ready{background:#2fd06a;color:#04240f;border-color:#000;box-shadow:0 3px 0 #000}
-.cbar button.over{border-color:#8a1c2a;color:#ff8fa0;background:#2a0a12}
-.cbar button.over:not(:disabled):active{background:#ff4d5a;color:#2a0004}
-.cbar button:disabled{opacity:.4;cursor:default}
+.cbar button.over{border-color:#000;color:#fff;background:#e0344a;box-shadow:0 3px 0 #000;text-shadow:1px 1px 0 #6a0012}
+.cbar button.over:not(:disabled):active{background:#ff4d5a;transform:translateY(2px);box-shadow:0 1px 0 #000}
+.cbar button:disabled{opacity:.55;cursor:default;box-shadow:none}
+.cbar button.over:disabled{background:#3a0f18;color:#ff8fa0;border-color:#8a1c2a;text-shadow:none}
+.cbar button.save:disabled{background:#0a2a1a;color:#7dffa0;border-color:#1f7a45}
 .lcard{border:2px solid var(--edge);border-radius:10px;background:var(--card);padding:10px}
 .lcard .lh{display:flex;justify-content:space-between;align-items:baseline;font-size:5.5px;color:var(--t3);margin-bottom:8px}
 .lcard .lh b{font-weight:normal;font-size:14px;color:var(--teal)}.lcard .lh b small{font-size:5px;color:var(--t3);margin-left:3px}
@@ -528,15 +530,30 @@ function duelDaily(){
   const pick=S.done.duel, A=DUEL.a, B=DUEL.b, live=gs()==='live' && !!pick;
   const sub = p => p.img ? (GAMES[p.team]&&GAMES[p.team].score ? `${GAMES[p.team].final?'FINAL':'LIVE'} · ${GAMES[p.team].score}` : `${GAMES[p.team]?GAMES[p.team].time+' ':''}${GAMES[p.team]?(GAMES[p.team].home?'vs ':'@ ')+GAMES[p.team].opp:''}`)
     : `${duelAvg(p.name)} ${DUEL_STAT.short}/G`;
-  const f=(p,v,o,k)=>`<div class="ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k}" data-act="1" onclick="duelPick('${p.short}',this)">${live?lifebar(v,o):''}
+  /* layout options (Dec 7 round, ?dv=A|B|C|D): every number shows once; the card already carries the name */
+  const DV = (new URLSearchParams(location.search).get('dv')||S.dv||'').toUpperCase();
+  const avgOf = p => p.img ? sub(p) : duelAvg(p.name);
+  const f = DV ? (p,v,o,k)=>{
+      const cls=`ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k} dv${DV}`, tap=`data-act="1" onclick="duelPick('${p.short}',this)"`;
+      const num = live ? v : avgOf(p);
+      if(DV==='A') return `<div class="${cls}" ${tap}>${live?lifebar(v,o):''}${duelCard(p, live?`<b class="big">${v}</b> ${DUEL_STAT.short}`:`${num} ${DUEL_STAT.short}/G`)}<span class="p1tag">YOUR PICK</span></div>`;
+      if(DV==='B') return `<div class="${cls}" ${tap}>${duelCard(p,'')}<span class="p1tag">YOUR PICK</span></div>`;
+      if(DV==='C') return `<div class="${cls}" ${tap}><div class="dvc">${duelCard(p,'')}<span class="dbadge ${live?'live':''}">${num}<small>${live?DUEL_STAT.short:DUEL_STAT.short+'/G'}</small></span></div>${live?lifebar(v,o):''}<span class="p1tag">YOUR PICK</span></div>`;
+      return `<div class="${cls}" ${tap}>${duelCard(p,'')}<div class="dnum ${live&&v>=o?'lead':''}">${num}</div><span class="p1tag">YOUR PICK</span></div>`;
+    }
+    : (p,v,o,k)=>`<div class="ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k}" data-act="1" onclick="duelPick('${p.short}',this)">${live?lifebar(v,o):''}
       ${duelCard(p, live&&p.img?`${v} PTS`:sub(p))}<span class="p1tag">YOUR PICK</span><div class="fname">${p.img?(NICK[p.short]||cityOf(p.short)):p.short}</div>${live?'':`<div class="fsub">${sub(p)}</div>`}</div>`;
+  const mid = DV==='B' ? `<div class="vsbig">VS</div>`
+    : DV==='D' ? `<div class="vsbig dvD"><span>VS</span><i>${live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</i></div>`
+    : `<div class="vsbig">VS</div>`;
   const alert = !pick ? `<div class="alert"><span class="w">!</span>PICK BY ${DUEL.lock} ET</div>`
     : live ? '' : `<div class="alert ok">✓ DUEL BEGINS AT ${DUEL.lock} ET</div>`;
   const futs = pick && futuresToday();
   return `<div class="arena" id="arena" style="--ca:${A.tc};--cb:${B.tc}">
       <div class="stk" title="Current streak · best ${STREAK.best}">🔥<b>${STREAK.cur}</b></div>
       <div class="dtitle">${DUEL.title.toUpperCase()}</div><div class="dsub">${DUEL.q||'WHO MAKES MORE 3-POINTERS TODAY?'}</div>
-      <div class="fighters ${live?'on':''}">${f(A,DUEL_STAT.a,DUEL_STAT.b,'fa')}<div class="vsbig">VS</div>${f(B,DUEL_STAT.b,DUEL_STAT.a,'fb')}</div>
+      <div class="fighters ${live?'on':''} ${DV?'dv dv'+DV:''}">${f(A,DUEL_STAT.a,DUEL_STAT.b,'fa')}${mid}${f(B,DUEL_STAT.b,DUEL_STAT.a,'fb')}</div>${DV==='B'?(()=>{ const x=live?DUEL_STAT.a:+avgOf(A)||0, y=live?DUEL_STAT.b:+avgOf(B)||0, pa=x+y>0?Math.round(100*x/(x+y)):50;
+        return `<div class="tug"><b class="${x>=y?'lead':''}">${live?x:avgOf(A)}</b><div class="tb"><i style="width:${pa}%"></i></div><b class="${y>x?'lead':''}">${live?y:avgOf(B)}</b><small>${live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</small></div>`; })():''}
       ${pick?'':`<div class="choose">CHOOSE YOUR FIGHTER</div>`}
     </div>
     ${alert}
@@ -1053,6 +1070,27 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* Nov 20 · Duel */
 .vsbig{position:relative;z-index:5}
+/* Duel layout options (?dv=) */
+.fighters.dv .kduel .kdf{font-size:7px;color:#fff;border-color:#000;background:#0b1020}
+.fighters.dvA .kdf b.big{font-size:14px;color:var(--gold);margin-right:3px;vertical-align:-2px}
+.fighters.dvA.on .ftr.p1 .kdf{border-color:#3cf}
+.vsbig.dvB{display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:40px}
+.vsbig.dvB .tape{display:grid;grid-template-columns:auto;gap:4px;font-style:normal;-webkit-text-stroke:0;text-shadow:none;text-align:center}
+.vsbig.dvB .tape b{font-size:13px;color:#fff;text-shadow:2px 2px 0 #000}.vsbig.dvB .tape b.lead{color:var(--gold)}
+.vsbig.dvB .tape i{font-size:5px;color:#a8c0e8;font-style:normal;line-height:1.6}
+.fighters.dvC .dvc{position:relative}
+.dbadge{position:absolute;right:-7px;top:6%;z-index:12;background:var(--gold);color:#111;border:2px solid #000;border-radius:6px;padding:4px 5px 3px;font-size:10px;box-shadow:2px 2px 0 #000;line-height:1;text-align:center}
+.dbadge small{display:block;font-size:4.5px;margin-top:3px}
+.dbadge.live{background:#ff3b5c;color:#fff}
+.fighters.dvC .lbar{margin-top:8px}
+.dnum{font-size:22px;color:#fff;text-shadow:3px 3px 0 #000;margin-top:6px}.dnum.lead{color:var(--gold)}
+.tug{position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:12px 4px 0}
+.tug b{font-size:16px;color:#fff;text-shadow:2px 2px 0 #000}.tug b.lead{color:var(--gold)}
+.tug .tb{height:12px;border:2px solid #000;outline:2px solid #fff;background:var(--cb,#c4122f);border-radius:2px;overflow:hidden}
+.tug .tb i{display:block;height:100%;background:var(--ca,#1d428a);border-right:2px solid #fff}
+.tug small{grid-column:1/-1;text-align:center;font-size:5px;color:#a8c0e8}
+.vsbig.dvD{display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:10px}
+.vsbig.dvD i{font-size:5px;color:#a8c0e8;font-style:normal;-webkit-text-stroke:0;text-shadow:none;white-space:nowrap}
 .fighters .ftr.fb .rc16,.yar .yf.fb .rc16{--d:-2.3s;animation-duration:4.9s}
 .fighters .ftr.fb .rc16 .rc-in::after,.yar .yf.fb .rc16 .rc-in::after{animation-delay:-3.6s;animation-duration:8.3s}
 .livemq{display:flex;align-items:stretch;border:3px solid #000;box-shadow:0 0 0 2px #ff3b5c,0 0 22px rgba(255,59,92,.55);border-radius:8px;overflow:hidden;background:#1a0008;animation:lvpulse 1.4s ease-in-out infinite}

@@ -182,7 +182,7 @@ function fzBattle(){
     : v==='days' ? `<div class="rooms in">${days().map(d=>`<div class="room ${d.r==='W'?'w':d.r==='L'?'l':''} ${d.live?'live':''} ${d.today&&!d.live?'tdy':''}">${d.d}${d.me!=null?`<b>${d.me}</b><b>${d.op}</b>`:'<b>·</b>'}</div>`).join('')}</div>`
     : `<div class="threat" data-own="1" onclick="event.stopPropagation();openPlayer('${t.p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(t.p.n,{noTap:1,noinj:1})}</div><div><span>TODAY'S BOSS</span><b>“${t.nick}”</b><small>${t.p.n.toUpperCase()}</small><small>${t.p.f} FP/G · ${gameTxt(t.p.n)}</small></div></div>`;
   const lab = {score:'MATCH-UP', days:'SCORE BY DAY', boss:"TODAY'S BOSS"};
-  return `<div class="zbox mucar"><span class="zl">WEEK ${MU.week} · ${fmtD(WEEK_START(MU.week)).toUpperCase()} – ${fmtD(new Date(+WEEK_START(MU.week)+6*864e5)).toUpperCase()}</span>
+  return `<div class="zbox mucar ${S.mus?'mus'+S.mus:''}"><span class="zl">WEEK ${MU.week} · ${fmtD(WEEK_START(MU.week)).toUpperCase()} – ${fmtD(new Date(+WEEK_START(MU.week)+6*864e5)).toUpperCase()}</span>
       <div class="mudots">${views.map((x,i)=>`<i class="${i===FZ.mu?'on':''}" onclick="FZ.mu=${i};render()">${lab[x]}</i>`).join('')}</div>
       <div class="muc"><button class="muarr" onclick="FZ.mu=(${FZ.mu}+${views.length-1})%${views.length};render()" aria-label="Previous">◀</button>
         <div class="mupan v-${v}">${panel}</div>
@@ -280,14 +280,14 @@ function wvQuick(){
 function wvList(){
   const f=FZ.wf; if(!f) return pool().filter(p=>!isOut(p.n)).sort((a,b)=>b.l5-a.l5).slice(0,48);
   const q=(f.q||'').toLowerCase();
-  return (f.avail?pool():PL).filter(p=>(!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj)).sort((a,b)=>b.l5-a.l5||b.f-a.f);
+  return (f.avail?pool():PL).filter(p=>(!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj) && (!f.today||!!GAMES[p.t])).sort((a,b)=>b.l5-a.l5||b.f-a.f);
 }
 function wvPage(){
   const L=wvList(), pages=Math.max(1,Math.ceil(L.length/6)), r=rostered();
   FZ.wpg=Math.min(FZ.wpg,pages-1);
   const card=(p,k)=>{ const own=r.has(p.n); return `<div class="tt ${own?'own':''}" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
       <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.ceil(p.l5)} FP`})}<span class="rk">${k+1}</span>${S.wv.scouted.includes(p.n)?'<span class="scd">🔭</span>':''}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
-  const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.team].filter(Boolean).join(' · '):'';
+  const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.today&&'PLAYING TODAY', f.team].filter(Boolean).join(' · '):'';
   return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">🔭 SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="FZ.wf=null;FZ.wpg=0;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:'TRENDING · BEST FP/G OVER THE LAST 5 GAMES'}</div>
     ${L.length?`<div class="wcar"><button class="warr" ${FZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
@@ -296,7 +296,7 @@ function wvPage(){
       <div class="wdots">${pages>1?Array.from({length:pages},(_,g)=>`<i class="${g===FZ.wpg?'on':''}"></i>`).join(''):''}</div>`
       :'<div class="wnone">No players match. Try fewer filters.</div>'}`;
 }
-const wvSt = () => cur==='draft' ? DR : FZ;
+const wvSt = () => cur==='draft' ? DR : (FZ.tab==='trades' && typeof TZ!=='undefined') ? TZ : FZ;
 function wvGo(d){ const t=document.getElementById('wtrack'); if(!t) return; const n=t.children.length, st=wvSt();
   st.wpg=Math.max(0,Math.min(n-1,st.wpg+d)); t.scrollTo({left:st.wpg*t.clientWidth, behavior:'smooth'}); wvSync(); }
 function wvSync(){ const t=document.getElementById('wtrack'); if(!t) return; const n=t.children.length, st=wvSt();
@@ -304,12 +304,13 @@ function wvSync(){ const t=document.getElementById('wtrack'); if(!t) return; con
   const [a,b]=document.querySelectorAll('.warr'); if(a){ a.disabled=st.wpg===0; b.disabled=st.wpg>=n-1; } }
 function wvTrackHook(){ const st=wvSt(), wt=document.getElementById('wtrack'); if(!wt) return; wt.scrollLeft=st.wpg*wt.clientWidth; let to; wt.onscroll=()=>{ clearTimeout(to); to=setTimeout(()=>{ st.wpg=Math.round(wt.scrollLeft/wt.clientWidth); wvSync(); },80); }; }
 function wvSearch(st=FZ, defHide=false){
-  const f=Object.assign({q:'',avail:true,hide:defHide,team:''}, st.wf||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
+  const f=Object.assign({q:'',avail:true,hide:defHide,team:'',today:false}, st.wf||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
   const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(f[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const o=overlay(`<div class="sheet wsrch" style="--c:var(--blue)"><h3>🔍 SEARCH PLAYERS</h3>
     <label>NAME</label><input id="sq" placeholder="Search by name..." value="${f.q.replace(/"/g,'&quot;')}">
     <label>AVAILABLE TO ADD</label>${seg('avail',[[false,'ALL PLAYERS'],[true,'AVAILABLE ONLY']])}
     <label>INJURY STATUS</label>${seg('hide',[[false,'ALL'],[true,'HIDE OUT/INJ']])}
+    <label>PLAYING STATUS</label>${seg('today',[[false,'ALL'],[true,'PLAYING TODAY']])}
     <label>NBA TEAM</label><select id="st"><option value="">All Teams</option>${teams.map(t=>`<option ${f.team===t?'selected':''}>${t}</option>`).join('')}</select>
     <div class="acts"><button class="btn alt" id="sc">CLEAR</button><button class="btn" id="sg">SHOW PLAYERS</button></div></div>`);
   o.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ f[g.dataset.k]=b.dataset.v==='true'; g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
@@ -405,7 +406,7 @@ AFTER.fantasy = ()=>{
   const d=document.getElementById('dlg');
   if(d){ d.dataset.rep=1; const arrive = window.FRESH || FZ._lastTab!==FZ.tab; FZ._lastTab=FZ.tab;
     clearTimeout(FZ._tw);
-    if(arrive || !FZ._typed){ FZ._typed=0; FZ._tw=setTimeout(()=>{ const e=document.getElementById('dlg'); if(e){ typewrite(e, battleText(), 45); FZ._typed=1; } }, 3000); }
+    if(arrive || !FZ._typed){ FZ._typed=0; FZ._tw=setTimeout(()=>{ const e=document.getElementById('dlg'); if(e){ typewrite(e, battleText(), 45); FZ._typed=1; } }, 4000); }   // 4s: the VS splash (3s) has fully cleared first
     else { d.textContent=battleText(); d.insertAdjacentHTML('beforeend','<span class="more rep">↻</span>'); } }
   standUp();
 };
@@ -490,10 +491,10 @@ function drPick(n, auto){
 /* your own pick: a quick splash with your team, the round and the player */
 function drSplash(n, rd, auto){
   const p=P(n), me=TEAMS.find(t=>t.me)||TEAMS[0]||{}, g=document.createElement('div'); g.className='drsp';
-  g.innerHTML=`<div class="drs-in" style="--tc:${p.c}"><div class="drs-k">YOUR PICK</div><div class="drs-t">${(me.team||'YOUR TEAM').toUpperCase()}</div>
+  g.innerHTML=`<div class="drs-in" style="--tc:${p.c}"><div class="drs-k">YOUR PICK</div><div class="drs-t" style="font-size:${Math.min(24, 250/Math.max(6,(me.team||'YOUR TEAM').length)).toFixed(1)}px">${(me.team||'YOUR TEAM').toUpperCase()}</div>
     <div class="drs-c">${typeof pcard==='function'?pcard(n,{noTap:1}):scard(n,{noTap:1})}</div>
     <div class="drs-r">ROUND ${rd} ${auto?'· AUTO ':''}PICK</div><div class="drs-s">${p.t} · ${p.p} · ${p.f} FP/G</div></div>`;
-  g.onclick=()=>g.remove(); document.body.appendChild(g); if(typeof SFX==='function') SFX('newcard'); setTimeout(()=>g.classList.add('out'),5300); setTimeout(()=>g.remove(),5700);
+  g.onclick=()=>g.remove(); document.body.appendChild(g); if(typeof SFX==='function') SFX('newcard'); setTimeout(()=>g.classList.add('out'),7300); setTimeout(()=>g.remove(),7700);   // +2s on screen
 }
 function drTick(){
   clearInterval(DR.iv);
@@ -509,16 +510,19 @@ function drOpen(n){
   const p=P(n), taken=drTaken().has(n), mine=drOnClock()===0 && !taken;
   const o=overlay(`<div class="sheet drp" style="--c:#9ad8ff"><div class="drpc">${typeof pcard==='function'?pcard(n,{noTap:1}):face(p.t,p.n)}</div>
     <h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p} · ${p.f} FP/G${p.inj?` · <b style="color:#ff3b5c">${p.inj}</b>`:''}</p>
-    <div class="acts3"><button class="btn" id="dd" ${mine?'':'disabled'}>${taken?'DRAFTED':mine?'DRAFT':DR.mock?'NOT YOUR PICK':'DRAFT NOT STARTED'}</button><button class="btn alt" id="dc">CANCEL</button><button class="btn alt" id="ds">STATS</button></div></div>`);
+    <div class="acts3"><button class="btn dgo" id="dd" ${mine?'':'disabled'}>${taken?'DRAFTED':mine?'DRAFT':DR.mock?'NOT YOUR PICK':'DRAFT NOT STARTED'}</button><button class="btn dno" id="dc">CANCEL</button><button class="btn dst" id="ds">STATS</button></div></div>`);
   o.querySelector('#dd').onclick=()=>{ o.remove(); drPick(n); };
   o.querySelector('#dc').onclick=()=>o.remove();
   o.querySelector('#ds').onclick=()=>{ o.remove(); const before=new Set(document.querySelectorAll('.ov')); openPlayer(n);
     /* closing the player card brings back Draft / Cancel / Stats */
     const box=[...document.querySelectorAll('.ov')].find(c=>!before.has(c));
-    if(box){ const iv=setInterval(()=>{ if(!box.isConnected){ clearInterval(iv); if(cur==='draft' && !document.querySelector('.drp')) drOpen(n); } },120); } };
+    if(box && drOnClock()===0 && !drTaken().has(n)){ const tl=box.querySelector('.pb-id p'); if(tl){ const b=document.createElement('button'); b.className='pb-draft'; b.textContent='DRAFT'; b.onclick=e=>{ e.stopPropagation(); box._drafted=1; box.remove(); drPick(n); }; tl.appendChild(b); } }
+    if(box){ const iv=setInterval(()=>{ if(!box.isConnected){ clearInterval(iv); if(cur==='draft' && !box._drafted && !document.querySelector('.drp')) drOpen(n); } },120); } };
 }
 document.head.insertAdjacentHTML('beforeend',`<style>.drp{text-align:center}.drpc{width:120px;margin:0 auto 12px}.drp p{font-size:6.5px;color:var(--t2)}
-.acts3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:14px}.acts3 .btn{font-size:7px;padding:12px 4px}.acts3 .btn:disabled{opacity:.4}</style>`);
+.acts3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:14px}.acts3 .btn{font-size:7px;padding:12px 4px}.acts3 .btn:disabled{opacity:.4}
+.acts3 .btn.dgo{background:#2fd06a;color:#04240f;border-color:#000}.acts3 .btn.dno{background:#e0344a;color:#fff;border-color:#000}.acts3 .btn.dst{background:#3c8cff;color:#fff;border-color:#000}
+.pb-draft{margin-left:8px;font-family:inherit;font-size:6.5px;padding:5px 9px;border:2px solid #000;border-radius:5px;background:#2fd06a;color:#04240f;box-shadow:0 2px 0 #000;cursor:pointer;vertical-align:middle}</style>`);
 function draft(){
   const m=DR.mock, now=new Date(), who=drOnClock(), tm=i=>TEAMS[i]||{team:'?'};
   const fmt=d=>d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()+' ET';
@@ -641,7 +645,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .drsp{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,0,0,.55),rgba(0,0,0,.88));animation:fade .25s;cursor:pointer}.drsp.out{opacity:0;transition:opacity .4s}
 .drs-in{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:drpop .5s cubic-bezier(.3,1.6,.5,1);padding:18px 22px 20px;border:3px solid #000;border-radius:16px;box-shadow:0 0 0 3px var(--gold),0 18px 40px rgba(0,0,0,.7);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--tc) 70%,#000),#060b18 70%),#060b18;max-width:min(320px,88vw)}
 @keyframes drpop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
-.drs-k{font-size:5.5px;color:#fff;letter-spacing:.2em;opacity:.8}.drs-t{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-style:italic;font-size:30px;line-height:.95;letter-spacing:.02em;background:linear-gradient(180deg,#fff6c8,#ffd93d 45%,#e0a21c 55%,#fff1b0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,217,61,.35));max-width:100%}.drs-r{font-size:6.5px;color:#fff;background:var(--tc);padding:5px 9px;border:2px solid #000;border-radius:5px}
+.drs-k{font-size:5.5px;color:#fff;letter-spacing:.2em;opacity:.8}.drs-t{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-style:italic;font-size:30px;line-height:.95;letter-spacing:.02em;padding:0 .22em 0 .08em;white-space:nowrap;background:linear-gradient(180deg,#fff6c8,#ffd93d 45%,#e0a21c 55%,#fff1b0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(255,217,61,.35));max-width:100%}.drs-r{font-size:6.5px;color:#fff;background:var(--tc);padding:5px 9px;border:2px solid #000;border-radius:5px}
 .drs-c{width:min(190px,50vw);margin:20px 0 6px}.drs-n{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-size:30px;line-height:1;color:#fff;text-shadow:0 3px 0 #000}.drs-s{font-size:6px;color:var(--t2)}
 /* match-up: one panel at a time, orange arrows cycle score → by day → today's boss */
 .mbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
@@ -651,11 +655,21 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mbr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center;padding:4px 0;font-size:5px;border-bottom:1px solid rgba(255,255,255,.05)}
 .mbr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbr span i{font-style:normal;color:#ff8fa0;font-size:4px}.mbr small{font-size:4px;color:var(--t3)}.mbr b{font-weight:normal;color:var(--gold);font-size:6px}
 .mbr.z{opacity:.45}
+.mbr.mbhd{border-bottom:2px solid #2a3a5c;padding:2px 0 4px}.mbr.mbhd span,.mbr.mbhd small,.mbr.mbhd b{font-size:4px;color:var(--t3);letter-spacing:.06em}
 .mucar .muc{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:8px;align-items:center;margin-top:8px}
 /* each panel sits in its own dashed box, like Today's Boss (red): Match-up orange, Score By Day teal */
 .mucar .mupan.v-score{border:2px dashed var(--orange);border-radius:8px;background:rgba(255,140,40,.07);padding:4px 8px}.mucar .mupan.v-score .bsc{font-size:12px!important}.mucar .mupan.v-score .boss{gap:6px}
 .mucar .mupan.v-days{border:2px dashed #3cc4ff;border-radius:8px;background:rgba(60,196,255,.07);padding:4px 6px}
 .mucar .mupan.v-boss .threat{height:100%;box-sizing:border-box}
+/* panel styling options (Dec 7 round): S.mus = 1…5 */
+.mucar.mus1 .mupan.v-score,.mucar.mus1 .mupan.v-days,.mucar.mus1 .mupan .threat{border-style:solid;border-color:transparent}
+.mucar.mus2 .mupan.v-score,.mucar.mus2 .mupan.v-days,.mucar.mus2 .mupan .threat{border-color:transparent;background:none}
+.mucar.mus3 .mupan.v-score,.mucar.mus3 .mupan.v-days,.mucar.mus3 .mupan .threat{border:0;border-left:4px solid var(--orange);border-radius:3px;background:none}
+.mucar.mus3 .mupan.v-days{border-left-color:#3cc4ff}.mucar.mus3 .mupan .threat{border-left-color:#ff3b5c}
+.mucar.mus4 .mupan.v-score,.mucar.mus4 .mupan.v-days,.mucar.mus4 .mupan .threat{border:1px solid rgba(255,140,40,.35);background:linear-gradient(180deg,rgba(255,140,40,.16),transparent 70%)}
+.mucar.mus4 .mupan.v-days{border-color:rgba(60,196,255,.35);background:linear-gradient(180deg,rgba(60,196,255,.16),transparent 70%)}
+.mucar.mus4 .mupan .threat{border-color:rgba(255,59,92,.35);background:linear-gradient(180deg,rgba(255,59,92,.16),transparent 70%)}
+.mucar.mus5 .mupan.v-score,.mucar.mus5 .mupan.v-days,.mucar.mus5 .mupan .threat{border:0;background:#050912;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.04)}
 .mucar .mupan{height:84px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
 .mucar .mupan .rooms.in{margin-top:0;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.mucar .mupan .rooms.in .room{min-width:0;padding:6px 0;font-size:4.5px;min-height:48px}.mucar .mupan .rooms.in .room b{font-size:4.5px;letter-spacing:-.08em}
 .mucar .mupan .bsc{flex-wrap:nowrap!important;white-space:nowrap;font-size:14px!important;gap:4px!important}.mucar .mupan .bsc i{font-size:5px!important}

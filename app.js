@@ -1781,7 +1781,19 @@ function getPlayerProjFP(player){
 }
 
 // ── HELPERS ──────────────────────────────────────────────────────────────────
-function getPlayer(id){ return PLAYERS.find(p=>p.id===id); }
+function getPlayer(id){ return PLAYERS.find(p=>p.id===id) || _retiredIdPlayer(id); }
+// The live player feed rebuilds PLAYERS and some built-in names don't match its spelling ("Alex Sarr" vs
+// "Alexandre Sarr"), so that player gets a new id and the old one vanishes. Anything saved with the old id
+// (Dec 3: a Duel generated before the feed loaded) then showed no name or picture. Find him again by name,
+// or by last name + team.
+const _BASE_BY_ID = {};
+function _retiredIdPlayer(id){
+  const b = _BASE_BY_ID[id]; if(!b) return undefined;
+  const nb = normName(b.name), last = nb.split(' ').pop();
+  return PLAYERS.find(p=>normName(p.name)===nb)
+      || PLAYERS.find(p=>p.team===b.team && normName(p.name).split(' ').pop()===last)
+      || PLAYERS.find(p=>normName(p.name).split(' ').pop()===last && normName(p.name)[0]===nb[0]);
+}
 function getPlayerByName(name){ return PLAYERS.find(p=>p.name.toLowerCase()===name.toLowerCase()); }
 function initials(n){ return n.split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
 function fmtFP(v){ return v===0 ? '0' : (v>0?'+':'')+v.toFixed(1).replace('.0',''); }
@@ -2056,7 +2068,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120702;
+const APP_BUILD = 2026120703;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -2815,6 +2827,7 @@ function applyBdlPlayers(bdlPlayers){
     };
   });
 
+  if(!Object.keys(_BASE_BY_ID).length) PLAYERS.forEach(p=>{ _BASE_BY_ID[p.id] = {name:p.name, team:p.team}; });
   // Replace the PLAYERS array in-place (splice preserves references held by other code)
   PLAYERS.splice(0, PLAYERS.length, ...newPlayers);
 
@@ -4702,7 +4715,7 @@ const DUEL_THEMES = {
   1:{ name:'MONSTER MONDAY',        stat:'pra',     prompt:'Who has more points + rebounds + assists tonight?' },
   2:{ name:'TEAMS TUESDAY',         stat:'team',    prompt:'Who wins tonight?' },
   3:{ name:'WET WEDNESDAY 💦',      stat:'tpm',     prompt:'Who makes more 3-pointers tonight?' },
-  4:{ name:'THOROUGH THURSDAY',     stat:'fp',      prompt:'Who earns the most Fantasy Points today?' },
+  4:{ name:'THOROUGH THURSDAY',     stat:'fp',      prompt:'Who earns more Fantasy Points?' },
   5:{ name:'FREE THROW FRIDAY',     stat:'ftm',     prompt:'Who makes more free throws tonight?' },
   6:{ name:'STOCKS SATURDAY 📈',    stat:'stl+blk', prompt:'Who records the most steals + blocks today?' },
   0:{ name:'SWISH SUNDAY',          stat:'pts',     prompt:'Who scores the most points today?' },

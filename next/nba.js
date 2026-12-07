@@ -58,6 +58,8 @@ function settings(){
       <input type="range" min="0" max="100" value="${Math.round((S.sndVol==null?.6:S.sndVol)*100)}" oninput="S.sndVol=this.value/100;save()" onchange="SFX('check')" ${S.snd===false?'disabled':''} aria-label="Volume" style="accent-color:var(--gold)"></div></div>
     <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
     <div class="panel"><div class="sec">TEXT SIZE</div><div class="tsz">${[['large','LARGE','Aa'],['small','SMALL','Aa']].map(([k,l,a])=>`<button class="${S.text===k?'on':''}" onclick="S.text='${k}';save();scaleFonts();render()"><b style="font-size:${k==='large'?18:13}px">${a}</b>${l}${k==='large'?'<small>DEFAULT</small>':''}</button>`).join('')}</div></div>
+    <div class="panel"><div class="sec">PAGE TIPS</div><button class="go" style="width:100%" onclick="resetTips()">RESET PAGE "TIPS"</button>
+      <div class="reward" style="margin:10px 0 0">Shows each page's first-visit tip again.</div></div>
   </div>`;
 }
 SCREENS.settings = settings;
@@ -78,7 +80,7 @@ function statsUsers(){
   // character select: balanced rows (10 → 5+5, 6 → 3+3, 7 → 4+3), every other row nudged half a tile
   const nRows=Math.ceil(users.length/5), per=Math.ceil(users.length/nRows), rows=[]; for(let k=0;k<users.length;k+=per) rows.push(users.slice(k,k+per));
   const tile=(x,k)=>`<button class="ut ${k===SU.sel?'on':''} ${x.me?'me':''}" onclick="SU.sel=${k};render()"><span class="in"><span class="av" data-ch="${x.ch}"></span></span>${k===SU.sel?'<i class="p1">1P</i>':''}</button>`;
-  const nm=u.m, nsz=Math.max(12,Math.min(26,Math.floor(170/Math.max(4,nm.length))));
+  const nm=String(u.m||'').replace(/\s*[\[(]CPU[\])]\s*$/i,''), nsz=Math.max(12,Math.min(26,Math.floor(170/Math.max(4,nm.length))));
   return `<div class="usel"><div class="ugrid2">${rows.map((r,ri)=>`<div class="urow ${ri%2?'off':''}" style="--per:${per}">${r.map(x=>tile(x,users.indexOf(x))).join('')}</div>`).join('')}</div>
     <div class="ustage" id="ustage"><span class="u1p">${u.me?'1P':'CPU'}</span>
       <div class="uhero"><span class="av" data-ch="${u.ch}"></span></div>
@@ -284,12 +286,13 @@ function rulesScreen(){
   };
   T.cards=()=>typeof cardHelpHtml==='function'?cardHelpHtml():'';
   const tabs=[['fz','FANTASY'],['wlc','CHALLENGE'],['duel','DUEL'],['cards','CARDS']];
-  return topBar()+`<div class="screen"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>RULES/HELP</h1></div>
+  return topBar()+`<div class="screen"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>RULES/HELP</h1><button class="rtips" onclick="resetTips()">RESET TIPS</button></div>
     <div class="mtabs t4 rtabs">${tabs.map(([k,l])=>`<button class="${RZ.tab===k?'on':''}" onclick="RZ.tab='${k}';render()">${l}</button>`).join('')}</div>
     <div class="panel rules">${T[RZ.tab]()}</div></div>`;
 }
 SCREENS.rules = rulesScreen;
 document.head.insertAdjacentHTML('beforeend',`<style>
+.rtips{margin-left:auto;font-family:inherit;font-size:5.5px;padding:6px 8px;border:2px solid var(--edge);border-radius:6px;background:var(--card);color:var(--t2);cursor:pointer}
 .rtabs{margin-bottom:12px}
 .rtabs.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .rules .rlsec{margin-bottom:18px}.rules .rlh{font-size:6.5px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--edge)}
@@ -313,9 +316,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ugrid2 .ut .av{transform:skewX(10deg)}.ugrid2 .ut .av canvas{width:38px;height:38px;image-rendering:pixelated}
 .ugrid2 .ut.on .in{box-shadow:0 0 0 2px #ffd23d,0 0 12px #ffd23d}
 .ugrid2 .ut .p1{position:absolute;top:-7px;left:-4px;z-index:3;font-style:normal;font-size:5px;color:#000;background:#ff3b5c;padding:2px 3px;transform:skewX(10deg);animation:blink .5s steps(2) infinite}
-.ustage{height:112px!important}
+.ustage{height:120px!important}
 .uhero .av canvas{width:74px!important;height:74px!important}
-.ubio{top:22px!important;left:36%!important}
+.ubio{top:31px!important;left:36%!important}   /* clear of the 1P / CPU tag */
 .uname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.05!important}
 .uteam{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ufold{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:stretch}

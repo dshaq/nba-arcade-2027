@@ -75,7 +75,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .cm div{max-width:78%}.cm small{display:block;font-size:4.5px;color:var(--t3);margin-bottom:4px}.cm.me small{text-align:right}
 .cm p{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.35;background:#16244a;border:2px solid #000;border-radius:10px 10px 10px 2px;padding:7px 10px;word-wrap:break-word}
 .cm.me p{background:#0e4a5a;border-radius:10px 10px 2px 10px}.cempty{font-size:6px;color:var(--t3);text-align:center;padding:30px 0}
-.cform{display:flex;gap:8px;padding-top:8px;border-top:2px dashed #23365e}.cform input{flex:1;min-width:0;font:16px system-ui,sans-serif;padding:9px 10px;border-radius:9px;border:2px solid var(--edge);background:#08142a;color:#fff}.cform .btn{flex:none}
+.cform{display:flex;gap:8px;padding-top:8px;border-top:2px dashed #23365e}.cform input{flex:1;min-width:0;font:16px system-ui,sans-serif;zoom:.84;padding:9px 10px;border-radius:9px;border:2px solid var(--edge);background:#08142a;color:#fff}.cform .btn{flex:none}
 .chest{display:inline-flex;line-height:0;filter:grayscale(1) brightness(.6)}.chest svg{image-rendering:pixelated}.chest.on{filter:none;animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
 
@@ -130,6 +130,12 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .duel{--c:var(--pink);min-height:184px;display:flex;flex-direction:column}
 .chal{--c:var(--orange);min-height:184px;display:flex;flex-direction:column}
 .duel h2,.chal h2{text-align:right}
+.box.duel{padding-left:8px;padding-right:8px}
+/* home Duel: the two cards are the same size as on the Roster (72px); VS sits between them, over the gap */
+.box.duel .vs{position:relative;gap:6px;margin-top:22px}
+.box.duel .vs .f.dc,.box.duel .vs .f.dc:has(.ksm){width:min(72px,calc(50% - 3px))!important;flex:none}
+.box.duel .vs>i{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;font-size:11px;background:#000;padding:4px 3px 2px;border-radius:3px}
+.box.duel .todo{margin-left:6px;white-space:nowrap}
 .vs{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;flex:1}
 .vs .f{width:clamp(48px,17vw,66px);height:auto;aspect-ratio:5/6;border:2px solid #000;outline:2px solid var(--t1);border-radius:4px;overflow:hidden;position:relative;background:var(--tc,#333)}
 .vs .f img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
@@ -460,7 +466,7 @@ function home(){
       <div class="box duel" onclick="go('duel')">
         <h2>DUEL</h2>
         <div class="vs"><div class="f dc ${pickA?'pick':''}">${duelCard(DUEL.a,'','',true)}</div><i>VS</i><div class="f dc ${pickB?'pick':''}">${duelCard(DUEL.b,'','',true)}</div></div>
-        ${picksLeft ? `<div class="todo"><span class="w">!</span>MAKE YOUR PICK${picksLeft>1?' (x2)':''}</div>` : `<div class="todo ok"><span class="w">✓</span>PICKS IN</div>`}
+        ${picksLeft ? `<div class="todo"><span class="w">!</span>MAKE PICK${picksLeft>1?' (x2)':''}</div>` : `<div class="todo ok"><span class="w">✓</span>PICKS IN</div>`}
       </div>
       <div class="box chal" onclick="go('wlc')">
         <h2>CHALLENGE</h2>
@@ -653,7 +659,7 @@ function levelUp(ch, lv){
 /* ── First-visit tips: a short note the first time someone opens each page after NEXT launches. One at a time,
    easy to close, never again on that page (on this device). ── */
 const TIPS={
-  'home':['Easily see all your pending actions here on the Home page.','Less-used pages live in the <b class="hb">☰</b> Menu.'],
+  'home':['View all your pending actions here on the Home Page.<br>Less frequently used pages live in the <b class="hb">☰</b> Menu.'],
   'fantasy:battle':['Tap the arrows to flip between Match-up, Score By Day and Today\'s Boss. Tap the black text box to replay it.'],
   'fantasy:roster':['Hold + drag a player to swap. Tap a player for his profile.'],
   'fantasy:waivers':['Tap SEARCH to search, filter and sort.'],
@@ -668,6 +674,8 @@ const TIPS={
   'baller':['There are secret Ballers you can unlock through Rewards!'],
   'stats':['Use the menu above to see stats for each mode.'],
 };
+/* RESET TIPS (Settings and Rules/Help): every page's first-visit note shows again */
+function resetTips(){ S.tips={}; save(); say('Tips reset · each page shows its tip again'); }
 function showTip(){
   if(document.querySelector('.tip,.ov,.greet,.vss,.drsp')) return;
   const key = cur==='fantasy' ? 'fantasy:'+FZ.tab : cur, L=TIPS[key]; if(!L) return;
@@ -855,17 +863,17 @@ setTimeout(async()=>{ if(start.done) return;
   if(!start.done){ if(miss.length && PARTS.some(p=>!LOADED.has(p))) showErr('still missing: '+PARTS.filter(p=>!LOADED.has(p)).join(', ')); start(); }
 }, 5000);
 </script>
-<script src="data.js?v=55" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=55" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=55" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=55" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=55" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
-<link rel="stylesheet" href="kcard.css?v=55">
-<script src="cards.js?v=55" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<script src="collect.js?v=55" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<script src="nba.js?v=55" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="trades.js?v=55"></script>
-<script src="gauntlet.js?v=55"></script>
-<script src="sfx.js?v=55"></script>
+<script src="data.js?v=56" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
+<script src="modes.js?v=56" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=56" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=56" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=56" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<link rel="stylesheet" href="kcard.css?v=56">
+<script src="cards.js?v=56" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<script src="collect.js?v=56" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="nba.js?v=56" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="trades.js?v=56"></script>
+<script src="gauntlet.js?v=56"></script>
+<script src="sfx.js?v=56"></script>
 </body>
 </html>

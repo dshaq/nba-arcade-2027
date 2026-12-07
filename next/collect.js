@@ -248,7 +248,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .packs2{display:flex;align-items:center;gap:12px;padding:10px 12px!important}
 .packs2 .minipack{flex:none;transform:scale(.8)}
 .packs2 .pk2t{flex:1;min-width:0}.packs2 .pk2t b{display:block;font-weight:normal;font-size:7px;margin-bottom:6px}.packs2 .pk2t small{display:block;font-size:5px;line-height:1.8;color:var(--t2)}
-.packs2 .btn{flex:none;font-size:7px;padding:9px 10px}.packs2 .go.pv{flex:none;font-size:5px;padding:7px 8px;background:var(--card);color:var(--t2);border-color:var(--edge)}
+.packs2 .btn{flex:none;width:auto;font-size:7px;padding:9px 10px}.packs2 .go.pv{flex:none;width:auto;max-width:30%;white-space:normal;line-height:1.6;font-size:5px;padding:7px 8px;background:var(--card);color:var(--t2);border-color:var(--edge)}
 .chelp{max-height:84vh;overflow:auto}.chelp .rules{text-align:left;margin-top:6px}.chelp .ladder{margin:4px 0 10px}
 /* the card at small sizes */
 .tcard.pc{box-shadow:0 0 0 2px #000,0 4px 10px rgba(0,0,0,.45)}

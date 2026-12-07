@@ -90,21 +90,44 @@ function tmPool(){
   if(f.ft!=='' && f.ft!=null) L=L.filter(x=>x.i===+f.ft);
   if(f.team) L=L.filter(x=>x.p.t===f.team);
   if(f.hide) L=L.filter(x=>!x.p.inj);
+  const FPR={a:v=>v>25, b:v=>v>=20&&v<=25, c:v=>v>=15&&v<20, d:v=>v<15}[f.fpg];
+  if(FPR) L=L.filter(x=>FPR(+x.p.f||0));
+  if(TZ.teams[1]!=null) L=L.filter(x=>x.i===TZ.teams[1]);   // once you've asked for someone, only his team's players
   return L.sort((a,b)=>(+b.p.f||0)-(+a.p.f||0));
 }
 function tmSearch(){
-  const f=Object.assign({q:'',ft:'',team:'',hide:false}, TZ.f||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
+  const f=Object.assign({q:'',ft:'',team:'',hide:false,fpg:''}, TZ.f||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
   const o=overlay(`<div class="sheet wsrch" style="--c:var(--blue)"><h3>🔍 FIND A PLAYER</h3>
     <label>NAME</label><input id="sq" placeholder="Search by name..." value="${f.q.replace(/"/g,'&quot;')}">
     <label>FANTASY TEAM</label><select id="sf"><option value="">Every team</option>${TEAMS.map((t,i)=>i?`<option value="${i}" ${String(f.ft)===String(i)?'selected':''}>${t.team} (${t.m})</option>`:'').join('')}</select>
     <label>NBA TEAM</label><select id="st"><option value="">All Teams</option>${teams.map(t=>`<option ${f.team===t?'selected':''}>${t}</option>`).join('')}</select>
     <label>INJURY STATUS</label><div class="seg" data-k="hide"><button data-v="false" class="${!f.hide?'on':''}">ALL</button><button data-v="true" class="${f.hide?'on':''}">HIDE OUT/INJ</button></div>
+    <label>FP/G</label><div class="seg fpg" data-k="fpg">${[['','ALL'],['a','> 25'],['b','20–25'],['c','15–20'],['d','< 15']].map(([v,l])=>`<button data-v="${v}" class="${f.fpg===v?'on':''}">${l}</button>`).join('')}</div>
     <div class="acts"><button class="btn alt" id="sc">CLEAR</button><button class="btn" id="sg">SHOW PLAYERS</button></div></div>`);
-  o.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ f.hide=b.dataset.v==='true'; o.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); });
+  o.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=g.dataset.k; f[k]=k==='hide'?b.dataset.v==='true':b.dataset.v; g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
   const go=()=>{ f.q=o.querySelector('#sq').value.trim(); f.ft=o.querySelector('#sf').value; f.team=o.querySelector('#st').value; TZ.f=f; TZ.n=12; o.remove(); render(); };
   o.querySelector('#sg').onclick=go; o.querySelector('#sq').onkeydown=e=>{ if(e.key==='Enter') go(); };
   o.querySelector('#sc').onclick=()=>{ TZ.f=null; TZ.n=12; o.remove(); render(); };
   setTimeout(()=>o.querySelector('#sq').focus(),50);
+}
+/* tapping a player in Trades: like the Draft sheet. ADD TO TRADE, and say whether more players are coming */
+function tmOpen(n, i){
+  const p=P(n), want=TZ.dest[n]===0, other=TZ.teams[1]!=null && TZ.teams[1]!==i, team=TEAMS[i].team.toUpperCase();
+  const o=overlay(`<div class="sheet drp tmsh" style="--c:var(--blue)"><div class="drpc">${typeof pcard==='function'?pcard(n,{noTap:1}):face(p.t,p.n)}</div>
+    <h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p} · ${p.f} FP/G · ${team}</p>
+    ${other?`<p class="tmwarn">You're building a trade with ${TEAMS[TZ.teams[1]].team}. Adding him starts a new trade with ${TEAMS[i].team}.</p>`:''}
+    ${want?`<div class="acts3"><button class="btn dno" id="tr">REMOVE</button><button class="btn dst" id="ts">STATS</button><button class="btn alt" id="tc">CLOSE</button></div>`
+      :`<div class="tmq">ADDING MORE PLAYERS FROM ${team}?</div>
+    <div class="acts2"><button class="btn dgo" id="t1">ADD TO TRADE<small>THAT'S EVERYONE</small></button><button class="btn dmore" id="t2">ADD TO TRADE<small>+ ADD ANOTHER</small></button></div>
+    <div class="acts2"><button class="btn dno" id="tc">CANCEL</button><button class="btn dst" id="ts">STATS</button></div>`}</div>`);
+  const add=more=>{ o.remove(); if(TZ.dest[n]!==0) tmWant(n,i); TZ.wpg=0;
+    if(more){ say(`Pick another ${TEAMS[i].team} player`); setTimeout(()=>document.querySelector('.wcar')?.scrollIntoView({behavior:'smooth',block:'center'}),80); }
+    else setTimeout(()=>{ const el=document.querySelector('.tmsend'); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); say('Now tap who you send'); } },80); };
+  o.querySelector('#t1')?.addEventListener('click',()=>add(false));
+  o.querySelector('#t2')?.addEventListener('click',()=>add(true));
+  o.querySelector('#tr')?.addEventListener('click',()=>{ o.remove(); tmWant(n,i); });
+  o.querySelector('#tc').onclick=()=>o.remove();
+  o.querySelector('#ts').onclick=()=>{ o.remove(); openPlayer(n); };
 }
 /* ask for a player: his team becomes the partner (switching partner clears the deal) */
 function tmWant(n, i){
@@ -115,8 +138,8 @@ function tmWant(n, i){
 function tradesPage(){
   const locked=rosterLocked(), dead=pastDeadline(), dl=Math.ceil((new Date(TRADE_DEADLINE+'T23:59:00') - new Date())/864e5);
   TZ.teams[2]=null; const pt=TZ.teams[1], parts=pt!=null?[0,pt]:[0];
-  const L=tmPool(), f=TZ.f, chips=f?[f.q&&`“${f.q}”`, f.ft!==''&&f.ft!=null&&TEAMS[+f.ft]?.team.toUpperCase(), f.team, f.hide&&'NO OUT/INJ'].filter(Boolean).join(' · '):'';
-  const card=x=>{ const want=TZ.dest[x.n]===0; return `<div class="tt tmpl ${want?'want':''}" onclick="tmWant('${x.n.replace(/'/g,"\\'")}',${x.i})">
+  const L=tmPool(), f=TZ.f, chips=f?[f.q&&`“${f.q}”`, f.ft!==''&&f.ft!=null&&TEAMS[+f.ft]?.team.toUpperCase(), f.team, f.hide&&'NO OUT/INJ', ({a:'FP/G > 25',b:'FP/G 20–25',c:'FP/G 15–20',d:'FP/G < 15'})[f.fpg]].filter(Boolean).join(' · '):'';
+  const card=x=>{ const want=TZ.dest[x.n]===0; return `<div class="tt tmpl ${want?'want':''}" onclick="tmOpen('${x.n.replace(/'/g,"\\'")}',${x.i})">
       <div class="ph cw">${scard(x.n,{fm:'AVG',noTap:1})}${want?'<span class="wck">✓ WANT</span>':''}</div><span class="owner"><span class="av" data-ch="${chOf(TEAMS[x.i])}"></span>${TEAMS[x.i].team.toUpperCase()}</span></div>`; };
   const moves=Object.entries(TZ.dest).map(([n,to])=>({n,to,from:to===0?pt:0}));
   const send = pt!=null ? `<div class="qcap">YOU SEND · TAP YOUR PLAYERS</div><div class="tmsend">${rosterOfT(0).sort((a,b)=>P(b).f-P(a).f).map(n=>{ const go=TZ.dest[n]===pt; return `<button class="tmp ${go?'go':''}" onclick="tmToggle('${n.replace(/'/g,"\\'")}',0)"><span class="mini" style="--tc:${P(n).c}">${face(P(n).t,n)}</span><span class="tn">${P(n).s}<small>${P(n).f} FP/G</small></span>${go?'<i>→ THEM</i>':''}</button>`; }).join('')}</div>` : '';
@@ -132,8 +155,12 @@ function tradesPage(){
   return lockBanner() + `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
     ${machine}${send}
     <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH</button></div></div>
-    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:`${pt!=null?'TAP MORE PLAYERS TO ASK FOR · ':''}EVERY PLAYER ON ANOTHER TEAM · BEST FP/G`}</div>
-    ${L.length?`<div class="tgrid tmgrid">${L.slice(0,TZ.n).map(card).join('')}</div>${L.length>TZ.n?`<button class="btn alt tmmore" onclick="TZ.n+=12;render()">SHOW MORE · ${L.length-TZ.n} LEFT</button>`:''}`:'<div class="wnone">No players match. Try fewer filters.</div>'}
+    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'EVERY PLAYER ON ANOTHER TEAM · BEST FP/G')}</div>
+    ${L.length?(()=>{ const pages=Math.max(1,Math.ceil(L.length/6)); TZ.wpg=Math.min(TZ.wpg||0,pages-1);
+      return `<div class="wcar"><button class="warr" ${TZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
+      <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage tmgrid">${L.slice(g*6,g*6+6).map(card).join('')}</div>`).join('')}</div>
+      <button class="warr" ${TZ.wpg<pages-1?'':'disabled'} onclick="wvGo(1)" aria-label="Next">▶</button></div>
+      <div class="wdots">${pages>1?Array.from({length:pages},(_,g)=>`<i class="${g===TZ.wpg?'on':''}"></i>`).join(''):''}</div>`; })():'<div class="wnone">No players match. Try fewer filters.</div>'}
     ${list?`<div class="qcap">TRADES</div><div class="trl">${list}</div>`:''}
     <div class="tmrule">Trades are between two teams. The other team has to accept, then it sits in a ${REVIEW_DAYS}-day league review. ${VETO_N} veto votes cancel a trade.</div>`;
 }
@@ -192,6 +219,13 @@ const _afterFz = AFTER.fantasy;
 AFTER.fantasy = ()=>{ _afterFz && _afterFz(); document.querySelectorAll('.tmpick .av[data-ch],.tmcol .av[data-ch],.tmach .av[data-ch],.trc .av[data-ch],.tmpl .owner .av[data-ch]').forEach(el=>{ if(!el.firstChild&&BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); }); };
 
 document.head.insertAdjacentHTML('beforeend',`<style>
+.tmsh .tmq{font-size:6px;color:var(--t2);text-align:center;margin:14px 0 8px}
+.tmsh .acts2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.tmsh .btn{font-size:6.5px;padding:11px 4px;line-height:1.5}.tmsh .btn small{display:block;font-size:4.5px;margin-top:4px;opacity:.85}
+.tmsh .btn.dgo{background:#2fd06a;color:#04240f;border-color:#000}.tmsh .btn.dmore{background:#ffd93d;color:#2a1d00;border-color:#000}
+.tmsh .btn.dno{background:#e0344a;color:#fff;border-color:#000}.tmsh .btn.dst{background:#3c8cff;color:#fff;border-color:#000}
+.tmsh .tmwarn{color:#ffb35c!important;line-height:1.8}
+.wsrch .seg.fpg{grid-template-columns:repeat(5,1fr)}.wsrch .seg.fpg button{padding-left:2px;padding-right:2px}
 .tmgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}
 .tt.tmpl{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}.tt.tmpl .ph{position:relative;width:100%}
 .tt.tmpl.want .rc16{box-shadow:0 0 0 2px #000,0 0 0 4px var(--green),0 0 14px rgba(57,255,106,.5)}

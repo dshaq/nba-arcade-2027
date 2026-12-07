@@ -46,12 +46,13 @@ function card16(n, pos, o={}){
   /* SNK vs. Capcom style: white sticker card, cut-out player popping out of the top, name bar under him, info box below */
   const lab = o.gl!=null ? o.gl : /^\d/.test(gl) ? 'TIP' : gl, tv = o.gl!=null ? '' : /^\d/.test(gl) ? gl : '';
   const fv = String(fp).replace(/<small>FP<\/small>/,'').trim(), fs = o.fpv!=null ? '' : fm==='DAY' ? 'TDY' : '/G';
-  const ln = p.s, nsz = Math.min(8.4, 66/Math.max(4,ln.length)).toFixed(2);
+  /* long surnames (Alexander-Walker, Antetokounmpo) would shrink until unreadable: cap at 10 characters with an ellipsis */
+  const SC_MAX = 10, ln = p.s.length > SC_MAX ? p.s.slice(0, SC_MAX-1).replace(/[-' ]$/,'')+'…' : p.s, nsz = Math.min(8.4, 66/Math.max(4,ln.length)).toFixed(2);
   const cut = cutURL(p.t, p.n);
   return `<div class="rc16 sk ${ups} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`} style="--tc:${p.c};--d:${(hsh(n)*-4).toFixed(2)}s">
     <div class="rc-in"><div class="rc-art">${face(p.t,p.n)}${o.p1?'<span class="p1t">P1</span>':''}${/^(OUT|INJ)$/.test(p.inj||'')&&!o.noinj?`<span class="injb o">${p.inj}</span>`:''}<i class="stz"></i></div>
     <div class="pop"><img src="${cut}" alt="" draggable="false" onload="rcHead(this)" onerror="cutErr(this)"><i class="crt" style="--cutm:url('${cut}')"></i></div>
-    <div class="rc-top"><span class="nm" style="font-size:${nsz}cqw">${ln}</span></div>
+    <div class="rc-top"><span class="nm" style="font-size:${nsz}cqw" ${ln!==p.s?`title="${escA(p.s)}"`:''}>${ln}</span></div>
     <div class="rc-bot"><div class="r1"><b class="gm ${gl==='OFF'?'x':''}">${lab}</b><span>${tv}</span></div><div class="r2"><i class="fp ${fm==='DAY'?'d':'a'}">FP</i><span>${fv}</span><small>${fs}</small></div></div></div></div>`;
 }
 /* cut-out loaded: show it, and nudge it sideways so his head sits mid-card (some portraits are framed off-centre) */
@@ -424,7 +425,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rc16.sk .rc-bot .r2{border-top:.5cqw solid #2c2c2c}
 .rc16.sk .rc-bot b{margin-right:.7em;color:#ff4d5a;font-size:.92em;overflow:visible}.rc16.sk .rc-bot b.x{color:#777}
 .rc16.sk .rc-bot>div>span{margin-left:auto}
-.rc16.sk .rc-bot i.fp{color:#3cc4ff;font-size:.92em}
+.rc16.sk .rc-bot i.fp{color:#3cc4ff;font-size:.92em;margin-right:.45em}
 .rc16.sk .rc-bot small{font-size:.62em;color:#999;margin-left:1%}
 .rc16.sk .rc-art .injb{position:absolute;z-index:5;top:auto;bottom:4%;left:4%}
 /* states */

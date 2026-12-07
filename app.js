@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120604;
+const APP_BUILD = 2026120701;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -10216,8 +10216,26 @@ async function firstTipOn(dateKey){
     return times.length ? new Date(Math.min(...times)).toISOString() : null;
   }catch(e){ return null; }
 }
+// A published week built from the commissioner's fixed tiers, where a player landed outside $1-$5
+// (the Jr. lookup bug above), gets his tier from the list again. Nobody could pick him, so no lineup changes.
+async function repairWlcTiers(){
+  const wk = wlcWeekKey(), set = WLC_SET_POOLS[wk], w = leagueState?.wlc?.weeks?.[wk];
+  if(!set?.tiers || !w?.pool?.length || w.testers) return;
+  if(w.pool.every(p=>p.tier>=1 && p.tier<=5)) return;
+  const fresh = setWlcPool(wk); if(!fresh) return;
+  await pullLeagueState();
+  const cur = leagueState.wlc?.weeks?.[wk]; if(!cur?.pool) return;
+  let n = 0;
+  for(const p of cur.pool){
+    if(p.tier>=1 && p.tier<=5) continue;
+    const f = fresh.pool.find(x=>normName(x.n)===normName(p.n)); if(!f || !(f.tier>=1 && f.tier<=5)) continue;
+    p.tier = f.tier; p.salary = f.salary; n++;
+  }
+  if(n){ await saveLeagueState(); if(currentScreen==='wlc') renderWlcScreen(); }
+}
 // A live, public week with no lock time gets Monday's first tip-off (if still ahead)
 async function ensureWlcTipoff(){
+  repairWlcTiers().catch(e=>console.warn('[wlc] tier repair', e));
   const wk = wlcWeekKey(); const w = leagueState?.wlc?.weeks?.[wk];
   if(!w || w.status!=='active' || w.tipoffTime || w.testers) return;
   const tip = await firstTipOn(wk);
@@ -10535,12 +10553,14 @@ function setWlcPool(wk){
   const names = set.names || set.tiers.flat();
   const pool = names.map(n=>{ const cur = wlcFindPlayer(n) || wlcFindPlayer(n.replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,'')), db = PLAYERS_DB.find(p=>normName(p.n)===normName(n));
     const name = cur?.name || n;
-    return {...(db||{}), n:name, t:cur?.team||db?.t||'', fpPG:seasonFpPG(name, db?.fpPG ?? (cur ? estimateFpPG(cur) : 0))}; });
+    return {...(db||{}), n:name, t:cur?.team||db?.t||'', fpPG:seasonFpPG(name, db?.fpPG ?? (cur ? estimateFpPG(cur) : 0)), _set:n}; });
   if(set.tiers){   // tiers fixed by the commissioner: row 1 = $5 … row 5 = $1
+    // Look the tier up by the name as written in the list, not the found player's name: "Derrick Jones Jr."
+    // was found as "Derrick Jones", matched no row, and got a $6 tier that no row shows (Dec 7)
     const tierOf = n => 5 - set.tiers.findIndex(row=>row.some(x=>normName(x)===normName(n)));
-    return { weekKey: wk, theme: set.theme, pool: pool.map(p=>{ const t = tierOf(p.n); return {...p, tier:t, salary:t}; }) };
+    return { weekKey: wk, theme: set.theme, pool: pool.map(({_set, ...p})=>{ const t = tierOf(_set); return {...p, tier:t, salary:t}; }) };
   }
-  return { weekKey: wk, theme: set.theme, pool: assignTiers(pool) };
+  return { weekKey: wk, theme: set.theme, pool: assignTiers(pool.map(({_set, ...p})=>p)) };
 }
 
 // Generate a WLC week proposal (commissioner-facing)

@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120701;
+const APP_BUILD = 2026120702;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -10216,22 +10216,32 @@ async function firstTipOn(dateKey){
     return times.length ? new Date(Math.min(...times)).toISOString() : null;
   }catch(e){ return null; }
 }
-// A published week built from the commissioner's fixed tiers, where a player landed outside $1-$5
-// (the Jr. lookup bug above), gets his tier from the list again. Nobody could pick him, so no lineup changes.
+// A published week built from the commissioner's fixed tiers is kept in step with that list until it
+// locks: a player who landed outside $1-$5 (Dec 7: "Derrick Jones Jr." stored as "Derrick Jones" at $6)
+// gets his row back, and a swap made in the list after publishing (Turner -> Kuzma) reaches the live week.
+// Never removes a player someone has already picked.
+let _wlcSynced = new Set();
 async function repairWlcTiers(){
-  const wk = wlcWeekKey(), set = WLC_SET_POOLS[wk], w = leagueState?.wlc?.weeks?.[wk];
-  if(!set?.tiers || !w?.pool?.length || w.testers) return;
-  if(w.pool.every(p=>p.tier>=1 && p.tier<=5)) return;
-  const fresh = setWlcPool(wk); if(!fresh) return;
-  await pullLeagueState();
-  const cur = leagueState.wlc?.weeks?.[wk]; if(!cur?.pool) return;
-  let n = 0;
-  for(const p of cur.pool){
-    if(p.tier>=1 && p.tier<=5) continue;
-    const f = fresh.pool.find(x=>normName(x.n)===normName(p.n)); if(!f || !(f.tier>=1 && f.tier<=5)) continue;
-    p.tier = f.tier; p.salary = f.salary; n++;
+  const key = n => normName(n).replace(/ (jr|sr|ii|iii|iv)$/,'');
+  const same = (a,b) => a.length===b.length && b.every(f=>a.some(p=>key(p.n)===key(f.n) && +p.tier===+f.tier));
+  for(const wk of Object.keys(WLC_SET_POOLS)){
+    if(_wlcSynced.has(wk)) continue;
+    const w = leagueState?.wlc?.weeks?.[wk];
+    if(!WLC_SET_POOLS[wk].tiers || !w?.pool?.length || w.testers || w.status==='final') continue;
+    if(w.tipoffTime && Date.now() >= new Date(w.tipoffTime).getTime()) continue;
+    const fresh = setWlcPool(wk); if(!fresh?.pool?.length || fresh.pool.some(p=>!(p.tier>=1 && p.tier<=5))) continue;
+    if(same(w.pool, fresh.pool)){ _wlcSynced.add(wk); continue; }
+    await pullLeagueState();
+    const cur = leagueState.wlc?.weeks?.[wk]; if(!cur?.pool || same(cur.pool, fresh.pool)){ _wlcSynced.add(wk); continue; }
+    const gone = new Set(cur.pool.filter(p=>!fresh.pool.some(f=>key(f.n)===key(p.n))).map(p=>key(p.n)));
+    const picked = Object.values(leagueState.wlc?.lineups?.[wk]||{}).some(L=>(L?.picks||[]).some(n=>gone.has(key(n))));
+    _wlcSynced.add(wk);
+    if(picked){ console.warn('[wlc] list changed but a removed player is already picked; left as is', wk, [...gone]); continue; }
+    cur.pool = fresh.pool;
+    console.info('[wlc] week', wk, 'brought in line with the commissioner list');
+    await saveLeagueState();
+    if(currentScreen==='wlc') renderWlcScreen();
   }
-  if(n){ await saveLeagueState(); if(currentScreen==='wlc') renderWlcScreen(); }
 }
 // A live, public week with no lock time gets Monday's first tip-off (if still ahead)
 async function ensureWlcTipoff(){
@@ -10507,13 +10517,13 @@ const WLC_SET_POOLS = {
   // Columns = teams in that order; each team's 5 run down the $5..$1 rows by this season's FP/G.
   // Dave's swaps (Dec 6): SAC +Achiuwa +Murray -LaVine -Fox, UTA +Nurkic -Markkanen, LAC +Garland -I. Jackson.
   // Rechecked Dec 6 against each player's real team from this season's box scores (the built-in list
-  // had stale teams): Derrick Jones Jr. (13.2) over Dunn (12.0) at LAC, Myles Turner (12.9) over Kuzma (12.7) at MIL.
+  // had stale teams): Derrick Jones Jr. (13.2) over Dunn (12.0) at LAC, Myles Turner (12.9) over Kuzma (12.7) at MIL — then back to Kuzma on Dec 7 (Turner OUT).
   '2026-12-07': {theme:'Relegation Zone', tiers:[
     ['Domantas Sabonis','Keyonte George','Tyler Herro','Darius Garland','Moussa Diabate'],
     ['Darius Acuff Jr.','Darryn Peterson',"Kel'el Ware",'Brandon Ingram','Naz Reid'],
     ["De'Andre Hunter",'Jaxson Hayes','Jaime Jaquez Jr.','Brook Lopez','Grayson Allen'],
     ['Precious Achiuwa','Ace Bailey','Brayden Burries','Rui Hachimura','Coby White'],
-    ['Keegan Murray','Jusuf Nurkic','Myles Turner','Derrick Jones Jr.','Brandon Miller'],
+    ['Keegan Murray','Jusuf Nurkic','Kyle Kuzma','Derrick Jones Jr.','Brandon Miller'],
   ]},
   // 2nd Banana: each team's 2nd-best player by this season's FP/G (games through Nov 29), the 5 worst
   // records left out (SAC, MIL, UTA, CHA, LAC). Long-term injuries skipped: Mobley → Allen (CLE), Barrett → Quickley (TOR)
@@ -10759,6 +10769,7 @@ function wlcFitGrid(){
 window.addEventListener('resize', ()=>{ if(document.getElementById('wlc-content')?.offsetParent) wlcFitGrid(); });
 
 function renderWlcScreen(){
+  repairWlcTiers().catch(e=>console.warn('[wlc] sync', e));
   const el = document.getElementById('wlc-content');
   if(!el) return;
   if(!leagueState || !myProfile){ el.innerHTML='<div style="padding:20px;text-align:center;font-family:var(--pixel);font-size:7px;color:var(--text3)">LOADING...</div>'; return; }

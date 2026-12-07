@@ -384,7 +384,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .yf.win{border-color:var(--gold);background:rgba(255,217,61,.06)}
 .yf .wt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:5.5px;background:var(--gold);color:#1a1200;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .yf .ph{width:64px;height:70px;margin:0 auto;border:2px solid #000;border-radius:4px;overflow:hidden;background:var(--tc)}
-.yf .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.yf .ph img:not(.tcard img){width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .yf:not(.win) .ph img{filter:grayscale(1) brightness(.6)}
 .yf b{display:block;font-weight:normal;font-size:7px;margin-top:7px}
 .yf .v{font-size:14px;color:var(--gold);margin-top:5px}.yf:not(.win) .v{color:var(--t3)}
@@ -902,7 +902,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dsplash .vsbig{padding-bottom:60px;font-size:22px}
 .dsplash .yf{position:relative;min-width:0}
 .dsplash .yf .ph{height:150px;border:3px solid #000;outline:3px solid #fff;border-radius:4px;overflow:hidden;background:var(--tc)}
-.dsplash .yf .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.dsplash .yf .ph img:not(.tcard img){width:100%;height:100%;object-fit:cover;object-position:50% 8%}   /* old portrait box only: Dec 7 this was blowing up the big card's cut-out (Brunson) */
 .dsplash .yf.win .ph{outline-color:var(--gold);box-shadow:0 0 28px rgba(255,217,61,.55)}
 .dsplash .yf b{display:block;font-weight:normal;font-size:8px;margin-top:8px}
 .dsplash .yf .v{font-size:18px;margin-top:6px;color:var(--t1)}.dsplash .yf.win .v{color:var(--gold)}

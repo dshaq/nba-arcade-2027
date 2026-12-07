@@ -572,7 +572,7 @@ function ydSplash(){
   const wv=+y.win.v||0, lv=+y.lose.v||0, lpct=wv>0?Math.round(100*lv/wv):50;
   const right=(hit?[[ME.name,S.active]]:[]).concat(y.right||[]);
   const side=(p,v,win,k)=>`<div class="yf ${win?'win':'lose'} ${k}" data-team="${p.img?p.t:''}"><div class="lbar ${win?'lead':''}"><i style="width:${win?100:lpct}%"></i></div>
-      <div class="ph">${(c=>win?c:`<div class="h1">${c}</div><div class="h2">${c}</div><i class="slash"></i>`)(duelCard({name:p.n, short:p.s, team:p.t, tc:p.c, img:p.img}, v===''?(p.img?'FINAL':''):`${v} ${y.stat}`))}</div><b class="fname">${p.img?cityOf(p.s):p.s}</b><div class="v">${v===''?'':v}<small>${v===''?'':p.img?'PTS':y.stat}</small></div></div>`;
+      <div class="ph">${(c=>win?c:`<div class="h1">${c}</div><div class="h2">${c}</div><i class="slash"></i>`)(duelCard({name:p.n, short:p.s, team:p.t, tc:p.c, img:p.img}, v===''&&p.img?'FINAL':''))}</div>${p.img?`<b class="fname">${cityOf(p.s)}</b>`:''}<div class="v">${v===''?'':v}<small>${v===''?'':p.img?'PTS':y.stat}</small></div></div>`;
   const g=document.createElement('div'); g.className='dsplash';
   g.innerHTML=`<div class="yh">YESTERDAY'S DUEL</div><div class="yt">${y.title}</div>
     <div class="yar arena" style="--ca:${w.c};--cb:${l.c}">${side(w,y.win.v,true,'fa')}<div class="vsbig">VS</div>${side(l,y.lose.v,false,'fb')}</div>
@@ -1061,6 +1061,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dsplash .yar{max-width:360px}
 .dsplash .yf .ph{height:auto!important;border:0!important;outline:0!important;background:none!important;overflow:visible!important;width:100%}
 .dsplash .yf.win .ph .rc16{box-shadow:0 0 0 3px var(--gold),0 0 28px rgba(255,217,61,.55)}
+.dsplash .yf.win .ph{box-shadow:none!important}
+.dsplash .yf.win .kduel .tcard.kc .kbody{box-shadow:0 0 0 2px #000,0 0 0 4px var(--gold),0 0 24px rgba(255,217,61,.55)}
+.dsplash .yf .lbar{position:relative;z-index:20}
 .dsplash .yf.lose .ph{animation:yshk .12s 1s 8 linear, dull .8s 2s forwards}
 .vs .f.dc{width:clamp(56px,19vw,76px)!important;height:auto!important;border:0!important;background:none!important;overflow:visible!important;aspect-ratio:auto!important}
 .vs .f.dc .rc16 .rc-top .nm{font-size:4.5px}.vs .f.dc .rc16 .rc-bot{display:none}

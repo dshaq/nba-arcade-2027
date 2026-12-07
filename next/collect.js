@@ -67,12 +67,16 @@ function pcard(n, o={}){
   const L=pxLv(n), src=pimg(p.t,p.n), cut=cutURL(p.t,p.n), N=p.n.trim(), sp=N.indexOf(' ');
   const f=(sp>0?N.slice(0,sp):'').toUpperCase(), l=(sp>0?N.slice(sp+1):N).toUpperCase();
   const tm=`${(TEAM_FULL[p.t]||p.t).toUpperCase()}${POSN[p.p]?' · '+POSN[p.p]:''}`;
-  return `<div class="tcard kc" ${o.noTap?'':`data-pn="${escA(p.n)}"`} style="--tc:${p.c||'#1d428a'};--cut:url('${cut}')">
+  const fit=KC_FIT[p.n];
+  return `<div class="tcard kc${fit&&fit.pop===false?' kc-nopop':''}" ${o.noTap?'':`data-pn="${escA(p.n)}"`} style="--tc:${p.c||'#1d428a'};--cut:url('${cut}')${fit?`;--ks:${fit.s||1}`:''}">
     <div class="kbody"><div class="kfr"></div><div class="kin"><div class="kart"><img class="kbgi" src="${src}" onerror="picFail(this)" alt=""></div></div>
       <div class="kplt"><div class="ktw">${p.t}</div><div class="ktx"><span class="kfn">${f}</span><span class="kln" style="font-size:${Math.min(16,108/Math.max(4,l.length)).toFixed(2)}cqw">${l}</span><span class="ktm">${tm}</span></div></div></div>
     <div class="kpp"><img src="${cut}" alt="" onload="kcHead(this)" onerror="kcCutErr(this)"><div class="kcrt"></div></div>
     ${o.ov?`<div class="kov">${o.ov}</div>`:''}<div class="kgl"></div>${o.lv===true?`<span class="lvg ${L.max?'max':''}" title="Player level">${L.lv}</span>`:''}</div>`;
 }
+/* per-player fit for cut-outs drawn too close (head fills the image and touches its top edge): shrink him and keep
+   him inside the frame so the cropped top of his hair never shows. Dec 7: Brunson's head was covering the frame. */
+const KC_FIT={'Jalen Brunson':{s:.86,pop:false}};
 /* centre his head in the card (same rule as Card Studio) */
 const KC_HX={};
 function kcHead(img){ const c=img.closest('.kc'); if(!c) return; const k=img.src, put=v=>c.style.setProperty('--hx',v.toFixed(1)+'%');

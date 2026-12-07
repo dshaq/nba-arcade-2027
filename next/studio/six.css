@@ -261,3 +261,60 @@
 .k.th-ns .plate .ln{color:transparent;-webkit-text-stroke:0;
   background:linear-gradient(90deg,color-mix(in srgb,var(--thA) 55%,#fff) calc(var(--mx)*140% - 34%),#fff calc(var(--mx)*140% - 22%),#fff calc(var(--mx)*140% - 18%),color-mix(in srgb,var(--thA) 55%,#fff) calc(var(--mx)*140% - 6%));
   -webkit-background-clip:text;background-clip:text}
+
+/* ══ THE SIX v7 (Dec 7) ══ */
+/* BASE ✦ DITHER: a pixel dither gradient behind him in the team's second colour */
+.k.th-dsky .art .thl.dsky{inset:0;transform:none}
+.k.th-dsky .art{background:none}
+
+/* NEON SIGN: no bouncing pulses and no stripes in the panels; an electric sheen and soft neon glows instead */
+.k.th-ns .nsvg .tE,.k.th-ns .nsen{display:none}
+.k.th-ns .nholo{background-image:radial-gradient(circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,calc(.2 + var(--pd)*.35)),transparent 42%),
+    linear-gradient(calc(115deg + var(--my)*20deg),#ff8fd0,#ffb07a,#ffe57a,#9df59a,#6fe9dc,#7fb0ff,#c69bff,#ff8fd0,#ffb07a,#ffe57a,#9df59a,#6fe9dc,#7fb0ff,#c69bff,#ff8fd0);
+  background-size:100% 100%,320% 320%;background-position:0 0,calc(var(--mx)*100%) calc(var(--my)*100%)}
+.k .thover .nglow{position:absolute;width:85%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;pointer-events:none;opacity:calc(.22 + var(--pd)*.22);filter:blur(4cqw)}
+.k .thover .nglow.g1{left:-35%;top:-25%;background:radial-gradient(circle,var(--thA),transparent 65%);transform:translate(calc((var(--mx) - .5)*16cqw),calc((var(--my) - .5)*10cqw))}
+.k .thover .nglow.g2{right:-35%;bottom:-25%;background:radial-gradient(circle,var(--thB),transparent 65%);transform:translate(calc((var(--mx) - .5)*-16cqw),calc((var(--my) - .5)*-10cqw))}
+.k .thover .nsheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:calc(.3 + var(--pd)*.5);
+  background:linear-gradient(105deg,transparent 38%,color-mix(in srgb,var(--thA) 35%,rgba(255,255,255,.0)) 44%,rgba(235,245,255,.38) 49%,rgba(255,255,255,.55) 50%,rgba(235,245,255,.38) 51%,color-mix(in srgb,var(--thB) 35%,rgba(255,255,255,0)) 56%,transparent 62%) calc(var(--mx)*100%) 0/280% 100% no-repeat}
+
+/* FIRE: clean dark steel border with a faint shimmer (no singe, no specks) */
+.k.th-fb.fbs .fr{background:linear-gradient(160deg,#4a5059 0%,#2b2f36 22%,#1a1d22 48%,#2e333b 72%,#15181c 100%);box-shadow:inset 0 0 0 .45cqw #0a0b0d,inset .6cqw .6cqw 0 rgba(255,255,255,.07),inset -.6cqw -.6cqw 0 rgba(0,0,0,.35)}
+.k.th-fb.fbs .fr::before{display:none}
+.k.th-fb.fbs .fr::after{display:block;content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(calc(110deg + var(--mx)*30deg),transparent 42%,rgba(220,230,245,.16) 50%,transparent 58%) calc(var(--mx)*100%) 0/260% 100% no-repeat}
+.k.th-fb.fbs .in{box-shadow:0 0 0 .45cqw #0b0c0f,0 0 0 .8cqw #3d434c,0 .8cqw 2.4cqw color-mix(in srgb,var(--thA) 35%,transparent)}
+.k.th-fb.fbs .plate{box-shadow:inset 0 0 0 .45cqw #3d434c}
+.k.sm.fbs .fr{background:linear-gradient(160deg,#3a3f47,#1a1d22 55%,#2b2f36)}
+
+/* ICE: static cracks (no spreading, no flash); a soft sun glint over the ice; gentle pixel snow over the card */
+.k.th-icec.ice7.e-ice .fx1{-webkit-mask:var(--ice) center/cover;mask:var(--ice) center/cover}
+.k.th-icec.ice7 .ov::after{display:none}
+.k .thover .isun{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.85;
+  background:linear-gradient(calc(118deg + (var(--mx) - .5)*16deg),transparent 34%,rgba(255,250,232,.12) 42%,rgba(255,253,244,.42) 50%,rgba(255,250,232,.12) 58%,transparent 66%) calc(var(--mx)*100%) 0/300% 100% no-repeat}
+.k.ice7 .thtop{inset:0;overflow:hidden;border-radius:4.5%/3.2%}
+.k.ice7 .thtop .thl.snw,.k.ice7 .thtop .thl.snw2{inset:0;background-repeat:repeat;transform:translate(calc((var(--mx) - .5)*-3cqw),0)}
+.k.ice7 .thtop .thl.snw{background-size:34% auto;opacity:.5;animation:snow7 22s linear infinite}
+.k.ice7 .thtop .thl.snw2{background-size:22% auto;opacity:.3;animation:snow7b 34s linear infinite}
+@keyframes snow7{to{background-position:6% 100%}}@keyframes snow7b{to{background-position:-4% 100%}}
+.k.sm.ice7 .thtop{display:none}
+
+/* BLACKOUT: grey lettering on black, and faint dust drifting up */
+.k.th-blk.blk7 .plate{background:linear-gradient(180deg,#09080b,#020203);box-shadow:inset 0 0 0 .45cqw #24222a,inset 0 -.5cqw 0 color-mix(in srgb,var(--thA) 40%,transparent)}
+.k.th-blk.blk7 .plate .ln{color:#58545f;text-shadow:0 -.25cqw 0 rgba(255,255,255,.07),0 .4cqw 0 #000}
+.k.th-blk.blk7 .plate .fn,.k.th-blk.blk7 .plate .tm{color:#3d3a43}
+.k.th-blk.blk7.alt .in{box-shadow:0 0 0 .5cqw #050407,0 0 0 .9cqw color-mix(in srgb,var(--thA) 60%,#3a3640)}
+.k.blk7 .thtop{inset:0;overflow:hidden;border-radius:4.5%/3.2%}
+.k.blk7 .thtop .thl.dust{inset:0;background-repeat:repeat;background-size:45% auto;opacity:.8;animation:dust7 40s linear infinite}
+@keyframes dust7{to{background-position:8% -100%}}
+.k.sm.blk7 .thtop{display:none}
+
+/* GOLD / PLATINUM: no sweeping light; diamond glints on the gold (under him) that flash at their own tilt angles */
+.k.g7 .ov::after,.k.g7 .ov::before{display:none}
+.k.g7 .thover{overflow:visible}
+.k .thover .twk{position:absolute;width:14cqw;height:14cqw;margin:-7cqw 0 0 -7cqw;pointer-events:none;
+  --o:clamp(0,calc(1 - max(var(--mx) - var(--a),var(--a) - var(--mx))*5.5),1);opacity:var(--o);transform:scale(calc(.25 + var(--o)*.9)) rotate(calc(var(--mx)*90deg));
+  background:radial-gradient(circle,#fff 0 5%,rgba(255,246,214,.95) 8%,transparent 22%),linear-gradient(90deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(0deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(45deg,transparent 49%,rgba(255,255,255,.6) 50%,transparent 51%),linear-gradient(-45deg,transparent 49%,rgba(255,255,255,.6) 50%,transparent 51%);
+  -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%);filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.4cqw rgba(255,214,110,.95))}
+.k.th-plat .thover .twk{filter:drop-shadow(0 0 1cqw var(--thA)) drop-shadow(0 0 .4cqw var(--thA))}
+.k.sm .thover .twk{display:none}

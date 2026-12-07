@@ -13,6 +13,13 @@ function hsl([r,g,b]){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math
 function rgb(h,s,l){ if(!s) return [l*255,l*255,l*255]; const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q, f=t=>{ t=(t+1)%1; return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]; }
 /* push a colour to a given lightness, saturating it unless it's a grey (silver teams stay silver) */
 const glow=(c,l,s=.9)=>{ const [h,ss]=hsl(c); return rgb(h,ss<.12?ss:Math.max(ss,s),l); };
+/* Dec 7: shinies use a second team colour (secondary, City Edition or throwback) instead of a fixed palette.
+   Registered as pseudo-team "BOS*" so every builder that reads the team palette just works. */
+const TALT={ATL:'#C4D600',BOS:'#BA9653',BKN:'#CD1041',CHA:'#00788C',CHI:'#41B6E6',CLE:'#FDBB30',DAL:'#00843D',DEN:'#8B2131',DET:'#00818A',GSW:'#FFC72C',
+  HOU:'#FDB927',IND:'#FDBB30',LAC:'#C8102E',LAL:'#FDB927',MEM:'#00B2A9',MIA:'#EE4B8E',MIL:'#6F2C91',MIN:'#78BE20',NOP:'#85714D',NYK:'#F58426',OKC:'#EF3B24',
+  ORL:'#C4CED4',PHI:'#ED174C',PHX:'#E56020',POR:'#BAC3C9',SAC:'#63727A',SAS:'#00B2A9',TOR:'#753BBD',UTA:'#3E2680',WAS:'#E31837'};
+for(const [t,c] of Object.entries(TALT)) if(TN[t]){ TN[t+'*']=[TN[t][0],c]; TC2[t+'*']=TN[t][1]; }
+const shiny=f=>(f._alt=1,f);
 function teamPal(t,over){ if(over) return over; const A=hx((TN[t]||[0,'#1d428a'])[1]); let B=hx(TC2[t]||'#ffffff');
   if(lum(B)<40||Math.abs(lum(B)-lum(A))<35) B=mix(A,W,.55); return {A,B}; }
 
@@ -146,7 +153,7 @@ function fireRaster(S,tm){ const {W:GW,H:GH}=FT, F=S.F; F.fill(0); const TL=tilt
       for(let x=Math.floor(xc-half);x<=Math.ceil(xc+half);x++){ if(x<0||x>=GW) continue; const d=Math.abs(x-xc)/half; if(d>1) continue;
         const heat=(1-d*d)*(1.15-v*.95)*(q.frame?.8:1)*(1+S.fl*.25), lv=Math.max(1,Math.min(7,Math.round(heat*7.4))), i=y*GW+x; if(lv>F[i]) F[i]=lv; } } }
   // a flick throws a spray of sparks up across the whole picture
-  if(TL.burst){ for(let n=0;n<40;n++) S.sp.push({x:FT.wx0+Math.random()*(FT.wx1-FT.wx0),y:FT.wy1-Math.random()*20,v:1.2+Math.random()*2.2,p:Math.random()*6,dx:(Math.random()-.5)*1.6,life:1}); }
+  if(false&&TL.burst){ for(let n=0;n<40;n++) S.sp.push({x:FT.wx0+Math.random()*(FT.wx1-FT.wx0),y:FT.wy1-Math.random()*20,v:1.2+Math.random()*2.2,p:Math.random()*6,dx:(Math.random()-.5)*1.6,life:1}); }
   for(const k of S.sp) if(k.life!==undefined){ k.x+=k.dx; k.v*=.97; k.life-=.03; }
   S.sp=S.sp.filter(k=>k.life===undefined||k.life>0);
   // sparks: a few cells that rise off the flame tips
@@ -156,8 +163,9 @@ function fireInit(id,cb,cf){ const t=cb.dataset.t, blue=!!cb.dataset.blue, {A}=t
   const pal=blue?[null,[16,34,110],[28,64,180],[44,110,240],[90,160,255],[150,205,255],[210,236,255],[255,255,255]]
     :[null,glow(A,.18,.85),glow(A,.3),glow(A,.42),glow(A,.54),glow(mix(A,W,.3),.7),glow(mix(A,W,.55),.86),[255,255,240]].map(c=>c&&c.map(Math.round));
   const bw=cb.width, bh=cb.height, bg=new Uint8ClampedArray(bw*bh*4), R=blue?[[2,3,10],[4,7,20],[8,14,36],[14,26,60]]:[mix(A,K,.95),mix(A,K,.88),mix(A,K,.78),mix(A,K,.62)];
-  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const c=dith(R,Math.pow(y/bh,1.6)*.95+(fbm(x*.1,y*.1,blue?7:3,3)-.5)*.5,x,y), o=(y*bw+x)*4; bg[o]=c[0]; bg[o+1]=c[1]; bg[o+2]=c[2]; bg[o+3]=255; }
-  const S={F:new Uint8Array(FT.W*FT.H),pal,bg,cb,cf,T:fireTongues(blue?29:17+t.charCodeAt(0)),sp:[...Array(14)].map(()=>({x:0,y:0,v:0,p:Math.random()*6})),
+  // Dec 7: a clean dark background (no mottling, no specks); the embers overlay does the sparks
+  for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){ const v=Math.pow(y/bh,1.8)*.85, k=Math.min(R.length-1.001,v*(R.length-1)), i=Math.floor(k), c=mix(R[i],R[i+1],k-i), o=(y*bw+x)*4; bg[o]=c[0]; bg[o+1]=c[1]; bg[o+2]=c[2]; bg[o+3]=255; }
+  const S={F:new Uint8Array(FT.W*FT.H),pal,bg,cb,cf,T:fireTongues(blue?29:17+t.charCodeAt(0)),sp:[],
     frame:blue?[[10,11,16],[18,19,26]]:[[14,12,12],[24,21,20]],ib:cb.getContext('2d').createImageData(bw,bh),iF:cf.getContext('2d').createImageData(FT.W,FT.H)};
   return S; }
 function fireDraw(S,tm){ fireRaster(S,tm); const {W:GW,H:GH,cx0,cw,cy0,ch,wx0,wx1,wy0,wy1,py0,py1}=FT, F=S.F, pal=S.pal, B=S.ib.data, bw=S.cb.width, bh=S.cb.height;
@@ -449,98 +457,62 @@ function voidArt(t,P,red){ return memo((red?'red':'void')+t+JSON.stringify(P),()
   const fr=document.createElement('canvas'); fr.width=120; fr.height=168; { const g=fr.getContext('2d'); g.fillStyle='#050407'; g.fillRect(0,0,120,168); g.lineCap='round'; g.lineJoin='round'; cracks(g,120,168,16,'#000',css(mix(a,K,.15))); }
   return {hole:url(hole),tin:tendril(140,190,3,false),tout:tendril(150,206,17,true),ash:url(ash),frame:fr.toDataURL()}; }); }
 
+/* base shiny: SNES-style dither gradient in the alt colour (from The Set's Dither Sky) */
+function ditherSky(t){ return memo('dsky'+t,()=>{ const {A}=teamPal(t), R=[mix(A,K,.82),mix(A,K,.6),mix(A,K,.32),glow(A,.48),glow(A,.64),glow(mix(A,W,.4),.82)];
+  return url(px(48,64,(x,y)=>dith(R,Math.pow(y/64,1.15),x,y))); }); }
+/* gentle pixel snow (Ice overlay): 1–2 px flakes, tiled and drifting down */
+const SNOW=memo('snow',()=>url(px(64,64,(x,y)=>{ const h=hash(x,y,313); return h<.006?[255,255,255,235]:h<.012?[220,236,255,170]:null; })));
+const SNOW2=memo('snow2',()=>url(px(48,48,(x,y)=>{ const h=hash(x,y,331); return h<.008?[255,255,255,200]:null; })));
+/* blackout overlay: a few dim motes of dust drifting up */
+const DUST=memo('dust',()=>url(px(64,96,(x,y)=>{ const h=hash(x,y,557); return h<.004?[120,116,128,150]:h<.007?[70,68,78,130]:null; })));
+/* diamond twinkles (Gold / Platinum overlay): each one flashes at its own tilt angle, on the gold around him, never over him */
+const TWK=[[8,10,.12],[90,7,.3],[5,46,.45],[94,38,.62],[7,80,.78],[93,74,.9],[20,92,.2],[78,93,.55],[50,3,.7],[52,95,.38]];
+const twinkles=()=>TWK.map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}%;--a:${a}"></i>`).join('');
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
 const DES=[
  ['base','BASE','The everyday card. Set: no changes.',
    P=>({o:{}}),
-  '✦ REFRACTOR','Base, but the backdrop runs with fine rainbow refractor lines that slide as you tilt.',
-   P=>({o:{fx:'prizm'}})],
- ['nsb','NEON SIGN · CHECKER','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square outlined in tube, the rest a dim inner tube), and his name lit up in neon, all in his team colours. Tilt to surge the glow.',
-   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t)}),
-  '✦ SYNTHWAVE','The same sign in hot pink and cyan.',
-   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('checker',P.t)})],
- ['nst','NEON SIGN · DIAMOND','The same neon sign, with the checkerboard turned on its corner into big neon diamonds.',
-   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('diamond',P.t)}),
-  '✦ SYNTHWAVE','The same sign in hot pink and cyan.',
-   P=>({cls:'th th-ns th-ns-syn'+(P.ln.length>9?' ns-long':''), vars:'--thA:rgb(255,70,200);--thB:rgb(70,235,255)', art:neonSignArt('diamond',P.t)})],
- ['neon','NEON · NIGHT CITY','A whole card of neon: a rainy night city behind him, skyline and tall signs lit in his team colours, a steady double neon tube around the picture and his name as a glowing tube. No flicker.',
-   P=>{ const Z=neonArt(P.t,P.p); return {cls:'th th-neon np-neon', art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; },
-  '✦ SYNTHWAVE','The same night city in the classic 80s pink and cyan, whatever the team.',
-   P=>{ const p={A:[255,47,180],B:[47,232,255]}, Z=neonArt(P.t,p); return {cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:L('d1',Z.back)+L('d2',Z.front)+L('rain',Z.rain,'background-size:50% auto'), over:'<i class="th-scan"></i>'}; }],
- ['neono','NEON · OUTRUN','An 80s outrun sunset: a striped sun in his team colours behind a pixel city skyline with neon outlines and lit windows, mountain outlines, and a neon grid floor rolling toward you.',
-   P=>({cls:'th th-neon np-neon', art:neonLive(P.t,'outrun'), over:'<i class="th-scan"></i>'}),
-  '✦ SYNTHWAVE','The same scene in the classic 80s pink and cyan, whatever the team.',
-   P=>({cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:neonLive(P.t,'outrun',1), over:'<i class="th-scan"></i>'})],
- ['neons','NEON · SIGN WALL','A dark tiled wall of pixel neon signs: his team letters (lighting up one by one), his name down the side, a basketball, a star, an arrow and bars, all gently pulsing in his team colours.',
-   P=>({cls:'th th-neon np-neon', art:neonLive(P.t,'signs'), over:'<i class="th-scan"></i>'}),
-  '✦ SYNTHWAVE','The same scene in the classic 80s pink and cyan, whatever the team.',
-   P=>({cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:neonLive(P.t,'signs',1), over:'<i class="th-scan"></i>'})],
- ['neont','NEON · TUBES','A dark grid wall with neon bracket corners, bars and chevrons in his team colours; a pulse of light runs along each tube.',
-   P=>({cls:'th th-neon np-neon', art:neonLive(P.t,'tubes'), over:'<i class="th-scan"></i>'}),
-  '✦ SYNTHWAVE','The same scene in the classic 80s pink and cyan, whatever the team.',
-   P=>({cls:'th th-neon np-neon th-synth', vars:`--nA:rgb(255,80,200);--nB:rgb(90,240,255);--thA:rgb(255,80,200);--thB:rgb(90,240,255)`, art:neonLive(P.t,'tubes',1), over:'<i class="th-scan"></i>'})],
- ['fire','FIRE · CURRENT BORDER','A wall of live pixel fire behind him filling the picture, in his team colours, inside a smouldering charcoal frame whose ember veins glow and fade. Nothing breaks out of the card. Tilt left and right to see the embers.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
-  '✦ BLUE FLAME','The hottest fire there is: white-blue flames for every team.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue', vars:'--thA:rgb(90,170,255);--thB:rgb(200,235,255)', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['fire2','FIRE · BORDER 1 · EMBER STEEL','Same fire. Border: smooth warm gunmetal with a soft bevel, and a thin line of his team colour glowing along the inside edge that slowly breathes, like metal near a fire.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb1', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
-  '✦ BLUE FLAME','The same border with white-blue flames.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb1', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['fire3','FIRE · BORDER 2 · HEATED METAL','Same fire. Border: metal heated by the fire, dark team colour at the top warming to a glowing team colour at the bottom, with a slow heat shimmer.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb2', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
-  '✦ BLUE FLAME','The same border with white-blue flames.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb2', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['fire4','FIRE · BORDER 3 · SCORCHED SILVER','Same fire. Border: the base silver frame, scorched with soot rising from the bottom and a faint glow of team colour where the heat hits it.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3', vars:`--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
-  '✦ BLUE FLAME','The same border with white-blue flames.',
-   P=>{ const Z=fireBack(P.t,P.p,1), Q=fireLive(P.t,1); return {cls:'th th-fire th-live th-blue th-fb fb3', vars:`--thA:rgb(90,170,255);--thB:rgb(200,235,255);--fbTex:url(${singe(P.t)})`, art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; }],
- ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards, the cracks between them in his team colour (green for Boston) and catching the light as you tilt. Pixel-ice frame.',
-   P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec v-team',vars:`--iceFr:url(${iceFrame(P.t)})`}),
-  '✦ BLACK ICE','The same shattered ice in black, the team colour sharp in every crack.',
-   P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`})],
- ['voidh','BLACKOUT · BLACK HOLE','A pure black hole behind his head inside slow-turning grey-violet swirls, with four-point stars twinkling around it (a few in his team colour) and a dark orb drifting past. Worn stone frame.',
-   P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'hole')}),
-  '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',
-   P=>({cls:'th th-void th-blk th-eclipse', vars:`--stFr:url(${stoneFrame(P.t,1)});--thA:rgb(226,184,92)`, art:voidLive(P.t,'hole',1)})],
- ['voida','BLACKOUT · HALO','Dark stepped arches radiating out from behind him like a shrine, pulsing slowly outward, the innermost ring touched with his team colour, stars glinting in the dark. Worn stone frame.',
-   P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo')}),
-  '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',
-   P=>({cls:'th th-void th-blk th-eclipse', vars:`--stFr:url(${stoneFrame(P.t,1)});--thA:rgb(226,184,92)`, art:voidLive(P.t,'halo',1)})],
- ['voidl','BLACKOUT · ABYSS','Layer upon layer of blackness: squares receding endlessly into the dark behind him, the deepest rim in his team colour, dark orbs drifting up past him. Worn stone frame.',
-   P=>({cls:'th th-void th-blk', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'abyss')}),
-  '✦ ECLIPSE','The same darkness with its accents in old gold, like a gilded medieval manuscript.',
-   P=>({cls:'th th-void th-blk th-eclipse', vars:`--stFr:url(${stoneFrame(P.t,1)});--thA:rgb(226,184,92)`, art:voidLive(P.t,'abyss',1)})],
- ['blackout','BLACKOUT · FIRST TRY','A black hole tearing the card open: a faint ring of his team colour around a pit of nothing, black tendrils creeping in from the frame and reaching out past the card\'s edges, ash drifting up, a cracked black frame with the team colour seeping through.',
-   P=>{ const Z=voidArt(P.t,P.p); return {cls:'th th-void', vars:`--thFr:url(${Z.frame})`, art:L('d1',Z.hole)+L('d3',Z.tin)+L('ash',Z.ash,'background-size:55% auto'), out:L('tout',Z.tout)}; },
-  '✦ RED STORM','The same black hole with a blood-red storm in it, for every team.',
-   P=>{ const Z=voidArt(P.t,P.p,1); return {cls:'th th-void th-red', vars:`--thFr:url(${Z.frame})`, art:L('d1',Z.hole)+L('d3',Z.tin)+L('ash',Z.ash,'background-size:55% auto'), out:L('tout',Z.tout)}; }],
- ['gold','GOLD','All gold: gold frame, etched-gold backdrop, the argyle pattern under it, gold name plate and lettering. (Your version.)',
-   P=>({o:{border:'gold',fx:'gold',bg:'argyle'},cls:'v-gold np-gold'}),
-  '✦ PLATINUM','Gold\'s rarer twin: cool white platinum with diamond glints.',
-   P=>({o:{border:'silver',fx:'gold',bg:'argyle'},cls:'th-plat np-void'})],
+  '✦ DITHER','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
+   shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))}))],
+ ['nsb','NEON SIGN','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square a bright holographic panel), and his name lit up in neon, all in his team colours. An electric sheen runs across the glass as you tilt; soft neon glows drift over it.',
+   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),
+  '✦ ALT','The same sign lit in the team\'s second colour.',
+   shiny(P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}))],
+ ['fire4','FIRE','A wall of live pixel fire behind him in his team colours, on a clean dark background. Clean dark steel border with a faint shimmer. Tilt left and right for the embers.',
+   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
+  '✦ ALT FLAME','The same fire burning in the team\'s second colour.',
+   shiny(P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; })],
+ ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards with his team colour in the cracks. Pixel-ice frame. A soft sun glint slides across the ice as you tilt, and gentle pixel snow falls over the card.',
+   P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t)})`,over:'<i class="isun"></i>',top:L('snw',SNOW)+L('snw2',SNOW2)}),
+  '✦ BLACK ICE','The same ice in black, the team\'s second colour sharp in every crack.',
+   shiny(P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`,over:'<i class="isun"></i>',top:L('snw',SNOW)+L('snw2',SNOW2)}))],
+ ['voida','BLACKOUT','Dark stepped arches radiating out from behind him like a shrine, pulsing slowly outward, the innermost ring touched with his team colour, stars glinting in the dark. Worn stone frame, grey lettering on black, and faint dust drifting up.',
+   P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}),
+  '✦ ECLIPSE','The same darkness with its accents in the team\'s second colour.',
+   shiny(P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}))],
+ ['gold','GOLD','All gold: gold frame, etched-gold backdrop, the argyle pattern under it, gold name plate and lettering. Diamond glints twinkle on the gold as you tilt (never over him).',
+   P=>({o:{border:'gold',fx:'gold',bg:'argyle'},cls:'v-gold np-gold g7',over:twinkles()}),
+  '✦ PLATINUM','Gold\'s rarer twin: cool white platinum, its diamond glints flashing in the team\'s second colour.',
+   shiny(P=>({o:{border:'silver',fx:'gold',bg:'argyle'},cls:'th-plat np-void g7',over:twinkles()}))],
 ];
 
 /* build one design's card for player p */
-function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t),ln:PLAYERS[p][1]}, D=fn(P);
-  let h=card({...(D.o||{}),p,size:size||'big',cls:D.cls||''});
+function build(fn,p,size){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1]}, D=fn(P);
+  let h=card({...(D.o||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
+  if(t!==t0) h=h.replace(/--tc2:[^;"]*;?/,'').replace(/--tc:[^;"]*/,'--tc2:'+TN[t0][1]+';--tc:'+TN[t][1]);
   const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, ga=glow(A,.62), gb=glow(B,.66);
   h=h.replace('style="','style="--thA:'+css(ga)+';--thB:'+css(gb)+';--thD:'+css(mix(A,K,.55))+';'+(D.vars?D.vars+';':''));
   if(/\bth-ns\b/.test(D.cls||'')&&size!=='sm') h=h.replace(/<span class="ln" style="font-size:[\d.]+cqw">([^<]*)<\/span>/,(m,L)=>{
     if(L.length>10&&L.includes('-')){ const [a,b]=L.split(/-(.+)/); const f=Math.min(12,78/Math.max(a.length+1,b.length)).toFixed(2); return `<span class="ln two" style="font-size:${f}cqw">${a}-<br>${b}</span>`; }
     if(L.length>9){ const f=Math.min(16,112/L.length/.78).toFixed(2); return `<span class="ln cond" style="font-size:${f}cqw">${L}</span>`; }
     return m; });
-  if(/\bth-ns\b/.test(D.cls||'')){
-    h=h.replace('<div class="fr"></div>','<div class="fr"><svg class="nsen ens-o" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2.8" y="2.4" width="94.4" height="95.2" rx="4.2" ry="3" pathLength="100"/><rect class="e2" x="2.8" y="2.4" width="94.4" height="95.2" rx="4.2" ry="3" pathLength="100"/></svg></div>');
-    h=h.replace('<div class="in">','<div class="in"><svg class="nsen ens-i" viewBox="0 0 100 100" preserveAspectRatio="none"><rect x=".9" y=".7" width="98.2" height="98.6" rx="4" ry="2.8" pathLength="100"/><rect class="e2" x=".9" y=".7" width="98.2" height="98.6" rx="4" ry="2.8" pathLength="100"/></svg>'); }
   if(D.art) h=h.replace('<div class="art">','<div class="art">'+D.art);
   if(D.out) h=h.replace('<div class="body">','<div class="thx">'+D.out+'</div><div class="body">');
   if(D.over) h=h.replace('<div class="pl">','<div class="thover">'+D.over+'</div><div class="pl">');
   if(D.front) h=h.replace('<div class="pl">','<div class="thfront">'+D.front+'</div><div class="pl">');
   if(D.top) h=h.replace('<div class="ov">','<div class="thtop">'+D.top+'</div><div class="ov">');
   return h; }
-// Dec 5 picks (Dave): cut Neon Sign Wall + Tubes, Fire's original border, Blackout Black Hole, Abyss and the first try
-for(const k of ['neons','neont','fire','voidh','voidl','blackout','nst','neono']){ const i=DES.findIndex(d=>d[0]===k); if(i>=0) DES.splice(i,1); }
+// Dec 7: one design per slot (Neon Sign checker, Fire border 3, Ice cracked, Blackout halo, Gold)
 window.SIX={DES,build,ready:READY};
 })();

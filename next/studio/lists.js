@@ -19,7 +19,9 @@ SC.OVL.unshift(['starlight','STARLIGHT','From your photo: dozens of little 4- an
 BOR.push(['matte','MATTE WHITE','Solid white with a soft matte finish: no shine, no streak, just clean and flat, like a premium print.'],['bmarble','BLACK MARBLE','Polished black stone with crisp white veins that branch across it, and a thin white trim around the picture.']);
 BOR.push(['checker','CHECKER','Small checks in the team colour and black, like a racing flag in the team\'s colours.']);
 // extra players for the foil + MVP tabs: [first,last,team,team name,colour,tip,FP/G,pos]
-[['Luka','Doncic','LAL','G'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G']]
+[['Luka','Doncic','LAL','G'],['Nikola','Jokic','DEN','C'],['Jalen','Brunson','NYK','G'],['Anthony','Edwards','MIN','G'],['Tyrese','Maxey','PHI','G'],
+  // Dec 7: a wider spread of looks and team colours for THE SIX
+  ['Stephen','Curry','GSW','G'],['Domantas','Sabonis','SAC','C'],['Alperen','Sengun','HOU','C'],['Giannis','Antetokounmpo','MIA','F'],['Cooper','Flagg','DAL','F'],['Zion','Williamson','NOP','F'],['Scottie','Barnes','TOR','F'],['Brandon','Miller','CHA','F'],['Bam','Adebayo','MIA','C'],['Deni','Avdija','POR','F']]
   .forEach(([f,l,t,p])=>PLAYERS.push([f,l,t,TN[t][0],TN[t][1],'7:30 PM','45',p]));
 Object.entries(SC.SPR).forEach(([k,v])=>document.documentElement.style.setProperty('--spr-'+k,v));
 })();

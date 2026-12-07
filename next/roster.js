@@ -403,7 +403,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* ═══ small card, SNK vs. Capcom style (Base Card Lab) ═══ */
 .rc16.sk{container-type:inline-size;padding:0;background:none;border-radius:0;box-shadow:none;overflow:visible}
 .rc16.sk .rc-in{display:block;padding:0;height:100%;border-radius:2.5cqw;overflow:visible;background:#f6f3ea;box-shadow:0 0 0 .7cqw #1a1a1a,.8cqw 1.4cqw 0 rgba(0,0,0,.35),0 3cqw 5cqw rgba(0,0,0,.4)}
-.rc16.sk .rc-in::after{inset:0;border-radius:inherit;transform:none;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 62%) -60% 0/260% 100% no-repeat;animation:skg 7s ease-in-out infinite;animation-delay:var(--d,0s)}
+.rc16.sk .rc-in::after{inset:0;z-index:4;pointer-events:none;border-radius:inherit;transform:none;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 62%) -60% 0/260% 100% no-repeat;animation:skg 7s ease-in-out infinite;animation-delay:var(--d,0s)}
 @keyframes skg{0%,70%{background-position:160% 0}100%{background-position:-60% 0}}
 /* art window: team colour + halftone; the old square portrait shows only when there's no cut-out */
 .rc16.sk .rc-art{position:absolute;left:4.5%;right:4.5%;top:4.5%;height:58%;border:1.4cqw solid #111;border-bottom:0;box-shadow:none;
@@ -412,9 +412,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rc16.sk.cut .rc-art::after{display:none}
 /* the player: head over the top, shoulders cut at the inside of the border */
 .rc16.sk .pop{position:absolute;left:4.5%;right:4.5%;bottom:33.5%;height:96%;z-index:2;pointer-events:none;
-  clip-path:polygon(-30% -60%,130% -60%,130% 35.4%,calc(100% - 1.4cqw) 35.4%,calc(100% - 1.4cqw) 100%,1.4cqw 100%,1.4cqw 35.4%,-30% 35.4%)}
+  clip-path:polygon(-30% -60%,130% -60%,130% 35.4%,calc(100% - 1.4cqw) 35.4%,calc(100% - 1.4cqw) 95.3%,1.4cqw 95.3%,1.4cqw 35.4%,-30% 35.4%)}
 .rc16.sk .pop img{position:absolute;left:calc(-6% + var(--hx,0%))!important;width:112%!important;height:auto!important;top:auto!important;right:auto!important;bottom:0!important;object-fit:fill!important;border:0!important;border-radius:0!important;max-width:none!important;image-rendering:pixelated;filter:drop-shadow(1.2cqw 0 0 #111) drop-shadow(-1.2cqw 0 0 #111) drop-shadow(0 -1.2cqw 0 #111) drop-shadow(1cqw 1.6cqw 0 rgba(0,0,0,.35))}
-.rc16.sk .pop .crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:0;aspect-ratio:1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px);-webkit-mask:var(--cutm) 0 0/100% 100%;mask:var(--cutm) 0 0/100% 100%}
+.rc16.sk .pop .crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:0;aspect-ratio:1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);-webkit-mask:var(--cutm) 0 0/100% 100%;mask:var(--cutm) 0 0/100% 100%}
 .rc16.sk:not(.cut) .pop{display:none}
 /* name bar */
 .rc16.sk .rc-top{position:absolute;left:4.5%;right:4.5%;top:62%;height:12%;z-index:3;border-left:1.4cqw solid #111!important;border-right:1.4cqw solid #111!important;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 80%,#fff) 0%,var(--tc) 45%,color-mix(in srgb,var(--tc) 70%,#000) 100%);border:0;padding:0 5%;justify-content:flex-start}
@@ -431,7 +431,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* states */
 .rc16.sk.out .pop img,.rc16.sk.out .rc-art>img{filter:grayscale(1) brightness(.7) drop-shadow(1.2cqw 0 0 #111) drop-shadow(-1.2cqw 0 0 #111) drop-shadow(0 -1.2cqw 0 #111)}
 .rc16.sk.out .rc-art{filter:grayscale(1)}
-.rc16.sk.idle .pop img{filter:grayscale(.6) brightness(.85) drop-shadow(1.2cqw 0 0 #111) drop-shadow(-1.2cqw 0 0 #111) drop-shadow(0 -1.2cqw 0 #111)}
+/* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}
 .rc16.sk.p1 .rc-in{box-shadow:0 0 0 .9cqw #e94560,0 0 16px rgba(233,69,96,.7)}
 .rc16.sk.over .rc-in{box-shadow:0 0 0 1.2cqw var(--gold)}

@@ -2056,7 +2056,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120602;
+const APP_BUILD = 2026120603;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -2492,7 +2492,7 @@ function replayOutbox(){
   // the old change was re-sent over the newer one. Old-format items (no record) only if under 30 min old.
   let dropped = 0;
   for(const it of fresh){
-    const n0 = it.ops.length;
+    const n0 = it.ops.length, n0Roster = it.ops.some(o=>o.path[0]==='rosters');
     // A lineup change that's still going out keeps its own log line, with the time it was really made.
     // Dropping that line (Dec 1: a phone's save got stuck and went out the next morning) put the change
     // on the wrong day, and a player moved in before his game didn't score.
@@ -2504,12 +2504,18 @@ function replayOutbox(){
       const now = _getPath(leagueState, o.path);
       return _jsonEq(now === undefined ? '__none__' : now, o.was);
     });
+    // A roster move is all-or-nothing: if its roster change can't go out, its log lines and
+    // weekly-add count don't either (Dec 6: a log said "ADDED Kuminga" but the roster never changed)
+    if(it.ops.length < n0 && n0Roster && !it.ops.some(o=>o.path[0]==='rosters')) it.ops = it.ops.filter(o=>!['waiverLog','waiverWeekCount','active','inactive','activeLog'].includes(o.path[0]));
     dropped += n0 - it.ops.length;
+    // Check the next queued change against the league WITH this one in it. Two moves made back to
+    // back (drop Reid for Braun, then Fox for Kuminga) were both checked against the league from
+    // before the first, so the second one's roster change looked stale and was thrown away.
+    if(it.ops.length) applyOps(leagueState, it.ops);
   }
   if(dropped) console.warn(`[outbox] skipped ${dropped} queued change(s) that newer saves had already replaced`);
   for(let i=fresh.length-1;i>=0;i--) if(!fresh[i].ops.length) fresh.splice(i,1);
   if(!fresh.length){ try{ localStorage.removeItem(OUTBOX_KEY); }catch(e){} return; }
-  for(const it of fresh) applyOps(leagueState, it.ops);
   _shadowJson = JSON.stringify(leagueState);
   _outbox = fresh; _saveOutbox();
   console.info(`[outbox] re-sending ${fresh.length} change(s) from last time`);

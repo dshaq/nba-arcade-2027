@@ -250,14 +250,13 @@
   background-size:100% 100%,100% 100%,320% 320%;
   background-position:0 0,calc(var(--mx)*40%) 0,calc(var(--mx)*100%) calc(var(--my)*100%);
   opacity:.9;filter:saturate(1.15) brightness(1.05)}
-.k .nsvg .tE rect{stroke:#fff;stroke-width:2.2;stroke-dasharray:12 88;stroke-dashoffset:calc(var(--mx)*-240 + var(--o));
+.k .nsvg .tE rect{stroke:#fff;stroke-width:2.2;stroke-dasharray:12 88;stroke-dashoffset:calc(var(--mx)*-22 + var(--o));
   filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.2cqw #fff) drop-shadow(0 0 2.4cqw var(--thA));opacity:calc(.7 + var(--pd)*.3)}
 .k .nsen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}
 .k .nsen rect{fill:none;stroke:#fff;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.k .ens-o rect{stroke-width:1.15cqw;stroke-dasharray:13 87;stroke-dashoffset:calc(var(--mx)*-150);filter:drop-shadow(0 0 .8cqw #fff) drop-shadow(0 0 1.6cqw #fff) drop-shadow(0 0 3.5cqw var(--thA))}
-.k .ens-o .e2{stroke-dashoffset:calc(var(--mx)*150 + 50)}
-.k .ens-i rect{stroke-width:.95cqw;stroke-dasharray:12 88;stroke-dashoffset:calc(var(--mx)*170 + 25);filter:drop-shadow(0 0 .8cqw #fff) drop-shadow(0 0 1.6cqw #fff) drop-shadow(0 0 3cqw var(--thB))}
-.k .ens-i .e2{stroke-dashoffset:calc(var(--mx)*-170 + 75)}
+.k .ens-o rect{stroke-width:1.15cqw;stroke-dasharray:13 87;stroke-dashoffset:calc(var(--mx)*-28 + 4);filter:drop-shadow(0 0 .8cqw #fff) drop-shadow(0 0 1.6cqw #fff) drop-shadow(0 0 3.5cqw var(--thA))}
+.k .nsen .e2{display:none}
+.k .ens-i rect{stroke-width:.95cqw;stroke-dasharray:12 88;stroke-dashoffset:calc(var(--mx)*26 + 60);filter:drop-shadow(0 0 .8cqw #fff) drop-shadow(0 0 1.6cqw #fff) drop-shadow(0 0 3cqw var(--thB))}
 .k.sm .nsen{display:none}
 .k.th-ns .plate .ln{color:transparent;-webkit-text-stroke:0;
   background:linear-gradient(90deg,color-mix(in srgb,var(--thA) 55%,#fff) calc(var(--mx)*140% - 34%),#fff calc(var(--mx)*140% - 22%),#fff calc(var(--mx)*140% - 18%),color-mix(in srgb,var(--thA) 55%,#fff) calc(var(--mx)*140% - 6%));

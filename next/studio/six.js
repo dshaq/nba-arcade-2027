@@ -541,6 +541,6 @@ function build(fn,p,size){ const t=PLAYERS[p][2], P={t,p:teamPal(t),ln:PLAYERS[p
   if(D.top) h=h.replace('<div class="ov">','<div class="thtop">'+D.top+'</div><div class="ov">');
   return h; }
 // Dec 5 picks (Dave): cut Neon Sign Wall + Tubes, Fire's original border, Blackout Black Hole, Abyss and the first try
-for(const k of ['neons','neont','fire','voidh','voidl','blackout']){ const i=DES.findIndex(d=>d[0]===k); if(i>=0) DES.splice(i,1); }
+for(const k of ['neons','neont','fire','voidh','voidl','blackout','nst','neono']){ const i=DES.findIndex(d=>d[0]===k); if(i>=0) DES.splice(i,1); }
 window.SIX={DES,build,ready:READY};
 })();

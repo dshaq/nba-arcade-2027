@@ -403,7 +403,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* ═══ small card, SNK vs. Capcom style (Base Card Lab) ═══ */
 .rc16.sk{container-type:inline-size;padding:0;background:none;border-radius:0;box-shadow:none;overflow:visible}
 .rc16.sk .rc-in{display:block;padding:0;height:100%;border-radius:2.5cqw;overflow:visible;background:#f6f3ea;box-shadow:0 0 0 .7cqw #1a1a1a,.8cqw 1.4cqw 0 rgba(0,0,0,.35),0 3cqw 5cqw rgba(0,0,0,.4)}
-.rc16.sk .rc-in::after{inset:0;z-index:4;pointer-events:none;border-radius:inherit;transform:none;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 62%) -60% 0/260% 100% no-repeat;animation:skg 7s ease-in-out infinite;animation-delay:var(--d,0s)}
+.rc16.sk .rc-in::after{display:none!important}
+/* SHINE add-on (Dec 7): a clean light streak passes across the background only, behind the player, crossing the whole window */
+.rc16.sk.u-shine.cut .rc-art::after{display:block;content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 41%,rgba(255,255,255,.25) 46%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.25) 54%,transparent 59%) 160% 0/320% 100% no-repeat;animation:skg2 7s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes skg2{0%,70%{background-position:160% 0}100%{background-position:-60% 0}}
 @keyframes skg{0%,70%{background-position:160% 0}100%{background-position:-60% 0}}
 /* art window: team colour + halftone; the old square portrait shows only when there's no cut-out */
 .rc16.sk .rc-art{position:absolute;left:4.5%;right:4.5%;top:4.5%;height:58%;border:1.4cqw solid #111;border-bottom:0;box-shadow:none;

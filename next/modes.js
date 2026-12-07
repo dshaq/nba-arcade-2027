@@ -1118,12 +1118,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* Challenge select grid: the portrait matters most. Footer off, name bar small. */
 .ct{border-width:2px;padding:0;background:none!important}
 .ct .ph.cw{aspect-ratio:auto!important}
-.ct .rc16{aspect-ratio:auto;padding:2px}
-.ct .rc16 .rc-in{padding:2px;gap:1px;grid-template-rows:auto auto}
-.ct .rc16 .rc-art{aspect-ratio:1/1}
-.ct .rc16 .rc-bot{display:none}
-.ct .rc16 .rc-top{padding:1px 2px}
-.ct .rc16 .rc-top .nm{font-size:3.8px!important}
+/* (old small-card layout only; the sticker cards keep the Roster's proportions — Dec 7: these squashed their art) */
+.ct .rc16:not(.sk){aspect-ratio:auto;padding:2px}
+.ct .rc16:not(.sk) .rc-in{padding:2px;gap:1px;grid-template-rows:auto auto}
+.ct .rc16:not(.sk) .rc-art{aspect-ratio:1/1}
+.ct .rc16:not(.sk) .rc-bot{display:none}
+.ct .rc16:not(.sk) .rc-top{padding:1px 2px}
+.ct .rc16:not(.sk) .rc-top .nm{font-size:3.8px!important}
 /* overlapping card rows (like Playing Today): each card runs under the next one */
 .srow5,.l5c,.lcs{display:flex!important;justify-content:center;align-items:flex-start;gap:0!important}
 .srow5>.sp,.l5c>.lc,.lcs>.lc5{flex:0 0 21.5%;max-width:21.5%;margin-right:-2%;border:0!important;overflow:visible!important;background:none!important;border-radius:0}

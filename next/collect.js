@@ -76,7 +76,7 @@ function pcard(n, o={}){
 }
 /* per-player fit for cut-outs drawn too close (head fills the image and touches its top edge): shrink him and keep
    him inside the frame so the cropped top of his hair never shows. Dec 7: Brunson's head was covering the frame. */
-const KC_FIT={'Jalen Brunson':{s:.86,pop:false}};
+const KC_FIT={};   // e.g. {'Name':{s:.86}} · Brunson tried and reverted Dec 7: his art needs re-drawing instead
 /* centre his head in the card (same rule as Card Studio) */
 const KC_HX={};
 function kcHead(img){ const c=img.closest('.kc'); if(!c) return; const k=img.src, put=v=>c.style.setProperty('--hx',v.toFixed(1)+'%');

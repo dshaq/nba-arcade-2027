@@ -2068,7 +2068,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120703;
+const APP_BUILD = 2026120704;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -10249,7 +10249,14 @@ async function repairWlcTiers(){
     const gone = new Set(cur.pool.filter(p=>!fresh.pool.some(f=>key(f.n)===key(p.n))).map(p=>key(p.n)));
     const picked = Object.values(leagueState.wlc?.lineups?.[wk]||{}).some(L=>(L?.picks||[]).some(n=>gone.has(key(n))));
     _wlcSynced.add(wk);
-    if(picked){ console.warn('[wlc] list changed but a removed player is already picked; left as is', wk, [...gone]); continue; }
+    if(picked && !IS_TEST){ console.warn('[wlc] list changed but a removed player is already picked; left as is', wk, [...gone]); continue; }
+    if(picked){   // test leagues (CPU teams): swap a removed player in saved lineups for his replacement at the same price
+      const tierOld = n => (cur.pool.find(p=>key(p.n)===key(n))||{}).tier;
+      const added = fresh.pool.filter(f=>!cur.pool.some(p=>key(p.n)===key(f.n)));
+      for(const L of Object.values(leagueState.wlc.lineups[wk]||{})) if(L?.picks) L.picks = L.picks.map(n=>{
+        if(!gone.has(key(n))) return n; const t=tierOld(n), r=added.find(f=>+f.tier===+t && !L.picks.includes(f.n)) || fresh.pool.find(f=>+f.tier===+t && !L.picks.includes(f.n));
+        return r ? r.n : n; });
+    }
     cur.pool = fresh.pool;
     console.info('[wlc] week', wk, 'brought in line with the commissioner list');
     await saveLeagueState();

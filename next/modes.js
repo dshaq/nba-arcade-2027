@@ -531,7 +531,7 @@ function duelDaily(){
   const sub = p => p.img ? (GAMES[p.team]&&GAMES[p.team].score ? `${GAMES[p.team].final?'FINAL':'LIVE'} · ${GAMES[p.team].score}` : `${GAMES[p.team]?GAMES[p.team].time+' ':''}${GAMES[p.team]?(GAMES[p.team].home?'vs ':'@ ')+GAMES[p.team].opp:''}`)
     : `${duelAvg(p.name)} ${DUEL_STAT.short}/G`;
   /* layout options (Dec 7 round, ?dv=A|B|C|D): every number shows once; the card already carries the name */
-  const DV = (new URLSearchParams(location.search).get('dv')||S.dv||'').toUpperCase();
+  const DV = (new URLSearchParams(location.search).get('dv')||S.dv||'A').toUpperCase();   // Dec 8: Dave picked A (one stat chip under each card) for both
   const avgOf = p => p.img ? sub(p) : duelAvg(p.name);
   const f = DV ? (p,v,o,k)=>{
       const cls=`ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k} dv${DV}`, tap=`data-act="1" onclick="duelPick('${p.short}',this)"`;
@@ -561,7 +561,7 @@ function duelDaily(){
 }
 function duel(){
   const body = DZ.sec==='futures' ? `<button class="dnext back" onclick="DZ.sec='daily';render()">◀ DAILY DUEL</button>${futuresBody()}` : duelDaily();
-  return mframe('dz','DUEL', body);
+  return mframe('dz','DUEL', body, `<button class="rules stb" onclick="standPop('duel')">STANDINGS</button>`);
 }
 /* First visit of the day: yesterday's result as a VS screen. The loser's bar drains and
    his portrait shakes and fades; then CONTINUE dissolves into today's Duel. */
@@ -683,7 +683,7 @@ function challenge(){
         <button class="over" ${S.party.length?'':'disabled'} onclick="S.party=[];CZ.sel=null;save();render()">START<br>OVER</button><button class="save ${ready?'ready':''}" ${ready?'':'disabled'} onclick="cSave(this)">SAVE<br>LINEUP</button>
         <div class="proj"><div class="l">PROJ FP/G</div><div class="v">${projFpg(S.party)}</div></div></div>`;
   }
-  return mframe('cz','CHALLENGE', body, `<button class="rules" onclick="cSplash(true)">ⓘ ${WLC.pool.length>14?'RULES':WLC.pool}</button>`);
+  return mframe('cz','CHALLENGE', body, `<span class="hbtns"><button class="rules" onclick="cSplash(true)">ⓘ RULES</button><button class="rules stb" onclick="standPop('wlc')">STANDINGS</button></span>`);
 }
 function cToggle(){ const n=CZ.sel, i=S.party.indexOf(n); if(i>=0) S.party.splice(i,1); else S.party.push(n); CZ.sel=null; save(); render(); }
 function cSave(el){
@@ -1014,24 +1014,34 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    STATS · every leaderboard in one place, so each mode page stays bare
    ════════════════════════════════════════════════════════════════════════════ */
 const STZ = {tab:'users'};
-document.head.insertAdjacentHTML('beforeend','<style>.st{--mc:var(--blue)}</style>');
-function stats(){
-  const tabs=[['users','BALLERS'],['duel','DUEL'],['fut','FUTURES'],['wlc','CHALLENGE'],['fz','FANTASY']];
-  let body='';
-  if(STZ.tab==='users') body = typeof statsUsers==='function' ? statsUsers() : '';
-  else if(STZ.tab==='duel'||STZ.tab==='fut'){
-    const daily=STZ.tab==='duel', rows=daily?DSTAND:FSTAND;
-    body=`<div class="dtab"><div class="cap">${daily?'DAILY DUEL · RANKED BY CURRENT STREAK · TIEBREAK: % CORRECT':'FUTURES DUEL · RANKED BY CORRECT PICKS'}</div>
+document.head.insertAdjacentHTML('beforeend','<style>.st{--mc:var(--blue)}.hbtns{display:flex;gap:6px;margin-left:auto}.rules.stb{margin-left:auto}.hbtns .rules.stb{margin-left:0}.stpop{max-height:80vh;overflow:auto}.stpop .spseg{display:flex;gap:6px;margin:6px 0 10px}.stpop .spseg button{flex:1}</style>');
+/* standings tables (Dec 8: shown in pop-ups from the Duel and Challenge pages) */
+function standBody(tab){
+  if(tab==='duel'||tab==='fut'){
+    const daily=tab==='duel', rows=daily?DSTAND:FSTAND;
+    return `<div class="dtab"><div class="cap">${daily?'DAILY DUEL · RANKED BY CURRENT STREAK · TIEBREAK: % CORRECT':'FUTURES DUEL · RANKED BY CORRECT PICKS'}</div>
       <div class="h"><span></span><span>USER</span><span>${daily?'% CORRECT':'CORRECT'}</span><span>${daily?'BEST STREAK':'PICKS'}</span><span>${daily?'CURRENT':'HIT %'}</span></div>
       ${rows.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span>
         ${daily?`<span>${r[2]==='—'?'—':r[2]+'%'}</span><span>${r[3]}</span><span class="cs">${r[4]?'🔥 '+r[4]:'—'}</span>`:`<span>${r[2]}</span><span>${r[3]}</span><span class="cs">${r[3]?Math.round(100*r[2]/r[3])+'%':'—'}</span>`}</div>`; }).join('')||'<div class="note">No picks yet.</div>'}</div>`;
-  } else if(STZ.tab==='wlc'){
-    body=`<div class="ctab"><div class="h"><span></span><span>WEEKLY CHALLENGE</span><span>FALL PTS</span><span>TOTAL PTS</span><span>WIN %</span></div>
+  }
+  return `<div class="ctab"><div class="h"><span></span><span>WEEKLY CHALLENGE</span><span>FALL PTS</span><span>TOTAL PTS</span><span>WIN %</span></div>
       ${CSTAND.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span><span class="fp">${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span></div>`; }).join('')}</div>
       <div class="note">Each week: 1st place earns 3 points, 2nd earns 2, 3rd earns 1.</div>`;
-  } else body = typeof fzStand==='function' ? fzStand() : '';
-  const dd=`<label class="stdd"><select onchange="STZ.tab=this.value;render()">${tabs.map(([k,l])=>`<option value="${k}" ${STZ.tab===k?'selected':''}>${l}</option>`).join('')}</select><span>${(tabs.find(t=>t[0]===STZ.tab)||tabs[0])[1]} ▾</span></label>`;
-  return mframe('st','STATS', body, dd);
+}
+function standPop(kind){
+  const duel=kind==='duel', SZ={t:'duel'};
+  const draw=()=>{ const o=overlay(`<div class="sheet stpop st" style="--c:var(${duel?'--pink':'--gold'})"><h3>${duel?'DUEL':'CHALLENGE'} STANDINGS</h3>
+    ${duel?`<div class="seg spseg"><button class="${SZ.t==='duel'?'on':''}" data-t="duel">DAILY</button><button class="${SZ.t==='fut'?'on':''}" data-t="fut">FUTURES</button></div>`:''}
+    <div class="spbody">${standBody(duel?SZ.t:'wlc')}</div></div>`);
+    o.querySelectorAll('.av[data-ch]').forEach(el=>{ if(!el.firstChild && el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); });
+    o.querySelectorAll('.spseg button').forEach(b=>b.onclick=()=>{ SZ.t=b.dataset.t; o.remove(); draw(); }); };
+  draw();
+}
+/* FRIENDS (was Stats): pick anyone from SELECT to see their numbers below */
+function stats(){
+  const names=TEAMS.map((t,i)=>String(i===0?ME.name:t.m||'').replace(/\s*[\[(]CPU[\])]\s*$/i,''));
+  const dd=`<label class="stdd"><select onchange="SU.sel=+this.value;render();setTimeout(()=>document.getElementById('ustage')?.scrollIntoView({behavior:'smooth',block:'start'}),60)"><option value="" disabled selected>SELECT</option>${names.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select><span>SELECT ▾</span></label>`;
+  return mframe('st','FRIENDS', typeof statsUsers==='function' ? statsUsers() : '', dd);
 }
 SCREENS.stats = stats;
 

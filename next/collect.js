@@ -149,21 +149,7 @@ const cx_lockedSplash = lockedSplash;
 lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU.week){ S.pxWlc=WLC.pool+MU.week; picks.forEach(n=>pxGain(n,20,'Challenge line-up',true)); save();
   document.querySelector('.lgl')?.insertAdjacentHTML('beforebegin',`<div class="lxp">+20 EXP TO EACH PLAYER</div>`); } };
 
-/* ── Daily reward: a pack, plus 50 EXP for your Baller or for one player ── */
-claim = function(){
-  const L=pxLv; const cand=[...new Set([...(myNames?myNames():[]), ...(S.party||[]), DUEL.a.name, DUEL.b.name])].filter(n=>P(n).n && !L(n).max)
-    .sort((a,b)=>{ const ua=L(a).need<=FULL_BONUS, ub=L(b).need<=FULL_BONUS; return ub-ua || L(b).xp-L(a).xp; });
-  const o=overlay(`<div class="sheet rwd" style="--c:var(--gold)"><h3>${typeof chestSvg==="function"?chestSvg(CHEST_OPEN,22):""} DAILY REWARD</h3><p>+1 card pack, and <b>${FULL_BONUS} EXP</b>. Who gets the EXP?</p>
-    <button class="rbtn" id="rb"><span class="bv" id="rbv"></span><span><b>YOUR BALLER</b><small>${BB.CHARS[S.active].name} · LV ${lvOf(B(S.active).exp).lv}</small></span><i>▶</i></button>
-    <div class="sec">OR A PLAYER · ${cand.length}</div>
-    <div class="rlist">${cand.map(n=>{ const l=L(n), up=l.need<=FULL_BONUS; return `<button class="rp ${up?'up':''}" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div>
-      <span><b>${P(n).n}</b><div class="xb"><i style="width:${l.pct}%"></i><em style="left:${l.pct}%;width:${Math.min(100-l.pct,Math.round(100*FULL_BONUS/(l.hi-l.lo)))}%"></em></div>
-      <small>LV ${l.lv} · ${up?`<u>LEVELS UP → ${l.next.name}</u>`:`${l.need} TO LV ${l.lv+1}`}</small></span></button>`; }).join('')}</div></div>`);
-  o.querySelector('#rbv').appendChild(ballerCv(S.active,2));
-  const fin=(msgEl)=>{ S.bonus=true; S.packs=(S.packs||0)+1; save(); o.remove(); render(); setTimeout(()=>say('+1 card pack · open it in Cards'), 2400); };
-  o.querySelector('#rb').onclick=()=>{ S.bonusTo='baller'; fin(); gain(FULL_BONUS, document.querySelector('.chest')); };
-  o.querySelectorAll('.rp').forEach(b=>b.onclick=()=>{ const n=b.dataset.n; S.bonusTo=n; fin(); pxGain(n, FULL_BONUS, 'Daily reward'); });
-};
+/* (Dec 8: the 'who gets the EXP' daily reward is gone; the reward is just +1 card pack, see claim() in index.html) */
 
 /* ── packs now pull from every player ── */
 pullPack = function(){

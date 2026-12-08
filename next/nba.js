@@ -91,8 +91,8 @@ function statsUsers(){
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>
-      <div class="ufeat ${u.me?'mine':''}"><span class="fl">FEATURED CARD</span>
-        <div class="fcard">${fc?pcard(fc,{noTap:1}):'<div class="tcard pc mini"></div>'}</div>${u.me?'<button class="fpk" onclick="pickFeatured()" aria-label="Pick your featured card">✎ PICK</button>':''}</div>
+      <div class="ufeat ${u.me?'mine':''}"><span class="fl">VIEW CARDS</span>
+        <div class="fcard">${fc?pcard(fc,{noTap:1}):'<div class="tcard pc mini"></div>'}</div></div>
     </div></div>`;
 }
 /* Featured card: yours is any player you choose; everyone else shows their top scorer this run until they choose */

@@ -137,7 +137,7 @@ function rosterStage(){
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
     <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n})).join('')}</div>
     <div class="sg-lbl"><span style="color:var(--red)">BENCH</span>${mine?`<span>HOLD + DRAG TO SWAP · TAP FOR PROFILE</span>`:'<span>TAP A CARD FOR PROFILE</span>'}</div>
-    <div class="cgrid fan bn">${bench.map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
+    <div class="cgrid fan bn">${bench.slice(0,BENCH_N).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
   </div>`;
 }
 
@@ -396,6 +396,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cgrid.fan>.irtray{flex:0 0 24%;max-width:24%;margin-left:auto;position:relative;padding:8px 5px 6px;border:2px dashed #7a3cff;border-radius:8px;background:rgba(122,60,255,.1);align-self:center}
 .cgrid.fan>.irtray>span{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;font-size:6px;color:#fff;background:#7a3cff;padding:2px 6px;border:1px solid #000}
 .cgrid.fan>.irtray>.rc16{width:100%;max-width:none;margin:0;transform:rotate(-8deg)}
+/* Dec 8: empty slots (active, bench, IR) sit straight, no slant; their text too */
+.cgrid.fan>.rc16.empty,.cgrid.fan>.irtray>.rc16.empty{transform:none!important;animation:none!important}
+.rc16.empty .plus,.rc16.empty .rc-bot b{transform:none!important}
 .cgrid.fan>.rc16:nth-last-child(2){margin-right:0}
 </style>`);
 

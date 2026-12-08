@@ -116,6 +116,7 @@ function sync(){
       OTHER[i]=[...act, ...(ls.rosters?.[m.id]||[]).map(nameOf).filter(n=>n && !act.includes(n))]; } });
   const meM=mgrs.find(m=>String(m.id)===mid)||{}, opM=mgrs.find(m=>String(m.id)===oppId)||{};
   Object.assign(ME,{name:meM.display_name||ME.name, team:meM.team_name||ME.team});
+  { const tok=ls.prefs?.[mid]?.avatar?.ball, pv=tok&&BB.parse?BB.parse(tok):null; if(pv?.ch && BB.CHARS[pv.ch]){ S.ballTok=tok; S.active=pv.ch; } }   // your saved Baller look (Dec 8)
   Object.assign(OPP,{name:(opM.display_name||'—').replace(' (CPU)',''), team:opM.team_name||'—'});
   OPP.ch = opM.id!=null ? chFor(opM) : 'bee';
   LEAGUES[0].name="NBA ARCADE · TEST"; LEAGUES.length=1;
@@ -124,6 +125,13 @@ function sync(){
   const bench=roster.filter(id=>id!==ir && !act.includes(id));
   const pad=(a,n)=>{ const x=a.map(nameOf); while(x.length<n) x.push(null); return x; };
   S.fl={act:pad(act,ACT_N), bench:pad(bench,BENCH_N), ir:[ir!=null?nameOf(ir):null]};
+  /* Dec 8: never more than 3 on the bench (like never more than 10 active). If the saved line-up left an
+     active spot empty, the 4th bench player was showing as an extra bench card and pushing IR to the next
+     line; move him into the empty active spot instead and save that. */
+  { const bn=S.fl.bench.filter(Boolean); let fixed=false;
+    while(bn.length>BENCH_N){ const k=S.fl.act.indexOf(null); if(k<0) break; S.fl.act[k]=bn.shift(); fixed=true; }
+    S.fl.bench=bn.slice(0,BENCH_N); while(S.fl.bench.length<BENCH_N) S.fl.bench.push(null);
+    if(fixed) setTimeout(()=>{ try{ commitLineup(); }catch(e){} },0); }
   // Score this week
   MU.week=widx+1; LIVE.mu={me:Math.round(W.managerFP(mid)), opp:oppId?Math.round(W.managerFP(oppId)):0}; LIVE.oppId=oppId;
   TODAY_I = Math.floor((W.etWallNow()-new Date(wr.mon.getFullYear(),wr.mon.getMonth(),wr.mon.getDate()))/864e5);

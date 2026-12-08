@@ -118,7 +118,7 @@ function tmOpen(n, i){
     ${other?`<p class="tmwarn">You're building a trade with ${TEAMS[TZ.teams[1]].team}. Adding him starts a new trade with ${TEAMS[i].team}.</p>`:''}
     ${want?`<div class="acts3"><button class="btn dno" id="tr">REMOVE</button><button class="btn dst" id="ts">STATS</button><button class="btn alt" id="tc">CLOSE</button></div>`
       :`<div class="tmq">ADDING MORE PLAYERS FROM ${team}?</div>
-    <div class="acts2"><button class="btn dgo" id="t1">ADD TO TRADE<small>THAT'S EVERYONE</small></button><button class="btn dmore" id="t2">ADD TO TRADE<small>+ ADD ANOTHER</small></button></div>
+    <div class="acts2"><button class="btn dgo" id="t1">ADD TO TRADE</button><button class="btn dmore" id="t2">ADD TO TRADE<small>+ ADD SECOND PLAYER</small></button></div>
     <div class="acts2"><button class="btn dno" id="tc">CANCEL</button><button class="btn dst" id="ts">STATS</button></div>`}</div>`);
   const add=more=>{ o.remove(); if(TZ.dest[n]!==0) tmWant(n,i); TZ.wpg=0;
     if(more){ say(`Pick another ${TEAMS[i].team} player`); setTimeout(()=>document.querySelector('.wcar')?.scrollIntoView({behavior:'smooth',block:'center'}),80); }
@@ -155,7 +155,7 @@ function tradesPage(){
   return lockBanner() + `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
     ${machine}${send}
     <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH</button></div></div>
-    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'EVERY PLAYER ON ANOTHER TEAM · BEST FP/G')}</div>
+    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div>
     ${L.length?(()=>{ const pages=Math.max(1,Math.ceil(L.length/6)); TZ.wpg=Math.min(TZ.wpg||0,pages-1);
       return `<div class="wcar"><button class="warr" ${TZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
       <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage tmgrid">${L.slice(g*6,g*6+6).map(card).join('')}</div>`).join('')}</div>

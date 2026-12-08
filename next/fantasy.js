@@ -182,7 +182,7 @@ function fzBattle(){
     : v==='days' ? `<div class="rooms in">${days().map(d=>`<div class="room ${d.r==='W'?'w':d.r==='L'?'l':''} ${d.live?'live':''} ${d.today&&!d.live?'tdy':''}">${d.d}${d.me!=null?`<b>${d.me}</b><b>${d.op}</b>`:'<b>·</b>'}</div>`).join('')}</div>`
     : `<div class="threat" data-own="1" onclick="event.stopPropagation();openPlayer('${t.p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(t.p.n,{noTap:1,noinj:1})}</div><div><span>TODAY'S BOSS</span><b>“${t.nick}”</b><small>${t.p.n.toUpperCase()}</small><small>${t.p.f} FP/G · ${gameTxt(t.p.n)}</small></div></div>`;
   const lab = {score:'MATCH-UP', days:'SCORE BY DAY', boss:"TODAY'S BOSS"};
-  return `<div class="zbox mucar ${S.mus?'mus'+S.mus:''}"><span class="zl">WEEK ${MU.week} · ${fmtD(WEEK_START(MU.week)).toUpperCase()} – ${fmtD(new Date(+WEEK_START(MU.week)+6*864e5)).toUpperCase()}</span>
+  return `<div class="zbox mucar mus${S.mus||1}"><span class="zl">WEEK ${MU.week} · ${fmtD(WEEK_START(MU.week)).toUpperCase()} – ${fmtD(new Date(+WEEK_START(MU.week)+6*864e5)).toUpperCase()}</span>
       <div class="mudots">${views.map((x,i)=>`<i class="${i===FZ.mu?'on':''}" onclick="FZ.mu=${i};render()">${lab[x]}</i>`).join('')}</div>
       <div class="muc"><button class="muarr" onclick="FZ.mu=(${FZ.mu}+${views.length-1})%${views.length};render()" aria-label="Previous">◀</button>
         <div class="mupan v-${v}">${panel}</div>
@@ -467,7 +467,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    from the teams the Commissioner marks as in. Until then: a MOCK DRAFT against the CPU.
    ════════════════════════════════════════════════════════════════════════════ */
 const DRAFT_AT = new Date('2026-12-20T20:00:00-05:00'), ORDER_AT = new Date('2026-12-20T19:00:00-05:00');
-const DRAFT_ROUNDS = 10, PICK_SECS = 120;
+const DRAFT_ROUNDS = 13, PICK_SECS = 120;   // Dec 8: 13 players a team
 const DR = {wpg:0, wf:null, mock:null};
 function drTaken(){ return new Set((DR.mock?.picks||[]).map(x=>x.n)); }
 function drList(){
@@ -475,6 +475,11 @@ function drList(){
   const q=(f.q||'').toLowerCase();
   return PL.filter(p=>(!f.avail||!t.has(p.n)) && (!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj)).sort((a,b)=>b.f-a.f).slice(0,60);
 }
+/* AUTO DRAFT (Dec 8): on = the app picks your best available player the moment you're on the clock;
+   off = you pick, and only when the clock hits zero does the app pick for you. The Commissioner can flip it for anyone. */
+const drAuto = i => !!(S.autoDraft||{})[i];
+function drSetAuto(i,on){ S.autoDraft={...(S.autoDraft||{}),[i]:on}; save(); render(); say(`${i===0?'Your':(TEAMS[i]?.team||'Their')+'\'s'} Auto Draft is ${on?'ON':'OFF'}`); }
+const drIsComm = () => (typeof LIVE!=='undefined' && LIVE.on && typeof W!=='undefined' && W && W.bbIsComm) ? !!W.bbIsComm() : true;
 const drBestAuto = () => PL.filter(p=>!drTaken().has(p.n) && !p.inj).sort((a,b)=>b.f-a.f)[0];
 function drStart(){
   const ids=TEAMS.map((_,i)=>i), order=ids.map(i=>[i,Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
@@ -501,7 +506,7 @@ function drTick(){
   DR.iv=setInterval(()=>{ const m=DR.mock; if(!m || drOnClock()==null){ clearInterval(DR.iv); if(cur==='draft') render(); return; }
     const who=drOnClock(), left=PICK_SECS-Math.floor((Date.now()-m.t0)/1000);
     if(who!==0){ if(Date.now()-m.t0 > 900+hsh(m.at+'cpu')*900){ const top=PL.filter(p=>!drTaken().has(p.n)&&!p.inj).sort((a,b)=>b.f-a.f).slice(0,3); drPick(top[Math.floor(hsh(m.at+'pk')*top.length)].n); } }
-    else if(left<=0){ const b=drBestAuto(); if(b) drPick(b.n, true); }
+    else if(left<=0 || (drAuto(0) && Date.now()-m.t0>600)){ const b=drBestAuto(); if(b) drPick(b.n, true); }
     const el=document.getElementById('drclock'); if(el){ const L=who===0?Math.max(0,left):PICK_SECS-Math.floor((Date.now()-m.t0)/1000); el.textContent=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`; el.classList.toggle('low', who===0 && L<=20); }
   }, 250);
 }
@@ -521,8 +526,8 @@ function drOpen(n){
 }
 document.head.insertAdjacentHTML('beforeend',`<style>.drp{text-align:center}.drpc{width:120px;margin:0 auto 12px}.drp p{font-size:6.5px;color:var(--t2)}
 .acts3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:14px}.acts3 .btn{font-size:7px;padding:12px 4px}.acts3 .btn:disabled{opacity:.4}
-.acts3 .btn.dgo{background:#2fd06a;color:#04240f;border-color:#000}.acts3 .btn.dno{background:#e0344a;color:#fff;border-color:#000}.acts3 .btn.dst{background:#3c8cff;color:#fff;border-color:#000}
-.pb-draft{margin-left:8px;font-family:inherit;font-size:6.5px;padding:5px 9px;border:2px solid #000;border-radius:5px;background:#2fd06a;color:#04240f;box-shadow:0 2px 0 #000;cursor:pointer;vertical-align:middle}</style>`);
+.acts3 .btn.dgo{background:#2fd06a;color:#000;border-color:#000}.acts3 .btn.dno{background:#e0344a;color:#000;border-color:#000}.acts3 .btn.dst{background:#3c8cff;color:#000;border-color:#000}
+.pb-id p:has(.pb-draft){display:flex;align-items:center;gap:8px}.pb-draft{margin-left:auto;font-family:inherit;font-size:9px;padding:9px 16px;color:#000!important;border:2px solid #000;border-radius:5px;background:#2fd06a;color:#04240f;box-shadow:0 2px 0 #000;cursor:pointer;vertical-align:middle}</style>`);
 function draft(){
   const m=DR.mock, now=new Date(), who=drOnClock(), tm=i=>TEAMS[i]||{team:'?'};
   const fmt=d=>d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()+' ET';
@@ -543,18 +548,32 @@ function draft(){
   const card=(p,k)=>`<div class="tt ${taken.has(p.n)?'own':''}" data-act="1" onclick="drOpen('${p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(p.n,{fm:'AVG',gl:p.p})}<span class="rk">${k+1}</span>${taken.has(p.n)?'<span class="owt">DRAFTED</span>':''}</div></div>`;
   const f=DR.wf;
   const mine=(m?.picks||[]).filter(x=>x.team===0);
-  return mframe('fz dr','DRAFT', `${banner}
+  const ad=drAuto(0), comm=drIsComm();
+  const autoBar=`<div class="dradb"><div><b>AUTO DRAFT</b><small>${ad?'The app picks your best available player as soon as you\'re on the clock.':'You pick. If the clock runs out, the app picks for you.'}</small></div>
+    <button class="tgl ${ad?'on':''}" onclick="drSetAuto(0,${!ad})" aria-pressed="${ad}"><i></i><span>${ad?'ON':'OFF'}</span></button></div>
+    ${comm?`<details class="dradc"><summary>COMMISSIONER · AUTO DRAFT FOR A TEAM ▾</summary>${TEAMS.map((t,i)=>`<label><span>${i===0?'YOU':(t.team||'').toUpperCase()}</span><button class="tgl sm ${drAuto(i)?'on':''}" onclick="event.preventDefault();drSetAuto(${i},${!drAuto(i)})"><i></i><span>${drAuto(i)?'ON':'OFF'}</span></button></label>`).join('')}</details>`:''}`;
+  return mframe('fz dr','DRAFT', `${autoBar}${banner}
     <div class="wtop"><div class="qcap" style="margin:0">${f?`RESULTS · ${L.length} <span class="clr" onclick="DR.wf=null;DR.wpg=0;render()">✕ CLEAR</span>`:'AVAILABLE · HIGHEST FP/G · NO INJ/OUT'}</div><button class="srep sm blu" onclick="wvSearch(DR,true)">🔍 SEARCH</button></div>
     ${canPick?'<div class="drhint">TAP A PLAYER, THEN DRAFT HIM</div>':''}
     ${L.length?`<div class="wcar"><button class="warr" ${DR.wpg?'':'disabled'} onclick="wvGo(-1)">◀</button><div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage">${L.slice(g*6,g*6+6).map((p,k)=>card(p,g*6+k)).join('')}</div>`).join('')}</div><button class="warr" ${DR.wpg<pages-1?'':'disabled'} onclick="wvGo(1)">▶</button></div>
       <div class="wdots">${pages>1?Array.from({length:pages},(_,g)=>`<i class="${g===DR.wpg?'on':''}"></i>`).join(''):''}</div>`:'<div class="wnone">No players match.</div>'}
-    ${m?`<div class="zbox"><span class="zl">YOUR PICKS · ${mine.length}/${DRAFT_ROUNDS}</span><div class="drmine">${mine.map(x=>{ const p=P(x.n); return `<div data-pn="${p.n.replace(/"/g,'&quot;')}"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:'R'+x.rd})}</div></div>`; }).join('')||'<span class="dim">None yet</span>'}</div></div>
+    ${m?`<div class="zbox"><span class="zl">YOUR PICKS · ${mine.length}/${DRAFT_ROUNDS}</span>${mine.length?`<div class="hsc"><button class="harr" onclick="this.nextElementSibling.scrollBy({left:-200,behavior:'smooth'})" aria-label="Back">◀</button><div class="drmine2">${mine.map(x=>{ const p=P(x.n); return `<div data-pn="${p.n.replace(/"/g,'&quot;')}"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:'R'+x.rd})}</div></div>`; }).join('')}</div><button class="harr" onclick="this.previousElementSibling.scrollBy({left:200,behavior:'smooth'})" aria-label="More">▶</button></div>`:'<span class="dim">None yet</span>'}</div>
       <div class="zbox"><span class="zl">DRAFT LOG</span><div class="drlog">${m.picks.slice().reverse().slice(0,12).map((x,k)=>`<div class="${x.team===0?'me':''}"><span>#${m.picks.length-k}</span>${x.team===0?'YOU':tm(x.team).team.toUpperCase()}<b>${x.n}</b>${x.auto?'<i>AUTO</i>':''}</div>`).join('')||'<span class="dim">Waiting on the first pick</span>'}</div></div>`:''}`);
 }
 SCREENS.draft = draft;
 AFTER.draft = ()=>{ wvTrackHook(); document.querySelectorAll('.drb .av[data-ch]').forEach(el=>{ if(!el.firstChild && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,2)); }); if(DR.mock && drOnClock()!=null && !DR.iv) drTick(); };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dr{--mc:#9ad8ff}
+.dradb{display:flex;align-items:center;gap:10px;border:2px solid #000;box-shadow:0 0 0 2px #2a3a5c;border-radius:10px;background:#0b1428;padding:10px 12px;margin-bottom:10px}
+.dradb>div{flex:1;min-width:0}.dradb b{display:block;font-weight:normal;font-size:8px;color:#9ad8ff}.dradb small{display:block;font-size:5.5px;color:var(--t2);line-height:1.7;margin-top:5px}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:7px;border:2px solid #000;border-radius:999px;padding:4px 10px 4px 4px;background:#2a2f3a;color:#aab;cursor:pointer;box-shadow:0 2px 0 #000}
+.tgl i{width:16px;height:16px;border-radius:50%;background:#666;border:2px solid #000}.tgl.on{background:#2fd06a;color:#000;flex-direction:row-reverse;padding:4px 4px 4px 10px}.tgl.on i{background:#fff}
+.tgl.sm{font-size:5.5px}.tgl.sm i{width:11px;height:11px}
+.dradc{margin:-2px 0 10px;border:2px dashed #2a3a5c;border-radius:8px;padding:8px 10px;font-size:6px;color:var(--t2)}.dradc summary{cursor:pointer;color:var(--gold)}
+.dradc label{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #16223c}
+.hsc{display:flex;align-items:center;gap:4px}.hsc .harr{flex:none;width:22px;height:40px;border:2px solid #000;border-radius:6px;background:var(--card);color:var(--t2);font-size:8px;cursor:pointer}
+.drmine2{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-top:22px}.drmine2::-webkit-scrollbar{display:none}
+.drmine2>div{flex:none;width:84px;cursor:pointer}.drmine2 .ph.cw{width:84px!important}
 .drb{border:3px solid #000;box-shadow:0 0 0 2px #9ad8ff;border-radius:12px;padding:12px;background:linear-gradient(180deg,#10284a,#0a1530)}
 .drb .k{font-size:6px;color:#9ad8ff;letter-spacing:.08em}
 .drb.pre{text-align:center}.drb.pre b{display:block;font-weight:normal;font-size:10px;color:#fff;margin:8px 0}

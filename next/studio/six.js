@@ -514,5 +514,9 @@ function build(fn,p,size){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':
   if(D.top) h=h.replace('<div class="ov">','<div class="thtop">'+D.top+'</div><div class="ov">');
   return h; }
 // Dec 7: one design per slot (Neon Sign checker, Fire border 3, Ice cracked, Blackout halo, Gold)
-window.SIX={DES,build,ready:READY};
+/* default season sticker by card type (Dec 7): [regular, shiny] */
+const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
+for(const d of DES){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
+  for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
+window.SIX={DES,build,ready:READY,DEF_STK};
 })();

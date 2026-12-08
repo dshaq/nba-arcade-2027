@@ -217,7 +217,7 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k .plate .emc .sk{width:10cqw;height:10cqw;margin-left:-.6cqw;display:block}
 .k .tb .emc{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:flex}
 .k .tb{position:absolute}.k .tb .emc .sk{width:15cqw;height:15cqw;display:block;margin-left:-2cqw}
-.stk,.pxs{width:100%;height:100%;display:block;transform:rotate(var(--rot,-4deg));filter:drop-shadow(0 .12cqw 0 rgba(0,0,0,.4)) drop-shadow(0 .25cqw .2cqw rgba(0,0,0,.25));overflow:visible}
+.stk,.pxs,.istk{width:100%;height:100%;display:block;object-fit:contain;transform:rotate(var(--rot,-4deg));filter:drop-shadow(0 .12cqw 0 rgba(0,0,0,.4)) drop-shadow(0 .25cqw .2cqw rgba(0,0,0,.25));overflow:visible}
 .pxs{image-rendering:pixelated;--rot:-4deg}
 .stk .hsweep{animation:hsw 5s ease-in-out infinite}
 @keyframes hsw{0%,55%{transform:translateX(0)}85%,100%{transform:translateX(95px)}}
@@ -411,3 +411,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ac .abt{display:grid;grid-template-columns:1fr;gap:4px}
 .ac .abt button{font-family:var(--px);font-size:4.5px;padding:6px 2px;border-radius:6px;border:1.5px solid var(--edge);background:#0b1a33;color:var(--t3);cursor:pointer}
 .ac .abt button.on[data-mk="redo"]{border-color:#ffb347;color:#ffb347;background:#2a1a05}.ac .abt button.on[data-mk="fit"]{border-color:#3cc4ff;color:#3cc4ff;background:#05203a}
+/* image stickers (Dec 7): bigger, slapped over the top edge of the name box so the 26/27 reads */
+.k .plate .emc:has(.istk){top:50%;right:2.5cqw;transform:translateY(-50%)}
+.k .plate .emc .sk:has(.istk){width:15cqw;height:15cqw;margin-left:-3cqw}
+.k .tb .emc .sk:has(.istk){width:20cqw;height:20cqw}
+.istk{filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.45))}

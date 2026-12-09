@@ -1,4 +1,6 @@
 /* ── PACK OPENING (Dec 9) ───────────────────────────────────────────────────
+   RULE (Dave, Dec 9): Card Studio is the source of truth for packs. Whatever pack design, ripping/opening flow and
+   reveal Dave settles on in Card Studio gets mirrored here AND anywhere else a pack is opened. This file is that one place.
    Pack Lab's SIGNATURE flow is now the real Cards pack opening (replaces the old foil + Baller pack):
    OPEN → spin the ring and pick a pack → swipe across the top to cut it → cards rise out and the wrapper drops
    → tap/swipe through them (hits glow, shake and burst) → results → cards fly into your collection.

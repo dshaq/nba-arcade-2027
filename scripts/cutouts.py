@@ -71,10 +71,14 @@ def bg_palette(rgb, mask):
         for k in range(len(C)):
             if (lab == k).any():
                 C[k] = bg[lab == k].mean(0)
-    return C
+    share = np.bincount(lab, minlength=len(C)) / len(lab)
+    mx, mn = C.max(1), C.min(1)
+    # only the main, bright, coloured background tones: dark/grey tones look too much like hair, outlines and shadows
+    C = C[(share > 0.08) & (mx > 90) & (mx - mn > 50)]
+    return C if len(C) else None
 
 
-def near_bg(rgb, C, tol=38.0):
+def near_bg(rgb, C, tol=26.0):
     """True where a pixel is within tol (RGB distance) of any background colour."""
     if C is None:
         return np.zeros(rgb.shape[:2], bool)
@@ -105,7 +109,7 @@ def clean(mask, rgb=None):
         small = [i + 1 for i, s in enumerate(sizes) if s < m.size * 0.004]
         m = m | (np.isin(holes, small) & ~bgc)
     if C is not None:
-        for _ in range(3):                      # peel background-coloured pixels off the edge
+        for _ in range(2):                      # peel background-coloured pixels off the edge
             edge = m & ~ndimage.binary_erosion(m)
             peel = edge & bgc
             if not peel.any():
@@ -117,7 +121,7 @@ def clean(mask, rgb=None):
             out = ndimage.binary_dilation(~m)
             touch = np.unique(cl[out & cand])
             sizes = ndimage.sum(cand, cl, range(1, cn + 1))
-            drop = [i for i in touch if i and sizes[i - 1] < m.size * 0.01]
+            drop = [i for i in touch if i and sizes[i - 1] < m.size * 0.003]
             m &= ~np.isin(cl, drop)
         grow = ndimage.binary_dilation(m, iterations=1) & ~bgc
         m = m | grow

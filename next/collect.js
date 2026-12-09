@@ -78,11 +78,12 @@ function pcard(n, o={}){
    him inside the frame so the cropped top of his hair never shows. Dec 7: Brunson's head was covering the frame. */
 const KC_FIT={};   // e.g. {'Name':{s:.86}} · Brunson tried and reverted Dec 7: his art needs re-drawing instead
 /* centre his head in the card (same rule as Card Studio) */
-const KC_HX={};
-function kcHead(img){ const c=img.closest('.kc'); if(!c) return; const k=img.src, put=v=>c.style.setProperty('--hx',v.toFixed(1)+'%');
+const KC_HX={}, KC_TC={};   // Dec 9: hair that runs off the top of the picture → sit him lower (kc-tcut) so the cut hides under the frame
+function kcHead(img){ const c=img.closest('.kc'); if(!c) return; const k=img.src, put=v=>{ c.style.setProperty('--hx',v.toFixed(1)+'%'); c.classList.toggle('kc-tcut',!!KC_TC[k]); };
   if(KC_HX[k]!=null) return put(KC_HX[k]);
   try{ const S=96, cv=document.createElement('canvas'); cv.width=cv.height=S; const g=cv.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
     let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }
+    let r0=0; for(let x=0;x<S;x++) if(d[x*4+3]>128) r0++; KC_TC[k]=r0/S>.04;
     let sx=0,m=0; for(let y=top;y<Math.min(S,top+S*.3);y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ sx+=x; m++; }
     KC_HX[k]=Math.max(-14,Math.min(14,(.5-(m?sx/m/S:.5))*75)); }catch(e){ KC_HX[k]=0; } put(KC_HX[k]); }
 function kcCutErr(im){ if(!im._alts) im._alts=picAlts(im.src,'cut'); const nx=im._alts.shift(), c=im.closest('.kc');

@@ -3,7 +3,12 @@
  "players": [
   {
    "team": "ATL",
-   "name": "Rafael Castro",
+   "name": "Mouhamed Gueye",
+   "has": false
+  },
+  {
+   "team": "ATL",
+   "name": "Zuby Ejiofor",
    "has": false
   },
   {
@@ -38,6 +43,11 @@
   },
   {
    "team": "MIA",
+   "name": "Bobby Portis",
+   "has": true
+  },
+  {
+   "team": "MIA",
    "name": "Giannis Antetokounmpo",
    "has": true
   },
@@ -48,12 +58,7 @@
   },
   {
    "team": "MIA",
-   "name": "Bobby Portis",
-   "has": true
-  },
-  {
-   "team": "MIA",
-   "name": "Ryan Conwell",
+   "name": "Nick Richards",
    "has": true
   },
   {
@@ -63,12 +68,12 @@
   },
   {
    "team": "MIA",
-   "name": "Tim Hardaway Jr.",
+   "name": "Ryan Conwell",
    "has": true
   },
   {
    "team": "MIA",
-   "name": "Nick Richards",
+   "name": "Tim Hardaway Jr.",
    "has": true
   },
   {
@@ -83,17 +88,7 @@
   },
   {
    "team": "NOP",
-   "name": "Jeremiah Fears",
-   "has": true
-  },
-  {
-   "team": "NOP",
-   "name": "Herb Jones",
-   "has": false
-  },
-  {
-   "team": "NOP",
-   "name": "Trendon Watford",
+   "name": "Bennedict Mathurin",
    "has": true
   },
   {
@@ -103,12 +98,12 @@
   },
   {
    "team": "NOP",
-   "name": "Bennedict Mathurin",
-   "has": true
+   "name": "Herb Jones",
+   "has": false
   },
   {
    "team": "NOP",
-   "name": "Trey Murphy III",
+   "name": "Jeremiah Fears",
    "has": true
   },
   {
@@ -119,6 +114,16 @@
   {
    "team": "NOP",
    "name": "Malik Dia",
+   "has": true
+  },
+  {
+   "team": "NOP",
+   "name": "Trendon Watford",
+   "has": true
+  },
+  {
+   "team": "NOP",
+   "name": "Trey Murphy III",
    "has": true
   },
   {

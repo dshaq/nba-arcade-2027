@@ -446,6 +446,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rc16.sk.u-gold .rc-in{background:linear-gradient(125deg,#b07a10,#e9c25a 22%,#fff2b0 34%,#d9a520 48%,#f5d061 66%,#fff8d6 76%,#c8901a 90%);background-size:260% 260%}
 .rc16.sk.u-holo .rc-top .nm{color:#000;text-shadow:0 0 2px rgba(255,255,255,.8)}
 .rc16.sk.u-holo .rc-top{background:linear-gradient(90deg,#ff5fbf,#ffd93d,#39ff6a,#4adfff,#b36bff,#ff5fbf);background-size:300% 100%}
+/* Dec 9: ONE light pass on small cards. Every add-on moves on the same 7s clock as the Shine streak (still for 70%, one sweep
+   left→right, same per-card delay), so the border, name bar and background light up together instead of four separate loops */
+.rc16.sk.u-gold .rc-in{animation:sksw 7s ease-in-out infinite;animation-delay:var(--d,0s)}
+.rc16.sk.u-holo .rc-top{animation:sksw 7s ease-in-out infinite;animation-delay:var(--d,0s)}
+.rc16.sk.u-jersey .rc-art::before{animation:none;height:38%;opacity:.32;background:linear-gradient(0deg,color-mix(in srgb,var(--tc) 55%,#fff),transparent)}
+@keyframes sksw{0%,70%{background-position:100% 50%}100%{background-position:0% 50%}}
 .rc16.sk.onir .rc-in{background:linear-gradient(160deg,#e6d6ff,#b48cff)!important}
 .rc16.sk.big{width:116px}
 .rc16.sk.big .rc-top .nm{font-size:inherit}

@@ -108,8 +108,9 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .pm.f1 .pb::before{top:-11px}
 .pkc .pkf{border-top:0;padding-top:10px;align-items:center}.pkf input{background:var(--l)!important;border:3px solid var(--k)!important;color:var(--k)!important;border-radius:4px!important;font-family:var(--px)!important;font-size:9px!important;zoom:1!important;padding:10px!important}
 .pkf input::placeholder{color:var(--d)}
-.pka{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:var(--btn);color:var(--btnfg);font-family:var(--px);font-size:10px;box-shadow:inset -3px -3px 0 var(--btnsh),0 3px 0 #1a1a1a;cursor:pointer;transform:rotate(-12deg)}
-.pka:active{transform:rotate(-12deg) translateY(2px);box-shadow:inset -3px -3px 0 var(--btnsh)}
+.pka{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--btn) 55%,#fff) 0 12%,var(--btn) 45%);color:var(--btnfg);font-family:var(--px);font-size:10px;padding-top:1px;
+  box-shadow:inset -2px -3px 0 var(--btnsh),inset 2px 2px 0 color-mix(in srgb,var(--btn) 60%,#fff),0 4px 0 var(--btnsh),0 6px 4px rgba(0,0,0,.45);text-shadow:0 1px 0 var(--btnsh);cursor:pointer;transition:transform .06s,box-shadow .06s}
+.pka:active{transform:translateY(3px);box-shadow:inset -2px -3px 0 var(--btnsh),inset 2px 2px 0 color-mix(in srgb,var(--btn) 60%,#fff),0 1px 0 var(--btnsh),0 2px 2px rgba(0,0,0,.45)}
 .pkal{font-size:5px;color:var(--bt);letter-spacing:1px;margin-left:-4px}
 
 /* COLOR: see-through grape shell, bright screen, every speaker gets a colour */
@@ -155,7 +156,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .sk-dc .pav canvas{width:22px;height:18px;object-fit:contain;background:#9fb4aa;border-radius:2px}
 .sk-dc .pkf input{background:#fff!important;border:2px solid #c9c6bc!important;border-radius:999px!important;color:#0b2350!important;font-family:system-ui,sans-serif!important;font-size:15px!important;padding:10px 14px!important}
 .sk-dc .pkf input::placeholder{color:#8a93a8}
-.sk-dc .pka{transform:none;font-family:system-ui,sans-serif;font-weight:800;font-size:15px;box-shadow:inset 0 -4px 0 var(--btnsh),0 3px 6px rgba(0,0,0,.3)}.sk-dc .pka:active{transform:translateY(2px)}
+.sk-dc .pka{font-family:system-ui,sans-serif;font-weight:800;font-size:15px}
 .sk-dc .pkal{color:#3a3a40}
 .sk-dc .psy{font-size:10px}
 .cform{display:flex;gap:8px;padding-top:8px;border-top:2px dashed #23365e}.cform input{flex:1;min-width:0;font:16px system-ui,sans-serif;zoom:.84;padding:9px 10px;border-radius:9px;border:2px solid var(--edge);background:#08142a;color:#fff}.cform .btn{flex:none}

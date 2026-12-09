@@ -77,6 +77,15 @@ def clean(mask):
     return (m * 255).astype(np.uint8)
 
 
+def feather(im):
+    """Dec 9: a 1px soft edge. The outermost ring of the figure is drawn at half strength."""
+    a = np.array(im.convert("RGBA"))
+    al = a[..., 3] > 0
+    edge = al & ~ndimage.binary_erosion(al, border_value=1)
+    a[edge, 3] = (a[edge, 3].astype(int) // 2).astype(np.uint8)
+    return Image.fromarray(a)
+
+
 def main(args):
     args = [a.strip() for a in args if a.strip()]
     if args == ["ALL"]:
@@ -112,6 +121,7 @@ def main(args):
         cut = src.convert("RGBA"); cut.putalpha(Image.fromarray(clean(mask)))
         w = 600; h = round(cut.height * w / cut.width)
         cut = cut.resize((w, h), Image.NEAREST if src.width == w else Image.LANCZOS)
+        cut = feather(cut)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         cut.save(dest, "WEBP", quality=88, method=6)
         made += 1

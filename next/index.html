@@ -436,9 +436,9 @@ const PV = new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}).
 const CUTIX = {};   // normalised name -> [[team, file name], ...] for every cut-out (and so every portrait it was made from)
 fetch('/cutouts/index.json').then(r=>r.json()).then(L=>{ for(const k of L){ const i=k.indexOf('/'), t=k.slice(0,i), n=k.slice(i+1); (CUTIX[nrmN(n)]=CUTIX[nrmN(n)]||[]).push([t,n]); } }).catch(()=>{});
 const pimg = (team,name) => `${PORTRAITS}/${team}/${encodeURIComponent(plainN(name))}.jpeg?v=${PV}`;
-const cutURL = (team,name) => { const e=CUTIX[nrmN(name)]; const [t,n]=e?(e.find(x=>x[0]===team)||e[0]):[team,plainN(name)]; return `/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`; };
+const cutURL = (team,name) => { const e=CUTIX[nrmN(name)]; const [t,n]=e?(e.find(x=>x[0]===team)||e[0]):[team,plainN(name)]; return `/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`; };
 function picAlts(src, kind){ const m=decodeURIComponent(src.split('?')[0]).match(/\/([A-Z]{2,4})\/([^/]+)\.(jpeg|webp)$/); if(!m) return [];
-  const [,team,name]=m, out=[], add=(t,n)=>{ const u=kind==='cut'?`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`:`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg?v=${PV}`; if(!src.includes(encodeURIComponent(n))||!src.includes('/'+t+'/')) out.push(u); };
+  const [,team,name]=m, out=[], add=(t,n)=>{ const u=kind==='cut'?`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`:`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg?v=${PV}`; if(!src.includes(encodeURIComponent(n))||!src.includes('/'+t+'/')) out.push(u); };
   for(const [t,n] of (CUTIX[nrmN(name)]||[])) add(t,n);
   for(const v of [name.replace(/\./g,''), name.replace(/,? (Jr|Sr)\.?$/,''), name.replace(/ (II|III|IV)$/,'')]) if(v!==name) add(team,v);
   return [...new Set(out)]; }
@@ -1059,9 +1059,9 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="fantasy.js?v=61" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=63" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=61" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
-<link rel="stylesheet" href="kcard.css?v=58">
+<link rel="stylesheet" href="kcard.css?v=59">
 <script src="cards.js?v=56" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<script src="collect.js?v=62" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=63" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=1"/>
 <script src="packflow.js?v=1"></script>
 <script src="nba.js?v=61" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>

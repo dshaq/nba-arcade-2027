@@ -8,7 +8,7 @@ const SB_URL='https://ipsngddnavymcmfbbcxu.supabase.co', SB_ANON='eyJhbGciOiJIUz
 const ROW='card-studio', N=600;
 const W={ops:{}, masks:{}, drafts:{}, ready:null};   // ops: {"TEAM/Name": [{l:'t'|'w', e:0|1, x, y, tol, g:0|1}]}  masks: {"TEAM/Name": {trim:dataURL, white:dataURL}}
 window.WAND=W;
-const cutURL=(k)=>{ const i=k.indexOf('/'); return `/cutouts/${k.slice(0,i)}/${encodeURIComponent(k.slice(i+1)).replace(/'/g,'%27')}.webp?v=2`; };
+const cutURL=(k)=>{ const i=k.indexOf('/'); return `/cutouts/${k.slice(0,i)}/${encodeURIComponent(k.slice(i+1)).replace(/'/g,'%27')}.webp?v=3`; };
 
 /* ── pixels + selection ── */
 const _px={};

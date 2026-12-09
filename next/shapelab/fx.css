@@ -34,8 +34,8 @@
 /* the player: head rises past the top of the card, shoulders cut at the window sides */
 .k .pl{position:absolute;inset:0;z-index:8;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
 .k .pl img,.k .pl .crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:26.5%;aspect-ratio:1}
-.k.tcut .pl img,.k.tcut .pl .crt{bottom:14.5%}
-.k .pl img{filter:drop-shadow(0 2cqw 2.5cqw rgba(0,0,0,.55))}
+/* Dec 9: a soft contact shadow for separation + a drop shadow that slides away from the light as the card tilts (--mx/--my) */
+.k .pl img{filter:drop-shadow(0 0 .45cqw rgba(0,0,0,.45)) drop-shadow(calc((.5 - var(--mx,.5))*3.2cqw) calc(1.4cqw + (.5 - var(--my,.4))*2.2cqw) 1.8cqw rgba(0,0,0,.5))}
 .k .pl .crt{-webkit-mask:var(--cut) 0 0/100% 100%;mask:var(--cut) 0 0/100% 100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
 .k.nocut .pl{display:none}
 /* name plate A · chrome */

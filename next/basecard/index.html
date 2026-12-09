@@ -180,7 +180,7 @@ let RAW=[]; try{ const t=await fetch('../data.js').then(r=>r.text()); RAW=JSON.p
 let CUTS=new Set(); try{ CUTS=new Set(await fetch('/cutouts/index.json').then(r=>r.json())); }catch(e){}
 if(CUTS.size) RAW=RAW.filter(r=>CUTS.has(r[1]+'/'+r[0]));
 RAW.sort((a,b)=>b[3]-a[3]);
-const cut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`;
+const cut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`;
 const hsh=s=>{ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return (h>>>0)/4294967296; };
 const POS={G:'GUARD',F:'FORWARD',C:'CENTER'};
 let cur=RAW.findIndex(r=>r[0]==='Jayson Tatum'); if(cur<0) cur=0;

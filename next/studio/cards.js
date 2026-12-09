@@ -3,7 +3,7 @@
 (function(){
 const PORTRAITS='https://ipsngddnavymcmfbbcxu.supabase.co/storage/v1/object/public/player-portraits';
 const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
-const pcut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=2`;
+const pcut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`;
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */
@@ -110,11 +110,9 @@ function baseCard({size='big',border='silver',fx='',p=0}){ const [f,l,t,tn,tc,tm
   return `<div class="k ${size==='big'?'':'sm'} b-${border} ${fx?'e-'+fx:''}" style="--tc:${tc};--src:url('${src}');--cut:url('${cut}')">${body}${pl}<div class="ov">${fil}${extras(fx,border)}</div><div class="glare"></div></div>`; }
 /* centre each player's head in his card (same rule as the Base Card Lab) */
 const K_HX={};
-const K_TC={};   // Dec 9: cut-outs whose hair runs off the top of the picture sit lower, so the flat cut hides under the frame
-window.kHead=img=>{ const k=img.closest('.k'), put=v=>{ if(!k) return; k.style.setProperty('--hx',v.toFixed(1)+'%'); k.classList.toggle('tcut',!!K_TC[img.src]); }; if(K_HX[img.src]!=null) return put(K_HX[img.src]);
+window.kHead=img=>{ const k=img.closest('.k'), put=v=>k&&k.style.setProperty('--hx',v.toFixed(1)+'%'); if(K_HX[img.src]!=null) return put(K_HX[img.src]);
   try{ const S=96, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
     let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }
-    let r0=0; for(let x=0;x<S;x++) if(d[x*4+3]>128) r0++; K_TC[img.src]=r0/S>.04;
     let sx=0,n=0; for(let y=top;y<Math.min(S,top+S*.3);y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ sx+=x; n++; }
     K_HX[img.src]=Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*75)); }catch(e){ K_HX[img.src]=0; } put(K_HX[img.src]); };
 

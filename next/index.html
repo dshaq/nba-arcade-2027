@@ -77,6 +77,38 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .cm div{max-width:78%}.cm small{display:block;font-size:4.5px;color:var(--t3);margin-bottom:4px}.cm.me small{text-align:right}
 .cm p{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.35;background:#16244a;border:2px solid #000;border-radius:10px 10px 10px 2px;padding:7px 10px;word-wrap:break-word}
 .cm.me p{background:#0e4a5a;border-radius:10px 10px 2px 10px}.cempty{font-size:6px;color:var(--t3);text-align:center;padding:30px 0}
+/* Pocket chat skin */
+.pksw{font-family:var(--px);font-size:5px;padding:5px 7px;border-radius:6px;border:2px solid #0f380f;background:#8bac0f;color:#0f380f;cursor:pointer;margin-left:auto}
+.pksw.cl{vertical-align:middle;margin-left:8px}
+.sheet.pkc{background:#3a3f38;border-top-color:#8bac0f;padding-top:12px}
+.pkbz{display:flex;align-items:center;gap:8px;padding:0 38px 8px 2px}.pkbz h3{margin:0;padding:0!important;color:#c4d97a;font-size:9px;letter-spacing:1px}
+.pled{width:8px;height:8px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 6px #ff3b3b,inset -1px -1px 0 #900}
+.pkscr{flex:1;min-height:0;display:flex;background:#9bbc0f;border:4px solid #1d2a1a;border-radius:6px;box-shadow:inset 0 0 0 2px #6e8a10,inset 0 0 18px rgba(15,56,15,.35);position:relative}
+.pkscr::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(15,56,15,.09) 1px,transparent 1px) 0 0/3px 3px,linear-gradient(rgba(15,56,15,.09) 1px,transparent 1px) 0 0/3px 3px}
+.pkc .clist{padding:10px 10px 12px;gap:12px;color:#0f380f}
+.pday{align-self:center;font-size:4.5px;color:#306230;letter-spacing:1px}
+.pm{max-width:84%;align-self:flex-start;display:flex;flex-direction:column;gap:4px}.pm.me{align-self:flex-end;align-items:flex-end}
+.pn{display:flex;align-items:center;gap:5px}.pm.me .pn{flex-direction:row-reverse}
+.pav{width:26px;height:26px;flex:none;background:#c4d97a;border:2px solid #0f380f;display:grid;place-items:center;overflow:hidden}.pav canvas{width:22px;height:22px;image-rendering:pixelated}
+.pn b{font-weight:normal;font-size:5.5px;padding:3px 5px;background:#0f380f;color:#c4d97a}.pn i{font-style:normal;font-size:4.5px;color:#306230}
+.pb{font-size:7px;line-height:1.85;padding:7px 9px;background:#c4d97a;color:#0f380f;word-wrap:break-word;position:relative}
+.pb u{text-decoration:none;font-size:8px;margin-left:5px;animation:pkb 1s steps(1) infinite}@keyframes pkb{50%{opacity:0}}
+.pm.me .pb{background:#306230;color:#c4d97a}.pm.me .pn b{background:#c4d97a;color:#0f380f;outline:2px solid #0f380f}
+.pm.f0 .pb{border:3px solid #0f380f}
+.pm.f1 .pb{border:2px solid #0f380f;outline:2px solid #0f380f;outline-offset:2px;margin:4px}
+.pm.f2 .pb{border:3px dashed #0f380f}
+.pm.f3 .pb{border:2px solid #0f380f;border-left:9px solid #0f380f}
+.pm.f4 .pb{border:6px solid transparent;background:linear-gradient(#c4d97a,#c4d97a) padding-box,repeating-conic-gradient(#0f380f 0 25%,#8bac0f 0 50%) border-box 0 0/12px 12px}.pm.me.f4 .pb{background:linear-gradient(#306230,#306230) padding-box,repeating-conic-gradient(#0f380f 0 25%,#8bac0f 0 50%) border-box 0 0/12px 12px}
+.pm.f5 .pb{border:3px solid #0f380f;border-radius:14px}
+.pm.me:not(.f4) .pb{border-color:#0f380f}
+.psy,.pb u{font-family:system-ui,-apple-system,'Segoe UI Symbol',sans-serif}.psy{font-size:9px;line-height:0;vertical-align:-1px}
+.pm .pb::before{content:'';position:absolute;top:-7px;left:10px;border:5px solid transparent;border-bottom:4px solid #0f380f;border-top:0}.pm.me .pb::before{left:auto;right:10px}
+.pm.f1 .pb::before{top:-11px}
+.pkf{border-top:0;padding-top:10px;align-items:center}.pkf input{background:#c4d97a!important;border:3px solid #0f380f!important;color:#0f380f!important;border-radius:4px!important;font-family:var(--px)!important;font-size:9px!important;zoom:1!important;padding:10px!important}
+.pkf input::placeholder{color:#306230}
+.pka{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:#9a2257;color:#f0c0d0;font-family:var(--px);font-size:10px;box-shadow:inset -3px -3px 0 #5a1030,0 3px 0 #1a1a1a;cursor:pointer;transform:rotate(-12deg)}
+.pka:active{transform:rotate(-12deg) translateY(2px);box-shadow:inset -3px -3px 0 #5a1030}
+.pkal{font-size:5px;color:#c4d97a;letter-spacing:1px;margin-left:-4px}
 .cform{display:flex;gap:8px;padding-top:8px;border-top:2px dashed #23365e}.cform input{flex:1;min-width:0;font:16px system-ui,sans-serif;zoom:.84;padding:9px 10px;border-radius:9px;border:2px solid var(--edge);background:#08142a;color:#fff}.cform .btn{flex:none}
 .chest{display:inline-flex;line-height:0;filter:grayscale(1) brightness(.6)}.chest svg{image-rendering:pixelated}.chest.on{filter:none;animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
@@ -673,7 +705,7 @@ function openMenu(){
   const o=overlay(`<div class="sheet"><h3>MORE</h3><div class="menu">
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
-    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a><a href="duellab/" style="text-decoration:none"><span>⚡</span>Duel Lab<small>LIVE NUMBER · PICK SCREEN</small></a><a href="toplab/" style="text-decoration:none"><span>🏆</span>Top 3 Lab<small>CHALLENGE LEADERS</small></a><a href="pocketlab/" style="text-decoration:none"><span>🟩</span>Pocket Lab<small>FOUR-GREEN HANDHELD</small></a><a href="soundlab/" style="text-decoration:none"><span>🔊</span>Sound Lab<small>AUDITION EVERY SOUND</small></a>
+    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a><a href="duellab/" style="text-decoration:none"><span>⚡</span>Duel Lab<small>LIVE NUMBER · PICK SCREEN</small></a><a href="toplab/" style="text-decoration:none"><span>🏆</span>Top 3 Lab<small>CHALLENGE LEADERS</small></a><a href="soundlab/" style="text-decoration:none"><span>🔊</span>Sound Lab<small>AUDITION EVERY SOUND</small></a>
     
     <a data-a="gauntlet"><span>⚔️</span>Weekly Gauntlet<small>TEST · CHALLENGE REVAMP</small></a>
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="baller"><span>🎨</span>Ballers<small>SELECT YOUR BALLER</small></a><a data-a="stats"><span>👥</span>Friends<small>EVERY BALLER IN THE LEAGUE</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>FANTASY · CHALLENGE · DUEL · CARDS</small></a><a data-a="prof"><span>⚙️</span>Settings<small>PROFILE · SOUND · THEME</small></a>
@@ -758,23 +790,43 @@ function showTip(){
 }
 
 /* ── League chat: a pop-up over any page. Live: the league's real chat (sent as you); preview: sample lines ── */
-const CHAT_SAMPLE=[{who:'Riley',ch:'bee',text:'Bandits coming for you this week 👀',ts:Date.now()-36e5*5},{who:'Jordan',ch:'hoot',text:'who drops Jalen Smith after one bad game',ts:Date.now()-36e5*2},{who:'Dave',ch:'nova',text:'the duel today is free money',ts:Date.now()-36e5,me:1}];
+const CHAT_SAMPLE=[{who:'Riley',ch:'bee',text:'Bandits coming for you this week 👀',ts:Date.now()-36e5*6},{who:'Casey',ch:'bolt',text:'Bold talk for a team starting two guys on IR',ts:Date.now()-36e5*5.5},{who:'Jordan',ch:'hoot',text:'who drops Jalen Smith after one bad game',ts:Date.now()-36e5*3},{who:'Morgan',ch:'gabe',text:'me. I do. and I regret nothing',ts:Date.now()-36e5*2.8},{who:'Taylor',ch:'jack',text:'Challenge lineup locked. Whiteout is mine',ts:Date.now()-36e5*1.6},{who:'Dave',ch:'nova',text:'the duel today is free money',ts:Date.now()-36e5,me:1}];
+const CHAT_ORDER=['Dave','Riley','Jordan','Casey','Morgan','Taylor'];
 function chatMsgs(){ if(typeof LIVE!=='undefined' && LIVE.on){ try{ const ls=LIVE.E('leagueState')||{}, me=LIVE.W.getMyId(), mg=ls.managers||[];
-    return (ls.chat||[]).slice(-80).map(m=>{ const g=mg.find(x=>x.id===m.managerId)||{}; return {who:g.display_name||'?', ch:(String(g.photo||'').match(/^ball:([a-z]+)/)||[])[1]||'bee', text:m.text, ts:Date.parse(m.ts), me:m.managerId===me}; }); }catch(e){} }
-  return CHAT_SAMPLE.concat(S.chatLocal||[]); }
+    return (ls.chat||[]).slice(-80).map(m=>{ const g=mg.find(x=>x.id===m.managerId)||{}; return {who:g.display_name||'?', ch:(String(g.photo||'').match(/^ball:([a-z]+)/)||[])[1]||'bee', text:m.text, ts:Date.parse(m.ts), me:m.managerId===me, fl:Math.max(0,mg.indexOf(g))}; }); }catch(e){} }
+  return CHAT_SAMPLE.concat(S.chatLocal||[]).map(m=>({...m, fl:Math.max(0,CHAT_ORDER.indexOf(m.me?'Dave':m.who))})); }
 function chatNew(){ const L=chatMsgs(); return L.filter(m=>!m.me && m.ts>(S.chatSeen||0)).length; }
+/* Pocket chat (Dec 8): the four-green handheld screen. Six speaker "flairs" so you can tell who's talking
+   without colour: each manager gets a symbol + a bubble shape (solid, double, dashed, side bar, checker, round). */
+const PK=['#0f380f','#306230','#8bac0f','#c4d97a'], PK_SYM=['★','♥','♦','♣','♠','●'];
+function gbify(cv){ try{ const x=cv.getContext('2d'), d=x.getImageData(0,0,cv.width,cv.height), a=d.data, rgb=PK.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
+  for(let i=0;i<a.length;i+=4){ if(!a[i+3]) continue; const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255, k=l<.22?0:l<.45?1:l<.7?2:3; [a[i],a[i+1],a[i+2]]=rgb[k]; a[i+3]=255; }
+  x.putImageData(d,0,0); }catch(e){} return cv; }
 function openChat(){
   const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const pk=(S.chatSkin||'pocket')==='pocket';
   const fmt=ts=>new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).toUpperCase();
-  const list=()=>chatMsgs().map(m=>`<div class="cm ${m.me?'me':''}"><span class="av" data-ch="${m.ch}"></span><div><small>${m.me?'YOU':esc(m.who).toUpperCase()} · ${fmt(m.ts)}</small><p>${esc(m.text)}</p></div></div>`).join('')||'<p class="cempty">No messages yet. Be the first to talk trash.</p>';
-  const o=overlay(`<div class="sheet chat" style="--c:var(--teal)"><h3>💬 LEAGUE CHAT</h3><div class="clist" id="clist">${list()}</div>
-    <form class="cform" id="cform"><input id="cin" maxlength="280" placeholder="Say something…" autocomplete="off"><button class="btn">SEND</button></form></div>`);
-  const paint=()=>{ const c=o.querySelector('#clist'); c.innerHTML=list(); c.querySelectorAll('.av[data-ch]').forEach(el=>{ try{ el.appendChild(ballerCv(el.dataset.ch,2)); }catch(e){} }); c.scrollTop=c.scrollHeight; };
+  const tm=ts=>new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','');
+  const list=()=>{ const L=chatMsgs(); if(!L.length) return '<p class="cempty">No messages yet. Be the first to talk trash.</p>';
+    if(!pk) return L.map(m=>`<div class="cm ${m.me?'me':''}"><span class="av" data-ch="${m.ch}"></span><div><small>${m.me?'YOU':esc(m.who).toUpperCase()} · ${fmt(m.ts)}</small><p>${esc(m.text)}</p></div></div>`).join('');
+    let lastDay='';
+    return L.map((m,i)=>{ const f=(m.fl||0)%6, day=new Date(m.ts).toDateString(), sep=day!==lastDay?`<div class="pday">— ${new Date(m.ts).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase()} —</div>`:''; lastDay=day;
+      return `${sep}<div class="pm f${f} ${m.me?'me':''}"><div class="pn"><span class="pav" data-ch="${m.ch}"></span><b><span class="psy">${PK_SYM[f]}</span> ${m.me?'YOU':esc(m.who).toUpperCase()}</b><i>${tm(m.ts)}</i></div><div class="pb">${esc(m.text)}${i===L.length-1?'<u>▼</u>':''}</div></div>`; }).join(''); };
+  const body = pk
+    ? `<div class="sheet chat pkc" style="--c:#8bac0f"><div class="pkbz"><span class="pled"></span><h3>LEAGUE CHAT</h3><button class="pksw" id="cskin">CLASSIC</button></div>
+        <div class="pkscr"><div class="clist" id="clist">${list()}</div></div>
+        <form class="cform pkf" id="cform"><input id="cin" maxlength="280" placeholder="SAY SOMETHING…" autocomplete="off"><button class="pka" aria-label="Send">A</button><span class="pkal">SEND</span></form></div>`
+    : `<div class="sheet chat" style="--c:var(--teal)"><h3>💬 LEAGUE CHAT <button class="pksw cl" id="cskin">POCKET</button></h3><div class="clist" id="clist">${list()}</div>
+        <form class="cform" id="cform"><input id="cin" maxlength="280" placeholder="Say something…" autocomplete="off"><button class="btn">SEND</button></form></div>`;
+  const o=overlay(body);
+  o.querySelector('#cskin').onclick=e=>{ e.stopPropagation(); S.chatSkin=pk?'classic':'pocket'; save(); o.remove(); openChat(); };
+  const paint=()=>{ const c=o.querySelector('#clist'); c.innerHTML=list();
+    c.querySelectorAll('[data-ch]').forEach(el=>{ try{ const cv=ballerCv(el.dataset.ch,2); el.appendChild(pk?gbify(cv):cv); }catch(e){} }); c.scrollTop=c.scrollHeight; };
   paint(); S.chatSeen=Date.now(); save();
   o.querySelector('#cform').onsubmit=async e=>{ e.preventDefault(); const i=o.querySelector('#cin'), t=i.value.trim(); if(!t) return; i.value='';
     if(typeof LIVE!=='undefined' && LIVE.on){ try{ const ei=LIVE.W.document.getElementById('chat-input'); if(ei){ ei.value=t; await LIVE.W.sendChatMessage(); } else say('Chat isn\'t ready yet'); }catch(err){ say('Message didn\'t send'); } }
     else { (S.chatLocal=S.chatLocal||[]).push({who:ME.name,ch:S.active,text:t,ts:Date.now(),me:1}); save(); }
-    paint(); };
+    if(pk) window.SFX?.('blip'); paint(); };
   render();
 }
 

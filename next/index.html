@@ -871,20 +871,21 @@ function chatNew(){ const L=chatMsgs(); return L.filter(m=>!m.me && m.ts>(S.chat
    without colour: each manager gets a symbol + a bubble shape (solid, double, dashed, side bar, checker, round). */
 const PK_SYM=['★','♥','♦','♣','♠','●'];
 const PK_SKINS=[['pocket','GAME BOY'],['color','GB COLOR'],['red','VIRTUAL BOY'],['dc','DREAMCAST']];
+const CHAT_SKIN_PICKER = false;   // Dec 9: Game Boy only for now. The other three skins are kept here; set true to bring the picker back
 const PK_PAL={pocket:['#0f380f','#306230','#8bac0f','#c4d97a'], red:['#000000','#5a0a06','#a8140c','#ff2a1a'], dc:['#1e2a26','#1e2a26','#9fb4aa','#9fb4aa']};
 function gbify(cv,pal){ if(!pal) return cv; try{ const x=cv.getContext('2d'), d=x.getImageData(0,0,cv.width,cv.height), a=d.data, rgb=pal.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
   for(let i=0;i<a.length;i+=4){ if(!a[i+3]) continue; const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255, k=l<.22?0:l<.45?1:l<.7?2:3; [a[i],a[i+1],a[i+2]]=rgb[k]; a[i+3]=255; }
   x.putImageData(d,0,0); }catch(e){} return cv; }
 function openChat(){
   const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const sk=PK_SKINS.some(x=>x[0]===S.chatSkin)?S.chatSkin:'pocket';
+  const sk=CHAT_SKIN_PICKER && PK_SKINS.some(x=>x[0]===S.chatSkin)?S.chatSkin:'pocket';
   const tm=ts=>new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','');
   const list=()=>{ const L=chatMsgs(); if(!L.length) return '<p class="pday" style="padding:30px 0">NO MESSAGES YET. BE THE FIRST TO TALK TRASH.</p>';
     let lastDay='';
     return L.map((m,i)=>{ const f=(m.fl||0)%6, day=new Date(m.ts).toDateString(), sep=day!==lastDay?`<div class="pday">— ${new Date(m.ts).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).toUpperCase()} —</div>`:''; lastDay=day;
       return `${sep}<div class="pm f${f} ${m.me?'me':''}"><div class="pn"><span class="pav" data-ch="${m.ch}"></span><b><span class="psy">${PK_SYM[f]}</span> ${m.me?'YOU':esc(m.who).toUpperCase()}</b><i>${tm(m.ts)}</i></div><div class="pb">${esc(m.text)}${i===L.length-1&&sk!=='dc'?'<u>▼</u>':''}</div></div>`; }).join(''); };
   const o=overlay(`<div class="sheet chat pkc sk-${sk}"><div class="pkbz"><span class="pled"></span><h3>LEAGUE CHAT</h3></div>
-      <div class="pksk">${PK_SKINS.map(([k,n])=>`<button data-sk="${k}" class="${k===sk?'on':''}">${n}</button>`).join('')}</div>
+      ${CHAT_SKIN_PICKER?`<div class="pksk">${PK_SKINS.map(([k,n])=>`<button data-sk="${k}" class="${k===sk?'on':''}">${n}</button>`).join('')}</div>`:''}
       <div class="pkscr"><div class="clist" id="clist">${list()}</div></div>
       <form class="cform pkf" id="cform"><input id="cin" maxlength="280" placeholder="${sk==='dc'?'Say something…':'SAY SOMETHING…'}" autocomplete="off"><button class="pka" aria-label="Send">A</button><span class="pkal">SEND</span></form></div>`);
   o.querySelectorAll('[data-sk]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.sk===sk) return; S.chatSkin=b.dataset.sk; save(); o.remove(); openChat(); });

@@ -122,7 +122,7 @@ const PLAYERS = [
   {id:110,name:"Asa Newell",pos:"PF",team:"ATL",ppg:7.0,rpg:4.8,apg:0.8,spg:0.5,bpg:0.6},
   {id:111,name:"Zuby Ejifor",pos:"F",team:"ATL",ppg:5.5,rpg:3.8,apg:0.6,spg:0.4,bpg:0.7},
   {id:112,name:"Jock Landale",pos:"C",team:"ATL",ppg:6.0,rpg:3.5,apg:0.8,spg:0.2,bpg:0.4},
-  {id:113,name:"Mouhamad Gueye",pos:"F",team:"ATL",ppg:4.5,rpg:3.0,apg:0.5,spg:0.4,bpg:0.5},
+  {id:113,name:"Mouhamed Gueye",pos:"F",team:"ATL",ppg:4.5,rpg:3.0,apg:0.5,spg:0.4,bpg:0.5},
   {id:114,name:"Henri Veesaar",pos:"C",team:"ATL",ppg:4.0,rpg:3.2,apg:0.4,spg:0.2,bpg:0.8},
   {id:115,name:"Aaron Wiggins",pos:"F",team:"ATL",ppg:6.5,rpg:2.8,apg:1.0,spg:0.5,bpg:0.2},
   {id:116,name:"Keshon Gilbert",pos:"G",team:"ATL",ppg:5.0,rpg:1.8,apg:2.0,spg:0.6,bpg:0.1},
@@ -2068,7 +2068,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120704;
+const APP_BUILD = 2026120901;
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever
@@ -2652,7 +2652,7 @@ document.addEventListener('visibilitychange', ()=>{
 
 // ── BALLDONTLIE INTEGRATION ──────────────────────────────────────────────────
 const BDL_BASE = 'https://api.balldontlie.io/v1';
-const BDL_CACHE_KEY = 'bdl_players_cache_v5'; // v5: name aliases (Ace Bailey)
+const BDL_CACHE_KEY = 'bdl_players_cache_v6'; // v6: name aliases (Ace Bailey, Mouhamed Gueye)
 const BDL_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 
 async function loadBdlKey(){
@@ -2751,7 +2751,7 @@ async function loadBdlPlayers(){
 
 // Normalize a name for fuzzy matching: lowercase, remove punctuation, collapse spaces
 // Names players actually go by (the data feed uses legal first names)
-const NAME_ALIASES = { 'Airious Bailey':'Ace Bailey' };
+const NAME_ALIASES = { 'Airious Bailey':'Ace Bailey', 'Mouhamad Gueye':'Mouhamed Gueye' };
 const _NAME_ALIAS_NORM = {};
 function normName(n){
   const k = String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.\-']/g,'').replace(/\s+/g,' ').trim();
@@ -2847,7 +2847,7 @@ function applyBdlPlayers(bdlPlayers){
 }
 
 // ── BDL SEASON AVERAGES → projected FP ───────────────────────────────────────
-const BDL_AVG_CACHE_KEY = 'bdl_avgs_cache_v3'; // v3: name aliases
+const BDL_AVG_CACHE_KEY = 'bdl_avgs_cache_v4'; // v4: name aliases (Mouhamed Gueye)
 const BDL_AVG_CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours (new days' box scores are added on the next load)
 
 // This season's per-game averages for every player, built from BDL box scores.

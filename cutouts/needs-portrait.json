@@ -2,16 +2,6 @@
  "note": "Portraits Dave is re-making (or adding). Re-run the cutout job for each with force once the new portrait is in the bucket.",
  "players": [
   {
-   "team": "ATL",
-   "name": "Mouhamed Gueye",
-   "has": false
-  },
-  {
-   "team": "ATL",
-   "name": "Zuby Ejiofor",
-   "has": false
-  },
-  {
    "team": "BKN",
    "name": "Moritz Wagner",
    "has": true

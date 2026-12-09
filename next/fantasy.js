@@ -155,6 +155,10 @@ function runHead(){
     ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'?' · DRAFT DEC 20':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
 }
 function winterBody(){
+  const W=S.winter;
+  if(W && W.picks?.length) return `<div class="zbox wint"><b>WINTER RUN ROSTER</b><p class="dim">FROM YOUR DRAFT · ${W.picks.length} PLAYERS · DEC 29 – MAR 8</p>
+    <div class="tgrid wros">${W.picks.map(n=>`<div class="tt" data-pn="${String(n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><div class="ph cw">${scard(n,{noTap:1,fm:'AVG',gl:P(n).p})}</div></div>`).join('')}</div>
+    <button class="btn alt" onclick="go('draft')" style="margin-top:12px">DRAFT RESULTS ▶</button></div>`;
   return `<div class="zbox wint"><div class="snow">❄</div><b>WINTER RUN</b><p>A brand-new team for everyone. The Winter draft is Saturday, Dec 20 at 8 PM ET, and your new roster shows up here once it's done.</p><button class="btn alt" onclick="go('draft')" style="margin-bottom:10px">GO TO THE DRAFT ROOM ▶</button>
     <p class="dim">DEC 29 – MAR 8 · 10 WEEKS</p><button class="btn" onclick="S.run='fall';save();render()">◀ BACK TO THE FALL RUN</button></div>`;
 }
@@ -431,8 +435,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rsegs{display:flex;gap:2px}.rsegs i{flex:1;height:6px;background:#1c2740;border:1px solid #000}
 .rsegs i.on{background:var(--green)}.rsegs i.cur{background:var(--gold);animation:blink 1.2s steps(2) infinite}
 .rdrop{right:auto;left:0;width:230px}
-.wint{text-align:center;padding:26px 16px}.wint .snow{font-size:30px}.wint b{display:block;font-weight:normal;font-size:12px;color:#9ad8ff;margin:10px 0}
-.wint p{font-size:7px;line-height:1.9;color:var(--t2)}.wint .dim{color:var(--t3);font-size:6px}
+.wint{text-align:center;padding:26px 16px}.wint .snow{font-size:30px}.wint>b{display:block;font-weight:normal;font-size:12px;color:#9ad8ff;margin:10px 0}
+.wint>p{font-size:7px;line-height:1.9;color:var(--t2)}.wint>.dim{color:var(--t3);font-size:6px}
 .threat{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px;border:2px dashed #ff3b5c;border-radius:8px;background:rgba(255,59,92,.07);cursor:pointer}
 .threat .ph{width:44px;height:44px;flex:none;border:2px solid #000;border-radius:6px;overflow:hidden;background:var(--tc)}
 .threat .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
@@ -473,14 +477,14 @@ function drTaken(){ return new Set((DR.mock?.picks||[]).map(x=>x.n)); }
 function drList(){
   const t=drTaken(), f=DR.wf || {avail:true, hide:true};
   const q=(f.q||'').toLowerCase();
-  return PL.filter(p=>(!f.avail||!t.has(p.n)) && (!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj)).sort((a,b)=>b.f-a.f).slice(0,60);
+  return PL.filter(p=>(!f.avail||!t.has(p.n)) && (!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||(!p.inj && p.gp!==0))).sort((a,b)=>b.f-a.f).slice(0,60);
 }
 /* AUTO DRAFT (Dec 8): on = the app picks your best available player the moment you're on the clock;
    off = you pick, and only when the clock hits zero does the app pick for you. The Commissioner can flip it for anyone. */
 const drAuto = i => !!(S.autoDraft||{})[i];
 function drSetAuto(i,on){ S.autoDraft={...(S.autoDraft||{}),[i]:on}; save(); render(); say(`${i===0?'Your':(TEAMS[i]?.team||'Their')+'\'s'} Auto Draft is ${on?'ON':'OFF'}`); }
 const drIsComm = () => (typeof LIVE!=='undefined' && LIVE.on && typeof W!=='undefined' && W && W.bbIsComm) ? !!W.bbIsComm() : true;
-const drBestAuto = () => PL.filter(p=>!drTaken().has(p.n) && !p.inj).sort((a,b)=>b.f-a.f)[0];
+const drBestAuto = () => PL.filter(p=>!drTaken().has(p.n) && !p.inj && p.gp!==0).sort((a,b)=>b.f-a.f)[0];
 function drStart(){
   const ids=TEAMS.map((_,i)=>i), order=ids.map(i=>[i,Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   const seq=[]; for(let r=0;r<DRAFT_ROUNDS;r++) seq.push(...(r%2?[...order].reverse():order));
@@ -491,6 +495,7 @@ function drPick(n, auto){
   const m=DR.mock, who=drOnClock(); if(who==null) return;
   m.picks.push({n, team:who, auto:!!auto, rd:Math.floor(m.at/m.order.length)+1}); m.at++; m.t0=Date.now();
   if(who===0){ drSplash(n, m.picks[m.picks.length-1].rd, auto); }
+  if(drOnClock()==null){ S.winter={picks:m.picks.filter(x=>x.team===0).map(x=>x.n), at:Date.now()}; save(); }
   if(cur==='draft') render();
 }
 /* your own pick: a quick splash with your team, the round and the player */
@@ -505,10 +510,19 @@ function drTick(){
   clearInterval(DR.iv);
   DR.iv=setInterval(()=>{ const m=DR.mock; if(!m || drOnClock()==null){ clearInterval(DR.iv); if(cur==='draft') render(); return; }
     const who=drOnClock(), left=PICK_SECS-Math.floor((Date.now()-m.t0)/1000);
-    if(who!==0){ if(Date.now()-m.t0 > 900+hsh(m.at+'cpu')*900){ const top=PL.filter(p=>!drTaken().has(p.n)&&!p.inj).sort((a,b)=>b.f-a.f).slice(0,3); drPick(top[Math.floor(hsh(m.at+'pk')*top.length)].n); } }
+    if(who===0 && !drAuto(0) && cur!=='draft' && DR.told!==m.at){ DR.told=m.at; drClockPop(); }
+    if(who!==0){ if(Date.now()-m.t0 > 900+hsh(m.at+'cpu')*900){ const top=PL.filter(p=>!drTaken().has(p.n)&&!p.inj&&p.gp!==0).sort((a,b)=>b.f-a.f).slice(0,3); drPick(top[Math.floor(hsh(m.at+'pk')*top.length)].n); } }
     else if(left<=0 || (drAuto(0) && Date.now()-m.t0>600)){ const b=drBestAuto(); if(b) drPick(b.n, true); }
     const el=document.getElementById('drclock'); if(el){ const L=who===0?Math.max(0,left):PICK_SECS-Math.floor((Date.now()-m.t0)/1000); el.textContent=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`; el.classList.toggle('low', who===0 && L<=20); }
   }, 250);
+}
+/* you're on the clock but somewhere else in the app */
+function drClockPop(){
+  document.querySelector('.drcp')?.closest('.ov')?.remove();
+  const o=overlay(`<div class="sheet drcp" style="--c:var(--green)"><div class="k">⏰ YOU'RE ON THE CLOCK</div><b>WINTER RUN DRAFT</b><p>It's your pick. If the clock runs out, the app picks for you.</p>
+    <button class="btn" id="drgo">GO TO THE DRAFT ▶</button></div>`, true);
+  o.querySelector('#drgo').onclick=()=>{ o.remove(); go('draft'); };
+  if(typeof SFX==='function') SFX('newcard');
 }
 /* tapping a player: DRAFT · CANCEL · STATS */
 function drOpen(n){
@@ -537,7 +551,7 @@ function draft(){
     banner=`<div class="drb pre"><div class="k">WINTER RUN DRAFT</div><b>${fmt(DRAFT_AT)}</b><p>The draft order is drawn at random an hour before (${ORDER_AT.toLocaleString('en-US',{hour:'numeric',timeZone:'America/New_York'})} ET), snake format, from the teams the Commissioner has entered. Each pick gets 2:00. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.</p>
       <div class="cd">${dd>0?`${dd} DAY${dd>1?'S':''} TO GO`:'TONIGHT'}</div><button class="btn" onclick="drStart()">TRY A MOCK DRAFT ▶</button></div>`;
   } else if(who==null){
-    banner=`<div class="drb done"><div class="k">MOCK DRAFT COMPLETE</div><b>${m.picks.length} PICKS</b><button class="btn alt" onclick="DR.mock=null;render()">START OVER</button></div>`;
+    banner=`<div class="drb done"><b class="dcb">DRAFT COMPLETE!</b><p>Scroll down to view draft information for both your team and the league. Good luck!</p><button class="btn alt" onclick="DR.mock=null;render()">MOCK DRAFT · START OVER</button></div>`;
   } else {
     const t=tm(who), rd=Math.floor(m.at/m.order.length)+1, pk=m.at%m.order.length+1, mine=who===0;
     banner=`<div class="drb ${mine?'me':''}"><div class="oc"><span class="av" data-ch="${mine?S.active:chOf(t)}"></span><div><div class="k">${mine?'YOU ARE ON THE CLOCK':'ON THE CLOCK'}</div><b>${t.team.toUpperCase()}</b><small>ROUND ${rd} · PICK ${pk} · #${m.at+1} OVERALL</small></div><div class="clk" id="drclock">2:00</div></div>
@@ -549,25 +563,28 @@ function draft(){
   const f=DR.wf;
   const mine=(m?.picks||[]).filter(x=>x.team===0);
   const ad=drAuto(0), comm=drIsComm();
-  const autoBar=`<div class="dradb"><div><b>AUTO DRAFT</b><small>${ad?'The app picks your best available player as soon as you\'re on the clock.':'You pick. If the clock runs out, the app picks for you.'}</small></div>
-    <button class="tgl ${ad?'on':''}" onclick="drSetAuto(0,${!ad})" aria-pressed="${ad}"><i></i><span>${ad?'ON':'OFF'}</span></button></div>
-    ${comm?`<details class="dradc"><summary>COMMISSIONER · AUTO DRAFT FOR A TEAM ▾</summary>${TEAMS.map((t,i)=>`<label><span>${i===0?'YOU':(t.team||'').toUpperCase()}</span><button class="tgl sm ${drAuto(i)?'on':''}" onclick="event.preventDefault();drSetAuto(${i},${!drAuto(i)})"><i></i><span>${drAuto(i)?'ON':'OFF'}</span></button></label>`).join('')}</details>`:''}`;
+  const autoHead=`<span class="adh">AUTO DRAFT<button class="tgl ${ad?'on':'off'}" onclick="drSetAuto(0,${!ad})" aria-pressed="${ad}"><i></i><span>${ad?'ON':'OFF'}</span></button></span>`;
+  const autoBar=`${comm?`<details class="dradc"><summary>COMMISSIONER · AUTO DRAFT FOR A TEAM ▾</summary>${TEAMS.map((t,i)=>`<label><span>${i===0?'YOU':(t.team||'').toUpperCase()}</span><button class="tgl sm ${drAuto(i)?'on':''}" onclick="event.preventDefault();drSetAuto(${i},${!drAuto(i)})"><i></i><span>${drAuto(i)?'ON':'OFF'}</span></button></label>`).join('')}</details>`:''}`;
   return mframe('fz dr','DRAFT', `${autoBar}${banner}
     <div class="wtop"><div class="qcap" style="margin:0">${f?`RESULTS · ${L.length} <span class="clr" onclick="DR.wf=null;DR.wpg=0;render()">✕ CLEAR</span>`:'AVAILABLE · HIGHEST FP/G · NO INJ/OUT'}</div><button class="srep sm blu" onclick="wvSearch(DR,true)">🔍 SEARCH</button></div>
     ${canPick?'<div class="drhint">TAP A PLAYER, THEN DRAFT HIM</div>':''}
     ${L.length?`<div class="wcar"><button class="warr" ${DR.wpg?'':'disabled'} onclick="wvGo(-1)">◀</button><div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage">${L.slice(g*6,g*6+6).map((p,k)=>card(p,g*6+k)).join('')}</div>`).join('')}</div><button class="warr" ${DR.wpg<pages-1?'':'disabled'} onclick="wvGo(1)">▶</button></div>
       <div class="wdots">${pages>1?Array.from({length:pages},(_,g)=>`<i class="${g===DR.wpg?'on':''}"></i>`).join(''):''}</div>`:'<div class="wnone">No players match.</div>'}
     ${m?`<div class="zbox"><span class="zl">YOUR PICKS · ${mine.length}/${DRAFT_ROUNDS}</span>${mine.length?`<div class="hsc"><button class="harr" onclick="this.nextElementSibling.scrollBy({left:-200,behavior:'smooth'})" aria-label="Back">◀</button><div class="drmine2">${mine.map(x=>{ const p=P(x.n); return `<div data-pn="${p.n.replace(/"/g,'&quot;')}"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:'R'+x.rd})}</div></div>`; }).join('')}</div><button class="harr" onclick="this.previousElementSibling.scrollBy({left:200,behavior:'smooth'})" aria-label="More">▶</button></div>`:'<span class="dim">None yet</span>'}</div>
-      <div class="zbox"><span class="zl">DRAFT LOG</span><div class="drlog">${m.picks.slice().reverse().slice(0,12).map((x,k)=>`<div class="${x.team===0?'me':''}"><span>#${m.picks.length-k}</span>${x.team===0?'YOU':tm(x.team).team.toUpperCase()}<b>${x.n}</b>${x.auto?'<i>AUTO</i>':''}</div>`).join('')||'<span class="dim">Waiting on the first pick</span>'}</div></div>`:''}`);
+      <div class="zbox"><span class="zl">DRAFT LOG</span><div class="drlog">${m.picks.slice().reverse().slice(0,12).map((x,k)=>`<div class="${x.team===0?'me':''}"><span>#${m.picks.length-k}</span>${x.team===0?'YOU':tm(x.team).team.toUpperCase()}<b>${x.n}</b>${x.auto?'<i>AUTO</i>':''}</div>`).join('')||'<span class="dim">Waiting on the first pick</span>'}</div></div>`:''}`, autoHead);
 }
 SCREENS.draft = draft;
 AFTER.draft = ()=>{ wvTrackHook(); document.querySelectorAll('.drb .av[data-ch]').forEach(el=>{ if(!el.firstChild && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,2)); }); if(DR.mock && drOnClock()!=null && !DR.iv) drTick(); };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dr{--mc:#9ad8ff}
+.dr .mhead{display:flex;align-items:center}.adh{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:6.5px;color:#9ad8ff}
+.tgl.off{background:#e0344a;color:#000}.tgl.off i{background:#ffd0d6}
+.drb.done .dcb{display:block;text-align:center;font-size:16px;color:var(--green);text-shadow:0 3px 0 #000;margin:4px 0 10px}.drb.done p{text-align:center}
+.drcp{text-align:center}.drcp .k{font-size:9px;color:var(--green);animation:blink 1s steps(2) infinite}.drcp b{display:block;font-weight:normal;font-size:12px;margin:12px 0}.drcp p{font-size:6.5px;line-height:1.9;color:var(--t2);margin:0 0 14px}
 .dradb{display:flex;align-items:center;gap:10px;border:2px solid #000;box-shadow:0 0 0 2px #2a3a5c;border-radius:10px;background:#0b1428;padding:10px 12px;margin-bottom:10px}
 .dradb>div{flex:1;min-width:0}.dradb b{display:block;font-weight:normal;font-size:8px;color:#9ad8ff}.dradb small{display:block;font-size:5.5px;color:var(--t2);line-height:1.7;margin-top:5px}
-.tgl{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:7px;border:2px solid #000;border-radius:999px;padding:4px 10px 4px 4px;background:#2a2f3a;color:#aab;cursor:pointer;box-shadow:0 2px 0 #000}
-.tgl i{width:16px;height:16px;border-radius:50%;background:#666;border:2px solid #000}.tgl.on{background:#2fd06a;color:#000;flex-direction:row-reverse;padding:4px 4px 4px 10px}.tgl.on i{background:#fff}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:7px;border:2px solid #000;border-radius:999px;padding:4px 10px 4px 4px;background:#e0344a;color:#000;cursor:pointer;box-shadow:0 2px 0 #000}
+.tgl i{width:16px;height:16px;border-radius:50%;background:#ffd0d6;border:2px solid #000}.tgl.on{background:#2fd06a;color:#000;flex-direction:row-reverse;padding:4px 4px 4px 10px}.tgl.on i{background:#fff}
 .tgl.sm{font-size:5.5px}.tgl.sm i{width:11px;height:11px}
 .dradc{margin:-2px 0 10px;border:2px dashed #2a3a5c;border-radius:8px;padding:8px 10px;font-size:6px;color:var(--t2)}.dradc summary{cursor:pointer;color:var(--gold)}
 .dradc label{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #16223c}
@@ -614,6 +631,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* run colors: Fall = orange, Winter = light blue */
+.wros{margin-top:12px}.wros .tt{cursor:pointer}
 .fz.run-fall{--mc:#ff9a1f}.fz.run-winter{--mc:#7fd4ff}
 .fz .mtabs button{border-color:color-mix(in srgb,var(--mc) 45%,var(--edge))}
 .fz .rsel{border-color:var(--mc)}.fz .rsegs i.on{background:var(--mc)}

@@ -202,7 +202,6 @@ function openPlayer(n, actions=[]){
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
 </div>`);
   o.querySelector('.pb-top .rc16')?.classList.add('big');
-  const x=document.createElement('button'); x.className='pbx'; x.setAttribute('aria-label','Close'); x.textContent='✕'; x.onclick=()=>o.remove(); o.querySelector('.pbox').prepend(x);
   paintPix(o);
   o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ o.remove(); actions[+b.dataset.k][1](); });
 }

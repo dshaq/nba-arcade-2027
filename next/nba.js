@@ -49,11 +49,15 @@ scaleFonts();
 const BZ = {tab:'baller'};
 function settings(){
   const f=(id,l,v,ph)=>`<label class="pf"><span>${l}</span><input id="${id}" value="${String(v||'').replace(/"/g,'&quot;')}" placeholder="${ph}" maxlength="24"></label>`;
-  return topBar()+`<div class="screen"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>SETTINGS</h1></div>
-    <div class="panel"><div class="sec">PROFILE</div>
+  const L=userLv();
+  return topBar()+`<div class="screen prof"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>PROFILE</h1></div>
+    <div class="phero"><button class="pav" onclick="openAvatarEditor()" aria-label="Change your Baller">${userRing(1)}<span id="pfav"></span><span class="pen" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#000" d="M8 0h2v1h1v1h1v2h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H0V8h1V7h1V6h1V5h1V4h1V3h1V2h1V1h1z"/><path fill="#ffd93d" d="M8 1h2v1h1v2h-1v1H9V4H8V3H7V2h1z"/><path fill="#fff" d="M6 3h1v1h1v1h1v1H8v1H7v1H6v1H5v1H4V9H3V8H2V7h1V6h1V5h1V4h1z"/><path fill="#ff8fa0" d="M1 8h1v1h1v1h1v1H1z"/></svg></span></button>
+      <div class="pid"><b>${(ME.name||'').toUpperCase()}</b><small>${(ME.team||'').toUpperCase()}</small><span class="plv">LV ${L.lv}</span><div class="pxp"><i style="width:${100*L.into/L.next}%"></i></div><small>${L.into} / ${L.next} EXP · SAMPLE</small></div></div>
+    <div class="panel">
       ${f('pfn','DISPLAY NAME',ME.name,'Your name')}${f('pft','FANTASY TEAM NAME',ME.team,'Your team')}
       <button class="go" style="width:100%;margin-top:12px" onclick="saveProfile()">SAVE</button>
       <div class="reward" style="margin:12px 0 0">Preview: saved on this phone only, so the real league isn't touched.</div></div>
+    <div class="psub">SETTINGS</div>
     <div class="panel"><div class="sec">SOUND</div><div class="sndrow"><button class="sndt ${S.snd!==false?'on':''}" onclick="S.snd=${S.snd===false};save();render();${S.snd===false?"SFX('saved')":''}">${S.snd!==false?'🔊 ON':'🔇 OFF'}</button>
       <input type="range" min="0" max="100" value="${Math.round((S.sndVol==null?.6:S.sndVol)*100)}" oninput="S.sndVol=this.value/100;save()" onchange="SFX('check')" ${S.snd===false?'disabled':''} aria-label="Volume" style="accent-color:var(--gold)"></div></div>
     <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
@@ -63,6 +67,18 @@ function settings(){
   </div>`;
 }
 SCREENS.settings = settings;
+AFTER.settings = (prev=>()=>{ prev&&prev(); const a=document.getElementById('pfav'); if(a && !a.firstChild) a.appendChild(ballerCv(S.active,3)); })(AFTER.settings);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.prof .phero{display:flex;align-items:center;gap:18px;padding:8px 6px 18px}
+.prof .pav{position:relative;flex:none;width:104px;height:104px;border-radius:50%;border:3px solid #000;background:radial-gradient(circle at 50% 40%,#24366a,#0a1530);display:grid;place-items:center;cursor:pointer;padding:0}
+.prof .pav canvas{width:76px;height:76px;image-rendering:pixelated}
+.prof .uring.big{inset:-10px;width:calc(100% + 20px)!important;height:calc(100% + 20px)!important}
+.prof .pen{position:absolute;right:-4px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--gold);border:3px solid #000;display:grid;place-items:center;box-shadow:0 3px 0 #000}.prof .pen svg{width:18px;height:18px}
+.prof .pid{display:flex;flex-direction:column;gap:6px;min-width:0}.prof .pid b{font-weight:normal;font-size:12px}.prof .pid small{font-size:5.5px;color:var(--t2)}
+.prof .plv{align-self:flex-start;font-size:7px;color:#000;background:var(--gold);border:2px solid #000;border-radius:6px;padding:4px 7px}
+.prof .pxp{height:8px;border-radius:4px;background:#16224a;border:2px solid #000;overflow:hidden}.prof .pxp i{display:block;height:100%;background:linear-gradient(90deg,#ffe98a,#f5a623)}
+.prof .psub{font-size:9px;color:var(--t1);margin:18px 4px 10px;letter-spacing:1px}
+</style>`);
 function saveProfile(){ const n=document.getElementById('pfn').value.trim(), t=document.getElementById('pft').value.trim();
   if(n.length<2){ say('Name is too short'); return; } S.profile={name:n, team:t||ME.team}; save(); render(); say('Profile saved'); }
 

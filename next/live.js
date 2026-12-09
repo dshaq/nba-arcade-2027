@@ -81,6 +81,7 @@ function sync(){
   const owned=new Set(Object.values(ls.rosters||{}).flat().map(String));
   // Players
   PL.length=0; const idx=new Map(), pid=new Map();
+  const BS=E('BDL_STATS')||{}, haveBS=Object.keys(BS).length>50;   // season games from BDL, so players who haven't played this season stay out of the draft pool
   for(const p of players){ if(!p.team) continue;
     let f=0; try{ f=+W.seasonFpPG(p.name,0)||0; }catch(e){}
     if(!f && !owned.has(String(p.id))) continue;
@@ -93,7 +94,7 @@ function sync(){
       l5: last5.length ? +(last5.reduce((a,e)=>a+(e.fp||0),0)/last5.length).toFixed(1) : +f.toFixed(1),
       wk: Math.round(sum(wr.from,wr.to)+lvFp), fall: Math.round(W.playerTotalFP(p.id)),
       td: Math.round(sum(today,today)+lvFp), yd: Math.round(sum(yday,yday)),
-      inj: inj ? (inj.isOut?'OUT':inj.label) : null};
+      inj: inj ? (inj.isOut?'OUT':inj.label) : null, gp: lines.length || BS[p.name]?.gp || (haveBS?0:undefined)};
     PL.push(o); idx.set(o.n,o); pid.set(o.n,p.id);
   }
   LIVE.idx=idx; LIVE.pid=pid;

@@ -113,12 +113,15 @@ function tmSearch(){
 /* tapping a player in Trades: like the Draft sheet. ADD TO TRADE, and say whether more players are coming */
 function tmOpen(n, i){
   const p=P(n), want=TZ.dest[n]===0, other=TZ.teams[1]!=null && TZ.teams[1]!==i, team=TEAMS[i].team.toUpperCase();
+  const have = other ? 0 : tmFrom(i), full = have>=TRADE_MAX, last = have===TRADE_MAX-1;
   const o=overlay(`<div class="sheet drp tmsh" style="--c:var(--blue)"><div class="drpc">${typeof pcard==='function'?pcard(n,{noTap:1}):face(p.t,p.n)}</div>
     <h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p} · ${p.f} FP/G · ${team}</p>
     ${other?`<p class="tmwarn">You're building a trade with ${TEAMS[TZ.teams[1]].team}. Adding him starts a new trade with ${TEAMS[i].team}.</p>`:''}
     ${want?`<div class="acts3"><button class="btn dno" id="tr">REMOVE</button><button class="btn dst" id="ts">STATS</button><button class="btn alt" id="tc">CLOSE</button></div>`
+      :full?`<div class="tmq">YOU ALREADY HAVE ${TRADE_MAX} PLAYERS FROM ${team} · THAT'S THE MAX</div>`
+      :last?`<div class="acts2" style="grid-template-columns:1fr"><button class="btn dgo" id="t1">ADD TO TRADE</button></div><div class="tmq">THIS IS YOUR LAST ONE FROM ${team} (MAX ${TRADE_MAX})</div>`
       :`<div class="tmq">ADDING MORE PLAYERS FROM ${team}?</div>
-    <div class="acts2"><button class="btn dgo" id="t1">ADD TO TRADE</button><button class="btn dmore" id="t2">ADD TO TRADE<small>+ ADD SECOND PLAYER</small></button></div>
+    <div class="acts2"><button class="btn dgo" id="t1">ADD TO TRADE</button><button class="btn dmore" id="t2">ADD TO TRADE<small>+ ADD ADDITIONAL PLAYER</small></button></div>
     <div class="acts2"><button class="btn dno" id="tc">CANCEL</button><button class="btn dst" id="ts">STATS</button></div>`}</div>`);
   const add=more=>{ o.remove(); if(TZ.dest[n]!==0) tmWant(n,i); TZ.wpg=0;
     if(more){ say(`Pick another ${TEAMS[i].team} player`); setTimeout(()=>document.querySelector('.wcar')?.scrollIntoView({behavior:'smooth',block:'center'}),80); }
@@ -152,7 +155,7 @@ function tradesPage(){
     ${bad.length?`<div class="tmw">! ${bad.map(t=>t===0?'YOU':TEAMS[t].team).join(', ')} would have ${size(bad[0])} players (max 13)</div>`:''}
     <div class="tmbtns"><button class="tmclr" onclick="TZ.dest={};TZ.teams=[0,null,null];render()">CLEAR</button><button class="lever ${ok?'':'off'}" ${ok?'':'disabled'} onclick="tmPropose()"><i></i><span>${dead?'DEADLINE PASSED':locked?'ROSTER LOCKED':'PULL TO PROPOSE'}</span></button></div></div>` : '';
   const list=S.trades.slice().reverse().map(tr=>tradeCard(tr)).join('');
-  return lockBanner() + `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
+  return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
     ${machine}${send}
     <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div>
@@ -169,8 +172,11 @@ function tmTeam(slot,i){ const prev=TZ.teams[slot]; TZ.teams[slot]=i; if(i!=null
   const parts=TZ.teams.filter(t=>t!=null); for(const n in TZ.dest){ if(!parts.some(t=>rosterOfT(t).includes(n)) || !parts.includes(TZ.dest[n])) delete TZ.dest[n]; }
   render(); }
 /* tap a player: 2 teams → send to the other team; 3 teams → cycles through destinations, then back off */
+const TRADE_MAX = 3;   // Dec 9: at most 3 players from any one Fantasy team in a trade
+const tmFrom = t => Object.keys(TZ.dest).filter(x=>rosterOfT(t).includes(x)).length;
 function tmToggle(n, from){
   const parts=TZ.teams.filter(t=>t!=null), others=parts.filter(t=>t!==from), cur=TZ.dest[n];
+  if(cur==null && tmFrom(from)>=TRADE_MAX){ say(`Max ${TRADE_MAX} players from one team`); return; }
   const k = cur==null ? 0 : others.indexOf(cur)+1;
   if(k>=others.length) delete TZ.dest[n]; else TZ.dest[n]=others[k];
   window.SFX?.('tap'); render();

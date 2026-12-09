@@ -531,7 +531,8 @@ function duelDaily(){
   const sub = p => p.img ? (GAMES[p.team]&&GAMES[p.team].score ? `${GAMES[p.team].final?'FINAL':'LIVE'} · ${GAMES[p.team].score}` : `${GAMES[p.team]?GAMES[p.team].time+' ':''}${GAMES[p.team]?(GAMES[p.team].home?'vs ':'@ ')+GAMES[p.team].opp:''}`)
     : `${duelAvg(p.name)} ${DUEL_STAT.short}/G`;
   /* layout options (Dec 7 round, ?dv=A|B|C|D): every number shows once; the card already carries the name */
-  const DV = (new URLSearchParams(location.search).get('dv')||S.dv||'A').toUpperCase();   // Dec 8: Dave picked A (one stat chip under each card) for both
+  const teamLive = !!A.img && live;   // Dec 9: Team Duels use D (big score under each card) once the game is on, with just LIVE under the VS
+  const DV = teamLive ? 'D' : (new URLSearchParams(location.search).get('dv')||S.dv||'A').toUpperCase();   // Dec 8: Dave picked A (one stat chip under each card) for both
   const avgOf = p => p.img ? sub(p) : duelAvg(p.name);
   const f = DV ? (p,v,o,k)=>{
       const cls=`ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k} dv${DV}`, tap=`data-act="1" onclick="duelPick('${p.short}',this)"`;
@@ -544,7 +545,7 @@ function duelDaily(){
     : (p,v,o,k)=>`<div class="ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k}" data-act="1" onclick="duelPick('${p.short}',this)">${live?lifebar(v,o):''}
       ${duelCard(p, live&&p.img?`${v} PTS`:sub(p))}<span class="p1tag">YOUR PICK</span><div class="fname">${p.img?(NICK[p.short]||cityOf(p.short)):p.short}</div>${live?'':`<div class="fsub">${sub(p)}</div>`}</div>`;
   const mid = DV==='B' ? `<div class="vsbig">VS</div>`
-    : DV==='D' ? `<div class="vsbig dvD"><span>VS</span><i>${live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</i></div>`
+    : DV==='D' ? `<div class="vsbig dvD"><span>VS</span><i>${teamLive?'LIVE':live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</i></div>`
     : `<div class="vsbig">VS</div>`;
   const alert = !pick ? `<div class="alert"><span class="w">!</span>PICK BY ${DUEL.lock} ET</div>`
     : live ? '' : `<div class="alert ok">✓ DUEL BEGINS AT ${DUEL.lock} ET</div>`;
@@ -927,7 +928,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .cz .mhead{align-items:center}
-.cz .rules{font:inherit;font-size:5.5px;padding:6px 8px;border-radius:12px;border:2px solid var(--orange);background:var(--card);color:var(--t1);cursor:pointer;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz .rules,.dz .rules{font:inherit;font-size:5.5px;padding:6px 8px;border-radius:12px;border:2px solid var(--orange);background:var(--card);color:var(--t1);cursor:pointer;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cweek{font-size:6px;color:var(--t3);text-align:center}
 .cstick{position:sticky;top:0;z-index:5;margin:-4px -4px 0;padding:4px;background:linear-gradient(180deg,#020c18 85%,rgba(2,12,24,0))}
 .wpv{display:flex;gap:10px;border:3px solid var(--tcol,var(--edge));border-radius:12px;background:var(--card);padding:9px;min-height:108px;box-sizing:border-box}
@@ -1041,7 +1042,7 @@ function standPop(kind){
 function stats(){
   const names=TEAMS.map((t,i)=>String(i===0?ME.name:t.m||'').replace(/\s*[\[(]CPU[\])]\s*$/i,''));
   const dd=`<label class="stdd"><select onchange="SU.sel=+this.value;render();setTimeout(()=>document.getElementById('ustage')?.scrollIntoView({behavior:'smooth',block:'start'}),60)"><option value="" disabled selected>SELECT</option>${names.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select><span>SELECT ▾</span></label>`;
-  return mframe('st','FRIENDS', typeof statsUsers==='function' ? statsUsers() : '', dd);
+  return mframe('st','RIVALS', typeof statsUsers==='function' ? statsUsers() : '', dd);
 }
 SCREENS.stats = stats;
 

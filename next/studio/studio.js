@@ -94,7 +94,9 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
 const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
-const TABS={six:'THE SIX',set:'THE SET',all:'ALL PLAYERS',np:'NAME PLATES',base:'BASE CARD',bg:'BACKGROUNDS',ovl:'OVERLAYS',fin:'FINISHES',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',team:'TEAM VERSIONS',combo:'COMBOS',cut:'CUT-OUTS',picks:'MY PICKS'};
+/* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
+   Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
+const TABS={six:'THE SIX',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'six';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -110,6 +112,11 @@ function vbgBar(){ if(!VBG_TABS.includes(TAB)) return; const d=document.createEl
 function draw(){ tabs(); (VIEW[TAB]||VIEW.base)(); vbgBar(); wireKC(); watch(); }
 const tile=(id,inner,title,desc,i,extra='')=>`<div class="tile ${tcls(id)}" ${extra}><div class="cardbox">${inner}</div><h3>${i!=null?`<i>${String(i+1).padStart(2,'0')}</i>`:''}${title}</h3>${desc?`<p>${desc}</p>`:''}${kc(id)}</div>`;
 
+const REWARD_OVL=[
+ ['sparkle','SPARKLE','Two fields of glitter that only catch the light where you tilt, answering opposite angles, so it flickers like real glitter foil.',{fx:'sparkle',border:'gold'}],
+ ['starlight','STARLIGHT','Dozens of little 4- and 8-point stars, blue to green to gold to red down the card, floating behind the player.',{ovl:'starlight'}],
+ ['glints','DIAMOND GLINTS','Four-point star glints pop on and off around the card.',{fx:'glints'}],
+];
 const VIEW={
  base(){ const p=MIX.p;
   pane.innerHTML=`<p class="intro">The new base template: <b>big</b> (packs, collection, pop-ups) with name plate A, and <b>small</b> (roster, waivers, lists), the cream sticker card with the team-colour name bar. The player is cut out, keeps his CRT lines, and his head breaks out of the top. Search for anyone to see him on it.</p>
@@ -135,7 +142,10 @@ const VIEW={
  ovl(){ const p=MIX.op??pidx('Luka','Doncic'), pl=[0,1,2,...[3,4,5,6,7].filter(i=>PLAYERS[i])];
   pane.innerHTML=`<p class="intro">Extra layers that go <b>on top of any card</b>: in front of the player, right behind him, or on the frame. They work with any background, finish and border. Most of them react as you <b>tilt or move</b> the card. Tap a card to try it in Mix &amp; Match.</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-op="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
-   <div class="grid" style="margin-top:18px">${OVL.map(([k,n,d],i)=>tile('ovl:'+k,card({p,ovl:k}),n,d,i,`data-ok="${k}"`)).join('')}</div>
+   <h2 class="sec">REWARD OVERLAYS · FUTURE</h2><p class="intro">Set aside as <b>rewards</b> to earn later. We'll work out how they're won and how they sit on THE SIX.</p>
+   <div class="grid">${REWARD_OVL.map(([k,n,d,o],i)=>tile('rew:'+k,card({p,...o}),n,d,i)).join('')}</div>
+   <h2 class="sec">ALL OVERLAYS</h2>
+   <div class="grid" style="margin-top:18px">${OVL.filter(o=>!REWARD_OVL.some(r=>r[0]===o[0])).map(([k,n,d],i)=>tile('ovl:'+k,card({p,ovl:k}),n,d,i,`data-ok="${k}"`)).join('')}</div>
    <h2 class="sec">WITH OTHER PIECES</h2><p class="intro">A few combinations, to show how they stack.</p>
    <div class="grid">${[['stars','glow','','PARALLAX STARS · DITHER GLOW'],['snow','sky','','PIXEL SNOW · DITHER SKY'],['spot','','','SPOTLIGHT · DOTS'],['twinkle','checker','holo','TWINKLES · CHECKER + HOLO'],['fireworks','argyle','','FIREWORKS · ARGYLE'],['aura','tiedye','','AURA · PIXEL TIE-DYE']].map(([o,bg,fx,n])=>`<div class="tile"><div class="cardbox">${card({p,ovl:o,bg,fx})}</div><h3>${n}</h3></div>`).join('')}</div>
    <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start">${OVL.map(([k,n])=>`<div style="width:96px">${card({size:'sm',p,ovl:k})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;

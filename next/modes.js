@@ -313,8 +313,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .dlist button{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;font-size:7px;padding:6px 8px;border-radius:8px;border:2px solid var(--edge);background:var(--card);cursor:pointer;line-height:1.5}
 .dlist button small{display:block;font-size:5.5px;color:var(--t3)}
 .dlist button b{font-weight:normal;font-size:6px;color:#ff3b5c;border:2px solid #ff3b5c;border-radius:5px;padding:5px 6px}
-.tx div{display:grid;grid-template-columns:40px 1fr;gap:4px 8px;font-size:7px;padding:9px 0;border-top:1px solid var(--edge)}
-.tx div small{grid-column:2;font-size:5.5px;color:var(--t3)}
+.tx:not(.mis>.tx) div{display:grid;grid-template-columns:40px 1fr;gap:4px 8px;font-size:7px;padding:9px 0;border-top:1px solid var(--edge)}
+.tx:not(.mis>.tx) div small{grid-column:2;font-size:5.5px;color:var(--t3)}
 .tx span{font-size:6px}.tx .a{color:var(--green)}.tx .d{color:#ff3b5c}
 /* schedule + standings (like the live pages) */
 .wkn{display:grid;grid-template-columns:38px 1fr 38px;gap:8px;align-items:center;text-align:center;font-size:5.5px;color:var(--t3)}

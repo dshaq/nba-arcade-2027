@@ -49,7 +49,7 @@ function card16(n, pos, o={}){
   /* long surnames (Alexander-Walker, Antetokounmpo) would shrink until unreadable: cap at 10 characters with an ellipsis */
   const SC_MAX = 10, ln = p.s.length > SC_MAX ? p.s.slice(0, SC_MAX-1).replace(/[-' ]$/,'')+'…' : p.s, nsz = Math.min(8.4, 66/Math.max(4,ln.length)).toFixed(2);
   const cut = cutURL(p.t, p.n);
-  return `<div class="rc16 sk ${ups} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`} style="--tc:${p.c};--d:${(hsh(n)*-4).toFixed(2)}s">
+  return `<div class="rc16 sk ${ups} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`} style="--tc:${p.c};--nmc:${window.TCOL?TCOL.small(p.t):p.c};--d:${(hsh(n)*-4).toFixed(2)}s">
     <div class="rc-in"><div class="rc-art">${face(p.t,p.n)}${o.p1?'<span class="p1t">P1</span>':''}${/^(OUT|INJ)$/.test(p.inj||'')&&!o.noinj?`<span class="injb o">${p.inj}</span>`:''}<i class="stz"></i></div>
     <div class="pop"><img src="${cut}" alt="" draggable="false" onload="rcHead(this)" onerror="cutErr(this)"><i class="crt" style="--cutm:url('${cut}')"></i></div>
     <div class="rc-top"><span class="nm" style="font-size:${nsz}cqw" ${ln!==p.s?`title="${escA(p.s)}"`:''}>${ln}</span></div>
@@ -181,8 +181,22 @@ function rosterActions(pos){
   if(isOut(n) && pos[0]!=='i' && !S.fl.ir[0]) a.push(['MOVE TO IR', ()=>{ if(swapPos(pos,'i0')){ render(); say(`${nm(n)} moved to IR`); lineupCheck(); } }]);
   if(pos[0]==='a') a.push(['MOVE TO BENCH', ()=>{ const b=S.fl.bench.findIndex(x=>x==null); if(b>=0){ if(swapPos(pos,'b'+b)){ render(); say('Benched'); } } else say('Bench is full · hold and drag him onto a bench card to swap'); }]);
   if(pos[0]==='b'){ const open=S.fl.act.findIndex(x=>x==null); a.push(['MOVE TO ACTIVE', ()=>{ const k=open>=0?open:S.fl.act.map((x,i)=>[x,i]).filter(([x])=>x).sort((p,q)=>lineupScore(p[0],TODAY_I)-lineupScore(q[0],TODAY_I))[0][1]; if(swapPos(pos,'a'+k)){ render(); say(`${nm(n)} is in`); lineupCheck(); } }]); }
-  if(pos==='i0'){ a.push(['REMOVE FROM IR', ()=>{ const b=S.fl.bench.findIndex(x=>x==null); if(b<0){ say('Bench is full · make room first'); return; } if(swapPos('i0','b'+b)){ render(); say(`${nm(n)} is back on the bench`); lineupCheck(); } }]); }
+  if(pos==='i0'){ a.push(['REMOVE FROM IR', ()=>{ const b=S.fl.bench.findIndex(x=>x==null); if(b>=0){ if(swapPos('i0','b'+b)){ render(); say(`${nm(n)} is back on the bench`); lineupCheck(); } return; }
+    const ai=S.fl.act.findIndex(x=>x==null); if(ai>=0){ if(swapPos('i0','a'+ai)){ render(); say(`${nm(n)} is back in the lineup`); lineupCheck(); } return; }
+    irDropPick(n); }]); }
   return a;
+}
+
+/* Roster is 13 (10 active + 3 bench): bringing someone back from IR means dropping one */
+function irDropPick(n){
+  if(typeof rosterLocked==='function' && rosterLocked()){ lockSay(); return; }
+  const slots=[...S.fl.act.map((x,i)=>['a'+i,x]), ...S.fl.bench.map((x,i)=>['b'+i,x])].filter(x=>x[1]);
+  const o=overlay(`<div class="sheet" style="--c:var(--red)"><h3>ROSTER FULL · DROP SOMEONE</h3><p>Your roster is at 13. To bring <b style="color:var(--green);font-weight:normal">${n}</b> back from IR, pick an Active or Bench player to drop.</p>
+    <div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G${p.inj?' · '+p.inj:''}</small></span><b>DROP</b></button>`; }).join('')}</div></div>`);
+  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ o.remove(); const pos=b.dataset.p, dropped=getSlot(pos);
+    setSlot(pos,n); setSlot('i0',null);
+    S.wv.log.unshift({t:'DROP',n:dropped,d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+    save(); render(); say(`${nm(n)} is off IR · dropped ${nm(dropped)}`); lineupCheck(); });
 }
 
 /* ── Player lightbox (opens from any portrait on the site) ── */
@@ -194,7 +208,7 @@ function openPlayer(n, actions=[]){
     return `<div class="sd ${di===TODAY_I?'tdy':''} ${g?'':'off'}"><b>${d}</b><span>${g||'—'}</span><i>${fp!=null?fp:''}</i></div>`; }).join('');
   const log = gameLog(p).length;
   const o=overlay(`<div class="sheet pbox" style="--c:${({legend:'#ff5fbf',gold:'#ffd93d',silver:'#c8d0e0',bronze:'#d98a4e'})[rarity(p.f)]}">
-    <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><small>${RARE_LBL[rarity(p.f)]} · ${owner}</small><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
+    <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
       <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p></div></div>
     ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/IR/.test(a[0])?'ir':''}" data-k="${k}">${a[0]}</button>`).join('')}</div>`:''}
     <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
@@ -216,7 +230,12 @@ function fakeLine(p,key){ const f=Math.max(4,Math.round(p.f*(.55+hsh(p.n+key)*.9
 function gameLog(p){
   if(typeof LIVE!=='undefined' && LIVE.on){
     const lines=(LIVE.byPid.get(String(p.id))||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
-    return lines.map(e=>{ const d=String(e.date).replace(/-/g,''); return {d:`${+d.slice(4,6)}/${+d.slice(6,8)}`, o:oppAbbr(e.opp), ...liveLine(e)}; });
+    // Dec 10: saved stat lines don't carry the opponent, so read it off the other team's lines from the same game
+    const oppOf=e=>{ if(e.opp) return oppAbbr(e.opp); const W=LIVE.W;
+      for(const x of (LIVE.byDate[String(e.date)]||[])){ if(!e.gameId || String(x.gameId)!==String(e.gameId)) continue; const t=x.team||W.getPlayer?.(+x.pid)?.team; if(t && t!==p.t) return t; }
+      try{ const g=(W.teamWeekGames(p.t)||[]).find(x=>String(x.date).replace(/-/g,'')===String(e.date).replace(/-/g,'')); if(g) return g.opp; }catch(_){}
+      return ''; };
+    return lines.map(e=>{ const d=String(e.date).replace(/-/g,''); const o=oppOf(e); return {d:`${+d.slice(4,6)}/${+d.slice(6,8)}`, o, ...liveLine(e)}; });
   }
   return [...Array(5)].map((_,k)=>({d:`11/${12-k}`, o:Object.keys(TC)[Math.floor(hsh(p.n+'o'+k)*30)], ...fakeLine(p,'g'+k)}));
 }
@@ -237,8 +256,8 @@ function weekBox(p){
 }
 function boxTable(rows){
   if(!rows.length) return '<div class="bxnone">NO GAMES THIS WEEK</div>';
-  return `<div class="bxw"><table class="glog bx"><tr><th>DATE</th><th>OPP</th>${BOX_COLS.map(([k,l,neg])=>`<th class="${neg?'ng':''}">${l}</th>`).join('')}<th class="fp">FP</th></tr>
-    ${rows.map(r=>`<tr class="${r.up?'up':''} ${r.live?'lv':''}"><td>${r.d}</td><td>${r.o||''}</td>${BOX_COLS.map(([k,l,neg])=>`<td class="${neg?'ng':''}">${r.up?'':(r[k]??'')}</td>`).join('')}<td class="fp"><b>${r.up?'':(r.fp??'')}</b></td></tr>`).join('')}</table></div>`;
+  return `<div class="bxw"><table class="glog bx"><tr><th>DATE</th><th>OPP</th>${BOX_COLS.map(([k,l,neg])=>`<th class="${neg?'neg':''}">${l}</th>`).join('')}<th class="fp">FP</th></tr>
+    ${rows.map(r=>`<tr class="${r.up?'up':''} ${r.live?'lv':''}"><td>${r.d}</td><td>${r.o||''}</td>${BOX_COLS.map(([k,l,neg])=>`<td class="${neg?'neg':''}">${r.up?'':(r[k]??'')}</td>`).join('')}<td class="fp"><b>${r.up?'':(r.fp??'')}</b></td></tr>`).join('')}</table></div>`;
 }
 // Any portrait (img or card with data-pn) opens the lightbox, unless the tap is the game action there
 document.addEventListener('click', e=>{
@@ -328,7 +347,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .sd i{display:block;font-style:normal;color:var(--gold);font-size:6px;margin-top:3px;min-height:6px}
 .sd.tdy{border-color:var(--gold)}.sd.off{opacity:.45}
 .bxw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}.bxnone{font-size:5.5px;color:var(--t3);padding:6px 0}
-.glog.bx{font-size:5px;min-width:300px}.glog.bx th,.glog.bx td{padding:5px 2px;white-space:nowrap}.glog.bx .ng{color:#ff8fa0}.glog.bx th.ng{color:#c06070}.glog.bx tr.up td{color:var(--t3)}.glog.bx tr.lv td:first-child{color:var(--gold)}.glog.bx td:nth-child(2){text-align:left}.glog.bx th:nth-child(2){text-align:left}
+.glog.bx{font-size:5px;min-width:300px;table-layout:fixed}.glog.bx th:first-child,.glog.bx td:first-child{width:62px}.glog.bx th:nth-child(2),.glog.bx td:nth-child(2){width:26px}.glog.bx th,.glog.bx td{padding:5px 2px;white-space:nowrap}.glog.bx .neg{color:#ff8fa0}.glog.bx th.neg{color:#c06070}.glog.bx tr.up td{color:var(--t3)}.glog.bx tr.lv td:first-child{color:var(--gold)}.glog.bx td:nth-child(2){text-align:left}.glog.bx th:nth-child(2){text-align:left}
 .glog{width:100%;border-collapse:collapse;font-size:6px}.glog th{font-weight:normal;color:var(--t3);font-size:5px;text-align:right;padding:3px}
 .glog td{text-align:right;padding:5px 3px;border-top:1px solid var(--edge)}.glog td:first-child,.glog th:first-child{text-align:left;color:var(--t3)}.glog b{font-weight:normal;color:var(--gold)}
 .chg{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.chg span{font-size:6px;padding:5px 7px;border-radius:5px;background:rgba(57,255,106,.1);border:1px solid var(--green);color:var(--green)}
@@ -423,7 +442,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rc16.sk .pop .crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:0;aspect-ratio:1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);-webkit-mask:var(--cutm) 0 0/100% 100%;mask:var(--cutm) 0 0/100% 100%}
 .rc16.sk:not(.cut) .pop{display:none}
 /* name bar */
-.rc16.sk .rc-top{position:absolute;left:4.5%;right:4.5%;top:62%;height:12%;z-index:3;border-left:1.4cqw solid #111!important;border-right:1.4cqw solid #111!important;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 80%,#fff) 0%,var(--tc) 45%,color-mix(in srgb,var(--tc) 70%,#000) 100%);border:0;padding:0 5%;justify-content:flex-start}
+.rc16.sk .rc-top{--tc:var(--nmc);position:absolute;left:4.5%;right:4.5%;top:62%;height:12%;z-index:3;border-left:1.4cqw solid #111!important;border-right:1.4cqw solid #111!important;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 80%,#fff) 0%,var(--tc) 45%,color-mix(in srgb,var(--tc) 70%,#000) 100%);border:0;padding:0 5%;justify-content:flex-start}
 .rc16.sk .rc-top .nm{color:#fff;text-shadow:.5cqw .5cqw 0 #000;letter-spacing:-.02em;overflow:visible;text-overflow:clip}
 /* info box: TIP / FP rows */
 .rc16.sk .rc-bot{position:absolute;left:4.5%;right:4.5%;top:74%;bottom:4.5%;z-index:3;display:grid;grid-template-rows:1fr 1fr;gap:0;padding:0 6%!important;background:#111;border:1.4cqw solid #111;border-top:.5cqw solid #333;font-size:7.5cqw;letter-spacing:0}

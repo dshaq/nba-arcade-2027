@@ -175,3 +175,7 @@
 @keyframes snBan{0%{transform:scaleY(0)}4%{transform:scaleY(1)}96%{opacity:1}100%{opacity:0}}
 @keyframes bsBlink{50%{opacity:0}}/* NEXT: uniform red X */
 #avatar-modal .bb-x{background:#e0344a;border:2px solid #ff8a98;color:#fff;width:30px;height:30px;padding:0;border-radius:6px;font-size:14px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 0 #7a1020}
+
+/* Dec 10: a drawn triangle instead of ▶ (iPhones turn ▶ into an emoji); the pop-up sits at the top on desktop */
+#avatar-modal .tri{display:inline-block;width:0;height:0;border-style:solid;border-width:.42em 0 .42em .62em;border-color:transparent transparent transparent currentColor;vertical-align:-.05em;margin-left:.3em}
+@media (min-width:700px){ #avatar-modal.modal-overlay,.modal-overlay#avatar-modal{align-items:flex-start;padding-top:4vh} }

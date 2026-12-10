@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <base href="/next/"/>
 <script>if(location.pathname==="/next") location.replace("/next/"+location.search+location.hash);</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"/>
 <title>NBA Arcade · Next</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:ital,wght@0,700;1,700&display=swap" rel="stylesheet"/>
 <style>
@@ -108,11 +108,11 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .psy,.pb u{font-family:system-ui,-apple-system,'Segoe UI Symbol',sans-serif}.psy{font-size:9px;line-height:0;vertical-align:-1px}
 .pm .pb::before{content:'';position:absolute;top:-7px;left:10px;border:5px solid transparent;border-bottom:4px solid var(--acc);border-top:0}.pm.me .pb::before{left:auto;right:10px}
 .pm.f1 .pb::before{top:-11px}
-.pkc .pkf{border-top:0;padding-top:10px;align-items:center}.pkf input{background:var(--l)!important;border:3px solid var(--k)!important;color:var(--k)!important;border-radius:4px!important;font-family:var(--px)!important;font-size:9px!important;zoom:1!important;padding:10px!important}
+.pkc .pkf{border-top:0;padding-top:10px;align-items:center}.pkf input{background:var(--l)!important;border:3px solid var(--k)!important;color:var(--k)!important;border-radius:4px!important;font-family:var(--px)!important;font-size:16px!important;zoom:.56!important;padding:17px!important;border-width:5px!important}
 .pkf input::placeholder{color:var(--d)}
-.pka{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--btn) 55%,#fff) 0 12%,var(--btn) 45%);color:var(--btnfg);font-family:var(--px);font-size:10px;padding-top:1px;
-  box-shadow:inset -2px -3px 0 var(--btnsh),inset 2px 2px 0 color-mix(in srgb,var(--btn) 60%,#fff),0 4px 0 var(--btnsh),0 6px 4px rgba(0,0,0,.45);text-shadow:0 1px 0 var(--btnsh);cursor:pointer;transition:transform .06s,box-shadow .06s}
-.pka:active{transform:translateY(3px);box-shadow:inset -2px -3px 0 var(--btnsh),inset 2px 2px 0 color-mix(in srgb,var(--btn) 60%,#fff),0 1px 0 var(--btnsh),0 2px 2px rgba(0,0,0,.45)}
+.pka{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:var(--btn);color:color-mix(in srgb,var(--btnsh) 80%,#000);font-family:var(--px);font-size:11px;padding-top:1px;text-shadow:1px 1px 0 color-mix(in srgb,var(--btn) 55%,#fff);
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--btn) 70%,#fff),0 4px 0 var(--btnsh),0 6px 4px rgba(0,0,0,.45);cursor:pointer;transition:transform .06s,box-shadow .06s}   /* Dec 10: ENGRAVED (Dan's pick) */
+.pka:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--btn) 70%,#fff),0 1px 0 var(--btnsh)}
 .pkal{font-size:5px;color:var(--bt);letter-spacing:1px;margin-left:-4px}
 
 /* COLOR: see-through grape shell, bright screen, every speaker gets a colour */
@@ -162,7 +162,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .sk-dc .pkal{color:#3a3a40}
 .sk-dc .psy{font-size:10px}
 .cform{display:flex;gap:8px;padding-top:8px;border-top:2px dashed #23365e}.cform input{flex:1;min-width:0;font:16px system-ui,sans-serif;zoom:.84;padding:9px 10px;border-radius:9px;border:2px solid var(--edge);background:#08142a;color:#fff}.cform .btn{flex:none}
-.chest{display:inline-flex;line-height:0;filter:grayscale(1) brightness(.6)}.chest svg{image-rendering:pixelated}.chest.on{filter:none;animation:bob 1s ease-in-out infinite}
+.chest{display:inline-flex;line-height:0;filter:grayscale(.9) brightness(1.25) contrast(.85);opacity:.75}.chest svg{image-rendering:pixelated}.chest.on{filter:none;animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
 
 /* ── home: the three big buttons, centred with room above and below ── */
@@ -274,14 +274,24 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mtime{position:absolute;top:-1px;left:-1px;font-size:5.5px;background:rgba(10,16,32,.78);color:#fff;padding:6px 9px;border-radius:12px 0 10px 0;border-right:2px solid #000;border-bottom:2px solid #000}
 .mpill{align-self:flex-end;font-size:8px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;border:2px solid rgba(0,0,0,.5)}
 .mpill.clr{background:#1ec8e0;color:#fff;text-shadow:1px 1px 0 #067}.mpill.lock{background:rgba(0,0,0,.35);font-size:6.5px}
-.m-daily{background:radial-gradient(circle at 20% 70%,#fff8 0 8%,transparent 9%),linear-gradient(135deg,#8fd3ff,#7b7ff0 55%,#3d4fd8)}
-.m-weekly{background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 6px,transparent 6px 14px),linear-gradient(160deg,#6fe0c8,#1fa3a8)}
-.m-run{background:radial-gradient(circle,#fff6 1px,transparent 1.5px) 0 0/12px 12px,linear-gradient(160deg,#1e7a45,#0f4a2a 60%,#a3142a)}
-.m-season{background:repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 5px,transparent 5px 12px),linear-gradient(160deg,#ffd93d,#e0a11a)}
-.m-fantasy{background:radial-gradient(circle at 80% 20%,#fff2 0 18%,transparent 19%),linear-gradient(160deg,#3ddc84,#138a4a)}
-.m-duel{background:repeating-linear-gradient(120deg,rgba(255,255,255,.12) 0 4px,transparent 4px 12px),linear-gradient(160deg,#ff5fbf,#a2286f)}
+/* Dec 10: every set has its own pattern, no two neighbours alike (grid order: daily weekly / fantasy duel / wlc card / run season) */
+.m-daily{background:radial-gradient(circle at calc(100% - 46px) calc(100% - 40px),#fff5 0 30px,#fff0 31px),linear-gradient(135deg,#8fd3ff,#7b7ff0 55%,#3d4fd8)}
+.m-weekly{background:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 3px,transparent 3px 14px),linear-gradient(160deg,#6fe0c8,#1fa3a8)}
+.m-fantasy{background:linear-gradient(rgba(255,255,255,.12) 2px,transparent 2px) 0 0/18px 18px,linear-gradient(90deg,rgba(255,255,255,.12) 2px,transparent 2px) 0 0/18px 18px,linear-gradient(160deg,#3ddc84,#138a4a)}
+.m-duel{background:linear-gradient(115deg,#ff6fc8 0 50%,#c0307f 50% 100%)}
 .m-wlc{background:radial-gradient(circle,#fff5 1.5px,transparent 2px) 0 0/14px 14px,linear-gradient(160deg,#ffcf4d,#c77d0a)}
-.m-card{background:repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 8px,transparent 8px 18px),linear-gradient(160deg,#d8323f,#8a1222);color:#fff}
+.m-card{background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 16px),repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 16px),linear-gradient(160deg,#d8323f,#8a1222);color:#fff}
+.m-run{background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 8px,transparent 8px 20px),linear-gradient(160deg,#1e7a45,#0f4a2a 60%,#a3142a)}
+.m-season{background:repeating-conic-gradient(from 0deg at 85% 100%,rgba(255,255,255,.16) 0 6deg,transparent 6deg 14deg),linear-gradient(160deg,#ffd93d,#e0a11a)}
+.mpill.rwd{position:relative;background:#ffd93d;color:#1a1200;border-color:#000;box-shadow:0 2px 0 #000}
+.rdt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red,#ff3b5c);border:2px solid #fff;vertical-align:middle;margin-left:6px;box-shadow:0 0 0 1px #000}
+.mpill.rwd .rdt{position:absolute;top:-7px;right:-7px;margin:0;width:14px;height:14px;background:#ff3b5c;border-color:#fff}
+.mstabs button{position:relative}.mstabs button .rdt{width:8px;height:8px;margin-left:5px;border-width:1px}
+.go.mcol{position:relative;background:var(--gold);color:#000;font-size:6.5px}.go.mcol .rdt{position:absolute;top:-6px;right:-6px;margin:0}
+.mstw{position:relative;display:flex;align-items:center;gap:6px}.mstw .mstabs{flex:1;min-width:0;cursor:grab;user-select:none}
+.mstar{display:none;flex:none;width:26px;height:30px;font-family:inherit;font-size:8px;border:2px solid var(--edge);border-radius:8px;background:var(--card);color:var(--t2);cursor:pointer;margin-bottom:12px}
+@media (hover:hover) and (pointer:fine){ .mstw.cl .mstar.l,.mstw.cr .mstar.r{display:block} }
+@media (max-width:520px){ .mtile{min-height:100px;padding-top:26px} }
 .mart{position:absolute;right:-6px;bottom:-8px;width:64%;max-width:96px;aspect-ratio:1;opacity:.22;pointer-events:none;filter:saturate(.6)}.mart svg{width:100%;height:100%;display:block}
 .mtile>b,.mtile>.mpill,.mhero>b,.mhero>.mpill{position:relative;z-index:1}
 .m-pass{background:repeating-linear-gradient(45deg,rgba(0,0,0,.08) 0 6px,transparent 6px 14px),linear-gradient(160deg,#d8b443,#a8841f);filter:saturate(.8)}
@@ -326,6 +336,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .ovx,.po .x{position:absolute;top:10px;right:10px;z-index:60;width:30px;height:30px;padding:0;display:grid;place-items:center;border:2px solid #000;border-radius:7px;background:#e0344a;color:#fff;font:12px/1 'Press Start 2P',monospace;box-shadow:0 3px 0 #000;cursor:pointer}
 .ovx:active,.po .x:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
 .ovx.ovstk{position:sticky;top:8px;right:auto;float:right;margin:-8px -6px -30px 10px}
+.ovx,.po .x{font-size:0!important;color:transparent!important}.ovx::before,.po .x::before{content:'';width:12px;height:12px;display:block;background:linear-gradient(45deg,transparent 40%,#fff 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#fff 40% 60%,transparent 60%)}
 .dsplash>.ovx,.csplash>.ovx,.greet>.ovx,.po .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px))}
 .ov>.sheet{position:relative}.ov>.sheet>h3{padding-right:38px}
 .ov.center{align-items:center;justify-content:center}
@@ -423,7 +434,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 <script>(function(){ const fit=()=>{ const w=innerWidth, h=innerHeight; const z = w>=900 ? Math.max(1.15, Math.min(1.7, h/740, w/760)) : 1; const R=document.documentElement.style; R.setProperty('--dz', z.toFixed(3)); if(z>1) R.setProperty('--dh', (h/z).toFixed(1)+'px'); else R.removeProperty('--dh'); };
   fit(); addEventListener('resize', fit); })();</script>
 <script src="../balls.js"></script>
-<link rel="stylesheet" href="bselect.css?v=1">
+<link rel="stylesheet" href="bselect.css?v=2">
 <script>
 /* ── Sample data (prototype). The real build reads the league. ───────────── */
 const PORTRAITS = 'https://ipsngddnavymcmfbbcxu.supabase.co/storage/v1/object/public/player-portraits';
@@ -552,7 +563,7 @@ const pClass = id => { const v=S.portraits[id]||'base'; return v==='base'?'':'v-
 
 function topBar(){
   const a=S.active, L=lvOf(B(a).exp);
-  const reward = doneCount()===MIS().length && !S.bonus;
+  const reward = MSETS().some(x=>!x.locked && msUnclaimed(x));
   return `<div class="top ${cur==='home'?'':'nos'}"><div class="logo"><b>NBA</b> <i>ARCADE</i></div><div class="sp"></div>
     ${`<button class="ibtn mis-ic" onclick="goMis('list')" aria-label="Missions">${misRing()}${I.target}${reward?'<span class="dot rd"></span>':''}</button>`}
     <button class="ibtn" onclick="openChat()" aria-label="Chat">${I.chat}${chatNew()?'<span class="dot"></span>':''}</button>
@@ -628,11 +639,17 @@ const MSETS=()=>[
  {k:'run',    n:'WINTER RUN',t:'Winter Run',      end:inDays(38), art:'m-run',    items:[['Win 4 Fantasy weeks',1,4,'+2 PACKS'],['Make 10 waiver moves',4,10,'+1 PACK'],['Finish top 3 in the run',0,1,'GOLD CARD'],['Pick right on 20 Duels',9,20,'+1 PACK']]},
  {k:'season', n:'26-27',     t:'26-27 Season',    end:new Date('2027-06-30'), art:'m-season', items:[['Win a run',0,1,'TROPHY'],['Collect 100 cards',34,100,'BINDER'],['Reach a 10-day Duel streak',6,10,'+3 PACKS'],['Finish 50 Daily Missions',21,50,'SHINY']]},
 ];
+/* Dec 10: a finished mission whose reward hasn't been collected shows REWARD! + a red dot; CLEAR! only once everything in the set is done AND collected */
+const msCl=(k,i)=>!!(S.msClaim||{})[k+':'+i];
+function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; return (set.items||[]).some((x,i)=>x[1]>=x[2] && !msCl(set.k,i)); }
+function msCollect(k,i,r){ (S.msClaim ||= {})[k+':'+i]=1; save(); window.SFX?.('newcard'); render(); say(`Collected · ${r}`); }
 function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; const it=set.items||[]; return [it.filter(x=>x[1]>=x[2]).length, it.length]; }
 function missions(){
   const sets=MSETS(), tabs=[['list','LIST'],...sets.filter(x=>!x.locked).map(x=>[x.k,x.n])];
-  const tabBar=`<div class="mstabs">${tabs.map(([k,l])=>`<button class="${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';render()">${l}</button>`).join('')}</div>`;
-  const pill=set=>{ if(set.locked) return '<span class="mpill lock">🔒 LOCKED</span>'; const [a,b]=msProg(set); return a>=b?'<span class="mpill clr">CLEAR!</span>':`<span class="mpill">${a}/${b}</span>`; };
+  const tabBar=`<div class="mstw"><button class="mstar l" aria-label="Scroll tabs left" onclick="msTabs(-1)">◀</button><div class="mstabs" id="mstabs">${tabs.map(([k,l])=>{ const st=sets.find(x=>x.k===k); return `<button class="${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';render()">${l}${st&&msUnclaimed(st)?'<i class="rdt"></i>':''}</button>`; }).join('')}</div><button class="mstar r" aria-label="Scroll tabs right" onclick="msTabs(1)">▶</button></div>`;
+  const pill=set=>{ if(set.locked) return '<span class="mpill lock">🔒 LOCKED</span>'; const [a,b]=msProg(set);
+    if(msUnclaimed(set)) return '<span class="mpill rwd">REWARD!<i class="rdt"></i></span>';
+    return a>=b?'<span class="mpill clr">CLEAR!</span>':`<span class="mpill">${a}/${b}</span>`; };
   const art=set=>{ const a=msArt(set.k); return a?`<span class="mart">${a}</span>`:''; };
   const tile=set=>`<button class="mtile ${set.art}" onclick="MZ.tab='${set.k}';render()">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</button>`;
   let body;
@@ -655,8 +672,8 @@ function missions(){
     const set=sets.find(x=>x.k===MZ.tab)||sets[1];
     body=`<div class="mhero ${set.art}">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</div>
     <div class="panel"><div class="sec">${set.n} MISSIONS · SAMPLE</div>
-      ${set.items.map(([t,a,b,r])=>`<div class="mis"><div class="tx"><b>${t}</b><div class="mprog"><i style="width:${Math.min(100,100*a/b)}%"></i></div><span>${Math.min(a,b)} / ${b}</span></div>
-        ${a>=b?`<button class="go done">✓ ${r}</button>`:`<span class="mrw">${r}</span>`}</div>`).join('')}
+      ${set.items.map(([t,a,b,r],i)=>`<div class="mis"><div class="tx"><b>${t}</b><div class="mprog"><i style="width:${Math.min(100,100*a/b)}%"></i></div><span>${Math.min(a,b)} / ${b}</span></div>
+        ${a>=b?(msCl(set.k,i)?`<button class="go done">✓ ${r}</button>`:`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${r}')">COLLECT ${r}<i class="rdt"></i></button>`):`<span class="mrw">${r}</span>`}</div>`).join('')}
     </div>`;
   }
   return topBar()+`<div class="screen ms"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>MISSIONS</h1><button class="mhelp" onclick="say('Finish missions to earn card packs and more')" aria-label="Help">?</button></div>${tabBar}${body}</div>`;
@@ -690,6 +707,16 @@ function baller(){
 }
 const SCREENS={home, missions, baller};
 const AFTER={};
+/* Dec 10: Missions tabs scroll on desktop — arrows, mouse wheel and drag */
+function msTabs(d){ const t=document.getElementById('mstabs'); t&&t.scrollBy({left:d*180,behavior:'smooth'}); }
+AFTER.missions=()=>{ const t=document.getElementById('mstabs'); if(!t) return; const w=t.parentNode;
+  const upd=()=>{ w.classList.toggle('cl',t.scrollLeft>2); w.classList.toggle('cr',t.scrollLeft+t.clientWidth<t.scrollWidth-2); };
+  t.querySelector('.on')?.scrollIntoView({inline:'nearest',block:'nearest'}); upd(); t.onscroll=upd;
+  t.onwheel=e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ t.scrollLeft+=e.deltaY; e.preventDefault(); } };
+  let dn=null, moved=false; t.onpointerdown=e=>{ if(e.pointerType!=='mouse') return; dn={x:e.clientX,s:t.scrollLeft}; moved=false; };
+  t.onpointermove=e=>{ if(!dn) return; const dx=e.clientX-dn.x; if(Math.abs(dx)>4) moved=true; t.scrollLeft=dn.s-dx; };
+  addEventListener('pointerup',()=>{ dn=null; },{once:true});
+  t.addEventListener('click',e=>{ if(moved){ e.stopPropagation(); e.preventDefault(); moved=false; } },true); };
 /* Show any error right on the screen (so a screenshot tells us what broke) */
 const ERRS=[];
 async function whyFail(f){ let info='';
@@ -1004,7 +1031,7 @@ function wkStyle(){
 /* "Set your line-up" checks itself off when today's line-up is already the best one. */
 function autoLineup(){
   if(S.done.lineup || !S.greeted || !S.fl || autoLineup.busy || typeof recs!=='function') return;
-  if(document.querySelector('.ov,.greet,.vss,.dsplash,.csplash')) return;
+  if(document.querySelector('#app>.ov,.greet,.vss,.dsplash,.csplash')) return;
   let ok=false; try{ ok = !recs().length; }catch(e){}
   if(!ok) return;
   autoLineup.busy=true; setTimeout(()=>{ autoLineup.busy=false; if(!S.done.lineup) complete('lineup', document.querySelector('.fan')||document.querySelector('.mis-ic')); }, 600);
@@ -1055,21 +1082,27 @@ setTimeout(async()=>{ if(start.done) return;
 }, 5000);
 </script>
 <script src="data.js?v=56" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=61" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=61" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=63" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=61" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="modes.js?v=62" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=62" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=64" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=62" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
 <script src="cards.js?v=57" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<link rel="stylesheet" href="six/six-bundle.css?v=6">
-<script src="six/six-bundle.js?v=3"></script>
-<script src="collect.js?v=66" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=4"/>
-<script src="packflow.js?v=5"></script>
-<script src="nba.js?v=61" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="bselect.js?v=1"></script>
+<link rel="stylesheet" href="six/six-bundle.css?v=7">
+<script src="six/six-bundle.js?v=4"></script>
+<script src="teamcolors.js?v=1"></script>
+<script>/* Dec 10: team colours chosen in Card Studio are shared through the studio row; read them once the engine is up */
+(function tcSync(n=0){ try{ const db=(typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null;
+  if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
+  if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
+addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
+<script src="collect.js?v=67" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=5"/>
+<script src="packflow.js?v=6"></script>
+<script src="nba.js?v=62" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="bselect.js?v=2"></script>
 <script src="trades.js?v=61"></script>
 <script src="gauntlet.js?v=56"></script>
-<script src="sfx.js?v=56"></script>
+<script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 </body>
 </html>

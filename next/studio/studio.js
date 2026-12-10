@@ -36,7 +36,7 @@ function others(id){ const o=Object.entries(PEOPLE).filter(([u,r])=>u!==(WHO||ME
 async function readRow(c){ const {data,error}=await c.from('leagues').select('state').eq('id',CROW).maybeSingle(); if(error) throw error; let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); return st||{}; }
 async function cloudLoad(){ try{ const c=await sb(); const {data:{session}}=await c.auth.getSession(); if(!session){ CLOUD='signed-out'; people(); return; }
     ME=session.user.id; const {data:m}=await c.from('managers').select('display_name').eq('user_id',ME).maybeSingle(); MYNAME=(m&&m.display_name)||'Me';
-    const st=await readRow(c); PEOPLE=st.people||{}; const r=PEOPLE[ME];
+    const st=await readRow(c); PEOPLE=st.people||{}; const r=PEOPLE[ME]; if(window.TCOL) TCOL.merge(st.teamColors);
     if(r){ PK={...PK,...(r.picks||{})}; SETX={...SETX,...(r.set||{})}; try{ localStorage.setItem('studio-picks',JSON.stringify(PK)); localStorage.setItem('studio-set',JSON.stringify(SETX)); }catch(e){} }
     CLOUD='ok'; if(!r||JSON.stringify(r.picks||{})!==JSON.stringify(PK)||JSON.stringify(r.set||{})!==JSON.stringify(SETX)) cloudSave(true); else people();
     const y=scrollY; draw(); bar(); scrollTo(0,y); }
@@ -44,7 +44,7 @@ async function cloudLoad(){ try{ const c=await sb(); const {data:{session}}=awai
 let _st; function cloudSave(now){ if(!ME) return; clearTimeout(_st); CLOUD='saving'; people(); _st=setTimeout(async()=>{ try{ const c=await sb(); const st=await readRow(c); st.people=st.people||{};
       st.people[ME]={name:MYNAME,picks:PK,set:SETX,at:new Date().toISOString()}; const {error}=await c.from('leagues').upsert({id:CROW,state:JSON.stringify(st)}); if(error) throw error;
       PEOPLE=st.people; CLOUD='ok'; }catch(e){ console.warn('[studio] cloud save',e); CLOUD='error'; } people(); }, now?0:700); }
-async function refreshOthers(){ if(!ME) return; try{ const c=await sb(); const st=await readRow(c); const mineR=PEOPLE[ME]; PEOPLE=st.people||{}; if(mineR) PEOPLE[ME]=mineR; const y=scrollY; draw(); bar(); scrollTo(0,y); }catch(e){} }
+async function refreshOthers(){ if(!ME) return; try{ const c=await sb(); const st=await readRow(c); if(window.TCOL) TCOL.merge(st.teamColors); const mineR=PEOPLE[ME]; PEOPLE=st.people||{}; if(mineR) PEOPLE[ME]=mineR; const y=scrollY; draw(); bar(); scrollTo(0,y); }catch(e){} }
 function people(){ const el=$('#people'); if(!el) return;
   if(CLOUD==='signed-out'||CLOUD==='off'){ el.innerHTML=`<span class="st">Picks are saved on this device only. <a href="/" target="_blank" rel="noopener">Sign in to NBA Arcade</a> in this browser, then reload, to save them to the league and see everyone's.</span>`; return; }
   if(CLOUD==='error'&&!ME){ el.innerHTML=`<span class="st">Couldn't reach the league. Picks are saved on this device for now.</span>`; return; }
@@ -102,7 +102,7 @@ const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+'
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS={six:'THE SIX',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={six:'THE SIX',tcol:'TEAM COLORS',scol:'SMALL CARDS',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'six';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -123,7 +123,34 @@ const REWARD_OVL=[
  ['starlight','STARLIGHT','Dozens of little 4- and 8-point stars, blue to green to gold to red down the card, floating behind the player.',{ovl:'starlight'}],
  ['glints','DIAMOND GLINTS','Four-point star glints pop on and off around the card.',{fx:'glints'}],
 ];
+/* ── TEAM COLORS + SMALL CARDS (Dec 10). Shared for everyone (not per person): the latest change to a team wins. */
+let _tcs; function tcSave(t){ const c0=TCOL.all()[t]; if(c0) c0.by=MYNAME||''; try{ localStorage.setItem(TCOL.KEY,JSON.stringify(TCOL.all())); }catch(e){}
+  if(!ME){ toast('Saved on this device · sign in to share with the league'); return; }
+  clearTimeout(_tcs); _tcs=setTimeout(async()=>{ try{ const c=await sb(); const st=await readRow(c); st.teamColors=st.teamColors||{};
+    for(const [k,v] of Object.entries(TCOL.all())) if(!st.teamColors[k]||!st.teamColors[k].at||(v.at&&v.at>=st.teamColors[k].at)) st.teamColors[k]=v;
+    const {error}=await c.from('leagues').upsert({id:CROW,state:JSON.stringify(st)}); if(error) throw error; toast('Team colours saved for everyone'); }
+    catch(e){ console.warn('[studio] team colours',e); toast("Couldn't save to the league · kept on this device"); } },600); }
+const TNAME={ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GSW:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NOP:'Pelicans',NYK:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SAC:'Kings',SAS:'Spurs',TOR:'Raptors',UTA:'Jazz',WAS:'Wizards'};
+const tcCut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`;
+/* a stand-in for NEXT's small card: cream sticker card, cut-out, team-colour name bar under him */
+function miniSm(t,n,col){ const last=String(n||t).split(' ').slice(1).join(' ')||n||t; const ln=last.length>10?last.slice(0,9)+'…':last;
+  return `<div class="msm"><div class="msm-art" style="--tc:${TCOL.get(t).p}"><img src="${tcCut(t,n)}" alt="" onerror="this.remove()"></div><div class="msm-bar" style="--nc:${col}"><span style="font-size:${Math.min(8.4,66/Math.max(4,ln.length)).toFixed(2)}cqw">${ln.toUpperCase()}</span></div><div class="msm-bot"><b>TIP</b><span>7:30</span><i>${(TCOL.get(t).p)}</i></div></div>`; }
 const VIEW={
+ tcol(){ const T=TCOL.teams();
+  pane.innerHTML=`<p class="intro">Every team's colours in one place. <b>Primary</b> and <b>Secondary</b> are the ones we identified; tap a swatch to change it. <b>Alternate</b> is a third colour you or Dan pick (City Edition, throwback, anything). Changes save for everyone and NEXT picks them up. New Orleans (skeleton: neon green / black) and Miami (Vice: neon pink / Vice blue) are already set the way you asked.</p>
+   <div class="tcl">${T.map(t=>{ const g=TCOL.get(t), b=TCOL.base(t), ch=TCOL.all()[t]||{};
+     const sw=(k,lab)=>`<label class="tsw ${k==='a'&&!g.a?'empty':''}"><input type="color" data-t="${t}" data-k="${k}" value="${(k==='a'?g.a||'#888888':g[k])}"><i style="background:${k==='a'?g.a||'transparent':g[k]}"></i><span>${lab}<small>${k==='a'?(g.a||'NOT SET').toUpperCase():g[k].toUpperCase()}</small></span>${(k!=='a'&&ch[k]&&ch[k]!==b[k])||(k==='a'&&g.a)?`<button class="trs" data-t="${t}" data-k="${k}" title="${k==='a'?'Clear':'Back to '+b[k]}">↺</button>`:''}</label>`;
+     return `<div class="trow"><div class="tid"><img src="/logos/jam/${t}.png" alt="" onerror="this.remove()"><b>${t}</b><small>${TNAME[t]||''}</small></div>${sw('p','PRIMARY')}${sw('s','SECONDARY')}${sw('a','ALTERNATE')}${g.by?`<em>${g.by.toUpperCase()}</em>`:''}</div>`; }).join('')}</div>`;
+  pane.querySelectorAll('input[type=color]').forEach(i=>{ i.onchange=()=>{ TCOL.set(i.dataset.t,{[i.dataset.k]:i.value}); tcSave(i.dataset.t); const y=scrollY; draw(); scrollTo(0,y); }; });
+  pane.querySelectorAll('.trs').forEach(b=>b.onclick=e=>{ e.preventDefault(); TCOL.set(b.dataset.t,{[b.dataset.k]:''}); tcSave(b.dataset.t); const y=scrollY; draw(); scrollTo(0,y); }); },
+ scol(){ const T=TCOL.teams();
+  pane.innerHTML=`<p class="intro">Pick the colour that sits <b>under the player's last name</b> on small cards (roster, waivers, lists). 1 is the Primary (what NEXT shows today), 2 the Secondary, 3 the Alternate from TEAM COLORS. Tap one to use it.</p><div class="scl"></div>`;
+  roster().then(R=>{ const host=pane.querySelector('.scl'); if(!host) return;
+    const top=t=>{ const r=R.filter(x=>x[1]===t).sort((a,b)=>(+b[3]||0)-(+a[3]||0))[0]; return r?r[0]:t; };
+    host.innerHTML=T.map(t=>{ const g=TCOL.get(t), n=top(t);
+      return `<div class="srow"><div class="tid"><img src="/logos/jam/${t}.png" alt="" onerror="this.remove()"><b>${t}</b><small>${TNAME[t]||''}</small></div><div class="sopts">${[['p','1 · PRIMARY',g.p],['s','2 · SECONDARY',g.s],['a','3 · ALTERNATE',g.a]].map(([k,l,c])=>
+        `<button class="sopt ${g.n===k?'on':''} ${c?'':'off'}" data-t="${t}" data-k="${k}" ${c?'':'disabled'}>${c?miniSm(t,n,c):'<div class="msm none">PICK AN ALTERNATE IN TEAM COLORS</div>'}<span>${l}</span></button>`).join('')}</div></div>`; }).join('');
+    host.querySelectorAll('.sopt:not(.off)').forEach(b=>b.onclick=()=>{ TCOL.set(b.dataset.t,{n:b.dataset.k}); tcSave(b.dataset.t); const y=scrollY; draw(); scrollTo(0,y); }); }); },
  base(){ const p=MIX.p;
   pane.innerHTML=`<p class="intro">The new base template: <b>big</b> (packs, collection, pop-ups) with name plate A, and <b>small</b> (roster, waivers, lists), the cream sticker card with the team-colour name bar. The player is cut out, keeps his CRT lines, and his head breaks out of the top. Search for anyone to see him on it.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="search" id="q" placeholder="SEARCH A PLAYER" autocomplete="off" style="flex:1;min-width:0"><div id="qr" class="chips" style="width:100%"></div></div>

@@ -258,7 +258,7 @@ function fzFull(){
     const r=OTHER[i]; body = `<div class="rsec"><span>ACTIVE ${ACT_N}</span>${fpTog()}</div>${r.slice(0,ACT_N).map(n=>rrow(n,'x',false)).join('')}<div class="rsec"><span style="color:var(--red)">BENCH</span></div>${r.slice(ACT_N).map(n=>rrow(n,'x',false)).join('')}`;
   }
   return `<div class="chips"><button class="ar" onclick="FZ.view=(FZ.view+5)%6;FZ.sel=null;render()">‹</button><div class="cs">${chips}</div><button class="ar" onclick="FZ.view=(FZ.view+1)%6;FZ.sel=null;render()">›</button></div>
-    <div class="rhead">${T.team.toUpperCase()} · ${rosterOf(i).length}/10 PLAYERS${mine?` · ${S.fl.ir[0]?1:0} ON IR`:` · ${T.m.toUpperCase()}`}</div>
+    <div class="rhead">${T.team.toUpperCase()} · ${rosterOf(i).length}/${ACT_N+BENCH_N} PLAYERS${mine?` · ${S.fl.ir[0]?1:0} ON IR`:` · ${T.m.toUpperCase()}`}</div>
     <div class="dstrip">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''} ${k===TODAY_I?'tdy':''}" onclick="FZ.day=${k};render()">${d}<b>${WEEK_START(MU.week).getDate()+k}</b>${k===TODAY_I?'<small>TODAY</small>':''}</button>`).join('')}</div>
     <div class="rlist">${body}</div>`;
 }
@@ -541,7 +541,7 @@ function drOpen(n){
 document.head.insertAdjacentHTML('beforeend',`<style>.drp{text-align:center}.drpc{width:120px;margin:0 auto 12px}.drp p{font-size:6.5px;color:var(--t2)}
 .acts3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:14px}.acts3 .btn{font-size:7px;padding:12px 4px}.acts3 .btn:disabled{opacity:.4}
 .acts3 .btn.dgo{background:#2fd06a;color:#000;border-color:#000}.acts3 .btn.dno{background:#e0344a;color:#000;border-color:#000}.acts3 .btn.dst{background:#3c8cff;color:#000;border-color:#000}
-.pb-id p:has(.pb-draft){display:flex;align-items:center;gap:8px}.pb-draft{margin-left:auto;font-family:inherit;font-size:9px;padding:9px 16px;color:#000!important;border:2px solid #000;border-radius:5px;background:#2fd06a;color:#04240f;box-shadow:0 2px 0 #000;cursor:pointer;vertical-align:middle}</style>`);
+.pb-id p:has(.pb-draft){display:flex;align-items:center;gap:8px}.pb-draft{margin-left:auto;font-family:inherit;font-size:9px;padding:6px 14px;line-height:1;color:#000!important;border:2px solid #000;border-radius:5px;background:#2fd06a;color:#04240f;box-shadow:0 2px 0 #000;cursor:pointer;vertical-align:middle}</style>`);
 function draft(){
   const m=DR.mock, now=new Date(), who=drOnClock(), tm=i=>TEAMS[i]||{team:'?'};
   const fmt=d=>d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()+' ET';
@@ -551,7 +551,10 @@ function draft(){
     banner=`<div class="drb pre"><div class="k">WINTER RUN DRAFT</div><b>${fmt(DRAFT_AT)}</b><p>The draft order is drawn at random an hour before (${ORDER_AT.toLocaleString('en-US',{hour:'numeric',timeZone:'America/New_York'})} ET), snake format, from the teams the Commissioner has entered. Each pick gets 2:00. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.</p>
       <div class="cd">${dd>0?`${dd} DAY${dd>1?'S':''} TO GO`:'TONIGHT'}</div><button class="btn" onclick="drStart()">TRY A MOCK DRAFT ▶</button></div>`;
   } else if(who==null){
-    banner=`<div class="drb done"><b class="dcb">DRAFT COMPLETE!</b><p>Scroll down to view draft information for both your team and the league. Good luck!</p><button class="btn alt" onclick="DR.mock=null;render()">MOCK DRAFT · START OVER</button></div>`;
+    banner=`<div class="drb done"><b class="dcb">DRAFT COMPLETE!</b><p>Scroll down to view your team. The Winter Run starts on December 28. Good luck!</p><button class="btn alt" onclick="DR.mock=null;render()">MOCK DRAFT · START OVER</button></div>`;
+    const myp=m.picks.filter(x=>x.team===0).map(x=>x.n);
+    if(myp.length) banner+=`<div class="zbox wint drwr"><b>WINTER RUN ROSTER</b><p class="dim">FROM YOUR DRAFT · ${myp.length} PLAYERS</p>
+      <div class="tgrid wros">${myp.map(n=>`<div class="tt" data-pn="${String(n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><div class="ph cw">${scard(n,{noTap:1,fm:'AVG',gl:P(n).p})}</div></div>`).join('')}</div></div>`;
   } else {
     const t=tm(who), rd=Math.floor(m.at/m.order.length)+1, pk=m.at%m.order.length+1, mine=who===0;
     banner=`<div class="drb ${mine?'me':''}"><div class="oc"><span class="av" data-ch="${mine?S.active:chOf(t)}"></span><div><div class="k">${mine?'YOU ARE ON THE CLOCK':'ON THE CLOCK'}</div><b>${t.team.toUpperCase()}</b><small>ROUND ${rd} · PICK ${pk} · #${m.at+1} OVERALL</small></div><div class="clk" id="drclock">2:00</div></div>
@@ -579,7 +582,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dr{--mc:#9ad8ff}
 .dr .mhead{display:flex;align-items:center}.adh{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:6.5px;color:#9ad8ff}
 .tgl.off{background:#e0344a;color:#000}.tgl.off i{background:#ffd0d6}
-.drb.done .dcb{display:block;text-align:center;font-size:16px;color:var(--green);text-shadow:0 3px 0 #000;margin:4px 0 10px}.drb.done p{text-align:center}
+.drwr{margin-top:12px}.drb.done .dcb{display:block;text-align:center;font-size:16px;color:var(--green);text-shadow:0 3px 0 #000;margin:4px 0 10px}.drb.done p{text-align:center}
 .drcp{text-align:center}.drcp .k{font-size:9px;color:var(--green);animation:blink 1s steps(2) infinite}.drcp b{display:block;font-weight:normal;font-size:12px;margin:12px 0}.drcp p{font-size:6.5px;line-height:1.9;color:var(--t2);margin:0 0 14px}
 .dradb{display:flex;align-items:center;gap:10px;border:2px solid #000;box-shadow:0 0 0 2px #2a3a5c;border-radius:10px;background:#0b1428;padding:10px 12px;margin-bottom:10px}
 .dradb>div{flex:1;min-width:0}.dradb b{display:block;font-weight:normal;font-size:8px;color:#9ad8ff}.dradb small{display:block;font-size:5.5px;color:var(--t2);line-height:1.7;margin-top:5px}

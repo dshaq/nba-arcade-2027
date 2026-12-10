@@ -8,7 +8,7 @@
    Pack art: the one-colour pixel dither designs; the ring mixes all four colours. */
 (function(){
 let st=null, RUN=0;
-const pfSnd=()=>S.snd!==false;
+const pfSnd=()=>false;   // Dec 10: sounds are off for now
 const RUN_WORD=()=>(S.run==='winter'?'WINTER':'FALL');
 const RUN_TXT=()=>`${RUN_WORD()} RUN '27`;
 const pfColl=()=> (typeof met==='function') ? PL.filter(p=>p.n && met(p.n)).length : 0;
@@ -201,6 +201,8 @@ openPack = function(){
   st=document.createElement('div'); st.id='pfx'; st.className='q-stage pro'; document.getElementById('app').appendChild(st);
   RUN++; shop();
 };
+// static pack art for the Cards page panel (uses packflow.css via .pfmini)
+window.pfPackHtml=(w=64)=>{ try{ const p=packEl(w); return `<div class="pfmini">${p.outerHTML}</div>`; }catch(e){ return ''; } };
 // Card Studio's PACKS tab opens NEXT with ?sample&autopack&pk=<opener> to preview an opening
 if(PF_DEMO) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.dsplash').forEach(e=>e.remove()); openPack(); setTimeout(()=>document.querySelector('#pfx .q-btnp')?.click(),1200); },2600);
 })();

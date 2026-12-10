@@ -148,12 +148,12 @@ function pxNextLevel(){
 
 /* Fantasy: once a day, yesterday's starters collect their EXP */
 function pxDaily(){
-  if(S.pxDay===TODAY || !S.greeted || document.querySelector('.ov,.greet,.vss')) return;
+  if(S.pxDay===TODAY || !S.greeted || document.querySelector('#app>.ov,.greet,.vss')) return;
   const yest = (S.pxStarters||[]).filter(Boolean);
   S.pxDay=TODAY; S.pxStarters=(S.fl&&S.fl.act||[]).filter(Boolean); save();
   if(!yest.length) return;
   const rows=yest.map(n=>[n, Math.max(4, Math.round((+P(n).f||8)*(.35+hsh(n+TODAY)*.3)))]);
-  const o=overlay(`<div class="sheet pxd" style="--c:var(--green)"><h3>YESTERDAY'S STARTERS</h3><p>Every player you start earns EXP. Level them up to unlock add-ons for their cards.</p>
+  const o=overlay(`<div class="sheet pxd" style="--c:var(--green)"><h3>YESTERDAY'S STARTERS</h3><p>Every player you started yesterday earned EXP. Level them up to unlock add-ons for their cards.</p>
     <div class="pxrows">${rows.map(([n,x])=>{ const L=pxLv(n); return `<div class="pxr" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></div>`; }).join('')}</div>
     <div class="acts"><button class="btn" id="col">COLLECT ${rows.reduce((a,r)=>a+r[1],0)} EXP ▶</button></div></div>`);
@@ -245,7 +245,7 @@ function collection(){
   return topBar()+`<div class="screen"><div class="mode cl" style="--mc:var(--gold)"><div class="mhead"><h1>CARDS</h1><span class="clp">${(100*have/tot).toFixed(1)}%</span><button class="chbtn" onclick="cardHelp()">ⓘ HELP</button></div>
     <div class="panel"><div class="clst c3"><div><b>${metN}</b><span>PLAYERS</span><small>OF ${all.length}</small></div><div><b>${have}</b><span>CARDS</span><small>OF ${tot.toLocaleString()}</small></div><div><b>${golds}</b><span>GOLD</span><small>CARDS</small></div></div>
       <div class="xb big"><i style="width:${100*have/tot}%"></i></div></div>
-    <div class="panel packs2"><div class="minipack">${S.packs||0}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>Finish Missions to earn new packs.</small></div>
+    <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>Finish Missions to earn new packs.</small></div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN ▶</button>':`<button class="go pv" onclick="S.packs=(S.packs||0)+1;save();render()">+1 (PREVIEW)</button>`}</div>
     <div class="panel clf">
       <input id="clq" type="search" placeholder="Search by name..." value="${escA(CL.q)}" autocomplete="off">
@@ -315,13 +315,13 @@ openPlayer = function(n, actions=[]){
 const cx_render = render;
 render = function(){ const r=cx_render.apply(this, arguments); try{ for(const n of myNames()) if(n && !met(n)) collectStarter(n, true); }catch(e){} return r; };
 if(typeof drPick==='function'){ const cx_drPick=drPick; drPick=function(n, auto){ const who=drOnClock(); const r=cx_drPick.apply(this, arguments); if(who===0) collectStarter(n); return r; }; }
-AFTER.home = (prev => () => { prev && prev(); setTimeout(pxDaily, 400); })(AFTER.home);
+AFTER.cards = (prev => () => { prev && prev(); setTimeout(()=>{ if(cur==="cards") pxDaily(); }, 400); })(AFTER.cards);
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .cl .mhead{align-items:center}.cl .mhead .clp{margin-left:auto}
 .chbtn{font:inherit;font-size:5.5px;padding:6px 8px;border-radius:12px;border:2px solid var(--gold);background:var(--card);color:var(--t1);cursor:pointer;white-space:nowrap}
 .packs2{display:flex;align-items:center;gap:12px;padding:10px 12px!important}
-.packs2 .minipack{flex:none;transform:scale(.8)}
+.packs2 .minipack2{flex:none;position:relative;width:52px;height:74px;margin:0 6px}.packs2 .minipack2 .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.34) rotate(-6deg);transform-origin:0 0}.packs2 .minipack2 .q-pk{animation:none!important}.packs2 .minipack2 .pkn{position:absolute;right:-8px;top:-6px;background:var(--red);color:#fff;font:normal 9px var(--px,monospace);border-radius:10px;padding:4px 6px;box-shadow:0 2px 0 #0006;z-index:3}
 .packs2 .pk2t{flex:1;min-width:0}.packs2 .pk2t b{display:block;font-weight:normal;font-size:7px;margin-bottom:6px}.packs2 .pk2t small{display:block;font-size:5px;line-height:1.8;color:var(--t2)}
 .packs2 .btn{flex:none;width:auto;font-size:7px;padding:9px 10px}.packs2 .go.pv{flex:none;width:auto;max-width:30%;white-space:normal;line-height:1.6;font-size:5px;padding:7px 8px;background:var(--card);color:var(--t2);border-color:var(--edge)}
 .chelp{max-height:84vh;overflow:auto}.chelp .rules{text-align:left;margin-top:6px}.chelp .ladder{margin:4px 0 10px}

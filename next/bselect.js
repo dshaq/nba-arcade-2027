@@ -63,14 +63,14 @@ function openAvatarEditor(forMid){
       </div>
       <div id="bs-roster">
         <div id="bs-gridwrap">${bbGridHtml()}</div>
-        <div class="bb-bar"><button type="button" data-act="pick" class="primary bs-go">PICK ${'▶'}</button></div>
+        <div class="bb-bar"><button type="button" data-act="pick" class="primary bs-go">PICK <i class="tri"></i></button></div>
       </div>
       <div id="bs-pad" hidden>
         <button type="button" data-act="roster" class="bs-backroster">◀ CHANGE BALLER</button>
         <div class="bs-padhead"><span>NOW MAKE IT YOURS</span></div>
         <div class="bb-seg" role="tablist"><button type="button" data-mode="styles">STYLES</button><button type="button" data-mode="teams">TEAMS</button><button type="button" data-mode="custom">CUSTOM</button><button type="button" data-mode="looks">MY LOOKS</button></div>
         <div class="bb-panel" id="bb-panel"></div>
-        <div class="bb-bar"><button type="button" data-act="rand" class="bs-go bs-rand">🎲 RANDOM</button><button type="button" data-act="save" class="primary bs-go">SAVE ▶</button></div>
+        <div class="bb-bar"><button type="button" data-act="rand" class="bs-go bs-rand">RANDOM</button><button type="button" data-act="save" class="primary bs-go">SAVE <i class="tri"></i></button></div>
       </div>
     </div>`;
   modal.querySelector('.bb-box').addEventListener('click', bbClick);
@@ -346,7 +346,7 @@ async function bbLockedIn(){
 }
 function bbStatus(msg, kind){
   const btn = document.querySelector('#avatar-modal [data-act=save]');
-  if(btn){ btn.disabled = kind==='busy'; btn.textContent = kind==='busy' ? 'SAVING…' : kind==='ok' ? 'SAVED ✓' : 'SAVE ▶'; }
+  if(btn){ btn.disabled = kind==='busy'; btn.innerHTML = kind==='busy' ? 'SAVING…' : kind==='ok' ? 'SAVED ✓' : 'SAVE <i class="tri"></i>'; }
   let el = document.getElementById('bb-msg');
   if(!el){ const bar = document.querySelector('#bs-pad .bb-bar'); if(!bar) return; bar.insertAdjacentHTML('beforebegin','<div id="bb-msg" class="bb-msg" role="status"></div>'); el = document.getElementById('bb-msg'); }
   el.textContent = msg || ''; el.className = 'bb-msg' + (kind==='err' ? ' err' : '');

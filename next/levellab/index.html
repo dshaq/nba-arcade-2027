@@ -94,16 +94,60 @@ header a,.bar button{font:inherit;font-size:6px;color:var(--t3);text-decoration:
 .d .star{position:absolute;z-index:9;left:50%;top:40%;font-size:18px;color:#ffd93d;opacity:0;text-shadow:0 0 8px #ffd93d}
 .d.go .star{animation:d-st .9s 1.5s ease-out both}
 @keyframes d-st{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(140deg)}}
+
+/* Dec 10: no LV badge on the card any more */
+.k .lv{display:none!important}
+/* ═══ LEVEL X: stamps (after an evolution) and stickers (no evolution) ═══ */
+h2.sx{font-size:9px;color:var(--gold);margin:30px 0 4px}p.sx{font-size:6px;line-height:1.9;color:#a8c0e8;margin:0 0 12px}
+.ls{position:relative;width:100%}.ls .k{z-index:1}
+.st{position:absolute;z-index:10;pointer-events:none;opacity:0}
+/* S1 SLAM */
+.s1{left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg) scale(3);padding:10px 14px 12px;border:5px solid #ffd93d;border-radius:12px;background:rgba(0,0,0,.82);color:#ffd93d;text-align:center;box-shadow:0 0 0 3px #000,0 0 30px rgba(255,217,61,.6)}
+.s1 small{display:block;font-size:8px;letter-spacing:.2em}.s1 b{display:block;font-weight:normal;font-size:36px;line-height:1;margin-top:5px;text-shadow:4px 4px 0 #7a4b00}
+.go .s1{animation:s1 .5s cubic-bezier(.2,1.6,.4,1) forwards}.go.ls1 .k{animation:shk .35s .3s steps(4)}
+@keyframes s1{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(3)}60%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(.9)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+@keyframes shk{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px)}100%{transform:none}}
+/* S2 RUBBER STAMP: red ink, rough edges, lands with a thunk */
+.s2{left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg) scale(1.6);padding:8px 12px;border:4px double #e0344a;color:#e0344a;font-size:15px;letter-spacing:.06em;text-align:center;mix-blend-mode:normal;
+  -webkit-mask:repeating-radial-gradient(circle at 30% 40%,#000 0 2px,rgba(0,0,0,.55) 2px 3px);mask:repeating-radial-gradient(circle at 30% 40%,#000 0 2px,rgba(0,0,0,.55) 2px 3px);background:rgba(255,240,240,.12)}
+.s2 b{display:block;font-weight:normal;font-size:30px;margin-top:4px}
+.go .s2{animation:s2 .28s ease-in forwards}@keyframes s2{0%{opacity:0;transform:translate(-50%,-50%) rotate(-14deg) scale(1.6)}100%{opacity:.92;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+.go.ls2 .k{animation:shk .25s .25s steps(3)}
+/* S3 ARCADE ZOOM: LEVEL drops in letter by letter, then the number zooms from far away over a starburst */
+.s3{left:0;right:0;top:30%;text-align:center;opacity:1}
+.s3 .w span{display:inline-block;font-size:12px;color:#fff;text-shadow:3px 3px 0 #e0344a,-2px 0 0 #3cc4ff;opacity:0;transform:translateY(-60px)}
+.s3 .n{display:block;font-size:52px;color:#ffd93d;text-shadow:4px 4px 0 #000,-3px 0 0 #ff5fbf,3px 0 0 #3cc4ff;margin-top:8px;opacity:0;transform:scale(.1)}
+.s3 .burst{position:absolute;left:50%;top:70%;width:220px;height:220px;margin:-110px 0 0 -110px;background:repeating-conic-gradient(rgba(255,217,61,.5) 0 10deg,transparent 10deg 20deg);border-radius:50%;opacity:0;z-index:-1;-webkit-mask:radial-gradient(#000 20%,transparent 70%);mask:radial-gradient(#000 20%,transparent 70%)}
+.go .s3 .w span{animation:s3w .3s steps(3) forwards}.go .s3 .n{animation:s3n .45s .75s cubic-bezier(.2,1.5,.4,1) forwards}.go .s3 .burst{animation:s3b 3s .75s linear forwards}
+@keyframes s3w{to{opacity:1;transform:none}}@keyframes s3n{to{opacity:1;transform:scale(1)}}@keyframes s3b{0%{opacity:0;transform:rotate(0) scale(.4)}15%{opacity:1;transform:rotate(20deg) scale(1)}100%{opacity:.8;transform:rotate(120deg) scale(1)}}
+/* S4 PIXEL COUNTER: big pixel digits roll up from the old level and lock in with a flash */
+.s4{left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;padding:10px 16px;background:#000;border:3px solid #39ff6a;box-shadow:0 0 0 3px #000,0 0 22px rgba(57,255,106,.6);color:#39ff6a}
+.s4 small{display:block;font-size:7px;letter-spacing:.2em}.s4 b{display:block;font-weight:normal;font-size:38px;margin-top:6px;height:40px;overflow:hidden;line-height:40px}
+.go .s4{animation:s4 .15s forwards}@keyframes s4{to{opacity:1}}.s4.lock{animation:s4f .4s steps(2) forwards!important}@keyframes s4f{0%{background:#fff;opacity:1}100%{background:#000;opacity:1}}
+/* K1 PEEL-ON: a round gold sticker flies in and sticks on the corner */
+.k1{right:-10%;top:-8%;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8c8,#ffd93d 45%,#e0a400);border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.4);color:#3a2200;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translate(60%,-90%) rotate(35deg) scale(2.2)}
+.k1 small{font-size:5px;letter-spacing:.12em}.k1 b{font-weight:normal;font-size:18px;margin-top:3px}
+.go .k1{animation:k1 .6s cubic-bezier(.25,1.5,.45,1) forwards}@keyframes k1{0%{opacity:0;transform:translate(60%,-90%) rotate(35deg) scale(2.2)}70%{opacity:1;transform:rotate(-10deg) scale(.92)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+/* K2 SLAP: a square holo sticker slaps onto the name plate and wobbles */
+.k2{left:50%;bottom:9%;width:46%;padding:7px 0;transform:translateX(-50%) rotate(6deg) scale(2);border-radius:8px;border:3px solid #fff;background:linear-gradient(115deg,#ff8fd0,#ffe57a,#9df59a,#6fe9dc,#7fb0ff,#c69bff);background-size:200% 100%;color:#1a1033;text-align:center;font-size:10px;box-shadow:0 4px 8px rgba(0,0,0,.45)}
+.go .k2{animation:k2 .55s cubic-bezier(.3,1.7,.5,1) forwards,k2h 2.5s .55s linear infinite}@keyframes k2{0%{opacity:0;transform:translateX(-50%) rotate(6deg) scale(2)}100%{opacity:1;transform:translateX(-50%) rotate(-4deg) scale(1)}}@keyframes k2h{to{background-position:200% 0}}
+/* K3 CURL: lands flat, one corner curls back and settles */
+.k3{left:8%;top:8%;width:36%;aspect-ratio:1;background:#fff;color:#111;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 6px rgba(0,0,0,.5);transform:rotate(-8deg) scale(1.6)}
+.k3 small{font-size:5px}.k3 b{font-weight:normal;font-size:18px;margin-top:3px}.k3::after{content:'';position:absolute;right:0;bottom:0;width:0;height:0;background:linear-gradient(135deg,#ddd 50%,transparent 50%);transition:width .3s,height .3s}
+.go .k3{animation:k3 .4s ease-out forwards}.go .k3::after{animation:k3c 1.4s .45s ease-in-out}@keyframes k3{0%{opacity:0;transform:rotate(-8deg) scale(1.6)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes k3c{0%,100%{width:0;height:0}40%,60%{width:28%;height:28%;box-shadow:-2px -2px 4px rgba(0,0,0,.3)}}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>⬆ LEVEL-UP LAB</h1><p>The level-up animation: Pixel Wash, picked Dec 1. In every one the card goes from LV 1 (silver) to LV 2 (gold) and the LV badge rolls over. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
+    <div><h1>⬆ LEVEL-UP LAB</h1><p>The level-up animation: Pixel Wash, picked Dec 1. With an evolution the card washes to its new rarity and LEVEL X stamps down; without one, LEVEL X goes on like a sticker. Tap PLAY on any of them, or PLAY ALL to compare.</p></div>
     <a href="../" class="bk2">← BACK TO NEXT</a>
   </header>
   <div class="bar"><button id="all" class="on">▶ PLAY ALL</button></div>
   <div class="grid" id="grid"></div>
+  <h2 class="sx">LEVEL X STAMP · AFTER AN EVOLUTION</h2><p class="sx">When a level-up evolves the card, Pixel Wash plays and then LEVEL X stamps down. The app uses S1 for now.</p><div class="grid" id="gs"></div>
+  <h2 class="sx">LEVEL X STICKER · NO EVOLUTION</h2><p class="sx">Every other level-up: LEVEL X goes on like a sticker. The app uses K1 for now.</p><div class="grid" id="gk"></div>
 </main>
 <script>
 const CUT='/cutouts/BOS/Jayson%20Tatum.webp?v=3';
@@ -141,7 +185,21 @@ function play(k){ const o=L.find(x=>x[0]===k)[3], s=document.getElementById('s-'
     if(now-t0<total) s._r=requestAnimationFrame(frame); else { g.clearRect(0,0,W,H+cw*2); top.style.clipPath='none'; top.classList.add('pop'); setTimeout(()=>top.classList.remove('pop'),500); } };
   s._r=requestAnimationFrame(frame); }
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>play(b.dataset.k));
-document.getElementById('all').onclick=()=>L.forEach(([k])=>play(k));
+/* stamps + stickers (Dec 10) */
+const LS=[['s1','S1 · SLAM','The live one: a gold-framed LEVEL X block slams down at an angle and the card shakes.',`<div class="st s1"><small>LEVEL</small><b>8</b></div>`],
+ ['s2','S2 · RUBBER STAMP','Red ink, double border, a bit patchy like a real stamp. Lands with a short thunk.',`<div class="st s2">LEVEL<b>8</b></div>`],
+ ['s3','S3 · ARCADE ZOOM','LEVEL drops in letter by letter, then the 8 zooms in from far away with a slowly turning starburst behind it.',`<div class="st s3"><div class="burst"></div><div class="w">${[...'LEVEL'].map((c,i)=>`<span style="animation-delay:${i*.1}s">${c}</span>`).join('')}</div><span class="n">8</span></div>`],
+ ['s4','S4 · PIXEL COUNTER','A green scoreboard: the number rolls up from 7 to 8 and locks in with a flash.',`<div class="st s4"><small>LEVEL</small><b>7</b></div>`]];
+const LK=[['k1','K1 · PEEL-ON','The live one: a round gold sticker flies in and sticks on the top corner.',`<div class="st k1"><small>LEVEL</small><b>8</b></div>`],
+ ['k2','K2 · HOLO SLAP','A square holo sticker slaps onto the name plate, wobbles, and keeps shimmering.',`<div class="st k2">LEVEL 8</div>`],
+ ['k3','K3 · CURL','A plain white sticker lands on the top-left; one corner curls back for a second, then flattens.',`<div class="st k3"><small>LEVEL</small><b>8</b></div>`]];
+const tileL=([k,n,d,h],i)=>`<div class="slot"><h2><i>${k.toUpperCase()}</i>${n.split(' · ')[1]}</h2><p>${d}</p><div class="stg"><div class="ls ls${k[1]}" id="l-${k}">${card.replace('k t1','k t2')}${h}</div></div><button data-l="${k}">▶ PLAY</button></div>`;
+document.getElementById('gs').innerHTML=LS.map(tileL).join(''); document.getElementById('gk').innerHTML=LK.map(tileL).join('');
+function playL(k){ const el=document.getElementById('l-'+k); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  if(k==='s4'){ const b=el.querySelector('.s4 b'), s=el.querySelector('.s4'); s.classList.remove('lock'); b.textContent='7'; let n=0; const iv=setInterval(()=>{ n++; b.textContent=n%2?'8':'7'; if(n>7){ clearInterval(iv); b.textContent='8'; s.classList.add('lock'); } },90); } }
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>playL(b.dataset.l));
+setTimeout(()=>[...LS,...LK].forEach(([k])=>playL(k)),900);
+document.getElementById('all').onclick=()=>{ L.forEach(([k])=>play(k)); [...LS,...LK].forEach(([k])=>playL(k)); };
 setTimeout(()=>L.forEach(([k])=>play(k)),700);
 </script>
 <script>if(location.search.includes("embed")) document.querySelectorAll(".bk2").forEach(a=>a.remove());</script>

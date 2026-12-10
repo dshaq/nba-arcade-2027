@@ -414,3 +414,10 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 /* image stickers (Dec 7): bigger, slapped over the top edge of the name box so the 26/27 reads */
 /* Dec 10: image stickers are the same size and spot as the drawn ones (top right of the name box) */
 .istk{filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.45))}
+
+/* Dec 10: pack opening previews */
+.trybtn{display:block;width:100%;margin:8px 0 6px;font-family:var(--px);font-size:7px;padding:10px;border-radius:8px;border:3px solid #000;background:#ffd93d;color:#1a1200;box-shadow:0 3px 0 #000;cursor:pointer}
+.trymod{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);display:grid;place-items:center}
+.trymod>div{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.trymod iframe{width:min(390px,94vw);height:min(780px,86vh);border:3px solid #1e3258;border-radius:14px;background:#000}
+.trymod .trx{font-family:var(--px);font-size:7px;padding:8px 10px;border-radius:8px;border:2px solid #e0344a;background:#e0344a;color:#fff;cursor:pointer}

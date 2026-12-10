@@ -471,7 +471,7 @@ const twinkles=()=>TWK.map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
 const DES=[
- ['base','BASE','The everyday card. Set: no changes.',
+ ['base','STARTER','The everyday card, collected by using a player anywhere.',
    P=>({o:{}}),
   '✦ DITHER','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
    shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))}))],

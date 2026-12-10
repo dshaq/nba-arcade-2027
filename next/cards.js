@@ -242,7 +242,7 @@ function reveal(po, pull){
   const label=p=> p.v==='moment' ? `${SET[p.m.pid-1].n.toUpperCase()}<small style="color:#ff6b81">★ MOMENT · ${p.m.fp} FP ★</small>` : (p.dupe!=null ? `${p.c.n.toUpperCase()}<small style="color:${p.isNew?'#7dffa0':'#ffd93d'}">${p.isNew?'NEW CARD!':`DUPLICATE · +40 EXP · ${Math.min(p.copies,10)}/10 TO EVOLVE`}</small>` : `${p.c.n.toUpperCase()}<small style="color:#a8c0e8">${RAR[p.v].name}${p.isNew?' · NEW!':''}</small>`);
   const upd=()=>{ ct.textContent = `${k+1} / ${pull.length}`; cards.forEach((c,j)=>c.classList.toggle('top',j===k)); };
   upd();
-  attachTilt(st, ()=>flipped?cards[k]?.querySelector('.tcard'):null, .9);
+  attachTilt(st, ()=>flipped?cards[k]?.querySelector('.tcard,.kc6'):null, .9);
   st.addEventListener('click',()=>{
     const f=cards[k]; if(!f) return;
     if(!flipped){ f.classList.remove('down'); f.style.transform=''; flipped=true; nm.innerHTML=label(pull[k]);
@@ -291,7 +291,7 @@ function viewCard(id){
       o.querySelector('#vch').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ v=b.dataset.v; draw(); });
       o.querySelector('#cnt').textContent = v==='gold' ? `Gold is numbered: yours is ${S.gold[c.id]} of ${RAR.gold.of} in the league.` : 'Pull duplicates to fill in the other versions.'; } };
   draw();
-  attachTilt(o.querySelector('#cvh'), ()=>o.querySelector('#cvc .tcard'), 1.1);
+  attachTilt(o.querySelector('#cvh'), ()=>o.querySelector('#cvc .tcard,#cvc .kc6'), 1.1);
 }
 
 /* ── hook into the rest of the site ─────────────────────────────────────── */

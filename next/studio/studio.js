@@ -62,8 +62,14 @@ function wireKC(root=pane){ root.querySelectorAll('.kc').forEach(k=>k.querySelec
 const BACKITEMS=[['standard','STANDARD (red plaques)'],['redkeys','STANDARD · RED KEYS'],['series','TEAM SERIES']];
 const MVPITEMS=[['mvp','HOLO MVP']];
 const LVL=[['w','PIXEL WASH']];
-const OPEN=[['pro','★ SIGNATURE opening'],['foil','A · FOIL PACK opening'],['cart','C · CARTRIDGE opening']];
-const PDES=[['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
+/* Dec 10: the opening is now automatic (tap OPEN, no ring, no swipe). Five video-game openers to pick from; each TRY
+   runs the real NEXT pack opening in sample mode (nothing saved). */
+const OPEN=[['boss','BOSS BLAST','Mega Man: the pack flashes and shakes, then bursts into rings of pixel orbs and the cards are left behind. (Live now.)'],
+ ['block','? BLOCK','Mario: the pack gets bumped from below twice, flashes like a ? block, and the cards pop out the top.'],
+ ['warp','WARP','Zelda / Metroid: the pack dissolves upward in scanlines of light and the cards beam down in its place.'],
+ ['chest','TREASURE','Zelda chest: the pack lifts, light rays pour out from behind it, and it opens.'],
+ ['charge','CHARGE SHOT','Mega Man buster: the pack charges through three colours, then fires and splits open.']];
+const PDES=[['winter','WINTER ICE (STANDARD)'],['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
 const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]));
 /* ── THE SET (Dec 3): ten fixed cards per player instead of mix & match. Five look the same for everyone, four take the team's colours, one is the 1-of-1 chase ── */
 const SET0=[
@@ -200,10 +206,11 @@ const VIEW={
  lvl(){ pane.innerHTML=`<p class="intro">The level-up you picked: <b>Pixel Wash</b>. A band of pixels washes the card from silver to gold, top to bottom, in about 1.6 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:18px">${LVL.map(([k,n])=>`<div class="tile ${tcls('lvl:'+k)}"><h3>${n}</h3>${kc('lvl:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../levellab/?embed" title="Level-Up animations"></iframe>`; },
- pack(){ pane.innerHTML=`<p class="intro">The Pack Lab, inside the studio. Rip a few packs, then KEEP or CUT the openings and pack designs below.</p>
-   <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n])=>`<div class="tile ${tcls('open:'+k)}"><h3>${n}</h3>${kc('open:'+k)}</div>`).join('')}</div>
+ pack(){ pane.innerHTML=`<p class="intro">Packs in NEXT: one pack on the Mega Man password-screen backdrop, the standard <b>WINTER ICE</b> design (light blue, ball turned 90°, Round Holo sticker). Tap OPEN and it opens <b>by itself</b>. Try each opening below (it runs the real NEXT pack in a preview; nothing is saved), then KEEP or CUT.</p>
+   <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n,d],i)=>`<div class="tile ${tcls('open:'+k)}"><h3><i>${String(i+1).padStart(2,'0')}</i>${n}</h3><p>${d}</p><button class="trybtn" data-try="${k}">▶ TRY IT</button>${kc('open:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
-   <iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`; },
+   <h2 class="sec" style="border:0;padding:0">OLD PACK LAB</h2><iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`;
+  pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
  six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;
   pane.innerHTML=`<p class="intro">The six cards every player gets, in order of rarity. Each one is a whole design (frame, name plate, background and effects) built from <b>his team's colours</b>; the portrait never changes. Next to each is its <b style="color:#ffd93d">✦ shiny</b>: a rarer parallel of the same card. Tilt the cards (or move your mouse over them). KEEP or CUT anything.</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>

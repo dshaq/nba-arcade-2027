@@ -325,7 +325,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 /* Dec 8: one way out of every pop-up — a red X in the top-right corner */
 .ovx,.po .x{position:absolute;top:10px;right:10px;z-index:60;width:30px;height:30px;padding:0;display:grid;place-items:center;border:2px solid #000;border-radius:7px;background:#e0344a;color:#fff;font:12px/1 'Press Start 2P',monospace;box-shadow:0 3px 0 #000;cursor:pointer}
 .ovx:active,.po .x:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-.ovx.stk{position:sticky;top:8px;right:auto;float:right;margin:-8px -6px -30px 10px}
+.ovx.ovstk{position:sticky;top:8px;right:auto;float:right;margin:-8px -6px -30px 10px}
 .dsplash>.ovx,.csplash>.ovx,.greet>.ovx,.po .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px))}
 .ov>.sheet{position:relative}.ov>.sheet>h3{padding-right:38px}
 .ov.center{align-items:center;justify-content:center}
@@ -389,22 +389,22 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .pcard .glare{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:overlay;
   background:radial-gradient(circle at calc(var(--px,.5)*100%) calc(var(--py,.3)*100%),rgba(255,255,255,.75),rgba(255,255,255,0) 48%);opacity:var(--go,.25);transition:opacity .4s}
 .pcard .edge{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.v-holo::after{content:'';position:absolute;inset:0;z-index:2;mix-blend-mode:color-dodge;opacity:.6;
+.v-holo:not(.k)::after{content:'';position:absolute;inset:0;z-index:2;mix-blend-mode:color-dodge;opacity:.6;
   background:linear-gradient(115deg,transparent 18%,#ff5fbf 32%,#ffd93d 42%,#39ff6a 52%,#4a9eff 62%,#b36bff 70%,transparent 84%);
   background-size:320% 320%;background-position:calc(var(--px,.5)*100%) calc(var(--py,.5)*100%)}
-.v-holo::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color-dodge;opacity:calc(var(--go,.25)*.7);
+.v-holo:not(.k)::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color-dodge;opacity:calc(var(--go,.25)*.7);
   background:radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.5px) 0 0/17px 17px,radial-gradient(circle,rgba(255,240,180,.8) 0 1px,transparent 1.5px) 7px 9px/23px 23px}
 .noart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:repeating-linear-gradient(45deg,#14204a 0 10px,#101a3c 10px 20px);font-size:7px;color:var(--t2);line-height:1.8;text-align:center}
 .noart svg{width:56px;height:56px}
 .gyro{font-size:6px;margin-top:10px;padding:8px 10px;border-radius:6px;border:2px solid var(--edge);background:var(--card);color:var(--t2);cursor:pointer}
 @keyframes holo{from{background-position:100% 0}to{background-position:-100% 0}}
-.v-neon img{filter:grayscale(1) contrast(1.3) brightness(1.05)}
-.v-neon::after{content:'';position:absolute;inset:0;mix-blend-mode:color;background:linear-gradient(160deg,#ff2e88,#00e5ff)}
-.v-gold{outline-color:#fff6c0!important}
-.v-gold img{filter:sepia(1) saturate(2.2) hue-rotate(-8deg) contrast(1.15) brightness(1.05)}
-.v-gold::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 5px #f5a623,inset 0 0 26px rgba(255,217,61,.6)}
-.v-retro img{filter:contrast(1.6) saturate(1.6)}
-.v-retro::after{content:'';position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.45) 30%,transparent 32%) 0 0/4px 4px;mix-blend-mode:multiply}
+.v-neon:not(.k) img{filter:grayscale(1) contrast(1.3) brightness(1.05)}
+.v-neon:not(.k)::after{content:'';position:absolute;inset:0;mix-blend-mode:color;background:linear-gradient(160deg,#ff2e88,#00e5ff)}
+.v-gold:not(.k){outline-color:#fff6c0!important}
+.v-gold:not(.k) img{filter:sepia(1) saturate(2.2) hue-rotate(-8deg) contrast(1.15) brightness(1.05)}
+.v-gold:not(.k)::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 5px #f5a623,inset 0 0 26px rgba(255,217,61,.6)}
+.v-retro:not(.k) img{filter:contrast(1.6) saturate(1.6)}
+.v-retro:not(.k)::after{content:'';position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.45) 30%,transparent 32%) 0 0/4px 4px;mix-blend-mode:multiply}
 
 .toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:80;font-size:7px;padding:9px 14px;border-radius:8px;background:var(--green);color:#022;border:2px solid #000;box-shadow:0 3px 0 #000;white-space:nowrap}
 .proto{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:4;font-size:5px;color:var(--t3);letter-spacing:.1em;white-space:nowrap}
@@ -739,7 +739,7 @@ function overlay(html, center){ const o=document.createElement('div'); o.classNa
   document.getElementById('app').appendChild(o);
   const box=o.firstElementChild; if(box && !box.querySelector(':scope>.ovx')){ const cs=getComputedStyle(box); if(cs.position==='static') box.style.position='relative';
     const x=document.createElement('button'); x.className='ovx'; x.setAttribute('aria-label','Close'); x.textContent='✕'; x.onclick=e=>{ e.stopPropagation(); o.remove(); }; box.prepend(x);
-    if(!/flex|grid/.test(cs.display) && /auto|scroll/.test(cs.overflowY)) x.classList.add('stk'); }   // scrolling pop-ups: the X stays pinned top-right
+    if(!/flex|grid/.test(cs.display) && /auto|scroll/.test(cs.overflowY)) x.classList.add('ovstk'); }   // scrolling pop-ups: the X stays pinned top-right
   return o; }
 /* full-screen splashes get the same X; it does what their main button does */
 new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(!(n instanceof HTMLElement) || !n.matches('.dsplash,.csplash,.greet') || n.querySelector(':scope>.ovx')) continue;
@@ -1060,10 +1060,12 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="roster.js?v=63" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=61" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
-<script src="cards.js?v=56" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<script src="collect.js?v=63" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=1"/>
-<script src="packflow.js?v=1"></script>
+<script src="cards.js?v=57" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<link rel="stylesheet" href="six/six-bundle.css?v=5">
+<script src="six/six-bundle.js?v=3"></script>
+<script src="collect.js?v=66" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=3"/>
+<script src="packflow.js?v=4"></script>
 <script src="nba.js?v=61" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=1"></script>
 <script src="trades.js?v=61"></script>

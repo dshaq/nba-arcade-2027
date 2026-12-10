@@ -105,7 +105,7 @@ function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button
 function go(t){ TAB=t; try{ history.replaceState(null,'','#'+t); }catch(e){} draw(); window.scrollTo({top:0}); }
 let MIX={border:'silver',fx:'holo',pfoil:'',emb:'',sleeve:'',bg:'',ovl:'',p:0};
 
-const VBG_TABS=['base','fin','bor','ovl','foil','emb','slv'];
+const VBG_TABS=['base','fin','bor','ovl','foil','slv'];
 function vbgBar(){ if(!VBG_TABS.includes(TAB)) return; const d=document.createElement('div'); d.className='vbg';
   d.innerHTML=`<span>BACKGROUND</span><div class="chips">${BGS.map(([k,n])=>`<button data-vbg="${k==='dots'?'':k}" class="${(k==='dots'?'':k)===VBG?'on':''}">${n}</button>`).join('')}</div>`;
   pane.prepend(d); d.querySelectorAll('[data-vbg]').forEach(b=>b.onclick=()=>{ VBG=b.dataset.vbg; try{ localStorage.setItem('studio-viewbg',VBG); }catch(e){} const y=scrollY; draw(); scrollTo(0,y); }); }
@@ -165,17 +165,22 @@ const VIEW={
  mask(){ WAND.editor(pane,{roster,cardFor:(k,pf,mk)=>{ const i=k.indexOf('/'), t=k.slice(0,i), n=k.slice(i+1), sp=n.indexOf(' ');
    PLAYERS[EDI]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM','40',posOf(n)]; return card({p:EDI,pfoil:pf,mk}); }}).then(()=>watch()); },
  emb(){ const p=MIX.ep??0, pl=[0,1,2,3,4,5,6,7].filter(i=>PLAYERS[i]), t=PLAYERS[p][2], {AWARDS,stickerSVG}=SC;
+  /* Dec 10: the stickers sit on THE SIX cards (pick the card + its shiny above), not on plain backgrounds */
+  const es=MIX.es||'base', D=SIX.DES.find(d=>d[0]===es.replace('+','')), fn=es.endsWith('+')?D[6]:D[3];
+  const onSix=(ext,size)=>SIX.build(fn,p,size,ext);
   pane.innerHTML=`<p class="intro"><b>STICKERS</b> (formerly emblems): up to <b>3 on a big card</b> and <b>1 on a small card</b>. Each THE SIX card type has its own default: Base torn paper (shiny: lenticular), Neon green neon (shiny: neon numbers), Fire worn black (shiny: holo foil), Ice frosted holo (shiny: bubble), Blackout black outline (shiny: galaxy), Gold CD silver (shiny: holo foil).</p><p class="intro">A small <b>sticker for the 2026-27 season</b>, stuck in the top right of the name box. It takes the colours of the team on the card, uses 8-bit numbers, and looks peeled and slapped on, with a crease or two where it didn't go on flat. That corner is also the <b>sticker collector</b>: All-Star, MVP, Cup and other awards get added next to it over the season. Tap a player to see his team's colours.</p>
+   <div class="vbg"><span>CARD</span><div class="chips">${SIX.DES.flatMap(([k,n])=>[[k,n],[k+'+',n+' <span style="font-family:system-ui,sans-serif">✦</span>']]).map(([k,n])=>`<button data-es="${k}" class="${k===es?'on':''}">${n}</button>`).join('')}</div></div>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-ep="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
-   <div class="grid wide" style="margin-top:18px">${EMB.map(([k,n,d],i)=>tile('emb:'+k,card({p,emb:k}),n,d,i)).join('')}</div>
+   <div class="grid wide" style="margin-top:18px">${EMB.map(([k,n,d],i)=>tile('emb:'+k,onSix({emb:k}),n,d,i)).join('')}</div>
    <h2 class="sec">CLOSE UP</h2><div class="bigsk">${EMB.map(([k,n,,f])=>`<div>${f(t)}<p>${n}</p></div>`).join('')}</div>
    <h2 class="sec">BASKETBALL · ONE PER TEAM</h2><div class="bigsk">${pl.map(i=>`<div>${EMB.find(e=>e[0]==='ball')[3](PLAYERS[i][2])}<p>${PLAYERS[i][2]}</p></div>`).join('')}</div>
    <h2 class="sec">ROUND HOLO · ONE PER TEAM</h2><div class="bigsk">${pl.map(i=>`<div>${EMB.find(e=>e[0]==='round')[3](PLAYERS[i][2])}<p>${PLAYERS[i][2]}</p></div>`).join('')}</div>
    <h2 class="sec">AWARD STICKERS</h2><div class="bigsk">${AWARDS.map(([k,n,o])=>`<div>${stickerSVG({...o,t})}<p>${n}</p></div>`).join('')}</div>
    <h2 class="sec">THE COLLECTOR</h2><p class="intro">How the corner fills up as a player racks up awards.</p>
-   <div class="grid wide">${[[[],'JUST THE SEASON'],[['asg'],'+ ALL-STAR'],[['potw','asg'],'+ PLAYER OF THE WEEK'],[['cup','mvp','asg'],'+ MVP AND NBA CUP']].map(([aw,n])=>`<div class="tile"><div class="cardbox">${card({p,emb:'ball',awards:aw})}</div><h3>${n}</h3></div>`).join('')}</div>
-   <h2 class="sec">ON SMALL CARDS</h2><p class="intro">Small cards show the season sticker at the end of the name bar (or his latest award).</p><div class="rowsm" style="justify-content:flex-start">${[...EMB.map(([k,n])=>[k,n,[]]),['ball','+ ALL-STAR',['asg']]].map(([k,n,aw])=>`<div style="width:110px">${card({size:'sm',p,emb:k,awards:aw})}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
-  pane.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>{ MIX.ep=+b.dataset.ep; draw(); }); },
+   <div class="grid wide">${[[[],'JUST THE SEASON'],[['asg'],'+ ALL-STAR'],[['potw','asg'],'+ PLAYER OF THE WEEK'],[['cup','mvp','asg'],'+ MVP AND NBA CUP']].map(([aw,n])=>`<div class="tile"><div class="cardbox">${onSix({emb:'ball',awards:aw})}</div><h3>${n}</h3></div>`).join('')}</div>
+   <h2 class="sec">ON SMALL CARDS</h2><p class="intro">Small cards show the season sticker at the end of the name bar (or his latest award).</p><div class="rowsm" style="justify-content:flex-start">${[...EMB.map(([k,n])=>[k,n,[]]),['ball','+ ALL-STAR',['asg']]].map(([k,n,aw])=>`<div style="width:110px">${onSix({emb:k,awards:aw},'sm')}<p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`;
+  pane.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>{ MIX.ep=+b.dataset.ep; draw(); });
+  pane.querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>{ MIX.es=b.dataset.es; const y=scrollY; draw(); scrollTo(0,y); }); },
  slv(){ pane.innerHTML=`<p class="intro">From Card Forge: <b>protect your cards like real ones</b>. Sleeve it, then slide it into a toploader. Your cards would show this way everywhere you see them. Tilt to catch the glare on the plastic.</p>
    <div class="grid wide">${SLV.map(([k,n,d],i)=>tile('slv:'+k,`<div class="slvwrap">${card({sleeve:k,border:k==='top'||k==='slab'?'gold':'silver',fx:k==='top'?'holo':'',ovl:k==='slab'?'starlight':''})}</div>`,n,d,i)).join('')}</div>
    <h2 class="sec">ON SMALL CARDS</h2><div class="rowsm" style="justify-content:flex-start;gap:22px">${SLV.map(([k,n])=>`<div style="width:110px"><div class="slvwrap">${card({size:'sm',sleeve:k})}</div><p style="font-size:5px;color:var(--t3);text-align:center">${n}</p></div>`).join('')}</div>`; },

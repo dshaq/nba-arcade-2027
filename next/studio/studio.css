@@ -412,7 +412,5 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ac .abt button{font-family:var(--px);font-size:4.5px;padding:6px 2px;border-radius:6px;border:1.5px solid var(--edge);background:#0b1a33;color:var(--t3);cursor:pointer}
 .ac .abt button.on[data-mk="redo"]{border-color:#ffb347;color:#ffb347;background:#2a1a05}.ac .abt button.on[data-mk="fit"]{border-color:#3cc4ff;color:#3cc4ff;background:#05203a}
 /* image stickers (Dec 7): bigger, slapped over the top edge of the name box so the 26/27 reads */
-.k .plate .emc:has(.istk){top:50%;right:2.5cqw;transform:translateY(-50%)}
-.k .plate .emc .sk:has(.istk){width:15cqw;height:15cqw;margin-left:-3cqw}
-.k .tb .emc .sk:has(.istk){width:20cqw;height:20cqw}
+/* Dec 10: image stickers are the same size and spot as the drawn ones (top right of the name box) */
 .istk{filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.45))}

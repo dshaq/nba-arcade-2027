@@ -498,8 +498,8 @@ const DES=[
 ];
 
 /* build one design's card for player p */
-function build(fn,p,size){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1]}, D=fn(P);
-  let h=card({...(D.o||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
+function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1]}, D=fn(P);
+  let h=card({...(D.o||{}),...(ext||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
   if(t!==t0) h=h.replace(/--tc2:[^;"]*;?/,'').replace(/--tc:[^;"]*/,'--tc2:'+TN[t0][1]+';--tc:'+TN[t][1]);
   const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, ga=glow(A,.62), gb=glow(B,.66);
   h=h.replace('style="','style="--thA:'+css(ga)+';--thB:'+css(gb)+';--thD:'+css(mix(A,K,.55))+';'+(D.vars?D.vars+';':''));

@@ -301,3 +301,4 @@
 @keyframes pfg2{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(2.4)}}
 #pfx .q-win{transition:opacity .5s,transform .5s}#pfx .q-win.q-winoff{opacity:0;transform:scale(1.08)}
 #pfx .q-pcount{max-width:none!important;overflow:visible!important;text-align:center}
+#pfx .q-pcount{right:auto!important;display:inline-block}

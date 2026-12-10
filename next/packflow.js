@@ -67,8 +67,8 @@ function shop(){
   const p=packEl(pw); p.classList.add('q-shopk'); p.style.left=(W/2-pw/2)+'px'; p.style.top=Math.max(80,(H-ph)/2-30)+'px';
   { const t=Math.max(80,(H-ph)/2-30), pad=22; st.appendChild(el(`<div class="q-win" style="left:${W/2-pw/2-pad}px;top:${t-pad}px;width:${pw+pad*2}px;height:${ph+pad*2}px"></div>`)); }
   st.appendChild(p);
-  const by=Math.max(80,(H-ph)/2-30)+ph+48; const b=el(`<button class="q-btnp" style="top:${by}px">${S.packs>0||PF_DEMO?'OPEN':'NO PACKS LEFT'}</button>`); st.appendChild(b);
-  st.appendChild(el(`<div class="q-pcount" style="top:${by-18}px;font-size:7px;color:#fff">${S.welcome?'WELCOME PACK · 5 CARDS':`${RUN_TXT()} · 5 CARDS INSIDE`}</div>`)); st.appendChild(el(`<div class="q-pcount" style="top:${by+56}px">PACKS · ${S.packs} &nbsp;·&nbsp; COLLECTION · ${pfColl()}</div>`));
+  const by=Math.max(80,(H-ph)/2-30)+ph+48; const b=el(`<button class="q-btnp" style="top:${by+6}px">${S.packs>0||PF_DEMO?'OPEN':'NO PACKS LEFT'}</button>`); st.appendChild(b);
+  st.appendChild(el(`<div class="q-pcount" style="top:${by-34}px;font-size:7px;color:#fff">${S.welcome?'WELCOME PACK · 5 CARDS':`${RUN_TXT()} · 5 CARDS INSIDE`}</div>`)); st.appendChild(el(`<div class="q-pcount" style="top:${by+66}px">PACKS · ${S.packs} &nbsp;·&nbsp; COLLECTION · ${pfColl()}</div>`));
   const top0=Math.max(80,(H-ph)/2-30); const sh=el(`<div class="q-shd" style="left:${W/2-pw*.42}px;width:${pw*.84}px;top:${top0+ph+4}px"></div>`); st.insertBefore(sh,p);
   let tx=null, ty=0, cx=0, cy=0, my=RUN, t0=performance.now();
   st.onpointermove=e=>{ const r=st.getBoundingClientRect(); tx=(e.clientX-r.left)/r.width-.5; ty=(e.clientY-r.top)/r.height-.5; };

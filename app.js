@@ -10573,12 +10573,13 @@ const WLC_SET_POOLS = {
   // 6th Men (Dave, Dec 13): each team's player with the 6th-most minutes per game this season (10+ games;
   // Basketball-Reference per-game table, Dec 13). The 5 worst records sit out, as in 2nd Banana
   // (SAC, UTA, MIL, LAC, CHA: Achiuwa, Sensabaugh, Burries, Lopez, Coby White). The app sets $5..$1 by this season's FP/G.
+  // Dave's swaps (Dec 13): POR Cissoko for Clingan (a starter, 6th only with Morant's 10 games), ORL Da Silva for Suggs (a starter back from injury).
   '2026-12-14': {theme:'6th Men', rank:true, names:[
     'Aaron Wiggins','Noah Clowney','Sam Hauser','Isaac Okoro','Jaylon Tyson',
     'Naji Marshall','DeMar DeRozan','John Collins','Gui Santos','Tari Eason',
     'Quenton Jackson','Matisse Thybulle','Jerami Grant','Klay Thompson','Terrence Shannon Jr.',
-    'Jordan Poole','Landry Shamet','Kenrich Williams','Jalen Suggs','Dean Wade',
-    'Oso Ighodaro','Donovan Clingan','Julian Champagnie','Collin Murray-Boyles','Bilal Coulibaly']},
+    'Jordan Poole','Landry Shamet','Kenrich Williams','Tristan Da Silva','Dean Wade',
+    'Oso Ighodaro','Sidy Cissoko','Julian Champagnie','Collin Murray-Boyles','Bilal Coulibaly']},
   // Relegation Zone: the 5 worst records (SAC 2-19, UTA 5-18, MIL 5-18, LAC 5-16, CHA 5-15).
   // Columns = teams in that order; each team's 5 run down the $5..$1 rows by this season's FP/G.
   // Dave's swaps (Dec 6): SAC +Achiuwa +Murray -LaVine -Fox, UTA +Nurkic -Markkanen, LAC +Garland -I. Jackson.

@@ -5238,8 +5238,8 @@ async function maybeSwapInjuredDuel(){
     if(!p1 || !p2) return null;
     // Picks made: only an OUT player forces a swap (that duel can't be played); Q/DTD stays put
     if(Object.keys(d.picks||{}).length > 0 && ![p1,p2].some(p => injuryInfo(p.name)?.isOut)) return null;
-    // Need today's schedule to confirm games haven't started; retry next refresh if not loaded
-    if(!Object.keys(todayGamesCache).length) return null;
+    // Need to know the games haven't started: today's schedule, or failing that the duel's own lock time
+    if(!Object.keys(todayGamesCache).length){ if(!(d.lockAt && Date.now() < new Date(d.lockAt).getTime())) return null; }
     const started = p => { const g = todayGamesCache[(p.team||'').toUpperCase()]; return !!(g && (g.isLive || g.isFinal)); };
     if(started(p1) || started(p2)) return null;
     const hurt = [p1, p2].filter(p => isDuelInjuryRisk(p.name));
@@ -9876,6 +9876,7 @@ function renderTickerBdl(games, todayDate, showYesterday, teamTimeMap={}){
     if(away) todayGamesCache[away] = { opponent: home, time: timeStr, isHome: false, isLive, period, myScore: awayScore, oppScore: homeScore };
     if(home) todayGamesCache[home] = { opponent: away, time: timeStr, isHome: true,  isLive, period, myScore: homeScore, oppScore: awayScore };
   }
+  setTimeout(()=>maybeSwapInjuredDuel(), 0);  // the schedule is what the injury swap was waiting for
 
   if(!html){ el.style.display='none'; return; }
   track.innerHTML = html + html;

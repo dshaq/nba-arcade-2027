@@ -15,9 +15,12 @@ const PORTRAITS_BUCKET_URL = `${SUPABASE_URL}/storage/v1/object/public/player-po
 function plainName(n){ return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/ø/g,'o'); }
 // ?v= changes daily, so a portrait uploaded today shows even where a browser cached the "missing" answer
 const PORTRAIT_V = new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
-// Traded players whose new-team portrait isn't drawn yet: keep showing the old team's (remove once the new one is in the bucket)
-const PORTRAIT_TEAM_FALLBACK = { 'Jordan Poole':'NOP' };
-function portraitUrl(team, name){ team = PORTRAIT_TEAM_FALLBACK[plainName(name)] || PORTRAIT_TEAM_FALLBACK[name] || team; return `${PORTRAITS_BUCKET_URL}/${team}/${encodeURIComponent(plainName(name))}.jpeg?v=${PORTRAIT_V}`; }
+// Stand-in portraits kept in the repo (portraits/TEAM/Name.jpeg) until the real one is in the bucket.
+// Jordan Poole (traded NOP → BKN, Dec): his NOP portrait with the jersey trim recoloured to Nets white. Delete the entry once BKN/Jordan Poole.jpeg is uploaded.
+const PORTRAIT_LOCAL = { 'BKN/Jordan Poole':1 };
+function portraitUrl(team, name){ const pn = plainName(name);
+  if(PORTRAIT_LOCAL[`${team}/${pn}`]) return `/portraits/${team}/${encodeURIComponent(pn)}.jpeg?v=1`;
+  return `${PORTRAITS_BUCKET_URL}/${team}/${encodeURIComponent(pn)}.jpeg?v=${PORTRAIT_V}`; }
 const INVITE_CODE   = 'HOOPTIME27';  // commissioner sets this
 const COMMISSIONER_EMAIL = 'daveschachter@gmail.com';
 

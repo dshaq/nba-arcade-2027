@@ -10573,9 +10573,9 @@ const WLC_SET_POOLS = {
   // 6th Men (Dave, Dec 13): each team's player with the 6th-most minutes per game this season (10+ games;
   // Basketball-Reference per-game table, Dec 13). The 5 worst records sit out, as in 2nd Banana
   // (SAC, UTA, MIL, LAC, CHA: Achiuwa, Sensabaugh, Burries, Lopez, Coby White). The app sets $5..$1 by this season's FP/G.
-  // Dave's swaps (Dec 13): POR Cissoko for Clingan (a starter, 6th only with Morant's 10 games), ORL Da Silva for Suggs (a starter back from injury).
+  // Dave's swaps (Dec 13): POR Cissoko for Clingan (a starter, 6th only with Morant's 10 games), ORL Da Silva for Suggs (a starter back from injury), BOS Pritchard for Hauser (4th in minutes but the bench man: 1 start in 24).
   '2026-12-14': {theme:'6th Men', rank:true, names:[
-    'Aaron Wiggins','Noah Clowney','Sam Hauser','Isaac Okoro','Jaylon Tyson',
+    'Aaron Wiggins','Noah Clowney','Payton Pritchard','Isaac Okoro','Jaylon Tyson',
     'Naji Marshall','DeMar DeRozan','John Collins','Gui Santos','Tari Eason',
     'Quenton Jackson','Matisse Thybulle','Jerami Grant','Klay Thompson','Terrence Shannon Jr.',
     'Jordan Poole','Landry Shamet','Kenrich Williams','Tristan Da Silva','Dean Wade',

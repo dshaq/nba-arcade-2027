@@ -496,7 +496,46 @@ function fgCells(v,seed){ const id=new Int32Array(FG_W*FG_H);
   const S=19, seeds=[]; for(let gy=-1;gy<FG_H/S+1;gy++) for(let gx=-1;gx<FG_W/S+1;gx++) seeds.push([gx*S+hash(gx,gy,seed+5)*S, gy*S+hash(gx,gy,seed+9)*S]);
   for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ let bi=0,bd=1e9; for(let i=0;i<seeds.length;i++){ const dx=seeds[i][0]-x, dy=seeds[i][1]-y; if(dx*dx>4*S*S||dy*dy>4*S*S) continue; const d=dx*dx+dy*dy; if(d<bd){bd=d;bi=i;} } id[y*FG_W+x]=bi; }
   return id; }
-function fireGlass(t,v,alt){ return memo('fglass2'+v+(alt?'a':'')+t,()=>{
+/* CATHEDRAL v2 (Dec 15, from Dave's references): the fire is a bundle of long, wavy, overlapping flame ribbons, each its own
+   piece of glass in one flat colour (primary, lit primary, secondary, pale secondary, deep primary), outlined in lead, a few
+   cut once across; tips lean and curl. Behind: dark cathedral glass in angular shards, a few accent shards in the team's
+   second colour and tiny mirror squares catching the light. */
+function fgRibbons(seed){ const R=[], n=17;
+  for(let i=0;i<n;i++){ const r=k=>hash(i,k,seed);
+    const cx=.04+.92*((i+r(1)*.8)/n), side=Math.abs(cx-.5)*2;
+    R.push({cx, h:.42+side*.42+r(2)*.2, w:.035+r(3)*.045, amp:.05+r(4)*.09, fr:1.6+r(5)*1.6, ph:r(6)*6.3, z:r(7), cut:r(8)<.45?.3+r(9)*.4:-1, col:Math.floor(r(10)*5)}); }
+  return R.sort((a,b)=>a.z-b.z); }   // back to front
+function fgRibbonAt(R,x,y){ const u=x/FG_W, v=1-y/FG_H+.02;
+  for(let i=R.length-1;i>=0;i--){ const T=R[i]; if(v<0||v>T.h) continue; const p=v/T.h;
+    const c=T.cx+Math.sin(p*T.fr*3.14+T.ph)*T.amp*Math.pow(p,1.2)+ (p>.75?(p-.75)*.25*(T.ph>3.14?1:-1):0);   // sway grows upward, tip curls over
+    const half=T.w*(.55+.75*Math.sin(Math.min(1,p*1.25)*3.14)*.6+.25*(1-p))*Math.pow(1-p,.55);
+    if(Math.abs(u-c)<half) return [i, T.cut>0&&p>T.cut+((u-c)/half)*.07*(T.ph>3.14?1:-1)?1:0]; }   // the seam runs on a slant, like a cut piece
+  return null; }
+function fireGlassCathedral(t,alt){
+  let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=7+t.charCodeAt(0)+(t.charCodeAt(1)||0), R=fgRibbons(seed), N=FG_W*FG_H;
+  // background shards: sparse Voronoi, stretched so pieces look angular and long
+  const S=26, seeds=[]; for(let gy=-1;gy<FG_H/S+1;gy++) for(let gx=-1;gx<FG_W/S+1;gx++) seeds.push([gx*S+hash(gx,gy,seed+5)*S, gy*S+hash(gx,gy,seed+9)*S]);
+  const key=new Int32Array(N), ribbon=new Int16Array(N).fill(-1);
+  for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ const i=y*FG_W+x, hit=fgRibbonAt(R,x,y);
+    if(hit){ ribbon[i]=hit[0]; key[i]=100000+hit[0]*2+hit[1]; continue; }
+    let bi=0,bd=1e9; for(let k=0;k<seeds.length;k++){ const dx=(seeds[k][0]-x)*1.35, dy=seeds[k][1]-y; if(dx*dx>9*S*S||dy*dy>9*S*S) continue; const d=dx*dx+dy*dy+Math.abs(dx*dy)*.6; if(d<bd){bd=d;bi=k;} } key[i]=bi; }
+  const flame=[A, glow(A,.6), B, mix(B,W,.45), mix(A,K,.3)];
+  const bgc=[mix(A,K,.86),[14,12,16],mix(mix(A,B,.2),K,.8)], acc=mix(B,K,.25);
+  const cv=document.createElement('canvas'); cv.width=FG_W; cv.height=FG_H; const g=cv.getContext('2d'), im=g.createImageData(FG_W,FG_H), D=im.data;
+  for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ const i=y*FG_W+x, o=i*4, k=key[i];
+    let lead=false; for(let d=1;d<=2&&!lead;d++){ if(x>=d&&key[i-d]!==k) lead=true; if(y>=d&&key[i-d*FG_W]!==k) lead=true; }
+    if(lead){ const sh=18+hash(x,y,1)*10; D[o]=sh;D[o+1]=sh;D[o+2]=sh+4;D[o+3]=255; continue; }
+    let base, tex;
+    if(ribbon[i]>=0){ const T=R[ribbon[i]], half=k%2; base=flame[(T.col+half*2)%5];
+      tex=1+(fbm(x/9,y/5,k%97,2)-.5)*.34+(hash(x,y,3)-.5)*.05+ (1-y/FG_H)*.12; }   // streaky glass, a touch brighter low down
+    else { const h=hash(k,4,seed); base = h<.1? acc : bgc[Math.floor(hash(k,6,seed)*3)];
+      tex=1+(fbm(x/5,y/12,k%89,2)-.5)*.6; }                                    // wavy reflections in the dark glass
+    for(let q=0;q<3;q++) D[o+q]=Math.max(0,Math.min(255,base[q]*tex)); D[o+3]=255; }
+  // tiny mirror squares scattered in the dark glass
+  for(let m=0;m<16;m++){ const mx=Math.floor(hash(m,1,seed+3)*(FG_W-6)), my=Math.floor(hash(m,2,seed+3)*FG_H*.8); if(ribbon[my*FG_W+mx]>=0||ribbon[(my+4)*FG_W+mx+4]>=0) continue;
+    for(let yy=0;yy<5;yy++) for(let xx=0;xx<5;xx++){ const o=((my+yy)*FG_W+mx+xx)*4, edge=xx===0||yy===0||xx===4||yy===4, c=edge?30:200+((xx+yy)%3)*18; D[o]=c;D[o+1]=c;D[o+2]=c+6; } }
+  g.putImageData(im,0,0); return cv.toDataURL(); }
+function fireGlass(t,v,alt){ if(v==='shard') return memo('fglass3'+(alt?'a':'')+t,()=>fireGlassCathedral(t,alt)); return memo('fglass2'+v+(alt?'a':'')+t,()=>{
   let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=7+t.charCodeAt(0)+(t.charCodeAt(1)||0);
   const cell=fgCells(v,seed), N=FG_W*FG_H, lv=new Uint8Array(N);
   for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++) lv[y*FG_W+x]=fgLevel(x,y,seed);
@@ -511,7 +550,7 @@ function fireGlass(t,v,alt){ return memo('fglass2'+v+(alt?'a':'')+t,()=>{
     const tex=1+(fbm(x/6,y/6,(cell[i]*8+L)%97,2)-.5)*.3+(hash(x,y,7)-.5)*.05, lit=1+.3*Math.max(0,1-Math.hypot(x/FG_W-.5,y/FG_H-.55)*1.8);
     for(let q=0;q<3;q++) D[o+q]=Math.max(0,Math.min(255,base[q]*j*tex*lit)); D[o+3]=255; }
   g.putImageData(im,0,0); return cv.toDataURL(); }); }
-const FG_VARS=[['shard','CATHEDRAL','Irregular glass shards; the flames are built from many small pieces, the background from bigger, darker ones.'],
+const FG_VARS=[['shard','CATHEDRAL','Long wavy flame ribbons, each its own piece of glass, overlapping like a real fire window; dark cathedral shards behind with a few accent pieces and little mirror squares.'],
  ['ribbon','TIFFANY','Long flowing flame tongues cut from big pieces of glass with only a few seams, like a Tiffany lamp.'],
  ['rose','ROSE WINDOW','A round rose window behind him; the flame colours radiate out ring by ring.'],
  ['tile','MOSAIC','Small square glass tiles with thin grout: the most pixel-art of the five.'],

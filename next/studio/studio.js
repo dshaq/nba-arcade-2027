@@ -102,7 +102,7 @@ const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+'
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS={six:'THE SIX',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={six:'THE SIX',fglass:'FIRE GLASS',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'six';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -248,6 +248,14 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><p class="intro" style="margin-top:0">Winter Ice is the standard pack. The new Winter combos (gold, silver, platinum, white, midnight) are ideas for <b>special packs</b> with better odds, earned as rewards later.</p><iframe class="frame" src="../?sample&packgrid" title="Pack designs" style="height:640px"></iframe><div class="grid" style="margin:14px 0 18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">OLD PACK LAB</h2><iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`;
   pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
+ fglass(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.fgp??0, F=SIX.FG_VARS, cur=SIX.DES.find(d=>d[0]==='fire4');
+  pane.innerHTML=`<p class="intro"><b>FIRE · STAINED GLASS ideas.</b> The moving fire is gone: the picture behind him is a still stained-glass window of fire. Fire's border and name plate stay exactly as they are, and the embers stay as the overlay (tilt to see them). The flames use his team's <b>primary</b> colour on the outside and <b>secondary</b> in the hot core; <b>✦ ALT</b> swaps them. Five ways to cut the glass. KEEP or CUT, and pick a player to see other teams.</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-fp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
+   <h2 class="sec"><span style="color:var(--t3)">NOW ·</span> FIRE (MOVING)</h2><div class="sixrow"><div class="six tile"><div class="cardbox">${SIX.build(cur[3],p)}</div><h3>FIRE TODAY</h3><p>For comparison.</p></div></div>
+   ${F.map(([v,n,d],i)=>`<h2 class="sec"><span style="color:var(--t3)">${String.fromCharCode(65+i)} ·</span> ${n}</h2><div class="sixrow">
+     <div class="six tile ${tcls('fg:'+v)}"><div class="cardbox">${SIX.build(SIX.fireGlassDes(v,false),p)}</div><h3>${n}</h3><p>${d}</p>${kc('fg:'+v)}</div>
+     <div class="six tile ${tcls('fg:'+v+'+')}"><div class="cardbox">${SIX.build(SIX.fireGlassDes(v,true),p)}</div><h3 class="sh">${n} ✦ ALT</h3><p>Secondary colour outside, primary in the core.</p>${kc('fg:'+v+'+')}</div></div>`).join('')}`;
+  pane.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{ MIX.fgp=+b.dataset.fp; const y=scrollY; draw(); scrollTo(0,y); }); },
  six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;
   pane.innerHTML=`<p class="intro">The six cards every player gets, in order of rarity. Each one is a whole design (frame, name plate, background and effects) built from <b>his team's colours</b>; the portrait never changes. Next to each is its <b style="color:#ffd93d">✦ shiny</b>: a rarer parallel of the same card. Tilt the cards (or move your mouse over them). KEEP or CUT anything.</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>

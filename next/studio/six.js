@@ -468,6 +468,55 @@ const DUST=memo('dust',()=>url(px(64,96,(x,y)=>{ const h=hash(x,y,557); return h
 /* diamond twinkles (Gold / Platinum overlay): each one flashes at its own tilt angle, on the gold around him, never over him */
 const TWK=[[8,10,.12],[90,7,.3],[5,46,.45],[94,38,.62],[7,80,.78],[93,74,.9],[20,92,.2],[78,93,.55],[50,3,.7],[52,95,.38]];
 const twinkles=()=>TWK.map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}%;--a:${a}"></i>`).join('');
+/* ══ FIRE · STAINED GLASS (Dec 15, Dave): Fire's moving pixel fire is replaced by a still stained-glass window of fire.
+   Same Fire border and name plate, embers stay as the overlay. The flames are cut from glass in the team's colours:
+   primary for the outer flame, secondary for the hot core (ALT swaps them), on deep tinted glass, joined by black lead.
+   Five ways to cut the glass:
+     shard  · CATHEDRAL   irregular glass shards, flames built from many pieces
+     ribbon · TIFFANY     long flowing flame tongues, each band its own piece of glass
+     rose   · ROSE WINDOW a round rose window behind him, flame petals radiating out
+     tile   · MOSAIC      small square tiles, like a pixel mosaic
+     lancet · LANCETS     tall gothic arched panes side by side, the fire rising through them ══ */
+const FG_W=210, FG_H=228;
+// Flame tongues as shapes: level 0 = background glass, 1 = outer flame (primary) … 4 = white-hot heart (secondary, lightened).
+// Tongues are tallest at the sides so they frame him; each has a fat belly, a pointed tip and a lean.
+const FG_TG=[[.05,.96,.13],[.19,.78,.12],[.33,.58,.11],[.5,.47,.13],[.67,.6,.11],[.81,.8,.12],[.95,.97,.13],[.27,.36,.08],[.73,.38,.08]];
+function fgLevel(x,y,seed){ const u=x/FG_W, v=1-y/FG_H; let lv=0;
+  for(let i=0;i<FG_TG.length;i++){ let [cx,h,w]=FG_TG[i]; cx+=(hash(i,1,seed)-.5)*.035; h*=.93+hash(i,2,seed)*.1;
+    for(let L=1;L<=4;L++){ const hh=h*(1-(L-1)*.2), ww=w*(1-(L-1)*.24); if(v>hh) break; const p=v/hh, sway=Math.sin(p*3.2+i*1.7)*.045*p*(1+i%2);
+      const half=ww*Math.pow(1-p,.7)*(1+.4*Math.sin(Math.min(1,p*1.3)*3.14)); if(Math.abs(u-cx-sway)<half) lv=Math.max(lv,L); else break; } }
+  const bed=v<.09?3:v<.15?2:v<.2?1:0; return Math.max(lv,bed); }
+function fgCells(v,seed){ const id=new Int32Array(FG_W*FG_H);
+  if(v==='tile'){ const S=8; for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++) id[y*FG_W+x]=Math.floor(x/S)+Math.floor(y/S)*1000; return id; }
+  if(v==='ribbon'){ for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++) id[y*FG_W+x]=Math.floor((y+Math.sin(x*.05)*9)/46)*100+Math.floor((x+Math.sin(y*.04)*12)/70); return id; }
+  if(v==='rose'){ const cx=FG_W/2, cy=FG_H*.4; for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ const dx=x-cx, dy=y-cy, r=Math.hypot(dx,dy), a=(Math.atan2(dy,dx)+Math.PI)/(2*Math.PI);
+      const ring=r<16?0:r<36?1:r<60?2:r<88?3:r<118?4:5, secs=[1,8,16,24,32,40][ring]; id[y*FG_W+x]=ring*100+Math.floor((a+ring*.04)*secs); } return id; }
+  if(v==='lancet'){ const n=5, pw=FG_W/n; for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ const col=Math.floor(x/pw), lx=(x-col*pw)/pw-.5, top=FG_H*.14-Math.sqrt(Math.max(0,.25-lx*lx))*FG_H*.2;
+      id[y*FG_W+x]= (y<top||Math.abs(lx)>.44)? -1 : col*100+Math.floor((y+Math.sin(x*.08+col)*5)/30); } return id; }
+  const S=19, seeds=[]; for(let gy=-1;gy<FG_H/S+1;gy++) for(let gx=-1;gx<FG_W/S+1;gx++) seeds.push([gx*S+hash(gx,gy,seed+5)*S, gy*S+hash(gx,gy,seed+9)*S]);
+  for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ let bi=0,bd=1e9; for(let i=0;i<seeds.length;i++){ const dx=seeds[i][0]-x, dy=seeds[i][1]-y; if(dx*dx>4*S*S||dy*dy>4*S*S) continue; const d=dx*dx+dy*dy; if(d<bd){bd=d;bi=i;} } id[y*FG_W+x]=bi; }
+  return id; }
+function fireGlass(t,v,alt){ return memo('fglass2'+v+(alt?'a':'')+t,()=>{
+  let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=7+t.charCodeAt(0)+(t.charCodeAt(1)||0);
+  const cell=fgCells(v,seed), N=FG_W*FG_H, lv=new Uint8Array(N);
+  for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++) lv[y*FG_W+x]=fgLevel(x,y,seed);
+  const bg=[mix(A,K,.8), mix(mix(A,B,.25),K,.86), mix(A,K,.7)], fl=[null, A, glow(A,.62), B, mix(B,W,.6)];   // no muddy blend of the two colours: primary, lit primary, secondary, white-hot secondary
+  const cv=document.createElement('canvas'); cv.width=FG_W; cv.height=FG_H; const g=cv.getContext('2d'), im=g.createImageData(FG_W,FG_H), D=im.data;
+  const key=i=>cell[i]<0?-1:cell[i]*8+lv[i];
+  for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++){ const i=y*FG_W+x, o=i*4, k=key(i);
+    if(k<0){ D[o]=12;D[o+1]=10;D[o+2]=14;D[o+3]=255; continue; }
+    const thick=v==='tile'?1:2; let lead=false; for(let d=1;d<=thick&&!lead;d++){ if(x>=d&&key(i-d)!==k) lead=true; if(y>=d&&key(i-d*FG_W)!==k) lead=true; }
+    if(lead){ const sh=20+hash(x,y,1)*12; D[o]=sh;D[o+1]=sh;D[o+2]=sh+5;D[o+3]=255; continue; }
+    const L=lv[i], base= L? fl[L] : bg[Math.floor(hash(cell[i],6,seed)*3)], j=1+(hash(cell[i]*8+L,3,seed)-.5)*.16;
+    const tex=1+(fbm(x/6,y/6,(cell[i]*8+L)%97,2)-.5)*.3+(hash(x,y,7)-.5)*.05, lit=1+.3*Math.max(0,1-Math.hypot(x/FG_W-.5,y/FG_H-.55)*1.8);
+    for(let q=0;q<3;q++) D[o+q]=Math.max(0,Math.min(255,base[q]*j*tex*lit)); D[o+3]=255; }
+  g.putImageData(im,0,0); return cv.toDataURL(); }); }
+const FG_VARS=[['shard','CATHEDRAL','Irregular glass shards; the flames are built from many small pieces, the background from bigger, darker ones.'],
+ ['ribbon','TIFFANY','Long flowing flame tongues cut from big pieces of glass with only a few seams, like a Tiffany lamp.'],
+ ['rose','ROSE WINDOW','A round rose window behind him; the flame colours radiate out ring by ring.'],
+ ['tile','MOSAIC','Small square glass tiles with thin grout: the most pixel-art of the five.'],
+ ['lancet','LANCETS','Five tall gothic arched panes side by side, the fire rising through all of them.']];
+const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-fb fb3 fbs th-fglass', art:L('fglass',fireGlass(P.t,v,alt)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }; if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
 const DES=[
@@ -518,5 +567,5 @@ function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+
 const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
 for(const d of DES){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
   for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
-window.SIX={DES,build,ready:READY,DEF_STK};
+window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass};
 })();

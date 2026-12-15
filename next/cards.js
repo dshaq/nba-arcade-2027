@@ -11,21 +11,16 @@ const SET = [ // Series 1 · #, name, team, pos, team colour, FP/G
   ['Alperen Sengun','HOU','C','#ce1141',41.5], ['Scottie Barnes','TOR','F','#ce1141',38.9], ['Stephen Curry','GSW','G','#1d428a',33.3],
   ['Dyson Daniels','ATL','G','#e03a3e',30.1], ['Jalen Williams','OKC','G','#007ac1',31.6], ['Evan Mobley','CLE','C','#860038',36.2],
 ].map(([n,t,p,c,f],i)=>({id:i+1, n, t, p, c, f}));
-const MOMENTS = [ // made from a single big game (sample lines)
-  {id:'m1', pid:1,  date:'NOV 4', vs:'DEN', line:'41 PTS · 7 REB · 9 AST', fp:68.5},
-  {id:'m2', pid:4,  date:'NOV 2', vs:'POR', line:'28 PTS · 18 REB · 8 BLK', fp:71.0},
-  {id:'m3', pid:7,  date:'OCT 30', vs:'MIA', line:'33 PTS · 11 REB · 14 AST', fp:66.0},
-];
+/* Moment cards removed for good (Dave, Dec 15) */
 const RAR = { // version → look, odds weight, rank (higher = rarer)
   base: {name:'CLASSIC', w:62, rank:0},
   neon: {name:'NEON',    w:22, rank:1},
   holo: {name:'HOLO',    w:10, rank:2},
   gold: {name:'GOLD',    w:3,  rank:3, of:10},
-  moment:{name:'MOMENT', w:3,  rank:4},
 };
-S.cards ||= {}; S.moments ||= []; S.gold ||= {};
+S.cards ||= {}; delete S.moments; S.gold ||= {};   // any old Moment cards are gone
 if(S.packs==null){ S.packs = 1; S.welcome = true; }   // a welcome pack on first visit
-const nowOwned = () => Object.values(S.cards).reduce((a,v)=>a+Object.values(v).reduce((x,y)=>x+y,0),0) + S.moments.length;
+const nowOwned = () => Object.values(S.cards).reduce((a,v)=>a+Object.values(v).reduce((x,y)=>x+y,0),0);
 const ownedIds = () => SET.filter(c=>S.cards[c.id] && Object.values(S.cards[c.id]).some(n=>n>0)).length;
 const no3 = n => '#'+String(n).padStart(3,'0');
 
@@ -55,12 +50,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tcard.r-gold .fr{background:linear-gradient(135deg,#7a5200,#ffe98a 30%,#c88a10 50%,#fff6c0 70%,#8a6000);background-size:250% 250%;background-position:calc(var(--px,.5)*100%) calc(var(--py,.5)*100%)}
 .tcard.r-gold .art img{filter:sepia(.55) saturate(1.5) hue-rotate(-6deg) contrast(1.1)}
 .tcard.r-gold .ft{background:linear-gradient(90deg,#3a2600,#000)}
-.tcard.r-moment .fr{background:repeating-linear-gradient(135deg,#c4122f 0 8px,#8a0a20 8px 16px)}
-.tcard.r-moment .in{background:#000}
-.tcard.r-moment .art{bottom:42%}
-.tcard.r-moment .mo{position:absolute;left:0;right:0;bottom:15%;top:58%;z-index:4;background:#0a0a14;padding:5% 6%;font-size:5cqw;line-height:1.7}
-.tcard.r-moment .mo b{display:block;font-weight:normal;font-size:12cqw;color:var(--gold);line-height:1.3}
-.tcard.r-moment .rib{position:absolute;top:44%;left:0;right:0;z-index:5;text-align:center;font-size:6cqw;background:#c4122f;padding:2% 0;letter-spacing:.1em}
 /* card back */
 .tback{position:absolute;inset:0;border-radius:9px;background:radial-gradient(circle at 50% 45%,#1d3a7a,#060c22 75%);box-shadow:inset 0 0 0 4px #e8ecf5,inset 0 0 0 7px #000,0 6px 16px rgba(0,0,0,.5);display:grid;place-items:center;backface-visibility:hidden;transform:rotateY(180deg);font-family:var(--px)}
 .tback .lg{font-size:13px;text-align:center;line-height:1.5;text-shadow:0 3px 0 #000}.tback .lg b{color:var(--red);font-weight:normal}.tback .lg i{color:var(--gold);font-style:normal}
@@ -126,11 +115,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 /* ── one card ─────────────────────────────────────────────────────────────── */
 function cardHtml(c, v, extra={}){
-  if(v==='moment'){ const m=c, p=SET[m.pid-1];
-    return `<div class="tcard r-moment" style="--tc:${p.c}"><div class="fr"></div><div class="in">
-      <div class="art">${img(pimg(p.t,p.n))}</div><div class="top"><span>MOMENT</span><span>${m.date}</span></div>
-      <div class="rib">★ MOMENT ★</div><div class="mo"><b>${m.fp} FP</b>${p.n.split(' ').slice(-1)[0].toUpperCase()} VS ${m.vs}<br>${m.line}</div>
-      <div class="ft"><span>${p.t} · ${p.p}</span><span>${m.date}</span></div></div><div class="glare"></div>${extra.isNew?'<span class="newb">NEW</span>':''}</div>`; }
   const serial = v==='gold' ? `${(S.gold[c.id]||1)}/${RAR.gold.of}` : no3(c.id);
   const parts=c.n.split(' '), first=parts[0], last=parts.slice(1).join(' ');
   return `<div class="tcard r-${v}" style="--tc:${c.c}"><div class="fr"></div><div class="in">
@@ -165,14 +149,12 @@ function pullPack(){
   for(let i=0;i<5;i++){
     let v = rollVersion();
     if(i===4 && out.every(c=>RAR[c.v].rank===0) && v==='base') v = Math.random()<.7?'neon':'holo';   // every pack has at least one rare
-    if(v==='moment'){ const left=MOMENTS.filter(m=>!S.moments.includes(m.id) && !out.some(o=>o.m===m)); if(left.length){ out.push({v, m:left[Math.floor(Math.random()*left.length)]}); continue; } v='holo'; }
     out.push({v, c:SET[Math.floor(Math.random()*SET.length)]});
   }
   return out.sort((a,b)=>RAR[a.v].rank-RAR[b.v].rank);   // rarest last
 }
 function keep(pull){
-  return pull.map(p=>{ if(p.v==='moment'){ S.moments.push(p.m.id); return {...p, isNew:true}; }
-    const rec = S.cards[p.c.id] ||= {}; const isNew = !rec[p.v]; rec[p.v]=(rec[p.v]||0)+1;
+  return pull.map(p=>{ const rec = S.cards[p.c.id] ||= {}; const isNew = !rec[p.v]; rec[p.v]=(rec[p.v]||0)+1;
     if(p.v==='gold' && !S.gold[p.c.id]) S.gold[p.c.id]=1+Math.floor(Math.random()*RAR.gold.of);
     return {...p, isNew}; });
 }
@@ -232,14 +214,14 @@ function reveal(po, pull){
   const st=document.createElement('div'); st.className='stack';
   pull.forEach((p,i)=>{ const f=document.createElement('div'); const sp=RAR[p.v].rank>=2;
     f.className='flip down'+(sp?' special':''); f.style.zIndex=10+pull.length-i; f.style.transform=`rotateY(180deg) translateY(${-i*3}px)`;
-    if(p.v==='gold') f.style.setProperty('--glow','#ffd93d'); if(p.v==='moment') f.style.setProperty('--glow','#ff3b5c'); if(p.v==='holo') f.style.setProperty('--glow','#b36bff');
-    f.innerHTML=`<div class="front">${cardHtml(p.v==='moment'?p.m:p.c, p.v, {isNew:p.isNew})}</div><div class="tback cb">${CARD_BACK}</div>`;
+    if(p.v==='gold') f.style.setProperty('--glow','#ffd93d'); if(p.v==='holo') f.style.setProperty('--glow','#b36bff');
+    f.innerHTML=`<div class="front">${cardHtml(p.c, p.v, {isNew:p.isNew})}</div><div class="tback cb">${CARD_BACK}</div>`;
     st.appendChild(f); });
   const ct=document.createElement('div'); ct.className='ct'; st.appendChild(ct);
   po.append(nm, st);
   let k=0, flipped=false;
   const cards=[...st.querySelectorAll('.flip')];
-  const label=p=> p.v==='moment' ? `${SET[p.m.pid-1].n.toUpperCase()}<small style="color:#ff6b81">★ MOMENT · ${p.m.fp} FP ★</small>` : (p.dupe!=null ? `${p.c.n.toUpperCase()}<small style="color:${p.isNew?'#7dffa0':'#ffd93d'}">${p.isNew?'NEW CARD!':`DUPLICATE · +40 EXP · ${Math.min(p.copies,10)}/10 TO EVOLVE`}</small>` : `${p.c.n.toUpperCase()}<small style="color:#a8c0e8">${RAR[p.v].name}${p.isNew?' · NEW!':''}</small>`);
+  const label=p=> (p.dupe!=null ? `${p.c.n.toUpperCase()}<small style="color:${p.isNew?'#7dffa0':'#ffd93d'}">${p.isNew?'NEW CARD!':`DUPLICATE · +40 EXP · ${Math.min(p.copies,10)}/10 TO EVOLVE`}</small>` : `${p.c.n.toUpperCase()}<small style="color:#a8c0e8">${RAR[p.v].name}${p.isNew?' · NEW!':''}</small>`);
   const upd=()=>{ ct.textContent = `${k+1} / ${pull.length}`; cards.forEach((c,j)=>c.classList.toggle('top',j===k)); };
   upd();
   attachTilt(st, ()=>flipped?cards[k]?.querySelector('.tcard,.kc6'):null, .9);
@@ -255,7 +237,7 @@ function reveal(po, pull){
 }
 function summary(po, pull){
   po.innerHTML=`<button class="x" aria-label="Close">✕</button><div class="revname">YOU PULLED<small style="color:var(--t2)">${pull.filter(p=>p.isNew).length} NEW FOR YOUR BINDER</small></div>
-    <div class="sumgrid">${pull.map((p,i)=>`<div style="animation-delay:${i*.08}s">${cardHtml(p.v==='moment'?p.m:p.c,p.v,{isNew:p.isNew})}</div>`).join('')}</div>
+    <div class="sumgrid">${pull.map((p,i)=>`<div style="animation-delay:${i*.08}s">${cardHtml(p.c,p.v,{isNew:p.isNew})}</div>`).join('')}</div>
     <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
       ${S.packs>0?`<button class="btn" id="again">OPEN ANOTHER (${S.packs})</button>`:''}<button class="btn ${S.packs>0?'alt':''}" id="bind">SEE BINDER ▶</button></div>`;
   po.querySelector('.x').onclick=()=>{ po.remove(); render(); };
@@ -272,8 +254,7 @@ function cardsScreen(){
       <div style="font-size:9px;margin-bottom:8px">${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</div>
       <div class="reward" style="margin:0 0 10px">Fill your Missions bar for a new pack. Cards are for collecting and showing off; they never change scores.</div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN PACK ▶</button>':`<button class="go" style="background:var(--card);color:var(--t2);border-color:var(--edge)" onclick="S.packs++;save();render()">+1 PACK (PREVIEW ONLY)</button>`}</div></div></div>
-    <div class="panel"><div class="prog"><span>${have}/${SET.length} PLAYERS</span><div class="xpbar"><span style="width:${100*have/SET.length}%;background:linear-gradient(90deg,#ffd93d,#f5a623)"></span></div><span>${S.moments.length}/${MOMENTS.length} ★</span></div></div>
-    ${S.moments.length?`<div class="sec" style="margin:4px 0 -4px">MOMENTS</div><div class="binder">${MOMENTS.filter(m=>S.moments.includes(m.id)).map(m=>`<div class="slotc" onclick="viewCard('${m.id}')">${cardHtml(m,'moment')}<div class="cap">${m.date} · ${m.fp} FP</div></div>`).join('')}</div>`:''}
+    <div class="panel"><div class="prog"><span>${have}/${SET.length} PLAYERS</span><div class="xpbar"><span style="width:${100*have/SET.length}%;background:linear-gradient(90deg,#ffd93d,#f5a623)"></span></div></div></div>
     <div class="sec" style="margin:4px 0 -4px">PLAYERS</div>
     <div class="binder">${SET.map(c=>{ const v=bestV(c.id); if(!v) return `<div class="slotc miss"><div class="ph">${no3(c.id)}</div><div class="cap">???</div></div>`;
       const n=Object.values(S.cards[c.id]).reduce((a,b)=>a+b,0);
@@ -281,13 +262,13 @@ function cardsScreen(){
   </div></div>`;
 }
 function viewCard(id){
-  const m = typeof id==='string' ? MOMENTS.find(x=>x.id===id) : null, c = m ? null : SET[id-1];
-  let v = m ? 'moment' : bestV(id);
+  const m = null, c = SET[id-1];
+  let v = bestV(id);
   const o=overlay(`<div class="cv"><div style="perspective:900px" id="cvh"><div id="cvc"></div></div>
-    <div class="nm" style="font-size:10px;margin-top:16px">${(m?SET[m.pid-1]:c).n.toUpperCase()}</div>
-    ${m?`<div class="reward">${m.line}<br>${m.date} vs ${m.vs} · one of the league's big nights</div>`:`<div class="vchips" id="vch"></div><div class="reward" id="cnt"></div>`}</div>`, true);
-  const draw=()=>{ o.querySelector('#cvc').innerHTML = cardHtml(m||c, v);
-    if(!m){ const r=S.cards[c.id]||{}; o.querySelector('#vch').innerHTML=['base','neon','holo','gold'].map(k=>`<button class="${k===v?'on':''}" ${r[k]?'':'disabled'} data-v="${k}">${r[k]?'':'🔒 '}${RAR[k].name}${r[k]>1?' ×'+r[k]:''}</button>`).join('');
+    <div class="nm" style="font-size:10px;margin-top:16px">${c.n.toUpperCase()}</div>
+    <div class="vchips" id="vch"></div><div class="reward" id="cnt"></div></div>`, true);
+  const draw=()=>{ o.querySelector('#cvc').innerHTML = cardHtml(c, v);
+    { const r=S.cards[c.id]||{}; o.querySelector('#vch').innerHTML=['base','neon','holo','gold'].map(k=>`<button class="${k===v?'on':''}" ${r[k]?'':'disabled'} data-v="${k}">${r[k]?'':'🔒 '}${RAR[k].name}${r[k]>1?' ×'+r[k]:''}</button>`).join('');
       o.querySelector('#vch').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ v=b.dataset.v; draw(); });
       o.querySelector('#cnt').textContent = v==='gold' ? `Gold is numbered: yours is ${S.gold[c.id]} of ${RAR.gold.of} in the league.` : 'Pull duplicates to fill in the other versions.'; } };
   draw();

@@ -193,15 +193,15 @@ pullPack = function(){
   const out=[];
   for(let i=0;i<5;i++){
     const p=pick(); out.push({v:'base', r:rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
-  return out.sort((a,b)=>(a.v==='moment')-(b.v==='moment') || ((CRK[a.r]||{i:9}).i-(CRK[b.r]||{i:9}).i));
+  return out.sort((a,b)=>(CRK[a.r]||{i:9}).i-(CRK[b.r]||{i:9}).i);
 };
 keep = function(pull){
-  return pull.map(p=>{ if(p.v==='moment'){ S.moments.push(p.m.id); return {...p, isNew:true}; }
+  return pull.map(p=>{ 
     const n=p.c.n, isNew=!hasR(n,p.r), o=S.own[n] ||= {}; o.base=(o.base||0)+1;
     if(isNew) unlockR(n,p.r); else pxGain(n, DUPE_XP, 'Pack duplicate', true);
     return {...p, isNew, dupe:!isNew, copies:o.base}; });
 };
-cardHtml = (orig => function(c, v, extra={}){ if(v==='moment') return orig(c,v,extra); return pcard(c.n,{r:extra.r,noTap:1}).replace(/<\/div>$/, (extra.isNew?'<span class="newb">NEW</span>':'')+'</div>'); })(cardHtml);
+cardHtml = (orig => function(c, v, extra={}){ return pcard(c.n,{r:extra.r,noTap:1}).replace(/<\/div>$/, (extra.isNew?'<span class="newb">NEW</span>':'')+'</div>'); })(cardHtml);
 
 /* ── CARDS help: the whole card system in one place (Cards page HELP button + Rules/Help CARDS tab) ── */
 function cardHelpHtml(){

@@ -112,14 +112,14 @@ function cut(big,bw){
     setTimeout(()=>{ if(RUN===my) stack(cards,big,bw); },450); }
 }
 
-/* the real pull: one pack used, cards kept. Rarity for the reveal: a Moment is the big hit, a NEW player glows, a duplicate is a plain card */
+/* the real pull: one pack used, cards kept. Rarity for the reveal: a NEW player glows, a duplicate is a plain card */
 const PF_DEMO=new URLSearchParams(location.search).has('autopack');   // Card Studio preview: nothing is saved
-function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:p.v==='moment'||Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0) S.dailyHeld--; S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
+function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0) S.dailyHeld--; S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
   const TIER={starter:'base',neon:'base',fire:'gold',ice:'gold',blackout:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
-  return got.map(p=>({p, r: p.v==='moment'?'star':TIER[p.r]||'base'})); }
-function pfLabel(c){ const p=c.p; if(p.v==='moment') return '★ MOMENT ★'; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''};
+  return got.map(p=>({p, r: TIER[p.r]||'base'})); }
+function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''};
   return p.isNew ? `NEW ${R.n} CARD!` : `${R.n} · DUPLICATE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`; }
-function cardEl(c){ const p=c.p, inner = p.v==='moment' ? cardHtml(p.m,'moment',{isNew:1}) : pcard(p.c.n,{r:p.r,noTap:1});
+function cardEl(c){ const p=c.p, inner = pcard(p.c.n,{r:p.r,noTap:1});
   return el(`<div class="q-cd q-nx r-${c.r}"><div class="q-in"><div class="q-bk">${CARD_BACK}</div><div class="q-fc">${inner}</div></div></div>`); }
 function stack(cards,big,bw){
   const my=RUN, W=st.clientWidth, H=st.clientHeight, cw=Math.min(250,W*.64,H*.6/1.4), ch=cw*1.4, cx=W/2-cw/2, cy=H*.07;
@@ -152,17 +152,17 @@ function stack(cards,big,bw){
 function results(cards){
   clr(); const my=RUN, W=st.clientWidth, H=st.clientHeight, rw=Math.min(104,W*.27), rh=rw*1.4, g=12, y1=H*.2, y2=y1+rh+30;
   st.appendChild(el(`<div class="q-res-t">PACK RESULTS</div>`));
-  let COLL=pfColl()-cards.filter(c=>c.p.isNew && c.p.v!=='moment').length;
+  let COLL=pfColl()-cards.filter(c=>c.p.isNew).length;
   const pos=cards.map((c,i)=>i<3?[W/2-(rw*1.5+g)+i*(rw+g),y1]:[W/2-(rw+g/2)+(i-3)*(rw+g),y2]);
   const els=cards.map((c,i)=>{ const e=cardEl(c); e.classList.add('q-rc','q-up','q-pop'); e.style.width=rw+'px'; e.style.left=pos[i][0]+'px'; e.style.top=pos[i][1]+'px'; e.style.animationDelay=(.25+i*.09)+'s'; st.appendChild(e);
-    const dupe=!c.p.isNew; const t=el(`<div class="q-rtag ${dupe?'q-d':'q-n'}" style="left:${pos[i][0]}px;width:${rw}px;right:auto;top:${pos[i][1]+rh+7}px">${c.p.v==='moment'?'★ MOMENT':dupe?`DUPE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`:'★ NEW'}</div>`); st.appendChild(t);
+    const dupe=!c.p.isNew; const t=el(`<div class="q-rtag ${dupe?'q-d':'q-n'}" style="left:${pos[i][0]}px;width:${rw}px;right:auto;top:${pos[i][1]+rh+7}px">${dupe?`DUPE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`:'★ NEW'}</div>`); st.appendChild(t);
     setTimeout(()=>{ if(RUN===my) S2.pip(0); },250+i*90); return e; });
   const by=y2+rh+34; const b=el(`<button class="q-btnp" style="top:${Math.min(by,H-150)}px">NEXT ▶</button>`); st.appendChild(b);
   const bd=el('<div class="q-binder">CARDS</div>'), tot=el(`<div class="q-tot">COLLECTION<b>${COLL.toLocaleString()}</b></div>`); st.appendChild(bd); st.appendChild(tot);
   b.onclick=e=>{ e.stopPropagation(); b.remove(); st.querySelectorAll('.q-rtag,.q-res-t').forEach(x=>x.style.opacity=0); tot.style.opacity=1;
     const tx=W/2-rw/2, ty=H-16-44/2-rh/2;
     els.forEach((c,i)=>setTimeout(()=>{ if(RUN!==my) return; c.classList.remove('q-pop'); c.style.left=tx+'px'; c.style.top=ty+'px'; c.style.transform='scale(.18) rotate(-8deg)'; c.style.opacity='.0';
-      setTimeout(()=>{ bd.classList.add('bump'); S2.thunk(); if(cards[i].p.isNew && cards[i].p.v!=='moment') COLL++; tot.querySelector('b').textContent=COLL.toLocaleString(); setTimeout(()=>bd.classList.remove('bump'),140); },520); },i*130));
+      setTimeout(()=>{ bd.classList.add('bump'); S2.thunk(); if(cards[i].p.isNew) COLL++; tot.querySelector('b').textContent=COLL.toLocaleString(); setTimeout(()=>bd.classList.remove('bump'),140); },520); },i*130));
     setTimeout(()=>{ if(RUN!==my) return; if(PF_DEMO) wo(shop); else if(S.packs>0) wo(shop); else pfClose(true); },cards.length*130+1500); };
 }
 

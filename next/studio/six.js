@@ -535,7 +535,53 @@ function fireGlassCathedral(t,alt){
   for(let m=0;m<16;m++){ const mx=Math.floor(hash(m,1,seed+3)*(FG_W-6)), my=Math.floor(hash(m,2,seed+3)*FG_H*.8); if(ribbon[my*FG_W+mx]>=0||ribbon[(my+4)*FG_W+mx+4]>=0) continue;
     for(let yy=0;yy<5;yy++) for(let xx=0;xx<5;xx++){ const o=((my+yy)*FG_W+mx+xx)*4, edge=xx===0||yy===0||xx===4||yy===4, c=edge?30:200+((xx+yy)%3)*18; D[o]=c;D[o+1]=c;D[o+2]=c+6; } }
   g.putImageData(im,0,0); return cv.toDataURL(); }
-function fireGlass(t,v,alt){ if(v==='shard') return memo('fglass3'+(alt?'a':'')+t,()=>fireGlassCathedral(t,alt)); return memo('fglass2'+v+(alt?'a':'')+t,()=>{
+/* ══ FIRE AS A MATERIAL (Dec 15): flame shapes get hidden behind the portrait, so these read as "fire" from any corner ══ */
+const FGW=FG_W, FGH=FG_H;
+function fgVor(x,y,S,seed,stretch=1){ // F1/F2/F3 distances + nearest cell id on a jittered grid (cell size S)
+  const gx=Math.floor(x/S), gy=Math.floor(y/S); let d1=1e9,d2=1e9,d3=1e9,id=0;
+  for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++){ const cx=gx+i, cy=gy+j, px=(cx+hash(cx,cy,seed))*S, py=(cy+hash(cx,cy,seed+1))*S, dx=(px-x)*stretch, dy=py-y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<d1){ d3=d2; d2=d1; d1=d; id=cx*1000+cy; } else if(d<d2){ d3=d2; d2=d; } else if(d<d3) d3=d; }
+  return [d1,d2,id,d3]; }
+const heatCol=(A,B,h)=>{ // 0 = dark … 1 = white-hot, through the primary then the secondary
+  const st=[[0,mix(A,K,.92)],[.25,mix(A,K,.55)],[.45,A],[.62,glow(A,.6)],[.78,B],[.9,mix(B,W,.55)],[1,mix(B,W,.9)]];
+  for(let i=1;i<st.length;i++) if(h<=st[i][0]){ const k=(h-st[i-1][0])/(st[i][0]-st[i-1][0]); return mix(st[i-1][1],st[i][1],k); } return st[st.length-1][1]; };
+function fgImg(fn){ const cv=document.createElement('canvas'); cv.width=FGW; cv.height=FGH; const g=cv.getContext('2d'), im=g.createImageData(FGW,FGH), D=im.data;
+  for(let y=0;y<FGH;y++) for(let x=0;x<FGW;x++){ const c=fn(x,y), o=(y*FGW+x)*4; D[o]=Math.max(0,Math.min(255,c[0]));D[o+1]=Math.max(0,Math.min(255,c[1]));D[o+2]=Math.max(0,Math.min(255,c[2]));D[o+3]=255; }
+  g.putImageData(im,0,0); return cv.toDataURL(); }
+// 1 · MOLTEN: rounded plates of cooling lava crust (not shards) floating on glowing rivers of molten rock; the rivers widen and
+//     brighten toward the bottom, where it's mostly molten with a few plates.
+function fireMolten(t,alt){ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=11+t.charCodeAt(0);
+  return fgImg((x,y)=>{ const v=y/FGH, wx=x+(fbm(x/40,y/40,seed,3)-.5)*26, wy=y+(fbm(x/40,y/40,seed+7,3)-.5)*26;   // warped, so the seams curve
+    const [d1,d2,id,d3]=fgVor(wx,wy,30,seed), e2=d2-d1, e3=d3-d1, edge=2*e2*e3/(e2+e3+.001)-1.5, w=2.2+Math.pow(v,2.2)*16;   // harmonic blend rounds the plate corners                              // seam width grows downward
+    if(edge<w){ const k=1-edge/w, h=.5+.5*k*k+v*.12+(fbm(x/9,y/9,seed+3,2)-.5)*.2; return heatCol(A,B,Math.min(1,h)); }
+    const rim=Math.max(0,1-(edge-w)/7)*(.45+v*.4), crust=mix(mix(A,K,.9),[28,24,26],.5), tex=.75+fbm(x/5,y/5,id%97,3)*.55;   // dark crust, glowing rim
+    return mix(crust.map(q=>q*tex), heatCol(A,B,.5), rim*.55); }); }
+// 2 · EMBER BED: no flames drawn. Smoky glass that glows hotter toward the bottom, heat shimmer rising, a bank of glowing coals along the base.
+function fireEmbers(t,alt){ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=21+t.charCodeAt(0);
+  return fgImg((x,y)=>{ const v=y/FGH, u=x/FGW;
+    const top=.52+(fbm(u*3,0,seed+4,3)-.5)*.14;   // at shoulder height, so the coals show either side of him                                                 // ragged top of the coal bank
+    const streak=fbm(x/14,y/70+fbm(x/30,y/30,seed+2,2)*.8,seed,4);                              // heat shimmer: tall soft wisps
+    let heat=Math.pow(Math.max(0,(v-.05)/(top-.05)),2.2)*.62+(streak-.5)*.3*v;
+    let c=heatCol(A,B,Math.max(0,Math.min(.72,heat)));
+    const smoke=fbm(x/34,y/20,seed+5,4); c=mix(c,[6,6,8],Math.max(0,smoke-.42)*(1-v)*1.4);       // smoke drifting up top
+    if(v>top-.02){ const [d1,d2,id]=fgVor(x+(fbm(x/12,y/12,seed+6,2)-.5)*8,y*1.2,15,seed+9), depth=Math.min(1,(v-top)/(1-top)), gap=d2-d1;
+      const fire=heatCol(A,B,Math.min(1,.62+depth*.4));                                          // the fire showing between the coals
+      const crust=mix(mix(A,K,.82),[22,18,20],.4).map(q=>q*(.8+fbm(x/4,y/4,id%89,2)*.5));
+      const speck=Math.pow(Math.max(0,fbm(x/3,y/3,id%53+7,2)-.58)*3.2,1.4)*(.4+depth);           // embers glinting on the lumps
+      const lump=mix(mix(crust,heatCol(A,B,.55+hash(id,2,seed)*.3),Math.min(1,speck)), fire, Math.max(0,1-gap/(3+depth*5)));  // gaps glow, wider and hotter lower down
+      const k=Math.min(1,(v-top+.02)/.04); c=mix(c,lump,k); }
+    return c; }); }
+// 3 · FIRE-LIT GLASS: plain stained-glass shards with lead, no flame shapes; the glass is lit from a fire below it, white-hot at the
+//     bottom through the team colours to near-black at the top.
+function fireLitGlass(t,alt){ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=31+t.charCodeAt(0);
+  const S=24, key=new Int32Array(FGW*FGH), hv=new Map();
+  for(let y=0;y<FGH;y++) for(let x=0;x<FGW;x++){ const [d1,d2,id]=fgVor(x,y,S,seed,1.3); key[y*FGW+x]=id; if(!hv.has(id)) hv.set(id,[0,0,0]); const h=hv.get(id); h[0]+=y; h[1]++; h[2]+=x; }
+  return fgImg((x,y)=>{ const i=y*FGW+x, k=key[i];
+    for(let d=1;d<=2;d++){ if((x>=d&&key[i-d]!==k)||(y>=d&&key[i-d*FGW]!==k)) { const s2=18+hash(x,y,1)*10; return [s2,s2,s2+4]; } }
+    const [sy,n,sx]=hv.get(k), v=Math.min(1,sy/n/FGH*1.4), cx=sx/n, tongue=(fbm(cx/FGW*4,0,seed+8,3)-.5)*.5+Math.sin(cx/FGW*Math.PI*3+seed)*.1, h=Math.pow(Math.min(1,v+tongue*v),1.6)*1.05-.05+(hash(k,5,seed)-.5)*.18;
+    const base=heatCol(A,B,Math.max(0,Math.min(1,h))), tex=1+(fbm(x/6,y/6,k%97,2)-.5)*.32+(hash(x,y,3)-.5)*.05; return base.map(q=>q*tex); }); }
+function fireGlass(t,v,alt){ if(v==='magma') return memo('fm'+(alt?'a':'')+t,()=>fireMolten(t,alt)); if(v==='embers') return memo('fe'+(alt?'a':'')+t,()=>fireEmbers(t,alt)); if(v==='litglass') return memo('fl'+(alt?'a':'')+t,()=>fireLitGlass(t,alt));
+  if(v==='shard') return memo('fglass3'+(alt?'a':'')+t,()=>fireGlassCathedral(t,alt)); return memo('fglass2'+v+(alt?'a':'')+t,()=>{
   let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=7+t.charCodeAt(0)+(t.charCodeAt(1)||0);
   const cell=fgCells(v,seed), N=FG_W*FG_H, lv=new Uint8Array(N);
   for(let y=0;y<FG_H;y++) for(let x=0;x<FG_W;x++) lv[y*FG_W+x]=fgLevel(x,y,seed);
@@ -550,11 +596,9 @@ function fireGlass(t,v,alt){ if(v==='shard') return memo('fglass3'+(alt?'a':'')+
     const tex=1+(fbm(x/6,y/6,(cell[i]*8+L)%97,2)-.5)*.3+(hash(x,y,7)-.5)*.05, lit=1+.3*Math.max(0,1-Math.hypot(x/FG_W-.5,y/FG_H-.55)*1.8);
     for(let q=0;q<3;q++) D[o+q]=Math.max(0,Math.min(255,base[q]*j*tex*lit)); D[o+3]=255; }
   g.putImageData(im,0,0); return cv.toDataURL(); }); }
-const FG_VARS=[['shard','CATHEDRAL','Long wavy flame ribbons, each its own piece of glass, overlapping like a real fire window; dark cathedral shards behind with a few accent pieces and little mirror squares.'],
- ['ribbon','TIFFANY','Long flowing flame tongues cut from big pieces of glass with only a few seams, like a Tiffany lamp.'],
- ['rose','ROSE WINDOW','A round rose window behind him; the flame colours radiate out ring by ring.'],
- ['tile','MOSAIC','Small square glass tiles with thin grout: the most pixel-art of the five.'],
- ['lancet','LANCETS','Five tall gothic arched panes side by side, the fire rising through all of them.']];
+const FG_VARS=[['magma','MOLTEN','Rounded plates of cooling lava crust floating on glowing rivers of molten rock, the rivers widening and brightening toward the bottom. Curved and flowing, nothing like Ice\'s sharp shards.'],
+ ['embers','EMBER BED','No flames drawn: smoky glass that glows hotter toward the bottom, heat shimmer rising, and a bank of glowing coals along the base.'],
+ ['litglass','FIRE-LIT GLASS','Plain stained-glass shards with lead, no flame shapes, lit by a fire below: white-hot at the bottom through his team colours to near-black at the top.']];
 const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-fb fb3 fbs th-fglass', art:L('fglass',fireGlass(P.t,v,alt)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }; if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;

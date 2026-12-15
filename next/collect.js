@@ -239,31 +239,48 @@ function clGrid(){ const L=clList();
       <small>${m?`LV ${L2.lv}${L2.max?' · MAX':''}`:'NOT YET'}</small></button>`; }).join('')
     : `<p class="clnone">No cards match. Try another filter.</p>`; }
 function collection(){
-  const all=PL.filter(p=>p.n), metN=all.filter(p=>met(p.n)).length, tot=all.length*CR.length, have=all.reduce((a,p)=>a+(met(p.n)?rarities(p.n).length:0),0), golds=all.filter(p=>hasR(p.n,'gold')).length;
-  const seg=(k,opts)=>`<div class="clseg">${opts.map(([v,l])=>`<button class="${CL[k]===v?'on':''}" data-f="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const sb=(v,l)=>`<button class="${CL.sort===v?'on':''}" data-s="${v}">${l}${CL.sort===v?(CL.dir>0?' ▲':' ▼'):''}</button>`;
-  return topBar()+`<div class="screen"><div class="mode cl" style="--mc:var(--gold)"><div class="mhead"><h1>CARDS</h1><span class="clp">${(100*have/tot).toFixed(1)}%</span><button class="chbtn" onclick="cardHelp()">ⓘ HELP</button></div>
-    <div class="panel"><div class="clst c3"><div><b>${metN}</b><span>PLAYERS</span><small>OF ${all.length}</small></div><div><b>${have}</b><span>CARDS</span><small>OF ${tot.toLocaleString()}</small></div><div><b>${golds}</b><span>GOLD</span><small>CARDS</small></div></div>
+  const all=PL.filter(p=>p.n), metN=all.filter(p=>met(p.n)).length, tot=all.length*CR.length, have=all.reduce((a,p)=>a+(met(p.n)?rarities(p.n).length:0),0);
+  const sets=all.filter(p=>met(p.n) && rarities(p.n).length>=CR.length).length;   // Dec 14: a complete set = all 6 evolutions of one player
+  const nf=clActive();
+  return topBar()+`<div class="screen"><div class="mode cl" style="--mc:var(--gold)"><div class="mhead"><h1>CARDS</h1><span class="clp">${(100*have/tot).toFixed(1)}%</span><button class="qhelp" aria-label="Help" onclick="cardHelp()">?</button></div>
+    <div class="panel clsum"><div class="clst c3"><div><b>${metN}</b><span>PLAYERS</span><small>OF ${all.length}</small></div><div><b>${have}</b><span>CARDS</span><small>OF ${tot.toLocaleString()}</small></div><div><b>${sets}</b><span>COMPLETE SETS</span><small>OF PLAYER CARDS</small></div></div>
       <div class="xb big"><i style="width:${100*have/tot}%"></i></div></div>
     <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>Finish Missions to earn new packs.</small></div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN ▶</button>':`<button class="go pv" onclick="S.packs=(S.packs||0)+1;save();render()">+1 (PREVIEW)</button>`}</div>
-    <div class="panel clf">
-      <input id="clq" type="search" placeholder="Search by name..." value="${escA(CL.q)}" autocomplete="off">
-      <div class="clrow"><span>COLLECTION</span>${seg('col',[['got','COLLECTED'],['miss','MISSING'],['all','ALL']])}</div>
-      <div class="clrow"><span>FANTASY</span>${seg('fan',[['mine','FANTASY TEAM'],['all','ALL']])}</div>
-      <div class="clrow"><span>SORT</span><div class="clseg">${sb('name','LAST NAME')}${sb('fp','FP/G')}${sb('rar','RARITY')}</div></div>
-      <div class="clrow"><span>NBA TEAM</span><select id="clteam"><option value="">ALL 30 TEAMS</option>${Object.keys(TEAM_FULL).sort((a,b)=>TEAM_FULL[a].localeCompare(TEAM_FULL[b])).map(t=>`<option value="${t}" ${CL.team===t?'selected':''}>${TEAM_FULL[t].toUpperCase()}</option>`).join('')}</select></div>
-    </div>
+    <div class="cltool"><button class="clsbtn" onclick="clSearch()">🔍 SEARCH${nf?`<i>${nf}</i>`:''}</button><span>Tap a Card to customize how it displays</span></div>
     <div class="clg" id="clg">${clGrid()}</div>
   </div></div>`;
+}
+/* Dec 14: search + filters + sort live in a pop-up behind a small SEARCH button (like Waivers) */
+function clActive(){ return (CL.q?1:0)+(CL.col!=='all'?1:0)+(CL.team?1:0); }   // MY FANTASY is the default view, so it isn't counted
+function clFiltersHtml(){
+  const seg=(k,opts)=>`<div class="clseg">${opts.map(([v,l])=>`<button class="${CL[k]===v?'on':''}" data-f="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const sb=(v,l)=>`<button class="${CL.sort===v?'on':''}" data-s="${v}">${l}${CL.sort===v?(CL.dir>0?' ▲':' ▼'):''}</button>`;
+  return `<input id="clq" type="search" placeholder="Search by name..." value="${escA(CL.q)}" autocomplete="off">
+      <div class="clrow"><span>COLLECTION</span>${seg('col',[['got','COLLECTED'],['miss','MISSING'],['all','ALL']])}</div>
+      <div class="clrow"><span>FANTASY</span>${seg('fan',[['mine','MY FANTASY'],['all','ALL PLAYERS']])}</div>
+      <div class="clrow"><span>SORT</span><div class="clseg">${sb('name','LAST NAME')}${sb('fp','FP/G')}${sb('rar','RARITY')}</div></div>
+      <div class="clrow"><span>NBA TEAM</span><select id="clteam"><option value="">ALL 30 TEAMS</option>${Object.keys(TEAM_FULL).sort((a,b)=>TEAM_FULL[a].localeCompare(TEAM_FULL[b])).map(t=>`<option value="${t}" ${CL.team===t?'selected':''}>${TEAM_FULL[t].toUpperCase()}</option>`).join('')}</select></div>`;
+}
+function clSearch(){
+  const o=overlay(`<div class="sheet clsheet" style="--c:var(--gold)"><h3>🔍 SEARCH CARDS</h3><div class="clf" id="clfp">${clFiltersHtml()}</div>
+    <div class="acts"><button class="btn alt" id="clreset">CLEAR</button><button class="btn" id="cldone">SHOW <span id="cln"></span> CARDS</button></div></div>`);
+  const grid=()=>{ const g=document.getElementById('clg'); if(g){ g.innerHTML=clGrid(); g.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>openCardProfile(b.dataset.cp)); }
+    const n=o.querySelector('#cln'); if(n) n.textContent=document.querySelectorAll('#clg [data-cp]').length;
+    const sb=document.querySelector('.clsbtn'); if(sb) sb.innerHTML=`🔍 SEARCH${clActive()?`<i>${clActive()}</i>`:''}`; };
+  const wire=()=>{ const p=o.querySelector('#clfp');
+    const q=p.querySelector('#clq'); q.oninput=()=>{ CL.q=q.value; grid(); };
+    p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ CL[b.dataset.f]=b.dataset.v; redo(); });
+    p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const k=b.dataset.s; if(CL.sort===k) CL.dir*=-1; else { CL.sort=k; CL.dir=1; } redo(); });
+    const t=p.querySelector('#clteam'); t.onchange=()=>{ CL.team=t.value; redo(); }; };
+  const redo=()=>{ o.querySelector('#clfp').innerHTML=clFiltersHtml(); wire(); grid(); };
+  o.querySelector('#clreset').onclick=()=>{ Object.assign(CL,{q:'',col:'all',fan:'mine',team:''}); redo(); };
+  o.querySelector('#cldone').onclick=()=>o.remove();
+  wire(); grid();
 }
 SCREENS.cards = collection;
 AFTER.cards = (prev => () => { prev && prev();
   const g=()=>document.getElementById('clg'), wire=()=>g()?.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>openCardProfile(b.dataset.cp));
-  const q=document.getElementById('clq'); if(q) q.oninput=()=>{ CL.q=q.value; g().innerHTML=clGrid(); wire(); };
-  document.querySelectorAll('.clf [data-f]').forEach(b=>b.onclick=()=>{ CL[b.dataset.f]=b.dataset.v; render(); });
-  document.querySelectorAll('.clf [data-s]').forEach(b=>b.onclick=()=>{ const k=b.dataset.s; if(CL.sort===k) CL.dir*=-1; else { CL.sort=k; CL.dir=1; } render(); });
-  const t=document.getElementById('clteam'); if(t) t.onchange=()=>{ CL.team=t.value; render(); };
   wire(); })(AFTER.cards);
 
 /* ── CARD PROFILE (Cards page only) · the WORKBENCH from Card Customize: his card on a lit pod, flip through
@@ -275,15 +292,16 @@ function openCardProfile(n, start){
   const host=o.querySelector('#cpb');
   const draw=()=>{ const r=CR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
     const why = ok ? (on?'<span class="pk">★ ON DISPLAY</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
-    host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1})}</div></div>
+    host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1})}</div>${ok?'':'<div class="cplock" aria-label="Locked"><span>🔒</span></div>'}</div>
       <div class="cplv"><span>LV ${L.lv}</span><div class="xb"><i style="width:${L.pct}%"></i></div><small>${!met(n)?'NOT COLLECTED YET':L.max?'MAX LEVEL':`${L.need} EXP TO LV ${L.lv+1}${L.evo?` · ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div>
       <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${CR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
       <div class="dots">${CR.map((x,j)=>`<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
-      <div class="bacts"><button id="cpp">👤 PLAYER</button><button class="go ${ok?'':'lk'}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ ON DISPLAY':'✓ DISPLAY'}</button></div>`;
+      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ ON DISPLAY':'✓ DISPLAY'}</button></div>`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });
     host.querySelector('#cpd').onclick=()=>{ if(!ok||on) return; (S.px[n] ||= {}).show=r.k; save(); say(`${p.s||n} · ${r.n} card on display`); draw(); const gg=document.getElementById('clg'); if(gg){ gg.innerHTML=clGrid(); AFTER.cards(); } };
-    host.querySelector('#cpp').onclick=()=>{ o.remove(); openPlayer(n); };
+    /* Dec 14: CUSTOMIZE replaces PLAYER. Later it opens Overlay · Border · Name Plate · Sticker · Sleeve for this card */
+    host.querySelector('#cpp').onclick=()=>{ const c=overlay(`<div class="sheet" style="--c:#3cc4ff"><h3>🎨 CUSTOMIZE · COMING SOON</h3><p>Soon you'll dress up each card you own: pick its <b>Overlay</b>, <b>Border</b>, <b>Name Plate</b>, <b>Sticker</b> and <b>Sleeve</b>.</p><div class="custl">${['OVERLAY','BORDER','NAME PLATE','STICKER','SLEEVE'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div><div class="acts"><button class="btn" id="cok">GOT IT</button></div></div>`); c.querySelector('#cok').onclick=()=>c.remove(); };
   };
   draw();
 }
@@ -444,6 +462,18 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .dsplash .yf.win .kduel .kc6>.k{box-shadow:0 0 0 2px #000,0 0 0 4px var(--gold),0 0 24px rgba(255,217,61,.55)}
 .cw>.kc6{width:100%;height:auto}
 .clst.c3{grid-template-columns:repeat(3,1fr)!important}
+.cprof .pod{position:relative}.cplock{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+.cplock span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.72);border:3px solid #fff;font-size:30px;box-shadow:0 4px 0 #000,0 0 24px rgba(0,0,0,.6)}
+.custl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 14px}.custl span{font-size:6px;padding:7px 9px;border-radius:6px;border:2px solid var(--edge);background:var(--card);color:var(--t2)}
+/* Dec 14: shorter top so two rows of cards fit without scrolling */
+.cl .clsum{padding:8px 10px!important}.cl .clsum .clst b{font-size:10px}.cl .clsum .clst span{margin-top:4px;font-size:4.6px}.cl .clsum .clst small{font-size:4px}.cl .clsum .xb{margin-top:7px;height:6px}
+.cl .packs2{padding:6px 10px!important;gap:8px}.cl .packs2 .minipack2{width:36px;height:52px;margin:0 4px}.cl .packs2 .minipack2 .pfmini{transform:scale(.24) rotate(-6deg)}
+.cl .packs2 .pk2t b{font-size:6.5px;margin-bottom:4px}.cl .packs2 .btn{padding:7px 10px;font-size:6.5px}
+.cltool{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.clsbtn{flex:none;position:relative;font-family:inherit;font-size:6px;padding:8px 11px;border-radius:8px;border:2px solid #3cf;background:#062033;color:#9ad8ff;cursor:pointer}
+.clsbtn i{position:absolute;top:-7px;right:-7px;font-style:normal;background:var(--gold);color:#000;border-radius:8px;font-size:5px;padding:3px 4px;border:1px solid #000}
+.cltool span{font-size:5px;line-height:1.8;color:var(--t3)}
+.clsheet .clf{margin:8px 0 12px;text-align:left}.clsheet .acts{display:flex;gap:8px}.clsheet .acts .btn{flex:1}
 .clf{display:flex;flex-direction:column;gap:9px}
 .clf input{font-family:var(--px);font-size:8px;padding:10px 12px;border-radius:8px;border:2px solid var(--edge);background:#06101f;color:#fff}
 .clrow{display:flex;align-items:center;gap:8px}.clrow>span{flex:none;width:66px;font-size:5px;color:var(--t3);letter-spacing:.05em}

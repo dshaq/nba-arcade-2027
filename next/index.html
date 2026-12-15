@@ -113,7 +113,12 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .pka{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:var(--btn);color:color-mix(in srgb,var(--btnsh) 80%,#000);font-family:var(--px);font-size:11px;padding-top:1px;text-shadow:1px 1px 0 color-mix(in srgb,var(--btn) 55%,#fff);
   box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--btn) 70%,#fff),0 4px 0 var(--btnsh),0 6px 4px rgba(0,0,0,.45);cursor:pointer;transition:transform .06s,box-shadow .06s}   /* Dec 10: ENGRAVED (Dan's pick) */
 .pka:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--btn) 70%,#fff),0 1px 0 var(--btnsh)}
-.pkal{font-size:5px;color:var(--bt);letter-spacing:1px;margin-left:-4px}
+.pkal{font-size:5px;color:var(--bt);letter-spacing:1px}
+.pkbtns{flex:none;display:flex;align-items:flex-end;gap:6px;transform:rotate(-14deg);margin:0 8px 0 4px}
+.pkbw,.pkaw{display:flex;flex-direction:column;align-items:center;gap:5px}.pkaw{transform:translateY(-12px)}
+.pka{display:grid;place-items:center;padding:0 0 0 2px!important;line-height:1;text-align:center}   /* Dec 14: the pixel font's A sits left of centre; nudge it back */
+.pkbtns .pkal{transform:rotate(14deg)}
+.pkbtns .pka{width:34px;height:34px;font-size:10px}
 
 /* COLOR: see-through grape shell, bright screen, every speaker gets a colour */
 .sheet.pkc.sk-color{--k:#1a1030;--d:#5a4a7a;--m:#d8d0ec;--l:#ffffff;--sc:#f4f1e6;--bz:linear-gradient(160deg,rgba(120,60,170,.97),rgba(78,30,120,.97));--bt:#f3e6ff;--frame:#241040;--grid:rgba(40,20,80,.04);--tag:#fff;
@@ -262,6 +267,8 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .reward b{color:var(--gold);font-weight:normal}
 .mis{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--edge)}
 /* MISSIONS (Dec 8) */
+/* one look for every help/rules button: a round ? (Dec 14) */
+.qhelp{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--edge);background:var(--card);color:var(--t1);font-family:inherit;font-size:10px;line-height:1;cursor:pointer;padding:0;display:inline-grid;place-items:center}
 .ms .head{position:relative}.mhelp{margin-left:auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--edge);background:var(--card);color:var(--t2);font-family:inherit;font-size:10px;cursor:pointer}
 .mstabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.mstabs::-webkit-scrollbar{display:none}
 .mstabs button{flex:none;font-family:inherit;font-size:6.5px;padding:9px 12px;border:2px solid var(--edge);border-radius:999px;background:var(--card);color:var(--t2);cursor:pointer}
@@ -422,6 +429,21 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 #dissolve{position:absolute;inset:0;width:100%;height:100%;z-index:85;image-rendering:pixelated;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Challenge plate · the 8 rotating looks (Dec 14). Straight, box-sized, never wider than the tile */
+.allstar.x{transform:none!important;animation:none;box-sizing:border-box;max-width:100%!important;white-space:normal!important;line-height:1.3;border:0;text-shadow:none;box-shadow:none;overflow-wrap:normal;word-break:keep-all;overflow:hidden}
+.allstar.x1{background:#f6ecd2;color:#c8102e;padding:10px 18px 8px!important;
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  outline:2px dashed #c8102e;outline-offset:-6px}.allstar.x1 small{color:#6b4b1e}
+.allstar.x2{background:#2a0505!important;color:#ffd93d;padding:8px 10px 6px!important;text-shadow:0 0 6px #ffb300!important;border:4px dotted #fff3a0!important;border-radius:8px;box-shadow:0 0 0 2px #7a0d0d,0 0 0 4px #000,0 0 12px #ffb30088!important;font-size:10px;margin:6px}.allstar.x2 small{color:#ffcf7a}
+.allstar.x3{background:#050505;color:#ff9a1a;padding:8px 10px!important;letter-spacing:.04em;font-size:10px;background-image:radial-gradient(circle,#1c1208 1px,transparent 1.6px);background-size:4px 4px;text-shadow:0 0 4px #ff6a00!important;box-shadow:0 0 0 2px #333,0 0 0 4px #000!important;margin:4px}.allstar.x3 small{color:#ffcf7a}
+.allstar.x4{background:#0a0418;color:#fff;padding:9px 12px!important;text-shadow:0 0 2px #fff,0 0 6px #ff2fa8,0 0 12px #ff2fa8!important;box-shadow:0 0 0 2px #ff2fa8,0 0 12px #ff2fa8,inset 0 0 12px #ff2fa866!important;border-radius:10px}.allstar.x4 small{color:#7df9ff;text-shadow:0 0 6px #00e5ff}
+.allstar.x5{background:transparent;color:#ff4a5e;padding:7px 10px!important;border:3px solid #ff4a5e!important;border-radius:6px;font-size:10px;box-shadow:inset 0 0 0 2px #0b1428,inset 0 0 0 4px #ff4a5e!important}.allstar.x5 small{color:#ff4a5e}
+.allstar.x6{background:#1d5bd8;color:#fff;padding:9px 22px 8px!important;font-size:10px;text-shadow:2px 2px 0 #0a2a6b!important;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}.allstar.x6 small{color:#ffd93d}
+.allstar.x7{background:#23412e;color:#f4f4ec;padding:9px 12px!important;box-shadow:0 0 0 4px #8a5a2b,0 0 0 6px #000!important;text-shadow:0 0 1px #fff!important;border-radius:2px;margin:6px}.allstar.x7 small{color:#cfe3c4}
+.allstar.x8{background:#111;padding:9px 12px!important;color:transparent!important;background-image:linear-gradient(100deg,#ff5f6d,#ffc371,#c6ff3d,#3cf,#b36bff,#ff5f6d);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:xh 3s linear infinite!important;-webkit-text-stroke:.5px #fff}.allstar.x8 small{-webkit-text-fill-color:#fff;color:#fff}
+@keyframes xh{to{background-position:200% 0}}
 </style>
 </head>
 <body>
@@ -492,6 +514,7 @@ const MISSIONS = [
   {k:'duel',    ic:'⚡', t:"Make today's Duel pick", d:`${DUEL.a.short} or ${DUEL.b.short} · locks ${DUEL.lock}`, xp:20, area:'duel'},
   {k:'futures', ic:'🔮', t:'Make your Futures pick',  d:'NBA Cup · East Group B',              xp:15, area:'duel'},
   {k:'wlc',     ic:'⭐', t:'Enter the Challenge',     d:`${WLC.pool} · picks lock Monday`,     xp:25, area:'wlc'},
+  {k:'pack',    ic:'🎴', t:'Open one Card Pack',       d:'Cards · your Daily Card Pack is waiting', xp:15, area:'cards'},
 ];
 const FULL_BONUS = 50;
 /* Today's checklist: the Futures pick only counts on days there is a Futures Duel open. */
@@ -509,7 +532,9 @@ const TODAY = new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'
 const KEY='nba-next-proto-v2';
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
 let S = Object.assign({active:'nova', ballers:{}, portraits:{}, unlocked:[], day:null, done:{}}, load());
-if(S.day!==TODAY){ S.day=TODAY; S.done={}; S.greeted=false; S.bonus=false; }
+if(S.day!==TODAY){ S.day=TODAY; S.done={}; S.greeted=false; S.bonus=false;
+  /* Dec 14: a Daily Card Pack each day. Unopened daily packs stack to 2 at most (a week away ≠ 7 packs) */
+  if((S.dailyHeld||0) < 2){ S.dailyHeld=(S.dailyHeld||0)+1; S.packs=(S.packs||0)+1; S.dailyNew=true; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const B = ch => (S.ballers[ch] ||= {exp:0, cw:0, head:null, face:null});
 function lvOf(exp){ let lv=1; while(exp>=need(lv)){ exp-=need(lv); lv++; } return {lv, into:exp, next:need(lv)}; }
@@ -730,8 +755,15 @@ function showErr(msg){ ERRS.push(msg); let b=document.getElementById('errbox');
   b.textContent='Something broke (tap to hide). Screenshot this for Claude:\n'+ERRS.slice(0,14).join('\n'); }
 addEventListener('error', e=>showErr(`${e.message} @ ${(e.filename||'').split('/').pop()}:${e.lineno}:${e.colno}`));
 addEventListener('unhandledrejection', e=>showErr('promise: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));
+/* Dec 14: shrink the Challenge plate's text until its longest word fits on one line (no mid-word breaks) */
+function fitPlates(root=document){ const k=typeof TXT_K==='function'?TXT_K():1;
+  root.querySelectorAll('.allstar.x').forEach(el=>{ el.style.removeProperty('font-size'); let f=parseFloat(getComputedStyle(el).fontSize)||10, n=0;
+    while(el.scrollWidth>el.clientWidth+1 && f>5 && n++<40){ f-=.5; el.style.fontSize=f+'px'; }
+    if(n){ f=Math.max(5,f-1.5); el.style.fontSize=f+'px'; }   // a little air: the pixel font's shadow hangs past its box
+    el.dataset.fs0 = el.style.fontSize ? String(f/k) : '';   // the text-size switch rescales from this, so the fit survives it
+  }); }
 function render(){
-  try{ renderInner(); }
+  try{ renderInner(); requestAnimationFrame(()=>fitPlates()); }
   catch(e){ showErr(`render ${cur}: ${e.message}\n${(e.stack||'').split('\n').slice(0,3).join('\n')}`);
     if(typeof LIVE!=='undefined' && LIVE.on){ LIVE.on=false; LIVE.state='error'; try{ renderInner(); }catch(e2){} } }
 }
@@ -775,6 +807,7 @@ new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(!
   .observe(document.getElementById('app')||document.body,{childList:true});
 function openSheet(k){
   if(k==='checkin'){ greet(true); return; }
+  if(k==='pack'){ go('cards'); return; }
   const route={lineup:'fantasy', duel:'duel', futures:'futures', wlc:'wlc'}[k];
   if(k==='lineup'){ FZ.tab='roster'; S.rq='quick'; FZ.sel=null; if(cur==='fantasy') render(); else go('fantasy'); return; }
   if(k==='futures'){ DZ.tab='cur'; DZ.sec='futures'; if(cur==='duel') render(); else go('duel'); return; }
@@ -803,17 +836,10 @@ function openMenu(){
   const o=overlay(`<div class="sheet"><h3>MORE</h3><div class="menu">
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
-    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a><a href="duellab/" style="text-decoration:none"><span>⚡</span>Duel Lab<small>LIVE NUMBER · PICK SCREEN</small></a><a href="toplab/" style="text-decoration:none"><span>🏆</span>Top 3 Lab<small>CHALLENGE LEADERS</small></a><a href="soundlab/" style="text-decoration:none"><span>🔊</span>Sound Lab<small>AUDITION EVERY SOUND</small></a>
-    
-    <a data-a="gauntlet"><span>⚔️</span>Weekly Gauntlet<small>TEST · CHALLENGE REVAMP</small></a>
+    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>EVERY BALLER IN THE LEAGUE</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>FANTASY · CHALLENGE · DUEL · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
     <div class="mcap">PREVIEW SWITCHES</div>
-    <a data-a="gs"><span>🏀</span>Today's games<small>${gs()==='live'?'LIVE NOW':'BEFORE TIP-OFF'} ⇄</small></a>
-    <a data-a="wph"><span>⭐</span>Weekly Challenge<small>${S.wphase==='live'?'IN PROGRESS':'PICKING'} ⇄</small></a>
-    <a data-a="vs"><span>⚔️</span>Replay the Fantasy VS splash<small>PREVIEW</small></a>
-    <a data-a="mon"><span>📅</span>Fantasy Monday outlook<small>${FZ.mon?'ON':'OFF'} ⇄</small></a>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
-    <a data-a="tips"><span>💡</span>Show the page tips again<small>${Object.keys(S.tips||{}).length} SEEN</small></a>
     <a data-a="reset"><span>↺</span>Start the preview over<small>PREVIEW</small></a></div></div>`);
   o.querySelectorAll('[data-a]').forEach(a=>a.onclick=()=>{ o.remove(); const v=a.dataset.a;
     if(v==='baller') go('settings'); else if(v==='missions') goMis('list'); else if(v==='cards') go(v); else if(v==='greet') greet(true);
@@ -839,7 +865,7 @@ function complete(k, fromEl, val){
   S.done[k]=val||true; save(); render();
   /* (Dec 8: missions no longer give Baller EXP) */
   const n=doneCount(), bar=document.getElementById('pbar'); if(bar){ const seg=bar.children[n-1]; seg&&seg.classList.add('pop'); }
-  if(n===MIS().length) setTimeout(()=>say('Checklist done! Open your treasure chest'),900);
+  if(n===MIS().length) setTimeout(()=>say('Checklist done! Open your Reward'),900);
 }
 function gain(xp, fromEl, ch){
   ch = ch||S.active; const before=lvOf(B(ch).exp).lv; B(ch).exp+=xp; save();
@@ -914,7 +940,12 @@ function openChat(){
   const o=overlay(`<div class="sheet chat pkc sk-${sk}"><div class="pkbz"><span class="pled"></span><h3>LEAGUE CHAT</h3></div>
       ${CHAT_SKIN_PICKER?`<div class="pksk">${PK_SKINS.map(([k,n])=>`<button data-sk="${k}" class="${k===sk?'on':''}">${n}</button>`).join('')}</div>`:''}
       <div class="pkscr"><div class="clist" id="clist">${list()}</div></div>
-      <form class="cform pkf" id="cform"><input id="cin" maxlength="280" placeholder="${sk==='dc'?'Say something…':'SAY SOMETHING…'}" autocomplete="off"><button class="pka" aria-label="Send">A</button><span class="pkal">SEND</span></form></div>`);
+      <form class="cform pkf" id="cform"><input id="cin" maxlength="280" placeholder="${sk==='dc'?'Say something…':'SAY SOMETHING…'}" autocomplete="off"><div class="pkbtns"><span class="pkbw"><button type="button" class="pka pkbb" id="pkcan" aria-label="Cancel">B</button><span class="pkal">CANCEL</span></span><span class="pkaw"><button class="pka" aria-label="Send">A</button><span class="pkal">SEND</span></span></div></form></div>`);
+  /* Dec 14: B / CANCEL closes the chat (Dan). And when the phone keyboard opens, fit the chat into what's left of the screen so B and A stay reachable */
+  o.querySelector('#pkcan').onclick=e=>{ e.preventDefault(); o.querySelector('#cin')?.blur(); o.remove(); };
+  const vv=window.visualViewport; if(vv){ const fit=()=>{ if(!o.isConnected){ vv.removeEventListener('resize',fit); vv.removeEventListener('scroll',fit); return; }
+      o.style.top=vv.offsetTop+'px'; o.style.height=vv.height+'px'; o.style.bottom='auto'; };
+    vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); }
   o.querySelectorAll('[data-sk]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.sk===sk) return; S.chatSkin=b.dataset.sk; save(); o.remove(); openChat(); });
   const paint=()=>{ const c=o.querySelector('#clist'); c.innerHTML=list();
     c.querySelectorAll('[data-ch]').forEach(el=>{ try{ el.appendChild(gbify(ballerCv(el.dataset.ch,2),PK_PAL[sk])); }catch(e){} }); c.scrollTop=c.scrollHeight; };
@@ -1023,7 +1054,11 @@ function duelGreet(){
   return `Yesterday's Duel: ${hit?'<b>You called it</b>':'<b class="bad">Not this time</b>'}. ${ws} beat ${ls}${sc}.${hit?` Streak 🔥${STREAK.cur}.`:''}`;
 }
 /* The Challenge plate gets a new look each week; themes with an obvious palette get it. */
+/* Dec 14: from the week of Dec 21 the plate rotates through 8 new looks (Ticket, Marquee, Scoreboard, Neon Sign,
+   Stamp, Ribbon, Chalkboard, Holo Foil), one per week, all straight (no slant) and sized to fit the tile */
+const WK_X_FROM = Date.UTC(2026,11,21);
 function wkStyle(){
+  const wk=Math.floor((Date.now()-5*36e5-WK_X_FROM)/(7*864e5)); if(wk>=0) return 'x x'+(1+wk%8);
   const t=String(WLC.pool||''), hint=[[/white|ice|snow|frost|cold|winter/i,1],[/neon|glow|night/i,2],[/gold|crown|king|rich/i,3],[/heat|fire|blaze|sun/i,5]].find(([r])=>r.test(t));
   if(hint) return 'w'+hint[1];
   let h=0; for(const c of t) h=(h*31+c.charCodeAt(0))>>>0; return 'w'+(h%7);
@@ -1082,12 +1117,12 @@ setTimeout(async()=>{ if(start.done) return;
 }, 5000);
 </script>
 <script src="data.js?v=56" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=62" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=62" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=64" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=62" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="modes.js?v=63" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=63" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=65" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=63" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
-<script src="cards.js?v=57" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<script src="cards.js?v=58" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
 <link rel="stylesheet" href="six/six-bundle.css?v=7">
 <script src="six/six-bundle.js?v=4"></script>
 <script src="teamcolors.js?v=1"></script>
@@ -1096,13 +1131,14 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=67" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=5"/>
-<script src="packflow.js?v=6"></script>
-<script src="nba.js?v=62" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="collect.js?v=68" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=6"/>
+<script src="packflow.js?v=7"></script>
+<script src="nba.js?v=63" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=2"></script>
 <script src="trades.js?v=61"></script>
-<script src="gauntlet.js?v=56"></script>
+<script src="gauntlet.js?v=57"></script>
+<script src="levelup.js?v=1"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 </body>
 </html>

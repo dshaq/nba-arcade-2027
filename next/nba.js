@@ -306,7 +306,7 @@ function rulesScreen(){
 }
 SCREENS.rules = rulesScreen;
 document.head.insertAdjacentHTML('beforeend',`<style>
-.rtips{margin-left:auto;font-family:inherit;font-size:5.5px;padding:6px 8px;border:2px solid var(--edge);border-radius:6px;background:var(--card);color:var(--t2);cursor:pointer}
+.rtips{margin-left:auto;font-family:inherit;font-size:5.5px;padding:6px 8px;border:2px solid #000;border-radius:6px;background:var(--orange);color:#1a0e00;box-shadow:0 2px 0 #000;cursor:pointer}
 .rtabs{margin-bottom:12px}
 .rtabs.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .rules .rlsec{margin-bottom:18px}.rules .rlh{font-size:6.5px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--edge)}

@@ -519,7 +519,7 @@ function drTick(){
 /* you're on the clock but somewhere else in the app */
 function drClockPop(){
   document.querySelector('.drcp')?.closest('.ov')?.remove();
-  const o=overlay(`<div class="sheet drcp" style="--c:var(--green)"><div class="k">⏰ YOU'RE ON THE CLOCK</div><b>WINTER RUN DRAFT</b><p>It's your pick. If the clock runs out, the app picks for you.</p>
+  const o=overlay(`<div class="sheet drcp" style="--c:var(--green)"><div class="dk">⏰ YOU'RE ON THE CLOCK</div><b>WINTER RUN DRAFT</b><p>It's your pick. If the clock runs out, the app picks for you.</p>
     <button class="btn" id="drgo">GO TO THE DRAFT ▶</button></div>`, true);
   o.querySelector('#drgo').onclick=()=>{ o.remove(); go('draft'); };
   if(typeof SFX==='function') SFX('newcard');
@@ -548,7 +548,7 @@ function draft(){
   let banner;
   if(!m){
     const dd=Math.max(0,Math.ceil((DRAFT_AT-now)/864e5));
-    banner=`<div class="drb pre"><div class="k">WINTER RUN DRAFT</div><b>${fmt(DRAFT_AT)}</b><p>The draft order is drawn at random an hour before (${ORDER_AT.toLocaleString('en-US',{hour:'numeric',timeZone:'America/New_York'})} ET), snake format, from the teams the Commissioner has entered. Each pick gets 2:00. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.</p>
+    banner=`<div class="drb pre"><div class="dk">WINTER RUN DRAFT</div><b>${fmt(DRAFT_AT)}</b><p>The draft order is drawn at random an hour before (${ORDER_AT.toLocaleString('en-US',{hour:'numeric',timeZone:'America/New_York'})} ET), snake format, from the teams the Commissioner has entered. Each pick gets 2:00. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.</p>
       <div class="cd">${dd>0?`${dd} DAY${dd>1?'S':''} TO GO`:'TONIGHT'}</div><button class="btn" onclick="drStart()">TRY A MOCK DRAFT ▶</button></div>`;
   } else if(who==null){
     banner=`<div class="drb done"><b class="dcb">DRAFT COMPLETE!</b><p>Scroll down to view your team. The Winter Run starts on December 28. Good luck!</p><button class="btn alt" onclick="DR.mock=null;render()">MOCK DRAFT · START OVER</button></div>`;
@@ -557,7 +557,7 @@ function draft(){
       <div class="tgrid wros">${myp.map(n=>`<div class="tt" data-pn="${String(n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><div class="ph cw">${scard(n,{noTap:1,fm:'AVG',gl:P(n).p})}</div></div>`).join('')}</div></div>`;
   } else {
     const t=tm(who), rd=Math.floor(m.at/m.order.length)+1, pk=m.at%m.order.length+1, mine=who===0;
-    banner=`<div class="drb ${mine?'me':''}"><div class="oc"><span class="av" data-ch="${mine?S.active:chOf(t)}"></span><div><div class="k">${mine?'YOU ARE ON THE CLOCK':'ON THE CLOCK'}</div><b>${t.team.toUpperCase()}</b><small>ROUND ${rd} · PICK ${pk} · #${m.at+1} OVERALL</small></div><div class="clk" id="drclock">2:00</div></div>
+    banner=`<div class="drb ${mine?'me':''}"><div class="oc"><span class="av" data-ch="${mine?S.active:chOf(t)}"></span><div><div class="dk">${mine?'YOU ARE ON THE CLOCK':'ON THE CLOCK'}</div><b>${t.team.toUpperCase()}</b><small>ROUND ${rd} · PICK ${pk} · #${m.at+1} OVERALL</small></div><div class="clk" id="drclock">2:00</div></div>
       <div class="nx">UP NEXT ${m.seq.slice(m.at+1,m.at+6).map(i=>`<span class="${i===0?'me':''}">${i===0?'YOU':tm(i).team.split(' ').pop().toUpperCase()}</span>`).join('')}</div></div>`;
   }
   const L=drList(), pages=Math.max(1,Math.ceil(L.length/6)); DR.wpg=Math.min(DR.wpg,pages-1);
@@ -573,7 +573,7 @@ function draft(){
     ${canPick?'<div class="drhint">TAP A PLAYER, THEN DRAFT HIM</div>':''}
     ${L.length?`<div class="wcar"><button class="warr" ${DR.wpg?'':'disabled'} onclick="wvGo(-1)">◀</button><div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage">${L.slice(g*6,g*6+6).map((p,k)=>card(p,g*6+k)).join('')}</div>`).join('')}</div><button class="warr" ${DR.wpg<pages-1?'':'disabled'} onclick="wvGo(1)">▶</button></div>
       <div class="wdots">${pages>1?Array.from({length:pages},(_,g)=>`<i class="${g===DR.wpg?'on':''}"></i>`).join(''):''}</div>`:'<div class="wnone">No players match.</div>'}
-    ${m?`<div class="zbox"><span class="zl">YOUR PICKS · ${mine.length}/${DRAFT_ROUNDS}</span>${mine.length?`<div class="hsc"><button class="harr" onclick="this.nextElementSibling.scrollBy({left:-200,behavior:'smooth'})" aria-label="Back">◀</button><div class="drmine2">${mine.map(x=>{ const p=P(x.n); return `<div data-pn="${p.n.replace(/"/g,'&quot;')}"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:'R'+x.rd})}</div></div>`; }).join('')}</div><button class="harr" onclick="this.previousElementSibling.scrollBy({left:200,behavior:'smooth'})" aria-label="More">▶</button></div>`:'<span class="dim">None yet</span>'}</div>
+    ${m?`${m.at<m.seq.length?`<div class="zbox"><span class="zl">YOUR PICKS · ${mine.length}/${DRAFT_ROUNDS}</span>${mine.length?`<div class="hsc"><button class="harr" onclick="this.nextElementSibling.scrollBy({left:-200,behavior:'smooth'})" aria-label="Back">◀</button><div class="drmine2">${mine.map(x=>{ const p=P(x.n); return `<div data-pn="${p.n.replace(/"/g,'&quot;')}"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:'R'+x.rd})}</div></div>`; }).join('')}</div><button class="harr" onclick="this.previousElementSibling.scrollBy({left:200,behavior:'smooth'})" aria-label="More">▶</button></div>`:'<span class="dim">None yet</span>'}</div>`:''}
       <div class="zbox"><span class="zl">DRAFT LOG</span><div class="drlog">${m.picks.slice().reverse().slice(0,12).map((x,k)=>`<div class="${x.team===0?'me':''}"><span>#${m.picks.length-k}</span>${x.team===0?'YOU':tm(x.team).team.toUpperCase()}<b>${x.n}</b>${x.auto?'<i>AUTO</i>':''}</div>`).join('')||'<span class="dim">Waiting on the first pick</span>'}</div></div>`:''}`, autoHead);
 }
 SCREENS.draft = draft;
@@ -583,7 +583,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dr .mhead{display:flex;align-items:center}.adh{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:6.5px;color:#9ad8ff}
 .tgl.off{background:#e0344a;color:#000}.tgl.off i{background:#ffd0d6}
 .drwr{margin-top:12px}.drb.done .dcb{display:block;text-align:center;font-size:16px;color:var(--green);text-shadow:0 3px 0 #000;margin:4px 0 10px}.drb.done p{text-align:center}
-.drcp{text-align:center}.drcp .k{font-size:9px;color:var(--green);animation:blink 1s steps(2) infinite}.drcp b{display:block;font-weight:normal;font-size:12px;margin:12px 0}.drcp p{font-size:6.5px;line-height:1.9;color:var(--t2);margin:0 0 14px}
+.drcp{text-align:center}.drcp .dk{font-size:9px;color:var(--green);animation:blink 1s steps(2) infinite}.drcp b{display:block;font-weight:normal;font-size:12px;margin:12px 0}.drcp p{font-size:6.5px;line-height:1.9;color:var(--t2);margin:0 0 14px}
 .dradb{display:flex;align-items:center;gap:10px;border:2px solid #000;box-shadow:0 0 0 2px #2a3a5c;border-radius:10px;background:#0b1428;padding:10px 12px;margin-bottom:10px}
 .dradb>div{flex:1;min-width:0}.dradb b{display:block;font-weight:normal;font-size:8px;color:#9ad8ff}.dradb small{display:block;font-size:5.5px;color:var(--t2);line-height:1.7;margin-top:5px}
 .tgl{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:7px;border:2px solid #000;border-radius:999px;padding:4px 10px 4px 4px;background:#e0344a;color:#000;cursor:pointer;box-shadow:0 2px 0 #000}
@@ -595,7 +595,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .drmine2{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;padding-top:22px}.drmine2::-webkit-scrollbar{display:none}
 .drmine2>div{flex:none;width:84px;cursor:pointer}.drmine2 .ph.cw{width:84px!important}
 .drb{border:3px solid #000;box-shadow:0 0 0 2px #9ad8ff;border-radius:12px;padding:12px;background:linear-gradient(180deg,#10284a,#0a1530)}
-.drb .k{font-size:6px;color:#9ad8ff;letter-spacing:.08em}
+.drb .dk{font-size:6px;color:#9ad8ff;letter-spacing:.08em}
 .drb.pre{text-align:center}.drb.pre b{display:block;font-weight:normal;font-size:10px;color:#fff;margin:8px 0}
 .drb p{font-size:6px;line-height:1.9;color:var(--t2);margin:0 0 10px}
 .drb .cd{font-size:8px;color:var(--gold);margin-bottom:12px}
@@ -604,7 +604,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .drb .oc .av canvas{width:48px;height:48px}
 .drb .oc b{display:block;font-weight:normal;font-size:9px;margin:5px 0}.drb .oc small{font-size:5px;color:var(--t3)}
 .drb .clk{font-size:18px;color:#fff;text-shadow:0 3px 0 #000;min-width:70px;text-align:right}.drb .clk.low{color:#ff3b5c;animation:blink .6s steps(2) infinite}
-.drb.me{box-shadow:0 0 0 2px var(--green),0 0 22px rgba(57,255,106,.35);background:linear-gradient(180deg,#0c3a1e,#062012)}.drb.me .k{color:var(--green);animation:blink 1s steps(2) infinite}
+.drb.me{box-shadow:0 0 0 2px var(--green),0 0 22px rgba(57,255,106,.35);background:linear-gradient(180deg,#0c3a1e,#062012)}.drb.me .dk{color:var(--green);animation:blink 1s steps(2) infinite}
 .drb .nx{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:5px;color:var(--t3);margin-top:10px}
 .drb .nx span{padding:3px 5px;border:1px solid var(--edge);border-radius:4px;color:var(--t2)}.drb .nx span.me{border-color:var(--green);color:var(--green)}
 .drhint{font-size:6px;color:var(--green);text-align:center;animation:blink 1.2s steps(2) infinite}

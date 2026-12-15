@@ -102,7 +102,7 @@ const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+'
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS={six:'THE SIX',tcol:'TEAM COLORS',scol:'SMALL CARDS',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS={six:'THE SIX',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'six';
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -130,12 +130,22 @@ let _tcs; function tcSave(t){ const c0=TCOL.all()[t]; if(c0) c0.by=MYNAME||''; t
     for(const [k,v] of Object.entries(TCOL.all())) if(!st.teamColors[k]||!st.teamColors[k].at||(v.at&&v.at>=st.teamColors[k].at)) st.teamColors[k]=v;
     const {error}=await c.from('leagues').upsert({id:CROW,state:JSON.stringify(st)}); if(error) throw error; toast('Team colours saved for everyone'); }
     catch(e){ console.warn('[studio] team colours',e); toast("Couldn't save to the league · kept on this device"); } },600); }
+const ulvCur=()=>{ try{ return JSON.parse(localStorage.getItem('nba-next-proto-v2')||'{}').lvLook||'burst'; }catch(e){ return 'burst'; } };
 const TNAME={ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GSW:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NOP:'Pelicans',NYK:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SAC:'Kings',SAS:'Spurs',TOR:'Raptors',UTA:'Jazz',WAS:'Wizards'};
 const tcCut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`;
 /* a stand-in for NEXT's small card: cream sticker card, cut-out, team-colour name bar under him */
 function miniSm(t,n,col){ const last=String(n||t).split(' ').slice(1).join(' ')||n||t; const ln=last.length>10?last.slice(0,9)+'…':last;
   return `<div class="msm"><div class="msm-art" style="--tc:${TCOL.get(t).p}"><img src="${tcCut(t,n)}" alt="" onerror="this.remove()"></div><div class="msm-bar" style="--nc:${col}"><span style="font-size:${Math.min(8.4,66/Math.max(4,ln.length)).toFixed(2)}cqw">${ln.toUpperCase()}</span></div><div class="msm-bot"><b>TIP</b><span>7:30</span><i>${(TCOL.get(t).p)}</i></div></div>`; }
+/* USER LEVEL-UP (Dec 14): how the Level-Up splash animates. TRY IT runs the real splash in NEXT (nothing saved) */
+const ULV=[['burst','ARCADE BURST','A spinning gold sunburst behind your Baller, the LEVEL UP! ribbon slams in, and the level number counts up to the new one.'],
+ ['power','POWER-UP','Mega Man style: three white flashes, your Baller beams down in a blue light, and the level digits flip over.'],
+ ['ring','EXP RING','Your EXP ring fills to the top and bursts gold, then the new level number swells inside it.'],
+ ['marquee','MARQUEE','A blinking light-bulb frame, and slot-machine digits roll down to the new level.']];
 const VIEW={
+ ulv(){ pane.innerHTML=`<p class="intro">When you level up, a splash shows <b>your Baller</b>, your <b>new level</b> and your <b>reward</b> (a card pack for now). In NEXT, finishing a Daily Mission gives EXP, and (for testing) claiming the Daily Missions Reward always levels you up. Try each look below, then KEEP or CUT. <b>USE THIS ONE</b> makes NEXT play that look on this device.</p>
+   <div class="grid">${ULV.map(([k,n,d],i)=>`<div class="tile ${tcls('ulv:'+k)}"><h3><i>${String(i+1).padStart(2,'0')}</i>${n}</h3><p>${d}</p><button class="trybtn" data-ulv="${k}">▶ TRY IT</button> <button class="trybtn" data-use="${k}">${ulvCur()===k?'✓ IN USE':'USE THIS ONE'}</button>${kc('ulv:'+k)}</div>`).join('')}</div>`;
+  pane.querySelectorAll('[data-ulv]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&lvdemo=${b.dataset.ulv}" title="Level-Up"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); });
+  pane.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{ try{ const K='nba-next-proto-v2', st=JSON.parse(localStorage.getItem(K)||'{}'); st.lvLook=b.dataset.use; localStorage.setItem(K,JSON.stringify(st)); toast('NEXT will use '+ULV.find(x=>x[0]===b.dataset.use)[1]); }catch(e){} draw(); }); },
  tcol(){ const T=TCOL.teams();
   pane.innerHTML=`<p class="intro">Every team's colours in one place. <b>Primary</b> and <b>Secondary</b> are the ones we identified; tap a swatch to change it. <b>Alternate</b> is a third colour you or Dan pick (City Edition, throwback, anything). Changes save for everyone and NEXT picks them up. New Orleans (skeleton: neon green / black) and Miami (Vice: neon pink / Vice blue) are already set the way you asked.</p>
    <div class="tcl">${T.map(t=>{ const g=TCOL.get(t), b=TCOL.base(t), ch=TCOL.all()[t]||{};

@@ -62,13 +62,12 @@ function addX(){ const x=el('<button class="ovx pfx-x" aria-label="Close">✕</b
 function light(p,x,y){ p.style.setProperty('--lx',(50+x*120).toFixed(1)); p.style.setProperty('--ly',(40+y*110).toFixed(1)); }
 function shop(){
   clr(); const W=st.clientWidth, H=st.clientHeight, pw=Math.min(210,W*.52,H*.5/1.6516), ph=pw*1.6516;
-  const chase=PL.filter(p=>p.n).sort((a,b)=>b.f-a.f).slice(0,4).map((p,i)=>({n:p.n,t:p.t,r:['star','holo','holo','gold'][i]}));
-  st.appendChild(el(`<div class="q-prow">${chase.map(c=>`<div class="q-mi q-cd r-${c.r}" style="position:relative;width:38px;--tc:${(P(c.n)||{}).c||'#1d428a'}"><img src="${pimg(c.t,c.n)}" alt="" onerror="this.style.opacity=0"></div>`).join('')}<small>CHASE<br>CARDS</small></div>`));
+  /* Dec 14: no CHASE CARDS row; the pack's name sits on top, bigger; no PACKS/COLLECTION line under the button */
   const p=packEl(pw); p.classList.add('q-shopk'); p.style.left=(W/2-pw/2)+'px'; p.style.top=Math.max(80,(H-ph)/2-30)+'px';
   { const t=Math.max(80,(H-ph)/2-30), pad=22; st.appendChild(el(`<div class="q-win" style="left:${W/2-pw/2-pad}px;top:${t-pad}px;width:${pw+pad*2}px;height:${ph+pad*2}px"></div>`)); }
   st.appendChild(p);
   const by=Math.max(80,(H-ph)/2-30)+ph+48; const b=el(`<button class="q-btnp" style="top:${by+6}px">${S.packs>0||PF_DEMO?'OPEN':'NO PACKS LEFT'}</button>`); st.appendChild(b);
-  st.appendChild(el(`<div class="q-pcount" style="top:${by-34}px;font-size:7px;color:#fff">${S.welcome?'WELCOME PACK · 5 CARDS':`${RUN_TXT()} · 5 CARDS INSIDE`}</div>`)); st.appendChild(el(`<div class="q-pcount" style="top:${by+66}px">PACKS · ${S.packs} &nbsp;·&nbsp; COLLECTION · ${pfColl()}</div>`));
+  { const t0=Math.max(80,(H-ph)/2-30); st.appendChild(el(`<div class="q-pcount q-ptitle" style="top:${Math.max(14,t0-22-62)}px">${S.welcome?'WELCOME PACK<small>5 CARDS INSIDE</small>':`${RUN_TXT()}<small>5 CARDS INSIDE</small>`}</div>`)); }
   const top0=Math.max(80,(H-ph)/2-30); const sh=el(`<div class="q-shd" style="left:${W/2-pw*.42}px;width:${pw*.84}px;top:${top0+ph+4}px"></div>`); st.insertBefore(sh,p);
   let tx=null, ty=0, cx=0, cy=0, my=RUN, t0=performance.now();
   st.onpointermove=e=>{ const r=st.getBoundingClientRect(); tx=(e.clientX-r.left)/r.width-.5; ty=(e.clientY-r.top)/r.height-.5; };
@@ -115,7 +114,7 @@ function cut(big,bw){
 
 /* the real pull: one pack used, cards kept. Rarity for the reveal: a Moment is the big hit, a NEW player glows, a duplicate is a plain card */
 const PF_DEMO=new URLSearchParams(location.search).has('autopack');   // Card Studio preview: nothing is saved
-function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:p.v==='moment'||Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); S.welcome=false; got=keep(pullPack()); save(); }
+function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:p.v==='moment'||Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0) S.dailyHeld--; S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
   const TIER={starter:'base',neon:'base',fire:'gold',ice:'gold',blackout:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
   return got.map(p=>({p, r: p.v==='moment'?'star':TIER[p.r]||'base'})); }
 function pfLabel(c){ const p=c.p; if(p.v==='moment') return '★ MOMENT ★'; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''};

@@ -25,9 +25,10 @@ const INVITE_CODE   = 'HOOPTIME27';  // commissioner sets this
 const COMMISSIONER_EMAIL = 'daveschachter@gmail.com';
 
 // Roster rules
-const ROSTER_SIZE   = 10;
-const ACTIVE_SIZE   = 8;
-const INACTIVE_SIZE = 2;
+// The TEST league (NEXT) already plays the Winter Run format: 13 players, 10 active + 3 bench (Dec 14)
+const ROSTER_SIZE   = IS_TEST ? 13 : 10;
+const ACTIVE_SIZE   = IS_TEST ? 10 : 8;
+const INACTIVE_SIZE = IS_TEST ? 3 : 2;
 const WAIVER_WEEKLY = 3;
 
 // Runs / mini-seasons
@@ -1415,6 +1416,7 @@ function showUserProfile(mid, tab='profile'){
 // WEEK_GAMES: {YYYYMMDD: [{home, away, time}]} — used for upcoming-game rows.
 let WEEK_GAMES = {};
 let _weekGamesFor = null;
+const _weekGamesTries = {};
 async function loadWeekGames(){
   const ws = currentWeekStart(), key = ymd(ws);
   if(_weekGamesFor === key && Object.keys(WEEK_GAMES).length) return;
@@ -1430,7 +1432,16 @@ async function loadWeekGames(){
       (map[dk] ||= []).push({home:g.home_team?.abbreviation, away:g.visitor_team?.abbreviation, time});
     }
     if(!Object.keys(map).length){ setTimeout(loadWeekGames, 2*60*1000); return; }   // BDL hiccup: try again soon, not in an hour
-    WEEK_GAMES = map; _weekGamesFor = key;
+    WEEK_GAMES = map;
+    // Dec 14: BDL sometimes answers with only part of the week (e.g. today and nothing after), which then
+    // stuck for the whole session. Only lock the week in once every day left in it has games (or after a
+    // few tries, for real off days like Christmas Eve); until then keep what we have and ask again shortly.
+    const today = ymd(new Date()).replace(/-/g,'');
+    const missing = dates.map(d=>d.replace(/-/g,'')).filter(d => d > today && !map[d]);
+    if(missing.length && (_weekGamesTries[key] = (_weekGamesTries[key]||0) + 1) <= 6){
+      console.warn('[loadWeekGames] no games yet for', missing.join(','), '· retrying');
+      _weekGamesFor = null; setTimeout(loadWeekGames, 3*60*1000);
+    } else _weekGamesFor = key;
   }catch(e){ console.warn('[loadWeekGames]', e); }
 }
 // This week's games for an NBA team: [{date, opp, isHome, time}]

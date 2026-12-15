@@ -46,7 +46,7 @@ function gauntlet(){
 }
 function gauntletInner(){
   const me=gMy(), B=gBoard(), live=gPhase()==='live';
-  const head=`<button class="rules" onclick="gSplash(true)">ⓘ RULES</button>`;
+  const head=`<button class="qhelp" aria-label="Rules" onclick="gSplash(true)">?</button>`;
   const sw=`<div class="gsw"><span>PREVIEW</span><button class="${!live?'on':''}" onclick="S.gtPhase='pick';save();render()">PICKING</button><button class="${live?'on':''}" onclick="S.gtPhase='live';save();render()">IN PROGRESS</button></div>`;
   if(live) return mframe('cz gt','GAUNTLET', sw + gLeader() + gActive(), head);
   // ── SELECT ──

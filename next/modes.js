@@ -384,7 +384,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .yf.win{border-color:var(--gold);background:rgba(255,217,61,.06)}
 .yf .wt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:5.5px;background:var(--gold);color:#1a1200;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .yf .ph{width:64px;height:70px;margin:0 auto;border:2px solid #000;border-radius:4px;overflow:hidden;background:var(--tc)}
-.yf .ph img:not(.tcard img){width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.yf .ph img:not(.tcard img):not(.k img){width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .yf:not(.win) .ph img{filter:grayscale(1) brightness(.6)}
 .yf b{display:block;font-weight:normal;font-size:7px;margin-top:7px}
 .yf .v{font-size:14px;color:var(--gold);margin-top:5px}.yf:not(.win) .v{color:var(--t3)}
@@ -684,7 +684,7 @@ function challenge(){
         <button class="over" ${S.party.length?'':'disabled'} onclick="S.party=[];CZ.sel=null;save();render()">START<br>OVER</button><button class="save ${ready?'ready':''}" ${ready?'':'disabled'} onclick="cSave(this)">SAVE<br>LINEUP</button>
         <div class="proj"><div class="l">PROJ FP/G</div><div class="v">${projFpg(S.party)}</div></div></div>`;
   }
-  return mframe('cz','CHALLENGE', body, `<span class="hbtns"><button class="rules" onclick="cSplash(true)">ⓘ RULES</button><button class="rules stb" onclick="standPop('wlc')">STANDINGS</button></span>`);
+  return mframe('cz','CHALLENGE', body, `<span class="hbtns"><button class="qhelp" aria-label="Rules" onclick="cSplash(true)">?</button><button class="rules stb" onclick="standPop('wlc')">STANDINGS</button></span>`);
 }
 function cToggle(){ const n=CZ.sel, i=S.party.indexOf(n); if(i>=0) S.party.splice(i,1); else S.party.push(n); CZ.sel=null; save(); render(); }
 function cSave(el){
@@ -714,7 +714,7 @@ function cSplash(force){
     <ul><li>Pick up to <b>5 players</b> from this week's pool for <b>$15</b> or less.</li><li>Highest average <b>FP per game</b> this week wins.</li><li>Picks lock at <b>Monday's first tip-off</b>, then they're final.</li><li>Top 3 earn points: <b>3 · 2 · 1</b>.</li></ul>
     <button class="btn">LET'S GO ▶</button>`;
   g.querySelector('.btn').onclick=()=>{ S.cSplash=key; save(); dissolve(()=>g.remove(), '#020c18'); };
-  document.getElementById('app').appendChild(g);
+  document.getElementById('app').appendChild(g); if(typeof fitPlates==='function') requestAnimationFrame(()=>fitPlates(g));
 }
 /* KING OF THE HILL: whoever leads stands on the ruins with a shield; everyone else waits below
    with a weapon. First look each day plays a short scene: a new king takes the hill, or the
@@ -903,7 +903,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dsplash .vsbig{padding-bottom:60px;font-size:22px}
 .dsplash .yf{position:relative;min-width:0}
 .dsplash .yf .ph{height:150px;border:3px solid #000;outline:3px solid #fff;border-radius:4px;overflow:hidden;background:var(--tc)}
-.dsplash .yf .ph img:not(.tcard img){width:100%;height:100%;object-fit:cover;object-position:50% 8%}   /* old portrait box only: Dec 7 this was blowing up the big card's cut-out (Brunson) */
+.dsplash .yf .ph img:not(.tcard img):not(.k img){width:100%;height:100%;object-fit:cover;object-position:50% 8%}   /* old portrait box only: Dec 7 this was blowing up the big card's cut-out (Brunson) */
 .dsplash .yf.win .ph{outline-color:var(--gold);box-shadow:0 0 28px rgba(255,217,61,.55)}
 .dsplash .yf b{display:block;font-weight:normal;font-size:8px;margin-top:8px}
 .dsplash .yf .v{font-size:18px;margin-top:6px;color:var(--t1)}.dsplash .yf.win .v{color:var(--gold)}

@@ -192,7 +192,6 @@ pullPack = function(){
   const pool=PL.filter(p=>p.n), pick=()=>{ const top=pool.slice().sort((a,b)=>b.f-a.f); return Math.random()<.5 ? top[Math.floor(Math.random()*60)] : pool[Math.floor(Math.random()*pool.length)]; };
   const out=[];
   for(let i=0;i<5;i++){
-    if(Math.random()<.025){ const left=MOMENTS.filter(m=>!S.moments.includes(m.id) && !out.some(o=>o.m===m)); if(left.length){ out.push({v:'moment', m:left[Math.floor(Math.random()*left.length)]}); continue; } }
     const p=pick(); out.push({v:'base', r:rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
   return out.sort((a,b)=>(a.v==='moment')-(b.v==='moment') || ((CRK[a.r]||{i:9}).i-(CRK[b.r]||{i:9}).i));
 };

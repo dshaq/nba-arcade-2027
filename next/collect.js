@@ -73,7 +73,7 @@ function sixHtml(n, r, size){ const p=P(n), d=SIX.DES.find(x=>x[0]===CRK[r||'sta
 function pcard(n, o={}){
   const p=P(n); if(!p||!p.n) return '';
   const r=o.r||shownR(n);
-  return `<div class="kc6 cr-${r}" ${o.noTap?'':`data-pn="${escA(p.n)}"`}>${sixHtml(n,r,o.size)}${o.ov?`<div class="kov">${o.ov}</div>`:''}</div>`;
+  return `<div class="kc6 cr-${r}" ${o.noTap?'':`data-pn="${escA(p.n)}"`}>${sixHtml(n,r,o.size)}${o.ov?`<div class="kov">${o.ov}</div>`:''}${p.inj&&!o.noinj&&typeof injTape==='function'?injTape(p.inj):''}</div>`;
 }
 /* per-player fit for cut-outs drawn too close (head fills the image and touches its top edge): shrink him and keep
    him inside the frame so the cropped top of his hair never shows. Dec 7: Brunson's head was covering the frame. */
@@ -131,11 +131,11 @@ function pxWash(box, top, done, o={dur:1300,band:4,jit:1.2,cols:['#ffffff','#fff
    Without one: LEVEL X flies in and sticks onto his card like a sticker. */
 function pxNextLevel(){
   if(document.querySelector('.pxlv') || !PXQ.length) return;
-  if(document.querySelector('.po,#pfx')){ setTimeout(pxNextLevel, 1500); return; }
+  if(document.querySelector('.po,#pfx,.pxd')){ setTimeout(pxNextLevel, 600); return; }   // level-ups wait for the Daily EXP pop-up to close
   const {n, lv, evo, from}=PXQ.shift(), p=P(n), E=evo?CRK[evo]:null, next=pxLv(n).evo;
   const o=overlay(`<div class="pxlv ${evo?'lvev':'lvnv'}">
     <div class="pxc" id="pxc"><div class="wbox">${pcard(n,{noTap:1,r:evo?from:shownR(n)})}${evo?`<div class="wtop">${pcard(n,{noTap:1,r:evo})}</div>`:''}</div>
-      ${evo?`<div class="lvstamp"><small>LEVEL</small><b>${lv}</b></div>`:`<div class="lvstk"><small>LEVEL</small><b>${lv}</b></div>`}</div>
+      <div class="lvstamp"><small>LEVEL</small><b>${lv}</b></div></div>
     <p class="pxmsg">${evo?`<b style="color:${E.c}">${p.n.toUpperCase()} EVOLVED!</b><br>NEW CARD: <b style="color:${E.c}">${E.n}</b>`:`${p.n.toUpperCase()} reached <b>LEVEL ${lv}</b>`}
       ${lv>=LV_MAX?'<br>MAX LEVEL':next?`<br><small>${next.n} AT LEVEL ${next.lv}</small>`:''}</p>
     <div class="acts"><button class="btn" id="okx">${evo?'SWEET ▶':'NICE ▶'}</button></div></div>`, true);
@@ -160,7 +160,9 @@ function pxDaily(){
   o.querySelector('#col').onclick=()=>{
     rows.forEach(([n,x],i)=>{ pxGain(n,x,'Fantasy starter',true); const L=pxLv(n), r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`);
       if(r){ r.querySelector('.xb i').style.width=L.pct+'%'; r.querySelector('small').textContent=`LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}`; r.classList.add('got'); } });
-    o.querySelector('#col').textContent='NICE ▶'; o.querySelector('#col').onclick=()=>{ o.remove(); render(); pxNextLevel(); };
+    /* Dec 15: one press does it: the bars fill, then the pop-up closes by itself and any level-ups play after */
+    const b=o.querySelector('#col'); b.textContent='NICE!'; b.disabled=true;
+    setTimeout(()=>{ o.remove(); render(); pxNextLevel(); }, 1400);
   };
 }
 
@@ -187,15 +189,20 @@ lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU
 
 /* ── packs: any player, any rarity ── */
 const PULL_ODDS = [['starter',62],['neon',20],['fire',10],['ice',5],['blackout',2.3],['gold',.7]];   // % per card
+const PITY = 20;   // at most 20 packs between Blackout/Gold pulls
 const rollR = () => { let x=Math.random()*100; for(const [k,w] of PULL_ODDS){ if((x-=w)<0) return k; } return 'starter'; };
 pullPack = function(){
   const pool=PL.filter(p=>p.n), pick=()=>{ const top=pool.slice().sort((a,b)=>b.f-a.f); return Math.random()<.5 ? top[Math.floor(Math.random()*60)] : pool[Math.floor(Math.random()*pool.length)]; };
   const out=[];
   for(let i=0;i<5;i++){
     const p=pick(); out.push({v:'base', r:rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
+  /* Dec 15 · the guarantee: 19 packs in a row without a Blackout or Gold → this one has one (Gold 1 time in 4) */
+  const HIT=['blackout','gold'];
+  if((S.dry||0) >= PITY-1 && !out.some(c=>HIT.includes(c.r))){ const lo=out.reduce((m,c,i)=>(CRK[c.r].i<CRK[out[m].r].i?i:m),0); out[lo].r = Math.random()<.25?'gold':'blackout'; }
   return out.sort((a,b)=>(CRK[a.r]||{i:9}).i-(CRK[b.r]||{i:9}).i);
 };
 keep = function(pull){
+  S.dry = pull.some(p=>p.r==='blackout'||p.r==='gold') ? 0 : (S.dry||0)+1;
   return pull.map(p=>{ 
     const n=p.c.n, isNew=!hasR(n,p.r), o=S.own[n] ||= {}; o.base=(o.base||0)+1;
     if(isNew) unlockR(n,p.r); else pxGain(n, DUPE_XP, 'Pack duplicate', true);
@@ -215,12 +222,13 @@ function cardHelpHtml(){
       +note(`Cards level up to LV ${LV_MAX}. A rarity you pull from a pack is yours right away; if you already have it, evolving to it later just gives you nothing new.`))
    +sec('COLLECT HIS STARTER CARD','var(--green)',`${row('Draft him','Fantasy')}${row('Pick him up or trade for him','Fantasy')}${row('Pick him','Duel')}${row('Put him in your line-up','Challenge')}`)
    +sec('EARNING EXP','var(--green)',`${row('Start him in Fantasy','EXP every day he plays')}${row('Pick him in a Duel','+15 EXP')}${row('Call the Duel right','+25 EXP')}${row('Put him in your Challenge line-up','+20 EXP')}${row('Pull a card you already have',`+${DUPE_XP} EXP`)}`)
-   +sec('PACKS','var(--orange)',`${row('Cards per pack','5')}${row('Earn a pack','Missions')}${PULL_ODDS.map(([k,w])=>row(CRK[k].n+' odds',w+'%')).join('')}${note('Every pack is printed with the run it came from.')}`);
+   +sec('PACKS','var(--orange)',`${row('Cards per pack','5')}${row('Earn a pack','Daily Card Pack (holds 2) · Missions')}${PULL_ODDS.map(([k,w])=>row(CRK[k].n+' odds',w+'%')).join('')}${row('Guarantee','A Blackout or Gold at least every '+PITY+' packs')}${note('Every pack is printed with the run it came from.')}`);
 }
 function cardHelp(){ const o=overlay(`<div class="sheet chelp" style="--c:var(--gold)"><h3>ⓘ CARDS · HELP</h3><div class="rules">${cardHelpHtml()}</div><div class="acts"><button class="btn" id="hx">GOT IT</button></div></div>`); o.querySelector('#hx').onclick=()=>o.remove(); }
 
 /* ── CARDS (the collection page) · search, filter and sort ── */
-const CL = {q:'', col:'all', fan:'mine', sort:'fp', dir:1, team:''};
+const CL_DEF = {q:'', col:'got', fan:'all', sort:'rar', dir:-1, team:''};   // Dec 15: Collected · All Players · Rarity, highest first
+const CL = {...CL_DEF};
 const clRank = n => met(n) ? CRK[rarities(n).slice(-1)[0]].i : -1;
 function clList(){
   const q=CL.q.trim().toLowerCase(), mine=new Set(myNames());
@@ -246,12 +254,12 @@ function collection(){
       <div class="xb big"><i style="width:${100*have/tot}%"></i></div></div>
     <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>Finish Missions to earn new packs.</small></div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN ▶</button>':`<button class="go pv" onclick="S.packs=(S.packs||0)+1;save();render()">+1 (PREVIEW)</button>`}</div>
-    <div class="cltool"><button class="clsbtn" onclick="clSearch()">🔍 SEARCH${nf?`<i>${nf}</i>`:''}</button><span>Tap a Card to customize how it displays</span></div>
+    <div class="cltool"><button class="clsbtn cbbtn" onclick="cardBackPick()" aria-label="Card back">🂠 BACK</button><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?`<i>${nf}</i>`:''}</button><span>Tap a Card to customize how it displays</span></div>
     <div class="clg" id="clg">${clGrid()}</div>
   </div></div>`;
 }
 /* Dec 14: search + filters + sort live in a pop-up behind a small SEARCH button (like Waivers) */
-function clActive(){ return (CL.q?1:0)+(CL.col!=='all'?1:0)+(CL.team?1:0); }   // MY FANTASY is the default view, so it isn't counted
+function clActive(){ return ['q','col','fan','team'].filter(k=>CL[k]!==CL_DEF[k]).length; }   // how many filters differ from the default view
 function clFiltersHtml(){
   const seg=(k,opts)=>`<div class="clseg">${opts.map(([v,l])=>`<button class="${CL[k]===v?'on':''}" data-f="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const sb=(v,l)=>`<button class="${CL.sort===v?'on':''}" data-s="${v}">${l}${CL.sort===v?(CL.dir>0?' ▲':' ▼'):''}</button>`;
@@ -262,20 +270,39 @@ function clFiltersHtml(){
       <div class="clrow"><span>NBA TEAM</span><select id="clteam"><option value="">ALL 30 TEAMS</option>${Object.keys(TEAM_FULL).sort((a,b)=>TEAM_FULL[a].localeCompare(TEAM_FULL[b])).map(t=>`<option value="${t}" ${CL.team===t?'selected':''}>${TEAM_FULL[t].toUpperCase()}</option>`).join('')}</select></div>`;
 }
 function clSearch(){
-  const o=overlay(`<div class="sheet clsheet" style="--c:var(--gold)"><h3>🔍 SEARCH CARDS</h3><div class="clf" id="clfp">${clFiltersHtml()}</div>
+  const o=overlay(`<div class="sheet clsheet" style="--c:var(--gold)"><h3>⚙ FILTER CARDS</h3><div class="clf" id="clfp">${clFiltersHtml()}</div>
     <div class="acts"><button class="btn alt" id="clreset">CLEAR</button><button class="btn" id="cldone">SHOW <span id="cln"></span> CARDS</button></div></div>`);
   const grid=()=>{ const g=document.getElementById('clg'); if(g){ g.innerHTML=clGrid(); g.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>openCardProfile(b.dataset.cp)); }
     const n=o.querySelector('#cln'); if(n) n.textContent=document.querySelectorAll('#clg [data-cp]').length;
-    const sb=document.querySelector('.clsbtn'); if(sb) sb.innerHTML=`🔍 SEARCH${clActive()?`<i>${clActive()}</i>`:''}`; };
+    const sb=document.querySelector('.clsbtn'); if(sb) sb.innerHTML=`⚙ FILTER${clActive()?`<i>${clActive()}</i>`:''}`; };
   const wire=()=>{ const p=o.querySelector('#clfp');
     const q=p.querySelector('#clq'); q.oninput=()=>{ CL.q=q.value; grid(); };
     p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ CL[b.dataset.f]=b.dataset.v; redo(); });
-    p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const k=b.dataset.s; if(CL.sort===k) CL.dir*=-1; else { CL.sort=k; CL.dir=1; } redo(); });
+    p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ const k=b.dataset.s; if(CL.sort===k) CL.dir*=-1; else { CL.sort=k; CL.dir=k==='name'?1:-1; } redo(); });
     const t=p.querySelector('#clteam'); t.onchange=()=>{ CL.team=t.value; redo(); }; };
   const redo=()=>{ o.querySelector('#clfp').innerHTML=clFiltersHtml(); wire(); grid(); };
-  o.querySelector('#clreset').onclick=()=>{ Object.assign(CL,{q:'',col:'all',fan:'mine',team:''}); redo(); };
+  o.querySelector('#clreset').onclick=()=>{ Object.assign(CL,CL_DEF); redo(); };
   o.querySelector('#cldone').onclick=()=>o.remove();
   wire(); grid();
+}
+/* ── CARD BACKS (Dec 15) ─────────────────────────────────────────────────────────────────────────────────
+   Default: Card Studio's blue & red STANDARD back on the parquet floor from the Celtics Team Series.
+   One back for all your cards (shown when opening packs). The 30 Team Series backs come later as rewards:
+   for now they're listed, locked. */
+const CB_TEAMS = Object.keys(TEAM_FULL).sort();
+const _cb = {};
+function cbSvg(k){ if(_cb[k]) return _cb[k]; const B=window.BACKS2; if(!B) return typeof CARD_BACK!=='undefined'?CARD_BACK:'';
+  return _cb[k] = k==='std' ? B.finalCourt({pal:B.FINAL_PAL, id:'cbstd', parquet:true, underlay:true})
+                            : B.finalCourt({pal:B.teamPal(k), id:'cb'+k, parquet:k==='BOS', underlay:true}); }
+const cbOwned = k => k==='std' || (S.backs||[]).includes(k);
+window.cbCur = () => cbSvg(cbOwned(S.cardBack)?S.cardBack:'std');
+function cardBackPick(){
+  const cur=cbOwned(S.cardBack)?S.cardBack:'std';
+  const tile=k=>{ const own=cbOwned(k); return `<button class="cbt ${k===cur?'on':''} ${own?'':'lk'}" data-k="${k}" ${own?'':'disabled'}><div class="cbi">${cbSvg(k)}${own?'':'<span class="cblock">🔒</span>'}</div><span>${k==='std'?'STANDARD':k}</span></button>`; };
+  const o=overlay(`<div class="sheet cbsheet" style="--c:#3cf"><h3>🂠 CARD BACK</h3><p>The back of every card you own, and what you see when you open a pack. Team Series backs are earned as rewards.</p>
+    <div class="cbg">${tile('std')}${CB_TEAMS.map(tile).join('')}</div><div class="acts"><button class="btn" id="cbok">DONE</button></div></div>`);
+  o.querySelectorAll('.cbt:not(.lk)').forEach(b=>b.onclick=()=>{ S.cardBack=b.dataset.k; save(); o.querySelectorAll('.cbt').forEach(x=>x.classList.toggle('on',x===b)); say('Card back set'); });
+  o.querySelector('#cbok').onclick=()=>o.remove();
 }
 SCREENS.cards = collection;
 AFTER.cards = (prev => () => { prev && prev();
@@ -365,6 +392,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xb.big{height:10px;margin-top:10px}.xb.big i{background:linear-gradient(90deg,#ffd93d,#f5a623)}
 /* level up */
 .pxlv{text-align:center;width:min(300px,86%)}
+/* Dec 15: solid backdrop so the level-up text reads cleanly over any page */
+#app>.ov:has(.pxlv){background:radial-gradient(circle at 50% 38%,#16205a,#060a1c 70%)!important;backdrop-filter:none}
 .pxlv .rib{font-size:14px;color:var(--gold);text-shadow:3px 3px 0 #000;margin-bottom:16px;animation:lisPop .5s steps(5) both}
 .pxlv .pxc{width:62%;margin:0 auto;perspective:900px}
 .pxlv p{font-size:7px;line-height:2;color:var(--t2);margin:16px 0}.pxlv p b{font-weight:normal;color:var(--t1)}
@@ -471,7 +500,12 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cltool{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .clsbtn{flex:none;position:relative;font-family:inherit;font-size:6px;padding:8px 11px;border-radius:8px;border:2px solid #3cf;background:#062033;color:#9ad8ff;cursor:pointer}
 .clsbtn i{position:absolute;top:-7px;right:-7px;font-style:normal;background:var(--gold);color:#000;border-radius:8px;font-size:5px;padding:3px 4px;border:1px solid #000}
-.cltool span{font-size:5px;line-height:1.8;color:var(--t3)}
+.cltool span{margin-left:auto;text-align:right;font-size:5px;line-height:1.8;color:var(--t3)}
+.cbbtn{border-color:#ffd93d!important;color:#ffd93d!important;background:#221a00!important}
+.cbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;margin:10px 0 14px;max-height:52vh;overflow:auto;padding:4px}
+.cbt{font:inherit;font-size:5.5px;color:var(--t2);background:none;border:2px solid transparent;border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.cbt.on{border-color:#7dffa0;color:#7dffa0}.cbt.lk{cursor:default}.cbt .cbi{position:relative;width:100%;aspect-ratio:5/7}.cbt .cbi svg{width:100%;height:100%;display:block}
+.cbt.lk .cbi svg{filter:grayscale(.6) brightness(.45)}.cblock{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
 .clsheet .clf{margin:8px 0 12px;text-align:left}.clsheet .acts{display:flex;gap:8px}.clsheet .acts .btn{flex:1}
 .clf{display:flex;flex-direction:column;gap:9px}
 .clf input{font-family:var(--px);font-size:8px;padding:10px 12px;border-radius:8px;border:2px solid var(--edge);background:#06101f;color:#fff}
@@ -520,7 +554,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .pxlv .wtop.pop{animation:lvglow .6s ease-out}@keyframes lvglow{0%{filter:brightness(1.8)}100%{filter:none}}
 .lvstamp{position:absolute;left:50%;top:44%;z-index:30;transform:translate(-50%,-50%) rotate(-8deg) scale(3);opacity:0;text-align:center;padding:10px 16px 12px;border:5px solid #ffd93d;border-radius:12px;background:rgba(0,0,0,.82);color:#ffd93d;box-shadow:0 0 0 3px #000,0 0 30px rgba(255,217,61,.6);pointer-events:none}
 .lvstamp small{display:block;font-size:9px;letter-spacing:.2em}.lvstamp b{display:block;font-weight:normal;font-size:40px;line-height:1;margin-top:6px;text-shadow:4px 4px 0 #7a4b00}
-.pxlv.lvev.lvgo .lvstamp{animation:lvslam .5s cubic-bezier(.2,1.6,.4,1) forwards}
+.pxlv.lvgo .lvstamp{animation:lvslam .5s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes lvslam{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(3)}60%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(.9)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
 .pxlv.lvev.lvgo .wbox{animation:lvshake .35s .3s steps(4)}@keyframes lvshake{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px)}100%{transform:none}}
 .lvstk{position:absolute;right:-12%;top:-8%;z-index:30;width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8c8,#ffd93d 45%,#e0a400);border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.4);color:#3a2200;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translate(60%,-90%) rotate(35deg) scale(2.2);opacity:0;pointer-events:none}

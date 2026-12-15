@@ -15,9 +15,9 @@
 :is(#pfx,.pfmini) .q-cd{position:absolute;width:150px;aspect-ratio:5/7;perspective:900px;z-index:10;transition:transform .55s cubic-bezier(.2,.9,.3,1.2),left .55s,top .55s}
 :is(#pfx,.pfmini) .q-cd .q-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 :is(#pfx,.pfmini) .q-cd.q-up .q-in{transform:rotateY(180deg)}
-:is(#pfx,.pfmini) .q-cd:not(.q-up) .pl{visibility:hidden}
-:is(#pfx,.pfmini) .q-cd .pl{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-:is(#pfx,.pfmini) .q-cd .q-glare{-webkit-mask:linear-gradient(transparent 0,#000 22%);mask:linear-gradient(transparent 0,#000 22%)}
+:is(#pfx,.pfmini) .q-cd:not(.q-up):not(.q-nx) .pl{visibility:hidden}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .pl{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-glare{-webkit-mask:linear-gradient(transparent 0,#000 22%);mask:linear-gradient(transparent 0,#000 22%)}
 :is(#pfx,.pfmini) .q-cd .q-bk,:is(#pfx,.pfmini) .q-cd .q-fc{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid #000;overflow:hidden}
 :is(#pfx,.pfmini) .q-cd .q-bk{background:radial-gradient(circle at 50% 45%,#1d3a7a,#060c22 75%);box-shadow:inset 0 0 0 4px #e8ecf5,inset 0 0 0 7px #000}
 :is(#pfx,.pfmini) .q-cd .q-bk::before{content:'';position:absolute;inset:14%;border:2px solid rgba(255,255,255,.25);border-radius:50%}
@@ -34,7 +34,7 @@
 :is(#pfx,.pfmini) .q-cd.r-holo .q-fc,:is(#pfx,.pfmini) .q-cd.r-star .q-fc{background-size:300% 100%;animation:pf-sheen 3s linear infinite}
 @keyframes pf-sheen{to{background-position:300% 0}}
 :is(#pfx,.pfmini) .q-cd.r-star .q-fc .q-ph::after{content:'★';position:absolute;right:5px;top:3px;font-size:16px;color:#ffd93d;text-shadow:0 0 6px #000}
-:is(#pfx,.pfmini) .q-cd .q-glare{position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 62%);background-size:250% 250%;animation:pf-gl 2.6s ease-in-out infinite;transform:rotateY(180deg);backface-visibility:hidden}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-glare{position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 62%);background-size:250% 250%;animation:pf-gl 2.6s ease-in-out infinite;transform:rotateY(180deg);backface-visibility:hidden}
 @keyframes pf-gl{0%{background-position:150% 0}100%{background-position:-60% 0}}
 :is(#pfx,.pfmini) .q-cd.q-tease .q-bk{box-shadow:inset 0 0 0 4px var(--tz),inset 0 0 0 7px #000,0 0 26px var(--tz),0 0 60px var(--tz)}
 :is(#pfx,.pfmini) .q-cd.q-tease.q-shake .q-in{animation:pf-tz .12s linear infinite}
@@ -214,22 +214,22 @@
 :is(#pfx,.pfmini) .dgrid .dc.on b{color:var(--gold)}
 :is(#pfx,.pfmini) .dgrid .dc.on .q-pk{filter:drop-shadow(0 0 10px rgba(255,217,61,.8)) drop-shadow(0 14px 18px rgba(0,0,0,.6))}
 :is(#pfx,.pfmini) .q-cd .q-fc{padding:0;border:0;background:none;overflow:visible;display:block;container-type:inline-size}
-:is(#pfx,.pfmini) .q-cd .q-fc .bd{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;background:var(--fr);box-shadow:0 0 0 2px #000}
-:is(#pfx,.pfmini) .q-cd .q-fc .bd::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%) 0 0/260% 100%;animation:pf-fsh 3.4s ease-in-out infinite;mix-blend-mode:overlay}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .bd{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;background:var(--fr);box-shadow:0 0 0 2px #000}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .bd::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%) 0 0/260% 100%;animation:pf-fsh 3.4s ease-in-out infinite;mix-blend-mode:overlay}
 @keyframes pf-fsh{0%{background-position:140% 0}100%{background-position:-40% 0}}
-:is(#pfx,.pfmini) .q-cd.r-holo .q-fc .bd,:is(#pfx,.pfmini) .q-cd.r-star .q-fc .bd{background-size:300% 100%;animation:pf-sheen 3s linear infinite}
-:is(#pfx,.pfmini) .q-cd .q-fc .win{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;border-radius:2.6cqw;overflow:hidden;box-shadow:inset 0 0 0 .6cqw rgba(0,0,0,.8);
+:is(#pfx,.pfmini) .q-cd.r-holo:not(.q-nx) .q-fc .bd,:is(#pfx,.pfmini) .q-cd.r-star:not(.q-nx) .q-fc .bd{background-size:300% 100%;animation:pf-sheen 3s linear infinite}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .win{position:absolute;left:5.5%;right:5.5%;top:5.5%;bottom:27%;border-radius:2.6cqw;overflow:hidden;box-shadow:inset 0 0 0 .6cqw rgba(0,0,0,.8);
   background:radial-gradient(circle,rgba(255,255,255,.14) 0 .55cqw,transparent .65cqw) 0 0/3.2cqw 3.2cqw,repeating-conic-gradient(from 0deg at 50% 70%,rgba(255,255,255,.07) 0 6deg,transparent 6deg 14deg),
     radial-gradient(85% 70% at 50% 62%,color-mix(in srgb,var(--tc) 85%,#fff 15%),var(--tc) 45%,color-mix(in srgb,var(--tc) 45%,#000) 100%)}
-:is(#pfx,.pfmini) .q-cd .q-fc .win .q-wm{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-family:var(--tk);font-style:normal;font-weight:700;font-size:58cqw;line-height:.8;color:rgba(255,255,255,.08);white-space:nowrap}
-:is(#pfx,.pfmini) .q-cd .q-fc .win .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:none}
-:is(#pfx,.pfmini) .q-cd.nocut .q-fc .win .bgi{display:block}
-:is(#pfx,.pfmini) .q-cd.r-star .q-fc .win::after{content:'★';position:absolute;right:4cqw;top:3cqw;font-size:11cqw;color:#ffd93d;text-shadow:0 0 2cqw #000}
-:is(#pfx,.pfmini) .q-cd .q-fc .pl{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
-:is(#pfx,.pfmini) .q-cd .q-fc .pl img,:is(#pfx,.pfmini) .q-cd .q-fc .pl .q-crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:26.5%;aspect-ratio:1}
-:is(#pfx,.pfmini) .q-cd .q-fc .pl img{filter:drop-shadow(0 2cqw 2.5cqw rgba(0,0,0,.55))}
-:is(#pfx,.pfmini) .q-cd .q-fc .pl .q-crt{-webkit-mask:var(--cut) 0 0/100% 100%;mask:var(--cut) 0 0/100% 100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
-:is(#pfx,.pfmini) .q-cd.nocut .q-fc .pl{display:none}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .win .q-wm{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-family:var(--tk);font-style:normal;font-weight:700;font-size:58cqw;line-height:.8;color:rgba(255,255,255,.08);white-space:nowrap}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .win .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:none}
+:is(#pfx,.pfmini) .q-cd.nocut:not(.q-nx) .q-fc .win .bgi{display:block}
+:is(#pfx,.pfmini) .q-cd.r-star:not(.q-nx) .q-fc .win::after{content:'★';position:absolute;right:4cqw;top:3cqw;font-size:11cqw;color:#ffd93d;text-shadow:0 0 2cqw #000}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl img,:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl .q-crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:26.5%;aspect-ratio:1}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl img{filter:drop-shadow(0 2cqw 2.5cqw rgba(0,0,0,.55))}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl .q-crt{-webkit-mask:var(--cut) 0 0/100% 100%;mask:var(--cut) 0 0/100% 100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+:is(#pfx,.pfmini) .q-cd.nocut:not(.q-nx) .q-fc .pl{display:none}
 :is(#pfx,.pfmini) .q-cd .q-fc .q-plate{position:absolute;left:5.5%;right:5.5%;bottom:5%;height:20%;z-index:2;border-radius:2.6cqw;overflow:hidden;background:linear-gradient(180deg,#0c1426,#03060c);box-shadow:inset 0 0 0 .6cqw rgba(255,255,255,.22)}
 :is(#pfx,.pfmini) .q-cd .q-fc .q-plate .tw{position:absolute;right:-4%;top:50%;transform:translateY(-50%);font-family:var(--tk);font-style:normal;font-weight:700;font-size:30cqw;line-height:.8;color:var(--tc);opacity:.22;white-space:nowrap;-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
 :is(#pfx,.pfmini) .q-cd .q-fc .q-plate .q-tx{position:absolute;inset:0;padding:0 6%;display:flex;flex-direction:column;justify-content:center}
@@ -306,3 +306,19 @@
 /* Dec 14: pack name on top of the opening screen */
 :is(#pfx,.pfmini) .q-ptitle{font-size:11px;color:#fff;line-height:1.5;text-shadow:2px 2px 0 #000;letter-spacing:.04em}
 :is(#pfx,.pfmini) .q-ptitle small{display:block;font-size:7px;color:#ffd93d;margin-top:4px}
+
+/* Dec 15 · the deal */
+:is(#pfx,.pfmini) .q-cd.q-deal{transition:top .5s cubic-bezier(.2,.9,.3,1.1),transform .45s ease-in}
+:is(#pfx,.pfmini) .q-ffb{border-color:#ffd93d!important;color:#ffd93d;background:rgba(0,0,0,.55)}
+:is(#pfx,.pfmini) .q-pips .q-pfl{color:#fff!important}
+:is(#pfx,.pfmini) .rch{display:inline-block;font-weight:normal;padding:3px 6px 2px;margin:0 3px;border-radius:4px;border:2px solid #000;text-shadow:none;letter-spacing:.06em}
+:is(#pfx,.pfmini) .rc-starter{background:#e8ecf2;color:#141a26}:is(#pfx,.pfmini) .rc-neon{background:#ff4fd8;color:#fff}
+:is(#pfx,.pfmini) .rc-fire{background:#ff7a1a;color:#1a0800}:is(#pfx,.pfmini) .rc-ice{background:#bff3ff;color:#06303a}
+:is(#pfx,.pfmini) .rc-blackout{background:#000;color:#fff;border-color:#fff}:is(#pfx,.pfmini) .rc-gold{background:#ffd93d;color:#2a1c00}
+
+
+/* Dec 15 · special-pack lettering: same Winter art, gold / silver / blue-ink / platinum type and trim */
+:is(#pfx,.pfmini) .q-pk.q-lt .q-wm{background:var(--lt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .35cqw 0 var(--lsh,rgba(0,25,110,.55)))}
+:is(#pfx,.pfmini) .q-pk.q-lt.q-foil .q-wm{background-size:260% 100%;animation:pf-sheen 3.5s linear infinite}
+:is(#pfx,.pfmini) .q-pk.q-lt .q-sub{color:var(--lsub);text-shadow:0 .3cqw 0 var(--lsh,rgba(0,0,0,.5))}
+:is(#pfx,.pfmini) .q-pk.q-lt .q-rule{background:linear-gradient(90deg,var(--lrule) 0 66%,transparent 66%)}

@@ -10,6 +10,14 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
 
 (function boot(){
   if(new URLSearchParams(location.search).has('sample') || S.sample){ LIVE.state='sample'; return; }
+  /* Dec 15: a loading screen until the league's real data is in, instead of flashing yesterday's (saved) numbers */
+  const ld=document.createElement('div'); ld.id='bootld'; ld.innerHTML='<div><b>NBA <i>ARCADE</i></b><span>LOADING TODAY\'S LEAGUE</span><em><u></u></em></div>';
+  document.body.appendChild(ld); LIVE.unload=()=>{ const x=document.getElementById('bootld'); if(x){ x.classList.add('out'); setTimeout(()=>x.remove(),300); } };
+  setTimeout(()=>LIVE.unload(), 15000);   // never hold anyone up longer than this
+  document.head.insertAdjacentHTML('beforeend',`<style>#bootld{position:fixed;inset:0;z-index:2000;background:#070b1c;display:grid;place-items:center;transition:opacity .3s;font-family:'Press Start 2P',monospace}
+#bootld.out{opacity:0}#bootld div{display:flex;flex-direction:column;align-items:center;gap:16px}#bootld b{font-weight:normal;font-size:18px;color:#3c8cff;text-shadow:0 0 10px #3c8cff88}#bootld b i{font-style:normal;color:#ffb020;text-shadow:0 0 10px #ffb02088}
+#bootld span{font-size:7px;color:#9ab;letter-spacing:.1em;animation:bootb 1s steps(2) infinite}@keyframes bootb{50%{opacity:.35}}
+#bootld em{display:block;width:180px;height:10px;border:2px solid #3c8cff;padding:2px}#bootld u{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffb020 0 8px,transparent 8px 10px);animation:bootp 6s cubic-bezier(.2,.7,.3,1) forwards}@keyframes bootp{to{width:100%}}</style>`);
   const fr=document.createElement('iframe'); fr.id='eng'; fr.src='../index.html?league=next';
   fr.style.cssText='position:fixed;left:-10000px;top:0;width:390px;height:844px;border:0;visibility:hidden;pointer-events:none';
   fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
@@ -36,7 +44,7 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
   }, 700);
   function done(st){ clearInterval(poll); LIVE.state=st;
     if(LIVE.on){ try{ sync(); }catch(e){ console.error('[live] sync', e); LIVE.on=false; LIVE.state='error'; } }
-    render(); liveNotice();
+    render(); liveNotice(); LIVE.unload();
     if(LIVE.on) setInterval(refresh, 20000);
   }
 })();

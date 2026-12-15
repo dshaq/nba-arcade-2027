@@ -10,7 +10,7 @@
 (function(){
 const LOOKS = { burst:'ARCADE BURST', power:'POWER-UP', ring:'EXP RING', marquee:'MARQUEE' };
 const LV_DEMO = new URLSearchParams(location.search).get('lvdemo');
-const look = () => LOOKS[LV_DEMO] ? LV_DEMO : (LOOKS[S.lvLook] ? S.lvLook : 'burst');
+const look = () => LOOKS[LV_DEMO] ? LV_DEMO : 'ring';   // Dec 15: Dave & Dan picked EXP RING;
 
 function lvSplash(ch, from, to, reward){
   ch = ch || S.active; const k = look(), name = (BB.CHARS[ch]||{}).name || 'Your Baller';
@@ -88,8 +88,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ulv .num.flip1{animation:ulvFlip .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes ulvFlip{from{transform:perspective(200px) rotateX(90deg)}}
 /* EXP RING */
 .ulv-ring .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.ulv-ring .ring circle{fill:none;stroke-width:9}.ulv-ring .ring .tr{stroke:#18224a}.ulv-ring .ring .fl{stroke:#39ff6a;stroke-dasharray:327;stroke-dashoffset:200;stroke-linecap:round;animation:ulvFill 1.1s .2s ease-in forwards,ulvBurst .5s 1.3s ease-out forwards;filter:drop-shadow(0 0 6px #39ff6a)}
-@keyframes ulvFill{to{stroke-dashoffset:0}}@keyframes ulvBurst{to{stroke:#ffd93d;stroke-width:14;opacity:.2}}
+/* Dec 15: the ring fills in the same yellow as the ring round your Baller icon, then snaps to bright green with a soft green flash */
+.ulv-ring .ring circle{fill:none;stroke-width:9}.ulv-ring .ring .tr{stroke:#18224a}.ulv-ring .ring .fl{stroke:var(--gold,#ffd93d);stroke-dasharray:327;stroke-dashoffset:200;stroke-linecap:round;animation:ulvFill 1.1s .2s ease-in forwards,ulvGreen .45s 1.3s ease-out forwards;filter:drop-shadow(0 0 5px #ffd93d88)}
+@keyframes ulvFill{to{stroke-dashoffset:0}}@keyframes ulvGreen{0%{stroke:#ffd93d}40%{stroke:#b6ffcb;stroke-width:13}100%{stroke:#39ff6a;stroke-width:10;filter:drop-shadow(0 0 8px #39ff6a)}}
+.ulv-ring .hero::after{content:'';position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(57,255,106,.55),rgba(57,255,106,0) 65%);opacity:0;animation:ulvFlash .7s 1.3s ease-out;pointer-events:none}
+@keyframes ulvFlash{30%{opacity:1}100%{opacity:0}}
 .ulv-ring .rib{background:#138a4a;color:#fff}
 /* MARQUEE */
 .ulv-marquee{background:#1a0510}.ulv-marquee .bulbs{position:absolute;inset:-14px -14px;border-radius:14px;z-index:0;border:10px dotted #fff3a0;filter:drop-shadow(0 0 6px #ffb300);animation:ulvBlink .5s steps(2) infinite}

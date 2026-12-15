@@ -202,7 +202,7 @@ function openPack(){
   po.addEventListener('pointerup',()=>{ if(!done){ x0=null; cut.style.width='0'; best=0; } });
   pk.addEventListener('dblclick',tear); // desktop shortcut
   function tear(){ if(done) return; done=true; cut.style.width='100%';
-    S.packs--; if(S.dailyHeld>0) S.dailyHeld--; S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); const pull=keep(pullPack()); save();
+    S.packs--; if(S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); const pull=keep(pullPack()); save();
     pk.classList.add('torn'); po.querySelector('#ph').textContent=''; po.querySelector('#pcnt')?.remove();
     setTimeout(()=>{ const b=document.createElement('div'); b.className='burst'; po.appendChild(b); setTimeout(()=>b.remove(),700); pk.classList.add('gone'); }, 350);
     setTimeout(()=>{ pk.remove(); reveal(po, pull); }, 850);

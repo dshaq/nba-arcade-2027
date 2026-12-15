@@ -187,6 +187,12 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .box.fan .fsc{display:flex;align-items:center;gap:8px;margin:16px 0 4px}.box.fan .fsc b{font-weight:normal;font-size:clamp(17px,5.2vw,22px);text-shadow:0 3px 0 #000}.box.fan .fsc b.lead{color:var(--green)}.box.fan .fsc .dash{flex:0 0 12px;height:3px;background:var(--t3)}
 .box.fan .wl{font-size:7px;letter-spacing:.06em;margin-bottom:2px}.box.fan .wl.win{color:var(--green)}.box.fan .wl.lose{color:var(--red)}.box.fan .wl.tie{color:var(--t2)}
 .box.fan .todo{margin-top:auto;padding-top:8px}
+.box.ctile{--c:#3cf;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.box.ctile h2{align-self:flex-start;position:relative;z-index:1}.box.ctile .todo{position:relative;z-index:1}
+.ctile .pkw{position:relative;z-index:1;width:52px;height:86px;margin:10px auto 0}.ctile .pkw .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.347) rotate(-6deg);transform-origin:0 0}.ctile .pkw .q-pk{animation:none!important}
+.ctile .pkw.dim{filter:grayscale(1) brightness(.45)}
+.ctile .rays{position:absolute;left:50%;top:54%;width:280px;height:280px;margin:-140px;background:repeating-conic-gradient(rgba(60,204,255,.18) 0 10deg,transparent 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 15%,transparent 62%);mask:radial-gradient(circle,#000 15%,transparent 62%);animation:ctsp 12s linear infinite;z-index:0}
+@keyframes ctsp{to{transform:rotate(360deg)}}
 .drft{--c:var(--blue,#4a9eff);display:flex;flex-direction:column}
 .box.drft{padding:8px!important;justify-content:center}
 .allstar.dr{flex:1;width:100%;min-height:0;aspect-ratio:1;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1.35;color:#fff;transform:none;border-radius:10px;
@@ -292,7 +298,8 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mpill.rwd{position:relative;background:#ffd93d;color:#1a1200;border-color:#000;box-shadow:0 2px 0 #000}
 .rdt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red,#ff3b5c);border:2px solid #fff;vertical-align:middle;margin-left:6px;box-shadow:0 0 0 1px #000}
 .mpill.rwd .rdt{position:absolute;top:-7px;right:-7px;margin:0;width:14px;height:14px;background:#ff3b5c;border-color:#fff}
-.mstabs button{position:relative}.mstabs button .rdt{width:8px;height:8px;margin-left:5px;border-width:1px}
+.mis.aw .tx span{color:var(--t3)}.mis.aw .mrw{opacity:.85}
+.mstabs button{position:relative}.mstabs button.t-list{border-color:var(--gold);color:var(--gold)}.mstabs button.t-list.on{color:#0a1020}.mstabs button .rdt{width:8px;height:8px;margin-left:5px;border-width:1px}
 .go.mcol{position:relative;background:var(--gold);color:#000;font-size:6.5px}.go.mcol .rdt{position:absolute;top:-6px;right:-6px;margin:0}
 .mstw{position:relative;display:flex;align-items:center;gap:6px}.mstw .mstabs{flex:1;min-width:0;cursor:grab;user-select:none}
 .mstar{display:none;flex:none;width:26px;height:30px;font-family:inherit;font-size:8px;border:2px solid var(--edge);border-radius:8px;background:var(--card);color:var(--t2);cursor:pointer;margin-bottom:12px}
@@ -608,6 +615,12 @@ function misRing(){
   const L=MIS(), n=L.length, d=doneCount(), r=15, C=2*Math.PI*r, gap=n>1?3:0, seg=C/n-gap;
   return `<svg class="mring" viewBox="0 0 36 36" aria-hidden="true">${L.map((m,i)=>`<circle cx="18" cy="18" r="${r}" fill="none" stroke="${i<d?'var(--green)':'rgba(255,255,255,.18)'}" stroke-width="3" stroke-dasharray="${seg.toFixed(2)} ${(C-seg).toFixed(2)}" stroke-dashoffset="${(-(i*C/n)+C/4-gap/2).toFixed(2)}"/>`).join('')}</svg>`;
 }
+/* Dec 15 · from the Winter Run (Dec 28) the Draft tile becomes CARDS ("Pack Spotlight"). Preview early with ?cardstile */
+const cardsTileOn = () => Date.now() >= Date.UTC(2026,11,28,5) || /[?&]cardstile/.test(location.search);
+function cardsTile(){ const has=(S.packs||0)>0;
+  return `<div class="box ctile ${has?'has':''}" onclick="go('cards')"><h2>CARDS</h2>${has?'<div class="rays"></div>':''}
+    <div class="pkw ${has?'':'dim'}">${(window.pfPackHtml&&pfPackHtml(150))||''}</div>
+    ${has?'<div class="todo"><span class="w">!</span>OPEN PACK</div>':'<div class="todo ok"><span class="w">✓</span>ALL OPENED</div>'}</div>`; }
 function home(){
   const lead = MU.me>=MU.opp;
   MVP = topScorer();
@@ -621,9 +634,9 @@ function home(){
         <div class="wl ${MU.me===MU.opp?'tie':lead?'win':'lose'}">${MU.me===MU.opp?'TIED':lead?'WINNING':'LOSING'}</div>
         ${todoLine('lineup',{need:'SET LINE-UP!',done:'LINE-UP SET'})}
       </div>
-      <div class="box drft" onclick="go('draft')">
+      ${cardsTileOn() ? cardsTile() : `<div class="box drft" onclick="go('draft')">
         <div class="allstar dr"><span class="dk">DRAFT DAY</span>WINTER<br>RUN<br>DRAFT<small>DEC 20 · 8:00 ET</small></div>
-      </div>
+      </div>`}
     </div>
     <div class="row2">
       <div class="box duel" onclick="go('duel')">
@@ -653,24 +666,110 @@ const MS_ART={
 };
 const msArt=k=>({weekly:MS_ART.weekly,run:MS_ART.run,season:MS_ART.season,fantasy:I.ball,duel:I.bolt,wlc:I.orb,card:I.cards})[k]||'';
 /* sample content for every mission type (rewards are placeholders until Dave sets them). Only Daily/Weekly/Run/Season have a time limit */
-const MSETS=()=>[
+/* ── MISSIONS (Dave, Dec 15) ──────────────────────────────────────────────────────────────────────────────
+   Each mission is [title(target), progress, ladder, reward, kind]:
+     esc   · "reward first time, then escalate": collect one target and the next, bigger one appears (ladder)
+     every · "reward every N": the target keeps stepping up by N (ladder = [N])
+     once  · one target, one reward (ladder = [n])
+     award · decided at the end of the run / season (ranked against the league), no progress bar
+   Card missions read your real cards. The rest show sample numbers until they're wired to the league (Winter Run). */
+const msTier=(k,i)=>((S.msTier||{})[k+':'+i]||0);
+function msItem(k,i,[title,have,ladder,rw,kind]){
+  const n=msTier(k,i);
+  if(typeof title==='string') return {t:title, a:have, b:ladder, r:rw, done:n>0};   // the Weekly set's plain [title, have, target, reward]
+  if(kind==='award') return {t:title(), a:0, b:1, r:rw, award:true, done:n>0};
+  if(kind==='every'){ const step=ladder[0], b=step*(n+1); return {t:title(b), a:have, b, r:rw, rep:true}; }
+  const b=ladder[Math.min(n,ladder.length-1)], fin=n>=ladder.length;
+  return {t:title(b), a:fin?b:have, b, r:rw, done:fin, esc:kind==='esc'&&!fin&&n<ladder.length-1, step:n+1, steps:ladder.length};
+}
+const MSAMPLE=(k,v)=>LIVE.on?0:v;   // sample progress in the preview; zero in the test league until it's tracked
+const MSDEF={};
+function msBuild(){
+  const pl=(n,one,many)=>n===1?one:many;
+  const all=(typeof PL!=='undefined'?PL:[]).filter(p=>p.n&&typeof met==='function'&&met(p.n));
+  const cards=all.reduce((a,p)=>a+rarities(p.n).length,0), rc=r=>all.filter(p=>hasR(p.n,r)).length;
+  const sets=all.filter(p=>rarities(p.n).length>=6).length;
+  const byTeam={}; all.forEach(p=>byTeam[p.t]=(byTeam[p.t]||0)+rarities(p.n).length); const bestTeam=Math.max(0,...Object.values(byTeam));
+  const evoCards=all.reduce((a,p)=>a+(typeof pxLv==='function'?CR.filter(r=>r.lv>1&&pxLv(p.n).lv>=r.lv).length:0),0);
+  const E=[1,3,10,20], W=(t,a,r='+1 PACK')=>[t,a,[1],r,'once'];
+  MSDEF.fantasy=[
+    [b=>`Set your Fantasy line-up${b>1?` ${b} days`:''}`, MSAMPLE('f',3), [1,5,15,40], '+1 PACK','esc'],
+    [b=>`Add ${b} ${pl(b,'player','players')} from Waivers`, MSAMPLE('f',2), E, '+1 PACK','esc'],
+    [b=>`Add ${b} ${pl(b,'player','players')} to your Scouting Report`, MSAMPLE('f',1), E, '+1 PACK','esc'],
+    [b=>`Put ${b} ${pl(b,'player','players')} on Injured Reserve`, MSAMPLE('f',0), [1,3,6,10], '+1 PACK','esc'],
+    [b=>`Win a Fantasy match-up (${b} total)`, MSAMPLE('f',2), [1], '+1 PACK','every'],
+    [b=>`Win ${b} Fantasy match-ups in a row`, MSAMPLE('f',1), [3], '+2 PACKS','every'],
+    [b=>`Lose ${b} Fantasy match-ups in a row`, MSAMPLE('f',0), [3], '+1 PACK','every'],
+  ];
+  MSDEF.duel=[
+    [b=>`Play ${b} Daily ${pl(b,'Duel','Duels')}`, MSAMPLE('d',9), [1,10,30,75,150], '+1 PACK','esc'],
+    [b=>`Win ${b} Daily ${pl(b,'Duel','Duels')}`, MSAMPLE('d',5), [1,10,25,50,100], '+1 PACK','esc'],
+    [b=>`Win ${b} Daily Duels in a row`, MSAMPLE('d',2), [3,5,8,12], '+2 PACKS','esc'],
+    [b=>`Play ${b} Futures ${pl(b,'Duel','Duels')}`, MSAMPLE('d',4), [1,10,30,75], '+1 PACK','esc'],
+    [b=>`Win a Futures Duel (${b} total)`, MSAMPLE('d',1), [1,3], '+1 PACK','esc'],
+    [b=>`Play a Daily Duel and a Futures Duel on the same day (${b})`, MSAMPLE('d',3), [1], '+1 PACK','every'],
+    [b=>`Lose ${b} Daily Duels in a row`, MSAMPLE('d',1), [5], '+1 PACK','every'],
+  ];
+  MSDEF.wlc=[
+    [b=>`Enter ${b} ${pl(b,'Challenge','Challenges')}`, MSAMPLE('c',3), [1,5,10,20], '+1 PACK','esc'],
+    [b=>`Win ${b} Challenges in a row`, MSAMPLE('c',0), [2,3,4,5], '+3 PACKS','esc'],
+    [b=>`Finish last in ${b} Challenges in a row`, MSAMPLE('c',0), [3], '+1 PACK','every'],
+    W(()=>'Win a Challenge with only 3 players', 0),
+    W(()=>'Win a Challenge with only 4 players', 0),
+    W(()=>'Win a Challenge spending under $15', 0),
+    W(()=>'Win a Challenge with no $5 players', 0),
+    [b=>`Win a Challenge with one NBA team's players (${b})`, 0, [1], '+2 PACKS','every'],
+  ];
+  MSDEF.card=[
+    [b=>`Collect ${b} cards`, cards, [10,25,50,100,200,400], '+1 PACK','esc'],
+    ...[['neon','Neon'],['fire','Fire'],['ice','Ice'],['blackout','Blackout'],['gold','Gold']].map(([r,n])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, rc(r), r==='gold'||r==='blackout'?[1,3,5,10]:[1,5,15,30], r==='gold'?'+2 PACKS':'+1 PACK','esc']),
+    [b=>`Earn ${b} new ${pl(b,'card','cards')} by leveling up`, evoCards, [1,5,15,30], '+1 PACK','esc'],
+    [b=>`Complete ${b} player card ${pl(b,'set','sets')} (all 6)`, sets, [1,3,5,10], '+2 PACKS','esc'],
+    [b=>`Collect ${b} cards for one NBA team`, bestTeam, [8,15,25,40], '+1 PACK','esc'],
+    [b=>`Open ${b} Daily Card ${pl(b,'Pack','Packs')}`, S.dpOpened||0, [1,7,30,60], '+1 PACK','esc'],
+  ];
+  const A=(t,r)=>[()=>t,0,[1],r,'award'];
+  const T=(t,ladder,r,v)=>[b=>t(b),v,ladder,r,'esc'];
+  MSDEF.run=[
+    A('🏆 Win the Fantasy Run','TROPHY'), A('Earn the most FP','+3 PACKS'), A("Earn the most FP but don't win the run",'+2 PACKS'),
+    A('Your player earns the most FP','+2 PACKS'), A('Your player makes the All-Run Team (top-5 FP)','+1 PACK'), A('Your added player earns the most FP (Best Pick-up)','+2 PACKS'),
+    T(b=>`Finish the run with ${b}+ wins`,[5,7,10],'+2 PACKS',MSAMPLE('r',2)), T(b=>`Earn ${b/1000}k FP this run`,[4000,5000,6000,7000],'+2 PACKS',MSAMPLE('r',1830)),
+    T(b=>`Add more than ${b} players from Waivers`,[10,15,20],'+1 PACK',MSAMPLE('r',4)), A('Add fewer than 5 players from Waivers','+1 PACK'),
+    A('Most correct Daily Duels','+3 PACKS'), A('Longest Daily Duel correct streak','+2 PACKS'), A('Highest Daily Duel correct % (5+ played)','+2 PACKS'), A('Lowest Daily Duel correct % (5+ played)','+1 PACK'),
+    T(b=>`Play ${b} Daily Duels`,[10,20,30,40],'+1 PACK',MSAMPLE('r',9)),
+    A('Win the most Challenges','+3 PACKS'), A('Highest Challenge win % (5+ entries)','+2 PACKS'), A('Earn the most Challenge points','+2 PACKS'), A('Most Challenge points with zero wins','+1 PACK'), A('Never win, never finish last','+1 PACK'),
+    T(b=>`Enter ${b} Challenges`,[3,5,8],'+1 PACK',MSAMPLE('r',2)),
+  ];
+  MSDEF.season=[
+    T(b=>`Win ${b} Fantasy ${pl(b,'Run','Runs')}`,[1,2,3],'TROPHY',0), T(b=>`Play in ${b} Fantasy Runs`,[1,2,3,4],'+1 PACK',MSAMPLE('s',1)),
+    A('Earn the most FP this season','+3 PACKS'), A("Earn FP but don't win a run",'+1 PACK'),
+    T(b=>`Draft the same player in ${b} runs`,[2,3,4],'FANTASY CARD',MSAMPLE('s',1)), T(b=>`Have a player on ${b} All-Run ${pl(b,'Team','Teams')}`,[1,2,3,4],'+2 PACKS',0),
+    T(b=>`Finish the season with ${b}+ wins`,[20,25,30,35,40],'+2 PACKS',MSAMPLE('s',6)), T(b=>`Earn ${b/1000}k FP this season`,[15000,20000,25000,30000],'+2 PACKS',MSAMPLE('s',5400)),
+    T(b=>`Add more than ${b} players from Waivers`,[20,30,40,50],'+1 PACK',MSAMPLE('s',11)), A('Add fewer than 5 / 10 / 20 players from Waivers','+1 PACK'),
+    A('Most correct Daily Duels','+3 PACKS'), A('Longest Daily Duel correct streak','+2 PACKS'), A('Highest Daily Duel correct % (20+ played)','+2 PACKS'), A('Lowest Daily Duel correct % (20+ played)','+1 PACK'),
+    T(b=>`Play ${b} Daily Duels`,[40,60,80,100],'+1 PACK',MSAMPLE('s',33)),
+    A('Win the most Challenges','+3 PACKS'), A('Highest Challenge win % (20+ entries)','+2 PACKS'), A('Earn the most Challenge points','+2 PACKS'), A('Most Challenge points with zero wins','+1 PACK'),
+    T(b=>`Enter ${b} Challenges`,[10,20,30],'+1 PACK',MSAMPLE('s',8)),
+  ];
+}
+const MSETS=()=>{ msBuild(); return [
  {k:'daily',  n:'DAILY',     t:'Daily',           end:endOfDay(), art:'m-daily'},
  {k:'weekly', n:'WEEKLY',    t:'Weekly',          end:inDays(4),  art:'m-weekly', items:[['Set your line-up 5 days this week',3,5,'+1 PACK'],['Win 3 Daily Duels',1,3,'+1 PACK'],['Enter the Weekly Challenge',1,1,'STICKER'],['Open 3 card packs',0,3,'+1 PACK']]},
- {k:'fantasy',n:'FANTASY',   t:'Fantasy',         end:null, art:'m-fantasy',items:[['Score 150 FP in one day',0,1,'+1 PACK'],['Win a week by 50+',0,1,'+1 PACK'],['Start a full 10 every day',5,7,'+1 PACK']]},
- {k:'duel',   n:'DUEL',      t:'Duel',            end:null, art:'m-duel',   items:[['Get 5 right in a row',2,5,'+1 PACK'],['Pick every Duel this week',4,7,'+1 PACK'],['Call 3 Futures right',1,3,'STICKER']]},
- {k:'wlc',    n:'CHALLENGE', t:'Challenge',       end:null, art:'m-wlc',    items:[['Finish top 3 in a week',0,1,'+2 PACKS'],['Have a $1 player score 25+ FP',1,1,'+1 PACK'],['Enter 4 weeks in a row',2,4,'+1 PACK']]},
- {k:'card',   n:'CARDS',     t:'Cards',           end:null, art:'m-card',   items:[['Open 10 packs',3,10,'+1 PACK'],['Pull a Gold card',0,1,'STICKER'],['Complete a team set',7,13,'SHINY']]},
- {k:'run',    n:'WINTER RUN',t:'Winter Run',      end:inDays(38), art:'m-run',    items:[['Win 4 Fantasy weeks',1,4,'+2 PACKS'],['Make 10 waiver moves',4,10,'+1 PACK'],['Finish top 3 in the run',0,1,'GOLD CARD'],['Pick right on 20 Duels',9,20,'+1 PACK']]},
- {k:'season', n:'26-27',     t:'26-27 Season',    end:new Date('2027-06-30'), art:'m-season', items:[['Win a run',0,1,'TROPHY'],['Collect 100 cards',34,100,'BINDER'],['Reach a 10-day Duel streak',6,10,'+3 PACKS'],['Finish 50 Daily Missions',21,50,'SHINY']]},
-];
+ {k:'fantasy',n:'FANTASY',   t:'Fantasy',         end:null, art:'m-fantasy',items:MSDEF.fantasy},
+ {k:'duel',   n:'DUEL',      t:'Duel',            end:null, art:'m-duel',   items:MSDEF.duel},
+ {k:'wlc',    n:'CHALLENGE', t:'Challenge',       end:null, art:'m-wlc',    items:MSDEF.wlc},
+ {k:'card',   n:'CARDS',     t:'Cards',           end:null, art:'m-card',   items:MSDEF.card},
+ {k:'run',    n:'WINTER RUN',t:'Winter Run',      end:inDays(38), art:'m-run',    items:MSDEF.run},
+ {k:'season', n:'26-27',     t:'26-27 Season',    end:new Date('2027-06-30'), art:'m-season', items:MSDEF.season}
+].map(st=>st.items?{...st, items:st.items.map((x,i)=>msItem(st.k,i,x))}:st); };
 /* Dec 10: a finished mission whose reward hasn't been collected shows REWARD! + a red dot; CLEAR! only once everything in the set is done AND collected */
-const msCl=(k,i)=>!!(S.msClaim||{})[k+':'+i];
-function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; return (set.items||[]).some((x,i)=>x[1]>=x[2] && !msCl(set.k,i)); }
-function msCollect(k,i,r){ (S.msClaim ||= {})[k+':'+i]=1; save(); window.SFX?.('newcard'); render(); say(`Collected · ${r}`); }
-function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; const it=set.items||[]; return [it.filter(x=>x[1]>=x[2]).length, it.length]; }
+const msCl=(k,i)=>false;   // (Dec 15: collected missions step up or show done via S.msTier)
+function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; return (set.items||[]).some(x=>!x.award && !x.done && x.a>=x.b); }
+function msCollect(k,i,r){ (S.msTier ||= {})[k+':'+i]=msTier(k,i)+1; if(/PACK/.test(r)) S.packs=(S.packs||0)+(parseInt(r.replace(/\D/g,''))||1); save(); render(); say(`Collected · ${r}${/PACK/.test(r)?'':' (coming soon)'}`); }
+function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; const it=(set.items||[]).filter(x=>!x.award&&!x.rep); return [it.filter(x=>x.done).length, it.length]; }
 function missions(){
   const sets=MSETS(), tabs=[['list','LIST'],...sets.filter(x=>!x.locked).map(x=>[x.k,x.n])];
-  const tabBar=`<div class="mstw"><button class="mstar l" aria-label="Scroll tabs left" onclick="msTabs(-1)">◀</button><div class="mstabs" id="mstabs">${tabs.map(([k,l])=>{ const st=sets.find(x=>x.k===k); return `<button class="${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';render()">${l}${st&&msUnclaimed(st)?'<i class="rdt"></i>':''}</button>`; }).join('')}</div><button class="mstar r" aria-label="Scroll tabs right" onclick="msTabs(1)">▶</button></div>`;
+  const tabBar=`<div class="mstw"><button class="mstar l" aria-label="Scroll tabs left" onclick="msTabs(-1)">◀</button><div class="mstabs" id="mstabs">${tabs.map(([k,l])=>{ const st=sets.find(x=>x.k===k); return `<button class="t-${k} ${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';render()">${l}${st&&msUnclaimed(st)?'<i class="rdt"></i>':''}</button>`; }).join('')}</div><button class="mstar r" aria-label="Scroll tabs right" onclick="msTabs(1)">▶</button></div>`;
   const pill=set=>{ if(set.locked) return '<span class="mpill lock">🔒 LOCKED</span>'; const [a,b]=msProg(set);
     if(msUnclaimed(set)) return '<span class="mpill rwd">REWARD!<i class="rdt"></i></span>';
     return a>=b?'<span class="mpill clr">CLEAR!</span>':`<span class="mpill">${a}/${b}</span>`; };
@@ -695,10 +794,11 @@ function missions(){
   } else {
     const set=sets.find(x=>x.k===MZ.tab)||sets[1];
     body=`<div class="mhero ${set.art}">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</div>
-    <div class="panel"><div class="sec">${set.n} MISSIONS · SAMPLE</div>
-      ${set.items.map(([t,a,b,r],i)=>`<div class="mis"><div class="tx"><b>${t}</b><div class="mprog"><i style="width:${Math.min(100,100*a/b)}%"></i></div><span>${Math.min(a,b)} / ${b}</span></div>
-        ${a>=b?(msCl(set.k,i)?`<button class="go done">✓ ${r}</button>`:`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${r}')">COLLECT ${r}<i class="rdt"></i></button>`):`<span class="mrw">${r}</span>`}</div>`).join('')}
-    </div>`;
+    ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
+        ${x.done?`<button class="go done">✓ DONE</button>`:!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.r}')">COLLECT ${x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
+      const it=set.items.map((x,i)=>[x,i]), prog=it.filter(([x])=>!x.award), aw=it.filter(([x])=>x.award);
+      return `<div class="panel"><div class="sec">${set.n} MISSIONS${set.k==='card'||LIVE.on?'':' · SAMPLE NUMBERS'}</div>${prog.map(([x,i])=>row(x,i)).join('')}</div>`
+        +(aw.length?`<div class="panel"><div class="sec">${set.k==='run'?'END-OF-RUN AWARDS':'END-OF-SEASON AWARDS'}</div>${aw.map(([x,i])=>row(x,i)).join('')}</div>`:''); })()}`;
   }
   return topBar()+`<div class="screen ms"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>MISSIONS</h1><button class="mhelp" onclick="say('Finish missions to earn card packs and more')" aria-label="Help">?</button></div>${tabBar}${body}</div>`;
 }
@@ -836,7 +936,7 @@ function openMenu(){
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
     <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>
-    <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>EVERY BALLER IN THE LEAGUE</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>FANTASY · CHALLENGE · DUEL · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
+    <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>VIEW USER STATS</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>MODES · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
     <div class="mcap">PREVIEW SWITCHES</div>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
     <a data-a="reset"><span>↺</span>Start the preview over<small>PREVIEW</small></a></div></div>`);
@@ -1116,12 +1216,12 @@ setTimeout(async()=>{ if(start.done) return;
 }, 5000);
 </script>
 <script src="data.js?v=56" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=63" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="modes.js?v=64" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=63" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=65" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=63" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="roster.js?v=66" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=64" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
-<script src="cards.js?v=59" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<script src="cards.js?v=60" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
 <link rel="stylesheet" href="six/six-bundle.css?v=7">
 <script src="six/six-bundle.js?v=4"></script>
 <script src="teamcolors.js?v=1"></script>
@@ -1130,14 +1230,14 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=70" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=6"/>
-<script src="packflow.js?v=8"></script>
+<script src="collect.js?v=71" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=7"/>
+<script src="packflow.js?v=9"></script>
 <script src="nba.js?v=63" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=2"></script>
 <script src="trades.js?v=61"></script>
 <script src="gauntlet.js?v=57"></script>
-<script src="levelup.js?v=1"></script>
+<script src="levelup.js?v=2"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 </body>
 </html>

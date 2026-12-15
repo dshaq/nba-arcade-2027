@@ -31,6 +31,13 @@ const DESIGNS={
   amber:{name:'AMBER DITHER',dither:['#1a0a02','#6b2c06','#d9701c','#ffd08a']},
   blue:{name:'BLUE DITHER',dither:['#030a1f','#14306e','#3b78d8','#a9d4ff']},
   winter:{name:'WINTER ICE',dither:['#123a66','#3f86c9','#9fd6f7','#f2fbff'],rot:1},   // Dec 10: the standard Winter Run pack (blue, lighter and icier, ball turned 90°)
+  /* Dec 15 · "special" packs for later rewards: Winter blue stays, the trim and lettering change (gold, silver, white…) */
+  wgold:{name:'WINTER · GOLD',dither:['#123a66','#3f86c9','#9fd6f7','#f2fbff'],rot:1,lt:'linear-gradient(180deg,#fff6c2,#ffd93d 45%,#b8860b)',tint:'#d9a520',rule:'#ffd93d'},
+  wsilver:{name:'WINTER · SILVER',dither:['#123a66','#3f86c9','#9fd6f7','#f2fbff'],rot:1,lt:'linear-gradient(180deg,#ffffff,#cfd6e2 45%,#7d8799)',tint:'#a7b0c0',rule:'#cfd6e2'},
+  wwhite:{name:'WHITE · BLUE INK',dither:['#3f86c9','#a9d4ff','#e8f4ff','#ffffff'],rot:1,lt:'linear-gradient(180deg,#2b5bd2,#14306e)',sub:'#14306e',tint:'#ffffff',rule:'#14306e',shadow:'rgba(255,255,255,.6)'},
+  wwgold:{name:'WHITE · GOLD',dither:['#7aa9d6','#cfe6fb','#f2f8ff','#ffffff'],rot:1,lt:'linear-gradient(180deg,#e7b52c,#a0700a)',sub:'#a0700a',tint:'#f5d061',rule:'#d9a520',shadow:'rgba(255,255,255,.6)'},
+  wnavy:{name:'MIDNIGHT · GOLD',dither:['#020817','#0b2350','#1f5fae','#7fc1f2'],rot:1,lt:'linear-gradient(180deg,#fff6c2,#ffd93d 45%,#b8860b)',tint:'#1d2f5c',rule:'#ffd93d'},
+  wplat:{name:'WINTER · PLATINUM',dither:['#123a66','#3f86c9','#9fd6f7','#f2fbff'],rot:1,lt:'linear-gradient(100deg,#ffffff,#dfe7f3 30%,#ffffff 50%,#b9c4d6 70%,#ffffff)',tint:'#e6ecf5',rule:'#ffffff',foil:1},
   purple:{name:'PURPLE DITHER',dither:['#0e0420','#3d1670','#8c4fd6','#e0c2ff']},
   classic:{name:'CLASSIC FOIL'}};
 /* one-colour pixel art: a dithered glow coming off a pixel basketball in the middle, 4 shades only */
@@ -50,10 +57,11 @@ function ditherArt(pal,rot){ const key=pal.join()+(rot?'r':''); if(_dart[key]) r
   return _dart[key]=c.toDataURL(); }
 let DES='winter'; const RING_DES=['green','amber','blue','purple'];
 function packEl(w,des=DES){ const D=DESIGNS[des]||DESIGNS.classic, art=D.dither?`<div class="q-art a-dither" style="background-image:url(${ditherArt(D.dither,D.rot)})"></div><div class="q-wr"></div><i class="q-tb2"></i>`:D.p?`<div class="q-art a-${des}" style="--c1:${D.c1};--c2:${D.c2}">${D.p.map(([n,t],i)=>`<img class="p${i+1} ${D.p.length>1?'duo':''}" src="${pcut(t,n)}" alt="" onerror="this.remove()">`).join('')}</div><div class="q-wr"></div>`:'';
-  const pk=_packEl(w); pk.classList.add('d-'+des); if(D.dither){ pk.classList.add('q-dith'); pk.style.setProperty('--tint',D.dither[2]); } if(art){ pk.querySelector('.q-pb').insertAdjacentHTML('beforeend',art); pk.querySelector('.q-ball')?.remove(); } return pk; }
+  const pk=_packEl(w); pk.classList.add('d-'+des); if(D.dither){ pk.classList.add('q-dith'); pk.style.setProperty('--tint',D.tint||D.dither[2]); }
+  if(D.lt){ pk.classList.add('q-lt'); pk.style.setProperty('--lt',D.lt); pk.style.setProperty('--lsub',D.sub||'#fff'); pk.style.setProperty('--lrule',D.rule||'#fff'); if(D.shadow) pk.style.setProperty('--lsh',D.shadow); if(D.foil) pk.classList.add('q-foil'); } if(art){ pk.querySelector('.q-pb').insertAdjacentHTML('beforeend',art); pk.querySelector('.q-ball')?.remove(); } return pk; }
 function _packEl(w){ return el(`<div class="q-pk" style="width:${w}px"><div class="q-pt"></div><div class="q-pb"><div class="q-ball"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="1.1"><circle cx="50" cy="50" r="48"/><path d="M2 50h96M50 2v96M16 16c18 16 18 52 0 68M84 16c-18 16-18 52 0 68"/></svg></div></div><div class="q-wm">NBA ARCADE</div><i class="q-rule"></i><div class="q-sub">${RUN_TXT()}</div><div class="q-stk q-rh">${(window.SC&&SC.EMB.find(e=>e[0]==='round'))?SC.EMB.find(e=>e[0]==='round')[3]('NYK'):`<span><b>'27</b><small>${RUN_WORD()} RUN</small></span>`}</div><div class="q-gl"></div></div>`); }
 const S2={ whoosh:()=>noise(.35,250,1400,.12), swish:()=>noise(.14,1800,6000,.08), pip:(i=0)=>tone(1320+i*220,{t:i*.07,d:.05,v:.04}), thunk:()=>tone(160,{f2:80,d:.12,type:'triangle',v:.14}), cut:()=>tone(2400,{d:.01,v:.02}) };
-const RANK={base:0,gold:1,holo:2,star:3}, PIPS={base:'◆',gold:'◆◆',holo:'◆◆◆',star:'★'}, PC={base:'#9ad8ff',gold:'#ffd93d',holo:'#b36bff',star:'#ff5fbf'};
+const RANK={base:0,gold:1,holo:2,star:3}, PIPS={base:'◆',gold:'◆◆',holo:'◆◆◆',star:'★'}, PC={base:'#e8ecf2',gold:'#ffd93d',holo:'#b36bff',star:'#ff5fbf'};
 function wo(then){ const w=st.appendChild(el('<div class="q-wo"></div>')); requestAnimationFrame(()=>w.style.opacity=1); S2.whoosh(); setTimeout(()=>{ then(); st.appendChild(w); requestAnimationFrame(()=>w.style.opacity=0); setTimeout(()=>w.remove(),400); },380); }
 function clr(){ st.innerHTML=''; st.onclick=st.onpointermove=st.onpointerdown=st.onpointerup=st.onpointerleave=null; RUN++; }
 
@@ -109,18 +117,18 @@ function cut(big,bw){
   function open(){ tr.style.width=bw+'px'; S_.rip(); hint(''); st.querySelector('.q-cutl')?.remove(); setTimeout(()=>tr.remove(),250);
     big.classList.add('q-torn'); flash();
     const cards=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]);
-    setTimeout(()=>{ if(RUN===my) stack(cards,big,bw); },450); }
+    setTimeout(()=>{ if(RUN===my) deal(cards,big,bw); },450); }
 }
 
 /* the real pull: one pack used, cards kept. Rarity for the reveal: a NEW player glows, a duplicate is a plain card */
 const PF_DEMO=new URLSearchParams(location.search).has('autopack');   // Card Studio preview: nothing is saved
-function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0) S.dailyHeld--; S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
+function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
   const TIER={starter:'base',neon:'base',fire:'gold',ice:'gold',blackout:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
   return got.map(p=>({p, r: TIER[p.r]||'base'})); }
-function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''};
-  return p.isNew ? `NEW ${R.n} CARD!` : `${R.n} · DUPLICATE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`; }
+function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''}, chip=`<b class="rch rc-${p.r}">${R.n}</b>`;
+  return p.isNew ? `NEW ${chip} CARD!` : `${chip} DUPLICATE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`; }
 function cardEl(c){ const p=c.p, inner = pcard(p.c.n,{r:p.r,noTap:1});
-  return el(`<div class="q-cd q-nx r-${c.r}"><div class="q-in"><div class="q-bk">${CARD_BACK}</div><div class="q-fc">${inner}</div></div></div>`); }
+  return el(`<div class="q-cd q-nx r-${c.r}"><div class="q-in"><div class="q-bk">${window.cbCur?cbCur():CARD_BACK}</div><div class="q-fc">${inner}</div></div></div>`); }
 function stack(cards,big,bw){
   const my=RUN, W=st.clientWidth, H=st.clientHeight, cw=Math.min(250,W*.64,H*.6/1.4), ch=cw*1.4, cx=W/2-cw/2, cy=H*.07;
   const bx=parseFloat(big.style.left), byy=parseFloat(big.style.top), bh=bw*1.6516;
@@ -147,6 +155,52 @@ function stack(cards,big,bw){
     if(!t.classList.contains('q-up')){ busy=true; t.classList.remove('q-shake'); t.classList.add('q-up'); S_.flip(); setTimeout(()=>{ t.classList.remove('q-tease'); flash(); burst(PC[c.r],c.r==='star'?44:28); c.r==='star'?S_.star():S_.hit(); sparkle(t,c); hint('SWIPE FOR THE NEXT CARD'); busy=false; },300); return; }
     busy=true; const dir=dx>25?1:-1; t.style.transform=`translate(${dir*W*1.1}px,-30px) rotate(${dir*22}deg)`; t.classList.add('q-gone'); S2.swish(); pips.innerHTML='';
     setTimeout(()=>t.style.display='none',450); k++; if(k>=cards.length){ over=true; setTimeout(done,350); } else setTimeout(show,260); };
+  function done(){ if(RUN!==my || done.d) return; done.d=1; wo(()=>results(cards)); }
+}
+/* ── Dec 15 · the deal: the wrapper dissolves away with the first card already sitting right under it (no movement),
+   then each next card drops in from the top and stops in the middle. One card on screen at a time, so no heads poke out. ── */
+function dissolve(pk, ms=750){ const r=pk.getBoundingClientRect(), W=Math.ceil(r.width), H=Math.ceil(r.height), B=Math.max(6,Math.round(W/26));
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), cols=Math.ceil(W/B), rows=Math.ceil(H/B);
+  const order=[...Array(cols*rows).keys()].map(i=>[i, Math.random()+ (Math.floor(i/cols)/rows)*.6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);   // top cells go a touch earlier
+  g.fillStyle='#000'; g.fillRect(0,0,W,H); const steps=14; let k=0;
+  const tick=()=>{ const n=Math.ceil(order.length*(k+1)/steps); for(let i=Math.floor(order.length*k/steps); i<n; i++){ const c=order[i]; g.clearRect((c%cols)*B,Math.floor(c/cols)*B,B,B); }
+    const u=`url(${cv.toDataURL()})`; pk.style.webkitMaskImage=u; pk.style.maskImage=u; pk.style.webkitMaskSize=pk.style.maskSize='100% 100%';
+    if(++k<steps) setTimeout(tick, ms/steps); else pk.remove(); };
+  tick(); }
+function deal(cards, pk, bw){
+  const my=RUN, W=st.clientWidth, H=st.clientHeight, cw=Math.min(250,W*.64,H*.6/1.4), ch=cw*1.4;
+  const pr=pk.getBoundingClientRect(), sr=st.getBoundingClientRect();
+  const pcx=pr.left-sr.left+pr.width/2, pcy=pr.top-sr.top+pr.height/2;
+  const cx=W/2-cw/2, cy=Math.max(10, Math.min(H-ch-120, pcy-ch/2));
+  const pips=el(`<div class="q-pips" style="top:${cy+ch+16}px"></div>`); st.appendChild(pips);
+  const ff=el('<button class="q-ffb">SKIP ⏩</button>'); ff.onclick=e=>{ e.stopPropagation(); done(); }; st.appendChild(ff);
+  let k=0, down=null, busy=true, over=false, e=null;
+  const tease=c=>RANK[c.r]>=2;   // Blackout / Gold: face down until you flip it
+  function make(i, fromTop){ const c=cards[i], x=cardEl(c); x.classList.add('q-sk','q-deal'); if(!tease(c)) x.classList.add('q-up');
+    x.style.width=cw+'px'; x.style.left=cx+'px'; x.style.top=(fromTop? -ch-60 : cy)+'px'; x.style.zIndex=10;
+    if(fromTop){ st.appendChild(x); requestAnimationFrame(()=>requestAnimationFrame(()=>{ x.style.top=cy+'px'; })); }
+    else { x.style.opacity=0; st.insertBefore(x, pk); requestAnimationFrame(()=>{ x.style.transition='opacity .5s'; x.style.opacity=1; setTimeout(()=>x.style.transition='',520); }); }
+    try{ attachTilt(x, ()=>x.querySelector('.kc6'), .55); }catch(_){}
+    return x; }
+  const show=()=>{ const c=cards[k]; if(!e) return; const n=PIPS[c.r];
+    pips.innerHTML=[...n].map((s,i)=>`<i style="--pc:${PC[c.r]};animation-delay:${i*.08}s">${s}</i>`).join('')+(tease(c)?'':`<small class="q-pfl">${pfLabel(c)}</small>`); [...n].forEach((_,i)=>S2.pip(i));
+    if(c.r==='holo'||c.r==='star'){ e.style.setProperty('--tz',PC[c.r]); }
+    if(tease(c)){ e.style.setProperty('--tz',PC[c.r]); e.classList.add('q-tease','q-shake'); hint('A HIT! TAP TO FLIP'); }
+    else { sparkle(e,c); hint(k===0?'TAP OR SWIPE FOR THE NEXT CARD':''); }
+    busy=false; };
+  function sparkle(x,c){ if(c.r==='base') return; const s=el(`<div class="q-spk" style="--sc:${PC[c.r]}">${[...Array(c.r==='star'?12:7)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-delay:${Math.random()*1.4}s">✦</i>`).join('')}</div>`); x.appendChild(s); }
+  // the first card is already in place under the wrapper; the wrapper dissolves off it
+  pk.style.zIndex=20; e=make(0,false); dissolve(pk); S2.whoosh();
+  setTimeout(()=>{ if(RUN===my) show(); }, 800);
+  st.onpointerdown=ev=>{ if(busy||over||!e) return; down={x:ev.clientX}; e.style.transition='none'; };
+  st.onpointermove=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; if(e.classList.contains('q-up')) e.style.transform=`translateX(${dx}px) rotate(${dx*.06}deg)`; };
+  st.onpointerup=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; down=null; const t=e, c=cards[k]; t.style.transition='';
+    if(!t.classList.contains('q-up')){ busy=true; t.classList.remove('q-shake'); t.classList.add('q-up'); S_.flip();
+      setTimeout(()=>{ t.classList.remove('q-tease'); flash(); burst(PC[c.r],c.r==='star'?44:28); c.r==='star'?S_.star():S_.hit(); sparkle(t,c);
+        pips.insertAdjacentHTML('beforeend',`<small class="q-pfl">${pfLabel(c)}</small>`); t.classList.add('q-hitglow'); hint('SWIPE FOR THE NEXT CARD'); busy=false; },300); return; }
+    busy=true; const dir=dx>25?1:-1; t.style.transform=`translate(${dir*W*1.1}px,-30px) rotate(${dir*22}deg)`; t.classList.add('q-gone'); S2.swish(); pips.innerHTML='';
+    setTimeout(()=>t.remove(),450); k++;
+    if(k>=cards.length){ over=true; setTimeout(done,350); } else { e=make(k,true); setTimeout(()=>{ if(RUN===my) show(); },520); } };
   function done(){ if(RUN!==my || done.d) return; done.d=1; wo(()=>results(cards)); }
 }
 function results(cards){
@@ -176,7 +230,7 @@ const OPENERS={
   chest:{n:'TREASURE',d:'Zelda chest: the pack lifts, light rays pour out from behind it, and it opens with a fanfare.'},
   charge:{n:'CHARGE SHOT',d:'Mega Man buster: the pack charges up through three colours, then fires and splits open.'},
 };
-const pkOpener=()=>{ const q=new URLSearchParams(location.search).get('pk'); return OPENERS[q]?q:OPENERS[S.pkOpen]?S.pkOpen:'boss'; };
+const pkOpener=()=>{ const q=new URLSearchParams(location.search).get('pk'); return OPENERS[q]?q:'charge'; };   // Dec 15: CHARGE SHOT is the opener (then the wrapper dissolves)
 function pfOpen(p){
   const my=RUN, k=pkOpener(), W=st.clientWidth, bw=parseFloat(p.style.width), r=p.getBoundingClientRect(), sr=st.getBoundingClientRect();
   const cx=r.left-sr.left+r.width/2, cy=r.top-sr.top+r.height/2;
@@ -190,8 +244,8 @@ function pfOpen(p){
   if(k==='charge'){ [0,400,800].forEach((t,i)=>setTimeout(()=>tone(300+i*200,{f2:600+i*300,d:.35,v:.05}),t)); setTimeout(()=>{ flash(); S_.rip(); },1250); }
   setTimeout(()=>{ if(RUN!==my) return; fx.remove();
     const cards=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]);
-    if(k==='boss'||k==='warp'||k==='charge'){ p.classList.add('q-gone2'); }
-    stack(cards,p,bw); }, T);
+    if(k==='boss'||k==='warp'){ p.classList.add('q-gone2'); }
+    p.classList.remove('q-op','q-op-'+k); deal(cards,p,bw); }, T);
 }
 function pfClose(toCards){ RUN++; if(st){ st.remove(); st=null; } if(toCards && cur!=='cards') go('cards'); else render(); }
 openPack = function(){
@@ -202,6 +256,13 @@ openPack = function(){
 };
 // static pack art for the Cards page panel (uses packflow.css via .pfmini)
 window.pfPackHtml=(w=64)=>{ try{ const p=packEl(w); return `<div class="pfmini">${p.outerHTML}</div>`; }catch(e){ return ''; } };
+// Card Studio › PACKS shows every pack design through ?sample&packgrid (the real pack art, side by side)
+if(/[?&]packgrid/.test(location.search)) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.dsplash,.tip').forEach(e=>e.remove());
+  const g=document.createElement('div'); g.id='pkgrid'; g.innerHTML=`<style>#pkgrid{position:fixed;inset:0;z-index:5000;overflow:auto;background:#0b1428;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 12px;align-content:start}
+    #pkgrid figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}#pkgrid .pw{position:relative;width:110px;height:182px}#pkgrid .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.733);transform-origin:0 0}
+    #pkgrid .q-pk{animation:none!important}#pkgrid figcaption{font-family:'Press Start 2P',monospace;font-size:6px;color:#ffd93d;text-align:center;line-height:1.7}</style>`+
+    Object.entries(DESIGNS).map(([k,D])=>{ const p=packEl(150,k); return `<figure><div class="pw"><div class="pfmini">${p.outerHTML}</div></div><figcaption>${D.name}${k==='winter'?'<br>(STANDARD)':''}</figcaption></figure>`; }).join('');
+  document.body.appendChild(g); }, 2200);
 // Card Studio's PACKS tab opens NEXT with ?sample&autopack&pk=<opener> to preview an opening
 if(PF_DEMO) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.dsplash').forEach(e=>e.remove()); openPack(); setTimeout(()=>document.querySelector('#pfx .q-btnp')?.click(),1200); },2600);
 })();

@@ -50,10 +50,10 @@ function card16(n, pos, o={}){
   const SC_MAX = 10, ln = p.s.length > SC_MAX ? p.s.slice(0, SC_MAX-1).replace(/[-' ]$/,'')+'…' : p.s, nsz = Math.min(8.4, 66/Math.max(4,ln.length)).toFixed(2);
   const cut = cutURL(p.t, p.n);
   return `<div class="rc16 sk ${ups} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`} style="--tc:${p.c};--nmc:${window.TCOL?TCOL.small(p.t):p.c};--d:${(hsh(n)*-4).toFixed(2)}s">
-    <div class="rc-in"><div class="rc-art">${face(p.t,p.n)}${o.p1?'<span class="p1t">P1</span>':''}${/^(OUT|INJ)$/.test(p.inj||'')&&!o.noinj?`<span class="injb o">${p.inj}</span>`:''}<i class="stz"></i></div>
+    <div class="rc-in"><div class="rc-art">${face(p.t,p.n)}${o.p1?'<span class="p1t">P1</span>':''}<i class="stz"></i></div>
     <div class="pop"><img src="${cut}" alt="" draggable="false" onload="rcHead(this)" onerror="cutErr(this)"><i class="crt" style="--cutm:url('${cut}')"></i></div>
     <div class="rc-top"><span class="nm" style="font-size:${nsz}cqw" ${ln!==p.s?`title="${escA(p.s)}"`:''}>${ln}</span></div>
-    <div class="rc-bot"><div class="r1"><b class="gm ${gl==='OFF'?'x':''}">${lab}</b><span>${tv}</span></div><div class="r2"><i class="fp ${fm==='DAY'?'d':'a'}">FP</i><span>${fv}</span><small>${fs}</small></div></div></div></div>`;
+    <div class="rc-bot"><div class="r1"><b class="gm ${gl==='OFF'?'x':''}">${lab}</b><span>${tv}</span></div><div class="r2"><i class="fp ${fm==='DAY'?'d':'a'}">FP</i><span>${fv}</span><small>${fs}</small></div></div></div>${p.inj&&!o.noinj?injTape(p.inj):''}</div>`;
 }
 /* cut-out loaded: show it, and nudge it sideways so his head sits mid-card (some portraits are framed off-centre) */
 const RC_HX={};
@@ -72,6 +72,10 @@ const scard = (n, o={}) => card16(n, null, o);
 var commitLineup = () => { save(); };            // write S.fl back
 var commitPlan = (di, names) => { (S.plans ||= {})[di] = names; save(); };
 var lockedN = n => false;                         // has this player's game started?
+/* Dec 15 · injury tape (Dave & Dan picked "Caution Tape", solid colour): every status gets a band across the card,
+   red OUT · orange DOUBTFUL · yellow QUESTIONABLE / DAY-TO-DAY · green PROBABLE. Used on small and large cards. */
+function injCls(l){ l=String(l||'').toUpperCase(); return /OUT|INJ|SUSP/.test(l)?'t-out':/DOUBT/.test(l)?'t-dbt':/PROB/.test(l)?'t-prb':'t-q'; }
+function injTape(l){ return `<span class="itape ${injCls(l)}"><i>${String(l).toUpperCase()}</i></span>`; }
 const playsOn = (n, di) => !!n && !isOut(n) && (di===TODAY_I ? plays(n) : dayGame(n, di)!=='NO GAME');
 const lineupScore = (n, di) => (isOut(n)?-500:0) + (playsOn(n,di)?100:0) + P(n).f;
 
@@ -261,7 +265,8 @@ function boxTable(rows){
 }
 // Any portrait (img or card with data-pn) opens the lightbox, unless the tap is the game action there
 document.addEventListener('click', e=>{
-  const el=e.target.closest('[data-pn]'); if(!el || el.closest('[data-act],[data-own],.ov,.pcard')) return;
+  // Dec 15: every player card opens the profile, except the Card page (its own Workbench) and the drag-and-drop roster stage
+  const el=e.target.closest('[data-pn]'); if(!el || el.closest('[data-act],.stage [data-own],.ov,.pcard,.cl')) return;
   e.stopPropagation(); e.preventDefault(); openPlayer(el.dataset.pn);
 }, true);
 
@@ -296,7 +301,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rc-art .fpg,.rc-art .pos,.rc-art .inj,.rc-art .irtag,.rc-art .fpn,.rc-art .lvg{display:none!important}
 .rc16.held{transform:scale(.94)}
 .rc16.idle .rc-bot b{color:var(--t3)}.rc16.idle .rc-art img{filter:grayscale(.65) brightness(.75)}
-.rc16.out .rc-bot b{color:#ff3b5c}.rc16.out .rc-art img{filter:grayscale(1) brightness(.5)}
+.rc16.out .rc-bot b{color:#ff3b5c}
 .rc16.empty{animation:none;background:transparent;box-shadow:none;border:2px dashed #3b4a66;padding:2px}.rc16.empty .rc-in{background:rgba(59,74,102,.15);box-shadow:none}
 .rc16.empty .rc-in::after{display:none}.rc16.empty .rc-art{background:transparent;border:none;box-shadow:none}.rc16.empty .rc-bot{background:transparent;border:none;justify-content:center}.rc16.empty .rc-bot b{color:var(--t3)}
 .rc16.irs{border-color:var(--violet)}
@@ -454,8 +459,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rc16.sk .rc-bot small{font-size:.62em;color:#999;margin-left:1%}
 .rc16.sk .rc-art .injb{position:absolute;z-index:5;top:auto;bottom:4%;left:4%}
 /* states */
-.rc16.sk.out .pop img,.rc16.sk.out .rc-art>img{filter:grayscale(1) brightness(.7) drop-shadow(1.2cqw 0 0 #111) drop-shadow(-1.2cqw 0 0 #111) drop-shadow(0 -1.2cqw 0 #111)}
-.rc16.sk.out .rc-art{filter:grayscale(1)}
+/* the tape replaces the grey-out (Dec 15) */
+.itape{position:absolute;left:-6%;right:-6%;top:44%;z-index:40;transform:rotate(-8deg);display:flex;justify-content:center;padding:.5em 0 .4em;font-size:6px;border-top:2px solid #000;border-bottom:2px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.55);pointer-events:none;font-family:'Press Start 2P',monospace;line-height:1}
+.itape i{font-style:normal;letter-spacing:.06em}
+.itape.t-out{background:#ff3b5c;color:#fff;text-shadow:1px 1px 0 #7a0a1c}.itape.t-dbt{background:#ff8a1f;color:#1a0a00}.itape.t-q{background:#ffd93d;color:#1a1400}.itape.t-prb{background:#39d98a;color:#00210f}
+.kc6 .itape{font-size:11px;top:46%;z-index:80;border-width:3px;padding:.6em 0 .5em}.kduel .kc6 .itape,.evc .kc6 .itape{font-size:7px;border-width:2px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}
 .rc16.sk.p1 .rc-in{box-shadow:0 0 0 .9cqw #e94560,0 0 16px rgba(233,69,96,.7)}

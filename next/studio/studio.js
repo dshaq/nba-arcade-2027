@@ -69,7 +69,7 @@ const OPEN=[['boss','BOSS BLAST','Mega Man: the pack flashes and shakes, then bu
  ['warp','WARP','Zelda / Metroid: the pack dissolves upward in scanlines of light and the cards beam down in its place.'],
  ['chest','TREASURE','Zelda chest: the pack lifts, light rays pour out from behind it, and it opens.'],
  ['charge','CHARGE SHOT','Mega Man buster: the pack charges through three colours, then fires and splits open.']];
-const PDES=[['winter','WINTER ICE (STANDARD)'],['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
+const PDES=[['winter','WINTER ICE (STANDARD)'],['wgold','WINTER · GOLD'],['wsilver','WINTER · SILVER'],['wplat','WINTER · PLATINUM'],['wwhite','WHITE · BLUE INK'],['wwgold','WHITE · GOLD'],['wnavy','MIDNIGHT · GOLD'],['green','GREEN DITHER'],['amber','AMBER DITHER'],['blue','BLUE DITHER'],['purple','PURPLE DITHER'],['classic','CLASSIC FOIL']];
 const COMBOS=()=>BGS.flatMap(([b,bn])=>FIN.map(([f,fn])=>[b+'|'+f,bn+' + '+fn]));
 /* ── THE SET (Dec 3): ten fixed cards per player instead of mix & match. Five look the same for everyone, four take the team's colours, one is the 1-of-1 chase ── */
 const SET0=[
@@ -130,7 +130,7 @@ let _tcs; function tcSave(t){ const c0=TCOL.all()[t]; if(c0) c0.by=MYNAME||''; t
     for(const [k,v] of Object.entries(TCOL.all())) if(!st.teamColors[k]||!st.teamColors[k].at||(v.at&&v.at>=st.teamColors[k].at)) st.teamColors[k]=v;
     const {error}=await c.from('leagues').upsert({id:CROW,state:JSON.stringify(st)}); if(error) throw error; toast('Team colours saved for everyone'); }
     catch(e){ console.warn('[studio] team colours',e); toast("Couldn't save to the league · kept on this device"); } },600); }
-const ulvCur=()=>{ try{ return JSON.parse(localStorage.getItem('nba-next-proto-v2')||'{}').lvLook||'burst'; }catch(e){ return 'burst'; } };
+const ulvCur=()=>'ring';   // Dec 15: EXP RING is the pick
 const TNAME={ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GSW:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NOP:'Pelicans',NYK:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SAC:'Kings',SAS:'Spurs',TOR:'Raptors',UTA:'Jazz',WAS:'Wizards'};
 const tcCut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`;
 /* a stand-in for NEXT's small card: cream sticker card, cut-out, team-colour name bar under him */
@@ -142,8 +142,8 @@ const ULV=[['burst','ARCADE BURST','A spinning gold sunburst behind your Baller,
  ['ring','EXP RING','Your EXP ring fills to the top and bursts gold, then the new level number swells inside it.'],
  ['marquee','MARQUEE','A blinking light-bulb frame, and slot-machine digits roll down to the new level.']];
 const VIEW={
- ulv(){ pane.innerHTML=`<p class="intro">When you level up, a splash shows <b>your Baller</b>, your <b>new level</b> and your <b>reward</b> (a card pack for now). In NEXT, finishing a Daily Mission gives EXP, and (for testing) claiming the Daily Missions Reward always levels you up. Try each look below, then KEEP or CUT. <b>USE THIS ONE</b> makes NEXT play that look on this device.</p>
-   <div class="grid">${ULV.map(([k,n,d],i)=>`<div class="tile ${tcls('ulv:'+k)}"><h3><i>${String(i+1).padStart(2,'0')}</i>${n}</h3><p>${d}</p><button class="trybtn" data-ulv="${k}">▶ TRY IT</button> <button class="trybtn" data-use="${k}">${ulvCur()===k?'✓ IN USE':'USE THIS ONE'}</button>${kc('ulv:'+k)}</div>`).join('')}</div>`;
+ ulv(){ pane.innerHTML=`<p class="intro">When you level up, a splash shows <b>your Baller</b>, your <b>new level</b> and your <b>reward</b> (a card pack for now). In NEXT, finishing a Daily Mission gives EXP, and (for testing) claiming the Daily Missions Reward always levels you up. Try each look below, then KEEP or CUT. NEXT uses <b>EXP RING</b>.</p>
+   <div class="grid">${ULV.map(([k,n,d],i)=>`<div class="tile ${tcls('ulv:'+k)}"><h3><i>${String(i+1).padStart(2,'0')}</i>${n}</h3><p>${d}</p><button class="trybtn" data-ulv="${k}">▶ TRY IT</button>${ulvCur()===k?' <b class="inuse">✓ IN NEXT</b>':''}${kc('ulv:'+k)}</div>`).join('')}</div>`;
   pane.querySelectorAll('[data-ulv]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&lvdemo=${b.dataset.ulv}" title="Level-Up"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); });
   pane.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{ try{ const K='nba-next-proto-v2', st=JSON.parse(localStorage.getItem(K)||'{}'); st.lvLook=b.dataset.use; localStorage.setItem(K,JSON.stringify(st)); toast('NEXT will use '+ULV.find(x=>x[0]===b.dataset.use)[1]); }catch(e){} draw(); }); },
  tcol(){ const T=TCOL.teams();
@@ -245,7 +245,7 @@ const VIEW={
    <iframe class="frame" src="../levellab/?embed" title="Level-Up animations"></iframe>`; },
  pack(){ pane.innerHTML=`<p class="intro">Packs in NEXT: one pack on the Mega Man password-screen backdrop, the standard <b>WINTER ICE</b> design (light blue, ball turned 90°, Round Holo sticker). Tap OPEN and it opens <b>by itself</b>. Try each opening below (it runs the real NEXT pack in a preview; nothing is saved), then KEEP or CUT.</p>
    <h2 class="sec" style="border:0;padding:0;margin-top:0">OPENING</h2><div class="grid" style="margin-bottom:10px">${OPEN.map(([k,n,d],i)=>`<div class="tile ${tcls('open:'+k)}"><h3><i>${String(i+1).padStart(2,'0')}</i>${n}</h3><p>${d}</p><button class="trybtn" data-try="${k}">▶ TRY IT</button>${kc('open:'+k)}</div>`).join('')}</div>
-   <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><div class="grid" style="margin-bottom:18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
+   <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><p class="intro" style="margin-top:0">Winter Ice is the standard pack. The new Winter combos (gold, silver, platinum, white, midnight) are ideas for <b>special packs</b> with better odds, earned as rewards later.</p><iframe class="frame" src="../?sample&packgrid" title="Pack designs" style="height:640px"></iframe><div class="grid" style="margin:14px 0 18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">OLD PACK LAB</h2><iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`;
   pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
  six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;

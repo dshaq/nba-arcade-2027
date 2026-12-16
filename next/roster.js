@@ -463,7 +463,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .itape{position:absolute;left:-6%;right:-6%;top:44%;z-index:40;transform:rotate(-8deg);display:flex;justify-content:center;padding:.5em 0 .4em;font-size:6px;border-top:2px solid #000;border-bottom:2px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.55);pointer-events:none;font-family:'Press Start 2P',monospace;line-height:1}
 .itape i{font-style:normal;letter-spacing:.06em}
 .itape.t-out{background:#ff3b5c;color:#fff;text-shadow:1px 1px 0 #7a0a1c}.itape.t-dbt{background:#ff8a1f;color:#1a0a00}.itape.t-q{background:#ffd93d;color:#1a1400}.itape.t-prb{background:#39d98a;color:#00210f}
-.kc6 .itape{font-size:11px;top:46%;z-index:80;border-width:3px;padding:.6em 0 .5em}.kduel .kc6 .itape,.evc .kc6 .itape{font-size:7px;border-width:2px}
+.kc6 .itape{transform:translateZ(4px) rotate(-8deg);font-size:11px;top:46%;z-index:80;border-width:3px;padding:.6em 0 .5em}.kduel .kc6 .itape,.evc .kc6 .itape{font-size:7px;border-width:2px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}
 .rc16.sk.p1 .rc-in{box-shadow:0 0 0 .9cqw #e94560,0 0 16px rgba(233,69,96,.7)}

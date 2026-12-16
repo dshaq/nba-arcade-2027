@@ -236,14 +236,15 @@ const OPENERS={
 };
 const pkOpener_=()=>{ const q=new URLSearchParams(location.search).get('pk'); return OPENERS[q]?q:'charge'; };   // Dec 15: CHARGE SHOT is the opener (then the wrapper dissolves)
 function pfOpen(p){
-  const my=RUN, W=st.clientWidth, H=st.clientHeight, pw=parseFloat(p.style.width), r=p.getBoundingClientRect(), sr=st.getBoundingClientRect();
-  const x0=r.left-sr.left, y0=r.top-sr.top, ph=r.height, cutY=y0+ph*.11;
+  const my=RUN, W=st.clientWidth, H=st.clientHeight, pw=parseFloat(p.style.width);
+  /* Dec 16: measure in the stage's own units (on desktop the whole app is scaled, so screen rects don't line up) */
+  const x0=parseFloat(p.style.left), y0=parseFloat(p.style.top), ph=pw*1057/640, cutY=y0+ph*.075;
   st.querySelector('.q-shd')?.classList.add('q-gone'); hint('');
   /* 1 · a streak of light runs across the top strip */
   const sk=el(`<div class="q-streak" style="left:${x0}px;top:${cutY}px;width:${pw}px"></div>`); st.appendChild(sk); S2.cut&&S2.cut();
   setTimeout(()=>{ if(RUN!==my) return; S_.rip();
     /* 2 · the strip tears off and flies away; rainbow light pours out of the opening */
-    const fl=p.cloneNode(true); fl.classList.add('q-flap'); fl.style.clipPath='inset(0 0 89% 0)'; p.style.clipPath='inset(11% 0 0 0)'; st.appendChild(fl);
+    const fl=p.cloneNode(true); fl.classList.add('q-flap'); fl.style.clipPath='inset(0 0 92.5% 0)'; p.style.clipPath='inset(7.5% 0 0 0)'; st.appendChild(fl);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ fl.style.translate=`${pw*.75}px ${-ph*.45}px`; fl.style.rotate='24deg'; fl.style.opacity='0'; }));
     sk.remove();
     const bm=el(`<div class="q-beams" style="left:${x0-pw*.3}px;width:${pw*1.6}px;top:${cutY-ph*.95}px;height:${ph*.95}px"></div>`); st.appendChild(bm);

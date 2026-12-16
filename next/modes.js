@@ -275,7 +275,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rr.empty .rt b{color:var(--t3)}
 /* waivers */
 .wtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.adds{display:flex;align-items:center;gap:6px;font-size:6px;color:var(--t3)}
+.adds{display:flex;align-items:center;gap:6px;font-size:6px;color:var(--t3);cursor:pointer}.wu{font-size:7px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--t2,#cfd8ea)}.wu b{color:var(--gold)}
 .adds span{display:flex;gap:3px}.adds i{width:10px;height:10px;border-radius:2px;border:2px solid var(--blue)}.adds i.on{background:var(--blue)}
 .srep{font-size:6px;padding:8px 10px;border-radius:8px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
 .srep b{font-weight:normal;background:var(--gold);color:#1a1200;border-radius:6px;padding:1px 5px;margin-left:4px}

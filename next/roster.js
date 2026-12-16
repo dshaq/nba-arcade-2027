@@ -49,6 +49,10 @@ function card16(n, pos, o={}){
   /* long surnames (Alexander-Walker, Antetokounmpo) would shrink until unreadable: cap at 10 characters with an ellipsis */
   const SC_MAX = 10, ln = p.s.length > SC_MAX ? p.s.slice(0, SC_MAX-1).replace(/[-' ]$/,'')+'…' : p.s, nsz = Math.min(8.4, 66/Math.max(4,ln.length)).toFixed(2);
   const cut = cutURL(p.t, p.n);
+  /* Dec 16: THE SIX card (at the rarity on display) with the game/FP strip underneath */
+  if(typeof sixHtml==='function' && !o.sticker){ const r = o.r || (typeof cardR==='function' ? cardR(n, o.mid) : 'starter');
+    return `<div class="rc16 s6 cr-${r} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`}>
+      <div class="s6c">${sixHtml(n, r, 'sm').replace(/<div class="ft"><div>[\s\S]*?<\/div><div>[\s\S]*?<\/div><\/div>/, `<div class="ft"><div><span class="r ${gl==='OFF'?'x':''}">${lab}</span>${tv}</div><div><span class="b ${fm==='DAY'?'d':''}">FP</span>${fv}<small>${fs}</small></div></div>`)}${pos==='i0'?'<span class="irtag6">IR</span>':''}</div>${p.inj&&!o.noinj?injTape(p.inj):''}</div>`; }
   return `<div class="rc16 sk ${ups} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`} style="--tc:${p.c};--nmc:${window.TCOL?TCOL.small(p.t):p.c};--d:${(hsh(n)*-4).toFixed(2)}s">
     <div class="rc-in"><div class="rc-art">${face(p.t,p.n)}${o.p1?'<span class="p1t">P1</span>':''}<i class="stz"></i></div>
     <div class="pop"><img src="${cut}" alt="" draggable="false" onload="rcHead(this)" onerror="cutErr(this)"><i class="crt" style="--cutm:url('${cut}')"></i></div>
@@ -139,9 +143,9 @@ function rosterStage(){
     <div class="dstrip dmini">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''}" onclick="FZ.day=${k};FZ.fpm=null;FZ.pick=null;render()">${d}${k===TODAY_I?'<small>TODAY</small>':''}</button>`).join('')}</div>
     ${mine?`<div class="autos"><button onclick="autoDay()">⚡ AUTO-SET TODAY</button><button onclick="autoWeek()">📅 AUTO-SET WEEK</button></div>`:''}
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
-    <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n})).join('')}</div>
+    <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n, mid:mine?null:T.mid})).join('')}</div>
     <div class="sg-lbl"><span style="color:var(--red)">BENCH</span>${mine?`<span>HOLD + DRAG TO SWAP · TAP FOR PROFILE</span>`:'<span>TAP A CARD FOR PROFILE</span>'}</div>
-    <div class="cgrid fan bn">${bench.slice(0,BENCH_N).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
+    <div class="cgrid fan bn">${bench.slice(0,BENCH_N).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n, mid:mine?null:T.mid})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
   </div>`;
 }
 
@@ -188,8 +192,18 @@ function rosterActions(pos){
   if(pos==='i0'){ a.push(['REMOVE FROM IR', ()=>{ const b=S.fl.bench.findIndex(x=>x==null); if(b>=0){ if(swapPos('i0','b'+b)){ render(); say(`${nm(n)} is back on the bench`); lineupCheck(); } return; }
     const ai=S.fl.act.findIndex(x=>x==null); if(ai>=0){ if(swapPos('i0','a'+ai)){ render(); say(`${nm(n)} is back in the lineup`); lineupCheck(); } return; }
     irDropPick(n); }]); }
+  a.push(['DROP PLAYER', ()=>dropAsk(n,pos)]);
   return a;
 }
+/* Dec 16: drop straight from the player pop-up, with a confirm */
+function dropAsk(n,pos){
+  if(typeof rosterLocked==='function' && rosterLocked() && pos!=='i0'){ lockSay(); return; }
+  const o=overlay(`<div class="sheet dask" style="--c:var(--red)"><h3>DROP ${nm(n).toUpperCase()}?</h3><p>Are you sure you want to drop <b>${n}</b>? He goes back to the waiver pool. Drops don't use one of your add/drops.</p>
+    <div class="dask-b"><button class="y">YES, DROP</button><button class="n">NO, CANCEL</button></div></div>`);
+  o.querySelector('.n').onclick=()=>o.remove();
+  o.querySelector('.y').onclick=async()=>{ o.remove(); const ok=await dropNow(n,pos); if(ok){ render(); say(`Dropped ${nm(n)}`); lineupCheck(); } };
+}
+async function dropNow(n,pos){ setSlot(pos,null); S.wv.log.unshift({t:'DROP',n,d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}); save(); return true; }
 
 /* Roster is 13 (10 active + 3 bench): bringing someone back from IR means dropping one */
 function irDropPick(n){
@@ -214,7 +228,7 @@ function openPlayer(n, actions=[]){
   const o=overlay(`<div class="sheet pbox" style="--c:${({legend:'#ff5fbf',gold:'#ffd93d',silver:'#c8d0e0',bronze:'#d98a4e'})[rarity(p.f)]}">
     <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
       <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p></div></div>
-    ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/IR/.test(a[0])?'ir':''}" data-k="${k}">${a[0]}</button>`).join('')}</div>`:''}
+    ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''}" data-k="${k}">${a[0]}</button>`).join('')}</div>`:''}
     <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
     <div class="cap">BOX SCORES · WEEK ${MU.week}</div>${boxTable(weekBox(p))}
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
@@ -311,6 +325,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rc16.over{outline:3px solid var(--gold);outline-offset:2px;animation:none;transform:scale(1.05)}
 .rc-art img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 .rc16.ghost{position:fixed;z-index:80;pointer-events:none;animation:none;transform:rotate(-4deg) scale(1.12);box-shadow:0 0 0 2px var(--gold),0 18px 30px rgba(0,0,0,.6)}
+.rc16.s6{aspect-ratio:auto;padding:0;background:transparent;box-shadow:none;border-radius:6px;display:flex;flex-direction:column;gap:2px;animation:none}
+.rc16.s6 .s6c{position:relative}
+.rc16.s6 .ft .r.x{color:#8a93a8!important}.rc16.s6 .ft .b.d{color:#ffd93d!important}
+.rc16.s6.p1 .s6c{border-radius:6px;box-shadow:0 0 0 3px #e94560,0 0 16px rgba(233,69,96,.7)}.rc16.s6.p1{box-shadow:none}
+.rc16.s6.idle .s6c{filter:grayscale(.5) brightness(.8)}
+.rc16.s6.onir .s6c{box-shadow:0 0 0 2px #a678ff;border-radius:6px}
+.rc16.s6 .irtag6{position:absolute;right:3px;top:3px;z-index:60;font-size:6px;color:#fff;background:#7a3cff;padding:3px 5px;border:1px solid #000}
+.rc16.s6 .itape{top:38%}
 .rc16.big{width:116px;flex:none;animation:wob 4.2s ease-in-out infinite}
 .rc16.big .rc-top .nm{font-size:7px!important}.rc16.big .fpg{font-size:8px}.rc16.big .fpn{font-size:6px}.rc16.big .rc-bot{font-size:6px}
 @keyframes wob{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-2px)}}
@@ -408,6 +430,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* player pop-up: line-up moves sit at the top */
 .pb-acts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 .pb-acts button{font:inherit;font-size:6px;padding:7px 10px;border-radius:6px;border:2px solid var(--green);background:rgba(57,255,106,.1);color:var(--green);cursor:pointer}
+.pb-acts button.dr{border-color:#ff3b5c;color:#ff6b84;background:rgba(255,59,92,.12)}.pb-acts button.sc{border-color:#ffd93d;color:#ffd93d;background:rgba(255,217,61,.12)}
+.dask-b{display:flex;gap:8px;margin-top:12px}.dask-b button{flex:1;font:inherit;font-size:8px;padding:12px 8px;border-radius:8px;cursor:pointer;border:2px solid}
+.dask-b .y{border-color:var(--green);color:var(--green);background:rgba(57,255,106,.12)}.dask-b .n{border-color:#ff3b5c;color:#ff6b84;background:rgba(255,59,92,.12)}
 .pb-acts button.ir{border-color:#a678ff;color:#c9a2ff;background:rgba(122,60,255,.14)}
 </style>`);
 

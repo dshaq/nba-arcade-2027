@@ -1,0 +1,126 @@
+/* ── REWARDS (Dec 16) ─────────────────────────────────────────────────────────────────────────────────────
+   One list of reward kinds, used by Missions and by User Level-ups.
+   · Every Mission also gives User EXP (not shown on the mission; it shows in the pop-up when you collect).
+     It grows as a mission escalates: +25 on the first step up to +150 on the last.
+   · Every User Level-up also gives +50 Card EXP to every card on your Fantasy team, plus one reward from the
+     level table below (rarer rewards at higher levels).
+   Packs are real (Standard / Big / Rare). Card Back designs are real (a Team Series back you don't have yet).
+   Card Element, Chat Theme, App Theme and New Baller are placeholders until the Reward Studio picks are in. */
+(function(){
+const TEAM_EXP = 50, PLAYER_EXP = 150;
+const RW = {
+  STD:   {l:'+1 Standard Pack',  pk:['std',1]},
+  STD2:  {l:'+2 Standard Packs', pk:['std',2]},
+  BIG:   {l:'+1 Big Pack',       pk:['big',1]},
+  BIG2:  {l:'+2 Big Packs',      pk:['big',2]},
+  RARE:  {l:'+1 Rare Pack',      pk:['rare',1]},
+  RARE2: {l:'+2 Rare Packs',     pk:['rare',2]},
+  FPX:   {l:'+Fantasy Player EXP'},
+  FTX:   {l:'+Fantasy Team EXP'},
+  BACK:  {l:'+Card Back Design'},
+  ELEM:  {l:'+Card Element',     soon:1},
+  CHAT:  {l:'+Chat Theme',       soon:1},
+  THEME: {l:'+App Theme',        soon:1},
+  BALLER:{l:'+New Baller',       soon:1},
+  TROPHY:{l:'Trophy',            soon:1},
+  FCARD: {l:'Fantasy Card',      soon:1},
+};
+window.RW = RW;
+
+/* Missions: the placeholder rewards, rarer from the top of each list to the bottom */
+const MS_LADDER = ['STD','FPX','FTX','BACK','BIG','ELEM'];
+window.msReward = (k, i, N, old) => {
+  if(old==='TROPHY') return 'TROPHY'; if(old==='FANTASY CARD') return 'FCARD';
+  if(/\+3 PACKS/.test(old)) return 'RARE';
+  if(/\+2 PACKS/.test(old)) return (k==='run'||k==='season') ? 'BIG' : 'STD2';
+  if(old==='STICKER') return 'ELEM';
+  return MS_LADDER[Math.min(MS_LADDER.length-1, Math.round((N>1?i/(N-1):0)*(MS_LADDER.length-1)))];
+};
+/* User EXP for a mission: +25 on the first step of an escalating mission up to +150 on its last */
+window.msUserExp = (kind, step, steps, k) => {
+  if(kind==='award') return k==='season' ? 200 : 150;
+  if(kind==='esc'){ const f = steps>1 ? (step-1)/(steps-1) : 0; return Math.round((25 + 125*f)/5)*5; }
+  if(k==='weekly') return 50;
+  return 40;
+};
+
+/* User Level-up rewards by level (then levels 31–40 repeat) */
+const LV_RW = {2:'STD',3:'STD',4:'BIG',5:'STD2',6:'CHAT',7:'STD',8:'BIG',9:'STD2',10:'RARE',11:'STD',12:'BALLER',13:'BIG',14:'STD2',15:'THEME',16:'STD',17:'BIG',18:'CHAT',19:'STD2',20:'RARE',
+  21:'STD',22:'BIG2',23:'STD2',24:'BALLER',25:'THEME',26:'STD',27:'BIG',28:'CHAT',29:'STD2',30:'RARE2',31:'STD',32:'BIG',33:'STD2',34:'THEME',35:'BIG2',36:'BALLER',37:'STD',38:'CHAT',39:'BIG',40:'RARE2'};
+window.lvReward = L => LV_RW[L] || LV_RW[31 + ((L-31)%10)] || 'STD';
+window.LV_RW = LV_RW;
+
+/* Give a reward. Returns the text for the pop-up. Fantasy EXP rewards open their own pop-up afterwards. */
+function give(code, after){
+  const R = RW[code] || RW.STD;
+  if(R.pk){ addPack(R.pk[0], R.pk[1]); return R.l; }
+  if(code==='BACK'){ const left = (typeof CB_TEAMS!=='undefined'?CB_TEAMS:[]).filter(t=>!(S.backs||[]).includes(t));
+    if(left.length){ const t = left[Math.floor(Math.random()*left.length)]; (S.backs ||= []).push(t); save(); return `+Card Back Design · ${t} Team Series`; }
+    addPack('std'); return '+1 Standard Pack (you have every Card Back)'; }
+  if(code==='FTX'){ after.push(d=>teamExp(TEAM_EXP, 'FANTASY TEAM EXP', `Every card on your Fantasy team earned ${TEAM_EXP} EXP.`, d)); return `+${TEAM_EXP} EXP for every Fantasy team card`; }
+  if(code==='FPX'){ after.push(d=>playerExpPick(PLAYER_EXP, d)); return `+${PLAYER_EXP} EXP for one Fantasy player`; }
+  (S.unlocks ||= []).push({code, at:Date.now()}); save();
+  return R.l + ' (coming soon)';
+}
+window.giveReward = give;
+/* run pop-ups one after another */
+function chain(list, end){ let j=0; const run=()=>{ const f=list[j++]; if(f) f(run); else end&&end(); }; run(); }
+
+/* Fantasy Team EXP: the whole team's cards fill up, like Yesterday's Starters */
+function teamExp(x, title, desc, done){
+  const names = (typeof myNames==='function' ? myNames() : []).filter(Boolean);
+  if(!names.length){ done&&done(); return; }
+  const o = overlay(`<div class="sheet pxd" style="--c:var(--green)"><h3>${title}</h3><p>${desc}</p>
+    <div class="pxrows">${names.map(n=>{ const L=pxLv(n); return `<div class="pxr" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
+      <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></div>`; }).join('')}</div>
+    <div class="acts"><button class="btn" id="col">COLLECT ${x*names.length} EXP ▶</button></div></div>`);
+  o.querySelector('#col').onclick = () => {
+    names.forEach(n=>{ pxGain(n, x, title, true); const L=pxLv(n), r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`);
+      if(r){ r.querySelector('.xb i').style.width=L.pct+'%'; r.querySelector('small').textContent=`LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}`; r.classList.add('got'); } });
+    const b=o.querySelector('#col'); b.textContent='NICE!'; b.disabled=true;
+    setTimeout(()=>{ o.remove(); render(); pxNextLevel(); done&&done(); }, 1400);
+  };
+}
+window.teamExp = teamExp;
+
+/* Fantasy Player EXP: pick one player on your team */
+function playerExpPick(x, done){
+  const names = (typeof myNames==='function' ? myNames() : []).filter(Boolean); if(!names.length){ done&&done(); return; }
+  const o = overlay(`<div class="sheet pxd" style="--c:var(--gold)"><h3>FANTASY PLAYER EXP</h3><p>Pick one player on your Fantasy team. His card earns <b>${x} EXP</b>.</p>
+    <div class="pxrows">${names.map(n=>{ const L=pxLv(n); return `<button class="pxr pick" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
+      <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></button>`; }).join('')}</div></div>`);
+  o.querySelectorAll('.pxr.pick').forEach(r=>r.onclick=()=>{ if(o._done) return; o._done=1; const n=r.dataset.n; pxGain(n, x, 'Fantasy Player EXP', true);
+    const L=pxLv(n); r.querySelector('.xb i').style.width=L.pct+'%'; r.querySelector('small').textContent=`LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}`; r.classList.add('got');
+    o.querySelectorAll('.pxr.pick').forEach(q=>{ if(q!==r) q.style.opacity=.35; });
+    setTimeout(()=>{ o.remove(); render(); pxNextLevel(); done&&done(); }, 1300); });
+}
+
+/* User EXP: add it to your Baller; each level gained plays the Level-Up splash with its rewards */
+function userExp(x){
+  const ch = S.active, b = lvOf(B(ch).exp).lv; B(ch).exp += x; save();
+  const a = lvOf(B(ch).exp).lv; if(a > b) setTimeout(()=>lvRewards(ch, b, a), 700);
+}
+window.userExp = userExp;
+function lvRewards(ch, from, to){
+  const after = [], lines = [];
+  for(let L=from+1; L<=to; L++) lines.push(give(lvReward(L), after));
+  after.unshift(d=>teamExp(TEAM_EXP, 'LEVEL-UP BONUS', `You reached Level ${to}. Every card on your Fantasy team earned ${TEAM_EXP} EXP.`, d));
+  lvSplash(ch, from, to, [`+${TEAM_EXP} Card EXP · Fantasy team`, ...lines].join('<br>'), () => chain(after));
+}
+window.lvRewards = lvRewards;
+
+/* Collecting a Mission: the reward + its User EXP in one pop-up */
+window.msCollect = function(k, i, code, xp){
+  (S.msTier ||= {})[k+':'+i] = msTier(k,i)+1; save();
+  const after = [], line = give(code, after);
+  const o = overlay(`<div class="sheet rwpop" style="--c:var(--gold)"><h3>REWARD COLLECTED</h3>
+    <div class="rwl"><b>${line}</b><b class="ux">+${xp} User EXP</b></div><div class="acts"><button class="btn" id="rwok">NICE ▶</button></div></div>`);
+  o.querySelector('#rwok').onclick = () => { o.remove(); render(); chain(after, ()=>userExp(xp)); };
+};
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.rwpop .rwl{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px;text-align:center}
+.rwpop .rwl b{font-weight:normal;font-size:10px;color:var(--gold);line-height:1.5}.rwpop .rwl b.ux{color:#4adfff;font-size:9px}
+.pxr.pick{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;background:none;border:0}
+</style>`);
+})();

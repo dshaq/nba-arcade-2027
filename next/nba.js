@@ -11,8 +11,21 @@ const THEMES = {
   midnight:{name:'MIDNIGHT', v:{'--bg':'#05030f','--bg2':'#0d0820','--card':'#140c2e','--edge':'#2e2058','--t2':'#c0b0f0','--t3':'#6a5a9a'}},
   gameboy: {name:'POCKET', v:{'--bg':'#0f1f0f','--bg2':'#163016','--card':'#1b3a1b','--edge':'#2f5a2f','--t1':'#e0f8d0','--t2':'#a8d890','--t3':'#5a8a4a'}},
   sunset:  {name:'SUNSET',   v:{'--bg':'#1a0610','--bg2':'#2a0a1a','--card':'#3a1022','--edge':'#6a2440','--t2':'#ffc0a0','--t3':'#a06070'}},
+  /* Dec 16 · 10 more for the Reward Studio (hidden from the Profile picker until picked / unlocked) */
+  hardwood:{name:'HARDWOOD', rs:1, v:{'--bg':'#1a0f07','--bg2':'#2a1a0c','--card':'#3a2412','--edge':'#7a4e26','--t2':'#f2d3a8','--t3':'#a07a55'}},
+  icearena:{name:'ICE ARENA', rs:1, v:{'--bg':'#04141c','--bg2':'#0a2430','--card':'#0f3140','--edge':'#2b6a82','--t2':'#bfeaff','--t3':'#5f97ad'}},
+  neon:    {name:'NEON NIGHTS', rs:1, v:{'--bg':'#0c0218','--bg2':'#1a0530','--card':'#250a45','--edge':'#c41fae','--t2':'#ffb6f3','--t3':'#9a5bb0'}},
+  blacktop:{name:'BLACKTOP', rs:1, v:{'--bg':'#0b0b0b','--bg2':'#151515','--card':'#1d1d1d','--edge':'#3a3a3a','--t2':'#d8d8d8','--t3':'#7a7a7a'}},
+  amber:   {name:'AMBER CRT', rs:1, v:{'--bg':'#120a00','--bg2':'#1f1200','--card':'#2a1900','--edge':'#6b4200','--t1':'#ffd98a','--t2':'#ffb340','--t3':'#9a6a20'}},
+  court:   {name:'COURTSIDE', rs:1, v:{'--bg':'#031409','--bg2':'#072414','--card':'#0b301c','--edge':'#1f6b3d','--t2':'#b6f0c8','--t3':'#5a9a6e'}},
+  crimson: {name:'CRIMSON', rs:1, v:{'--bg':'#160306','--bg2':'#26060b','--card':'#340a12','--edge':'#7a1a28','--t2':'#ffc2c8','--t3':'#a0565e'}},
+  royal:   {name:'ROYAL', rs:1, v:{'--bg':'#0d0618','--bg2':'#180c2c','--card':'#22113d','--edge':'#a8861f','--t2':'#e9d9ff','--t3':'#8a76b0'}},
+  ocean:   {name:'OCEAN', rs:1, v:{'--bg':'#021619','--bg2':'#062a2e','--card':'#0a3a3f','--edge':'#1f8a8a','--t2':'#aef3ee','--t3':'#4f9a98'}},
+  steel:   {name:'STEEL', rs:1, v:{'--bg':'#0c1116','--bg2':'#151c24','--card':'#1d2731','--edge':'#4a5a6c','--t2':'#d2dde8','--t3':'#7a8a9c'}},
 };
-function applyTheme(){ const t=THEMES[S.theme]||THEMES.arcade, r=document.documentElement;
+/* Reward Studio previews: ?theme=<key> shows a theme without saving it; ?scr=<screen> opens a screen */
+const _qth=new URLSearchParams(location.search).get('theme');
+function applyTheme(){ const t=THEMES[_qth]||THEMES[S.theme]||THEMES.arcade, r=document.documentElement;
   Object.values(THEMES).forEach(x=>Object.keys(x.v).forEach(k=>r.style.removeProperty(k)));
   Object.entries(t.v).forEach(([k,v])=>r.style.setProperty(k,v)); }
 applyTheme();
@@ -58,7 +71,8 @@ function settings(){
       <button class="go" style="width:100%;margin-top:12px" onclick="saveProfile()">SAVE</button>
       <div class="reward" style="margin:12px 0 0">Preview: saved on this phone only, so the real league isn't touched.</div></div>
     <div class="psub">SETTINGS</div>
-    <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
+    <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).filter(([k,t])=>!t.rs||(S.themes||[]).includes(k)).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
+    <div class="panel"><div class="sec">CARD BACK DESIGN</div><button class="cbprof" onclick="cardBackPick()"><span class="cbpi">${window.cbCur?cbCur():''}</span><span><b>${(S.cardBack&&S.cardBack!=='std'&&(S.backs||[]).includes(S.cardBack))?S.cardBack+' TEAM SERIES':'STANDARD'}</b><small>The card back design that will display for you across the entire app. Cannot be changed on a player-level. Additional back designs are earned as Rewards.</small></span><em>CHANGE ▸</em></button></div>
     <div class="panel"><div class="sec">TEXT SIZE</div><div class="tsz">${[['large','LARGE','Aa'],['small','SMALL','Aa']].map(([k,l,a])=>`<button class="${S.text===k?'on':''}" onclick="S.text='${k}';save();scaleFonts();render()"><b style="font-size:${k==='large'?18:13}px">${a}</b>${l}${k==='large'?'<small>DEFAULT</small>':''}</button>`).join('')}</div></div>
     <div class="panel"><div class="sec">PAGE TIPS</div><button class="go" style="width:100%" onclick="resetTips()">RESET PAGE "TIPS"</button>
       <div class="reward" style="margin:10px 0 0">Shows each page's first-visit tip again.</div></div>
@@ -350,3 +364,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sndt{flex:none;font:inherit;font-size:7px;padding:9px 12px;border-radius:8px;border:2px solid var(--edge);background:var(--card);color:var(--t2);cursor:pointer;min-width:88px}.sndt.on{border-color:var(--gold);color:var(--gold)}
 .capk .fq{width:100%;font:inherit;font-size:7px;padding:10px;border-radius:8px;border:2px solid var(--edge);background:#060b18;color:var(--t1);margin:4px 0 10px}
 </style>`);
+
+/* Reward Studio previews: ?scr=home|fantasy|missions|cards|duel|profile|chat opens that screen once the app is up */
+(()=>{ const q=new URLSearchParams(location.search), scr=q.get('scr'); if(!scr) return;
+  setTimeout(()=>{ document.querySelectorAll('#app>.ov,.greet,.tip,.dsplash,.vss').forEach(e=>e.remove());
+    try{ if(scr==='fantasy') openFantasy('roster'); else if(scr==='chat') openChat(); else if(scr==='profile') go('settings'); else go(scr); }catch(e){ try{ go('home'); }catch(_){} } }, 1600); })();

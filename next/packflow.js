@@ -55,6 +55,13 @@ function ditherArt(pal,rot){ const key=pal.join()+(rot?'r':''); if(_dart[key]) r
   // a few pixel sparkles in the lightest shade
   g.fillStyle=pal[3]; [[8,14],[39,20],[11,58],[37,62],[42,47]].forEach(([x,y])=>{ g.fillRect(x,y,1,1); g.fillRect(x-1,y,3,1); g.fillRect(x,y-1,1,3); });
   return _dart[key]=c.toDataURL(); }
+/* Dec 16 · pack kinds. S.packs stays the total; S.pkq lists each pack's kind (anything earned the old way is a Standard pack) */
+const PK={ std:{n:'STANDARD PACK',des:'winter',cards:3}, big:{n:'BIG PACK',des:'wnavy',cards:5}, rare:{n:'RARE PACK',des:'wwgold',cards:1} };
+const PK_ORDER=['rare','big','std'];
+function pkNorm(){ S.pkq ||= []; const n=S.packs||0; while(S.pkq.length<n) S.pkq.push('std'); if(S.pkq.length>n) S.pkq.splice(n); }
+window.addPack=(t='std',n=1)=>{ pkNorm(); for(let i=0;i<n;i++) S.pkq.push(PK[t]?t:'std'); S.packs=(S.packs||0)+n; save(); };
+window.pkHeld=t=>{ pkNorm(); return S.pkq.filter(x=>x===t).length; };
+window.pkCur=()=>{ pkNorm(); if(S.pkSel && S.pkq.includes(S.pkSel)) return S.pkSel; return PK_ORDER.find(t=>S.pkq.includes(t))||'std'; };
 let DES='winter'; const RING_DES=['green','amber','blue','purple'];
 function packEl(w,des=DES){ const D=DESIGNS[des]||DESIGNS.classic, art=D.dither?`<div class="q-art a-dither" style="background-image:url(${ditherArt(D.dither,D.rot)})"></div><div class="q-wr"></div><i class="q-tb2"></i>`:D.p?`<div class="q-art a-${des}" style="--c1:${D.c1};--c2:${D.c2}">${D.p.map(([n,t],i)=>`<img class="p${i+1} ${D.p.length>1?'duo':''}" src="${pcut(t,n)}" alt="" onerror="this.remove()">`).join('')}</div><div class="q-wr"></div>`:'';
   const pk=_packEl(w); pk.classList.add('d-'+des); if(D.dither){ pk.classList.add('q-dith'); pk.style.setProperty('--tint',D.tint||D.dither[2]); }
@@ -83,20 +90,23 @@ function roomTint(team){ const r=st&&st.querySelector('.q-room'); if(!r) return;
 const teamOf=c=>{ try{ return c.p.c.t || (typeof P==='function'&&P(c.p.c.n)||{}).t; }catch(e){ return ''; } };
 function light(p,x,y){ p.style.setProperty('--lx',(50+x*120).toFixed(1)); p.style.setProperty('--ly',(40+y*110).toFixed(1)); }
 function shop(){
+  if(!PF_DEMO) DES=PK[pkCur()].des;
   clr(); const W=st.clientWidth, H=st.clientHeight, pw=Math.min(210,W*.52,H*.5/1.6516), ph=pw*1.6516;
   /* Dec 14: no CHASE CARDS row; the pack's name sits on top, bigger; no PACKS/COLLECTION line under the button */
   const p=packEl(pw); p.classList.add('q-shopk'); p.style.left=(W/2-pw/2)+'px'; p.style.top=Math.max(80,(H-ph)/2-30)+'px';
   roomTint('');   // Dec 16: no box around the pack; the room is the backdrop
   st.appendChild(p);
   const by=Math.max(80,(H-ph)/2-30)+ph+48; const b=el(`<button class="q-btnp" style="top:${by+6}px">${S.packs>0||PF_DEMO?'OPEN':'NO PACKS LEFT'}</button>`); st.appendChild(b);
-  { const t0=Math.max(80,(H-ph)/2-30); st.appendChild(el(`<div class="q-pcount q-ptitle" style="top:${Math.max(14,t0-22-62)}px">${S.welcome?'WELCOME PACK<small>5 CARDS INSIDE</small>':`${RUN_TXT()}<small>5 CARDS INSIDE</small>`}</div>`)); }
+  { const t0=Math.max(80,(H-ph)/2-30); st.appendChild(el(`<div class="q-pcount q-ptitle" style="top:${Math.max(14,t0-22-62)}px">${S.welcome?'WELCOME PACK<small>5 CARDS INSIDE</small>':`${PF_DEMO?RUN_TXT():PK[pkCur()].n}<small>${PF_DEMO?5:PK[pkCur()].cards} CARD${PF_DEMO||PK[pkCur()].cards>1?'S':''} INSIDE</small>`}</div>`));
+    /* more than one kind of pack waiting: chips to switch */
+    if(!PF_DEMO){ const kinds=PK_ORDER.filter(t=>pkHeld(t)); if(kinds.length>1){ const row=el(`<div class="q-pkind" style="top:${by+56}px">${kinds.map(t=>`<button data-t="${t}" class="${t===pkCur()?'on':''}">${PK[t].n.replace(' PACK','')} ×${pkHeld(t)}</button>`).join('')}</div>`); row.querySelectorAll('button').forEach(x=>x.onclick=e=>{ e.stopPropagation(); S.pkSel=x.dataset.t; save(); wo(shop); }); st.appendChild(row); } } }
   const top0=Math.max(80,(H-ph)/2-30); const sh=el(`<div class="q-shd" style="left:${W/2-pw*.42}px;width:${pw*.84}px;top:${top0+ph+4}px"></div>`); st.insertBefore(sh,p);
   let tx=null, ty=0, cx=0, cy=0, my=RUN, t0=performance.now();
   st.onpointermove=e=>{ const r=st.getBoundingClientRect(); tx=(e.clientX-r.left)/r.width-.5; ty=(e.clientY-r.top)/r.height-.5; };
   st.onpointerleave=()=>{ tx=null; };
   (function sway(){ if(RUN!==my) return; const t=(performance.now()-t0)/1000, gx=tx===null?Math.sin(t*.7)*.28:tx, gy=tx===null?Math.sin(t*.9+1)*.18:ty; cx+=(gx-cx)*.08; cy+=(gy-cy)*.08;
     light(p,cx,cy); p.style.setProperty('--rx',(cx*26)+'deg'); p.style.setProperty('--ry',(-cy*18)+'deg'); p.style.translate=`0 ${Math.sin(t*2)*4}px`; sh.style.opacity=.75-Math.sin(t*2)*.15; requestAnimationFrame(sway); })();
-  const go=()=>{ b.remove(); st.querySelectorAll('.q-pcount,.q-prow').forEach(x=>x.remove()); RUN++; pfOpen(p); };
+  const go=()=>{ b.remove(); st.querySelectorAll('.q-pcount,.q-prow,.q-pkind').forEach(x=>x.remove()); RUN++; pfOpen(p); };
   b.onclick=e=>{ e.stopPropagation(); if(S.packs<=0 && !PF_DEMO){ pfClose(); return; } go(); };
   /* or swipe across the top of the pack, like tearing the strip */
   let sw=null; st.onpointerdown=e=>{ if(S.packs<=0 && !PF_DEMO) return; const r=p.getBoundingClientRect(); if(e.clientY>r.top-20 && e.clientY<r.top+r.height*.3 && e.clientX<r.left+r.width*.5) sw={x:e.clientX,r}; };
@@ -140,7 +150,7 @@ function cut(big,bw){
 
 /* the real pull: one pack used, cards kept. Rarity for the reveal: a NEW player glows, a duplicate is a plain card */
 const PF_DEMO=new URLSearchParams(location.search).has('autopack');   // Card Studio preview: nothing is saved
-function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
+function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { const kind=pkCur(); pkNorm(); const ki=S.pkq.lastIndexOf(kind); if(ki>=0) S.pkq.splice(ki,1); S.packs=Math.max(0,(S.packs||0)-1); if(kind==='std' && S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack(kind)); save(); }
   const TIER={starter:'base',neon:'base',ice:'gold',blackout:'gold',mosaic:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
   return got.map(p=>({p, r: TIER[p.r]||'base'})); }
 function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''}, chip=`<b class="rch rc-${p.r}">${R.n}</b>`;
@@ -187,16 +197,19 @@ function deal(cards, bw){
   function make(i, from){ const c=cards[i], x=cardEl(c); x.classList.add('q-sk','q-deal2','q-up'); x.style.width=cw+'px'; x.style.left=cx+'px'; x.style.top=cy+'px'; x.style.zIndex=10;
     x.style.transform = from==='up' ? `translateY(${H-cy+40}px)` : `translateX(${W}px)`; st.appendChild(x);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ x.style.transform='none'; }));
+    /* Dec 16: once it has landed, redraw the card face once. iPhones sometimes drop a design layer (the Neon checkerboard)
+       on a card that slid in, until something forces a repaint. */
+    setTimeout(()=>{ const f=x.querySelector('.q-fc'); if(f){ const k=f.innerHTML; f.innerHTML=''; f.innerHTML=k; } }, 700);
     roomTint(teamOf(c));
     try{ attachTilt(x, ()=>x.querySelector('.kc6'), .55); }catch(_){}
     return x; }
   const show=()=>{ const c=cards[k]; if(!e) return; const n=PIPS[c.r];
     const pip=()=>{ pips.innerHTML=[...n].map((s,i)=>`<i style="--pc:${PC[c.r]};animation-delay:${i*.08}s">${s}</i>`).join('')+`<small class="q-pfl">${pfLabel(c)}</small>`; [...n].forEach((_,i)=>S2.pip(i)); };
     if(big(c)){ busy=true; e.style.setProperty('--tz',PC[c.r]); e.classList.add('q-spin'); st.classList.add('q-lit'); S_.flip();
-      setTimeout(()=>{ if(RUN!==my) return; flash(); burst(PC[c.r],c.r==='star'?44:28); c.r==='star'?S_.star():S_.hit(); sparkle(e,c); e.classList.add('q-hitglow'); pip(); hint(''); busy=false; },650);
+      setTimeout(()=>{ if(RUN!==my) return; flash(); burst(PC[c.r],c.r==='star'?44:28); c.r==='star'?S_.star():S_.hit(); sparkle(e,c); if(c.r==='star') e.classList.add('q-hitglow'); pip(); hint(''); busy=false; },650);
       setTimeout(()=>{ e&&e.classList.remove('q-spin'); },1300); }
     else { sparkle(e,c); pip(); hint(k===0?'TAP OR SWIPE FOR THE NEXT CARD':''); busy=false; } };
-  function sparkle(x,c){ if(c.r==='base') return; const s=el(`<div class="q-spk" style="--sc:${PC[c.r]}">${[...Array(c.r==='star'?12:7)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-delay:${Math.random()*1.4}s">✦</i>`).join('')}</div>`); x.appendChild(s); }
+  function sparkle(x,c){ return;   /* Dec 16: no sparkles on the cards */ if(c.r==='base') return; const s=el(`<div class="q-spk" style="--sc:${PC[c.r]}">${[...Array(c.r==='star'?12:7)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-delay:${Math.random()*1.4}s">✦</i>`).join('')}</div>`); x.appendChild(s); }
   e=make(0,'up'); setTimeout(()=>{ if(RUN===my) show(); }, 700);
   st.onpointerdown=ev=>{ if(busy||over||!e) return; down={x:ev.clientX}; e.style.transition='none'; };
   st.onpointermove=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; e.style.transform=`translateX(${dx}px)`; };
@@ -266,7 +279,7 @@ openPack = function(){
   RUN++; shop();
 };
 // static pack art for the Cards page panel (uses packflow.css via .pfmini)
-window.pfPackHtml=(w=64)=>{ try{ const p=packEl(w); return `<div class="pfmini">${p.outerHTML}</div>`; }catch(e){ return ''; } };
+window.pfPackHtml=(w=64)=>{ try{ const p=packEl(w, S.packs>0?PK[pkCur()].des:'winter'); return `<div class="pfmini">${p.outerHTML}</div>`; }catch(e){ return ''; } };
 // Card Studio › PACKS shows every pack design through ?sample&packgrid (the real pack art, side by side)
 if(/[?&]packgrid/.test(location.search)) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.dsplash,.tip').forEach(e=>e.remove());
   const g=document.createElement('div'); g.id='pkgrid'; g.innerHTML=`<style>#pkgrid{position:fixed;inset:0;z-index:5000;overflow:auto;background:#0b1428;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 12px;align-content:start}

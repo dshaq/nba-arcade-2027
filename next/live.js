@@ -42,7 +42,7 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
     }
     if(Date.now()-t0>60000) done('timeout');
   }, 700);
-  function done(st){ clearInterval(poll); LIVE.state=st;
+  function done(st){ clearInterval(poll); LIVE.state=st; if(st==='on') setTimeout(()=>{ try{ cardShowSeed(); }catch(e){} }, 5000);
     if(LIVE.on){ try{ sync(); }catch(e){ console.error('[live] sync', e); LIVE.on=false; LIVE.state='error'; } }
     render(); liveNotice(); LIVE.unload();
     if(LIVE.on) setInterval(refresh, 20000);
@@ -337,6 +337,26 @@ wvAdd = async function(n){
     await W.executeAddDrop(mid, pid, LIVE.pid.get(drop)); W.document.getElementById('add-drop-modal')?.remove(); await afterAction();
     if(myNames().includes(n)){ FZ.wsel=null; render(); say(`Added ${nm(n)} · dropped ${nm(drop)}`); lineupCheck(); } else say('That move didn\'t go through'); });
 };
+/* Dec 16: drop from the player pop-up (live league) */
+const _dropNow = dropNow;
+dropNow = async function(n,pos){ if(!LIVE.on) return _dropNow(n,pos); const ok=await LIVE.E('dropPlayer')(LIVE.mid, LIVE.pid.get(n)); await afterAction();
+  if(!ok || myNames().includes(n)){ say('Can\'t drop him (your top FP player is locked from dropping)'); return false; } return true; };
+/* Dec 16: list the adds counted against this week's limit, straight from the league log */
+const _wvUsed = wvUsed;
+wvUsed = function(){ if(!LIVE.on) return _wvUsed(); const E=LIVE.E, ls=E('leagueState'), ymd=E('ymd'), ws=E('currentWeekStart')(), we=new Date(ws); we.setDate(ws.getDate()+6);
+  const from=ymd(ws), to=ymd(we), log=((ls.waiverLog||{})[LIVE.mid]||[]).filter(e=>String(e.date)>=from && String(e.date)<=to);
+  const gp=E('getPlayer'), nmOf=pid=>{ const p=gp(Number(pid))||gp(pid); return p?p.name:('#'+pid); };
+  overlay(`<div class="sheet" style="--c:var(--blue)"><h3>ADD/DROPS THIS WEEK</h3><p>${addsLeft()} of ${LIVE.E('WAIVER_WEEKLY')} left (week of ${from}). Only adds count; drops are free; commissioner moves don't count.</p>
+    <div class="dlist">${log.length?log.map(e=>`<div class="wu">${e.date} · ${e.type==='add'?'ADDED':'DROPPED'} ${nmOf(e.pid)}${e.comm?' · COMMISSIONER':''}${e.type==='add'&&!e.comm?' · <b>COUNTS</b>':''}</div>`).join(''):'<div class="wu">No moves yet this week</div>'}</div></div>`); };
+/* Dec 16: share which rarity you show for each player, so the other managers see it on your Roster page */
+function cardShowSync(n, r){ if(!LIVE.on) return; const ls=LIVE.E('leagueState'), pid=LIVE.pid.get(n); if(!ls||pid==null) return;
+  const m=((ls.cardShow ||= {})[LIVE.mid] ||= {}); if(m[pid]===r) return; m[pid]=r;
+  clearTimeout(LIVE._csT); LIVE._csT=setTimeout(()=>LIVE.W.saveLeagueState(), 800); }
+/* once a session: send the rarities on display for my own roster that the league doesn't have yet */
+function cardShowSeed(){ if(!LIVE.on || LIVE._csSeed || typeof cardR!=='function') return; LIVE._csSeed=1;
+  const ls=LIVE.E('leagueState'); if(!ls) return; const m=((ls.cardShow||{})[LIVE.mid])||{}; let ch=0;
+  for(const n of myNames()){ const pid=LIVE.pid.get(n), r=cardR(n); if(pid!=null && r!=='starter' && m[pid]!==r){ ((ls.cardShow ||= {})[LIVE.mid] ||= {})[pid]=r; ch=1; } }
+  if(ch) LIVE.W.saveLeagueState(); }
 const _txLog = txLog;
 txLog = function(){
   if(!LIVE.on) return _txLog();

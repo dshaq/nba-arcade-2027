@@ -270,11 +270,11 @@ const trending = () => pool().filter(p=>!isOut(p.n)).sort((a,b)=>b.l5-a.l5).slic
 /* NEXT rule: 7 acquisitions per matchup (7-day week); resets each matchup week */
 if(S.wv.wk!==weekKey()){ S.wv.wk=weekKey(); S.wv.used=0; }
 let addsLeft = () => Math.max(0, 7 - S.wv.used);
-const addBar = () => `<div class="adds">ACQUISITIONS <span>${[0,1,2,3,4,5,6].map(k=>`<i class="${k<addsLeft()?'on':''}"></i>`).join('')}</span> ${addsLeft()}/7</div>`;
+const addBar = () => `<div class="adds" onclick="wvUsed()" title="See this week's add/drops">ACQUISITIONS <span>${[0,1,2,3,4,5,6].map(k=>`<i class="${k<addsLeft()?'on':''}"></i>`).join('')}</span> ${addsLeft()}/7</div>`;
 function wvQuick(){
   const t=trending(), sel=FZ.wsel;
-  const btns = sel ? `<div class="wbtns"><button class="wb add" onclick="wvAdd('${sel.replace(/'/g,"\\'")}')">+ ADD</button><button class="wb sc ${S.wv.scouted.includes(sel)?'on':''}" onclick="wvScout('${sel.replace(/'/g,"\\'")}')">${S.wv.scouted.includes(sel)?'✓ SCOUTED':'🔭 SCOUT'}</button></div>` : '';
-  return `<div class="wtop">${addBar()}<button class="srep" onclick="scoutReport()">🔭 SCOUTING REPORT <b>${S.wv.scouted.length}</b></button></div>
+  const btns = sel ? `<div class="wbtns"><button class="wb add" onclick="wvAdd('${sel.replace(/'/g,"\\'")}')">+ ADD</button><button class="wb sc ${S.wv.scouted.includes(sel)?'on':''}" onclick="wvScout('${sel.replace(/'/g,"\\'")}')">${S.wv.scouted.includes(sel)?'✓ SCOUTED':'SCOUT'}</button></div>` : '';
+  return `<div class="wtop">${addBar()}<button class="srep" onclick="scoutReport()">SCOUTING REPORT <b>${S.wv.scouted.length}</b></button></div>
     <div class="qcap">TRENDING · BEST FP/G OVER THE LAST 5 GAMES</div>
     <div class="tgrid">${t.map((p,k)=>`<div class="tt" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
       <div class="ph" style="--tc:${p.c}">${face(p.t,p.n)}<span class="rk">${k+1}</span>${S.wv.scouted.includes(p.n)?'<span class="scd">🔭</span>':''}</div>
@@ -292,7 +292,7 @@ function wvPage(){
   const card=(p,k)=>{ const own=r.has(p.n); return `<div class="tt ${own?'own':''}" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
       <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.ceil(p.l5)} FP`})}<span class="rk">${k+1}</span>${S.wv.scouted.includes(p.n)?'<span class="scd">🔭</span>':''}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
   const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.today&&'PLAYING TODAY', f.team].filter(Boolean).join(' · '):'';
-  return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">🔭 SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH</button></div></div>
+  return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="FZ.wf=null;FZ.wpg=0;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:'TRENDING · BEST FP/G OVER THE LAST 5 GAMES'}</div>
     ${L.length?`<div class="wcar"><button class="warr" ${FZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
       <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage">${L.slice(g*6,g*6+6).map((p,k)=>card(p,g*6+k)).join('')}</div>`).join('')}</div>
@@ -330,12 +330,12 @@ function wvRows(){
   return `<div class="rsec"><span style="color:var(--green)">${FZ.wall?'ALL PLAYERS':'AVAILABLE'} · ${list.length}</span><span>${FZ.wsort==='fpg'?'FP/G':'SEASON FP'}</span></div>` + list.slice(0,40).map(p=>{ const own=r.has(p.n), esc=p.n.replace(/'/g,"\\'");
     return `<div class="rr"><div class="rp" style="--tc:${p.c}">${face(p.t,p.n)}${gs()==='live'&&GAMES[p.t]&&!isOut(p.n)?'<span class="lv">LIVE</span>':''}</div>
       <div class="rt"><b>${p.n}${p.inj?` <i class="${p.inj==='OUT'?'o':''}">${p.inj}</i>`:''}</b><small>${p.p} · ${p.t} · ${gameTxt(p.n)}</small></div>
-      ${own?'<span class="ownd">ROSTERED</span>':`<button class="wsq add" onclick="wvAdd('${esc}')">+<small>ADD</small></button><button class="wsq sc ${S.wv.scouted.includes(p.n)?'on':''}" onclick="wvScout('${esc}')">${S.wv.scouted.includes(p.n)?'✓':'🔭'}<small>${S.wv.scouted.includes(p.n)?'SCOUTED':'SCOUT'}</small></button>`}
+      ${own?'<span class="ownd">ROSTERED</span>':`<button class="wsq add" onclick="wvAdd('${esc}')">+<small>ADD</small></button><button class="wsq sc ${S.wv.scouted.includes(p.n)?'on':''}" onclick="wvScout('${esc}')">${S.wv.scouted.includes(p.n)?'✓':'☆'}<small>${S.wv.scouted.includes(p.n)?'SCOUTED':'SCOUT'}</small></button>`}
       <div class="rf"><b>${FZ.wsort==='fpg'?p.f:p.fall}</b> FP<small>${FZ.wsort==='fpg'?p.fall+' FP':p.f+' FP/G'}</small></div></div>`; }).join('');
 }
 function wvFull(){
   const teams=[...new Set(PL.map(p=>p.t))].sort();
-  return `<div class="panel wpanel">${addBar()}<div class="wbtnrow"><button class="srep" onclick="scoutReport()">🔭 SCOUTING REPORT <b>${S.wv.scouted.length}</b></button><button class="srep blu" onclick="txLog()">📜 TRANSACTIONS</button></div></div>
+  return `<div class="panel wpanel">${addBar()}<div class="wbtnrow"><button class="srep" onclick="scoutReport()">SCOUTING REPORT <b>${S.wv.scouted.length}</b></button><button class="srep blu" onclick="txLog()">📜 TRANSACTIONS</button></div></div>
     <div class="wsearch"><input id="wq" placeholder="Search players..." value="${FZ.wq.replace(/"/g,'&quot;')}" oninput="FZ.wq=this.value;document.getElementById('wvl').innerHTML=wvRows()"><select onchange="FZ.wteam=this.value;render()"><option value="">All Teams</option>${teams.map(t=>`<option ${FZ.wteam===t?'selected':''}>${t}</option>`).join('')}</select></div>
     <div class="wtog"><div class="seg">${[['0','AVAILABLE'],['1','ALL PLAYERS']].map(([v,l])=>`<button class="${(+FZ.wall)==v?'on':''}" onclick="FZ.wall=${v==='1'};render()">${l}</button>`).join('')}</div>
       <div class="seg">${[['fp','FP'],['fpg','FP/G'],['az','A–Z']].map(([v,l])=>`<button class="${FZ.wsort===v?'on':''}" onclick="FZ.wsort='${v}';render()">${l}</button>`).join('')}</div></div>
@@ -362,14 +362,16 @@ function wvAdd(n){
 }
 function scoutReport(){
   const s=S.wv.scouted.map(P);
-  const o=overlay(`<div class="sheet" style="--c:var(--gold)"><h3>🔭 SCOUTING REPORT</h3><p>Players you're keeping an eye on. Tap ADD to pick one up.</p>
+  const o=overlay(`<div class="sheet" style="--c:var(--gold)"><h3>SCOUTING REPORT</h3><p>Players you're keeping an eye on. Tap ADD to pick one up.</p>
     <div class="dlist">${s.length?s.map(p=>`<button data-n="${p.n.replace(/"/g,'&quot;')}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G · LAST 5: ${p.l5}</small></span><b style="color:var(--green);border-color:var(--green)">ADD</b></button>`).join(''):'<p>Nobody yet. Tap 🔭 SCOUT on any player.</p>'}</div></div>`);
   o.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ o.remove(); wvAdd(b.dataset.n); });
 }
 function txLog(){ overlay(`<div class="sheet" style="--c:var(--blue)"><h3>📜 TRANSACTIONS</h3><div class="tx">${S.wv.log.map(l=>`<div><span class="${l.t==='ADD'?'a':'d'}">${l.t}</span>${l.n}<small>${ME.name.toUpperCase()} · ${l.d}</small></div>`).join('')}
   <div><span class="a">ADD</span>Saddiq Bey<small>RILEY · NOV 2</small></div><div><span class="d">DROP</span>Josh Hart<small>RILEY · NOV 2</small></div></div></div>`); }
 
-function wvOpen(n){ openPlayer(n, [['+ ADD', ()=>wvAdd(n)], [S.wv.scouted.includes(n)?'✓ SCOUTED':'🔭 SCOUT', ()=>wvScout(n)]]); }
+/* Dec 16: tap the add/drop meter to see which moves count this week */
+function wvUsed(){ const L=S.wv.log.filter(e=>e.t==='ADD'); overlay(`<div class="sheet" style="--c:var(--blue)"><h3>ADD/DROPS THIS WEEK</h3><p>${addsLeft()} left. Only adds count; drops are free.</p><div class="dlist">${L.length?L.map(e=>`<div class="wu">${e.d} · ADDED ${e.n}</div>`).join(''):'<div class="wu">No adds yet this week</div>'}</div></div>`); }
+function wvOpen(n){ openPlayer(n, [['+ ADD', ()=>wvAdd(n)], [S.wv.scouted.includes(n)?'✓ SCOUTED':'SCOUT', ()=>wvScout(n)]]); }
 /* SCHEDULE */
 function fzSched(){
   const w=FZ.wk, st=WEEK_START(w), rows=weekPairs(w).map((pr,k)=>{ const [a,b]=pr.map(i=>TEAMS[i]);

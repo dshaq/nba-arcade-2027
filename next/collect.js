@@ -43,6 +43,9 @@ const got = n => (S.px[n]||{}).got||{};
 const met = n => Object.keys(got(n)).length>0;
 const hasR = (n,r) => !!got(n)[r] || (met(n) && pxLv(n).lv >= CRK[r].lv);
 const rarities = n => CR.filter(r=>hasR(n,r.k)).map(r=>r.k);
+/* Dec 16: which rarity a card shows. Yours everywhere; on another manager's Roster page, the one HE chose (shared via the league) */
+const cardR = (n, mid) => { if(mid && typeof LIVE!=='undefined' && LIVE.on && String(mid)!==String(LIVE.mid)){ const r=(((LIVE.E('leagueState')||{}).cardShow||{})[mid]||{})[LIVE.pid.get(n)]; return CRK[r]?r:'starter'; } return shownR(n); };
+const cardShowSet = (n, r) => { try{ if(typeof cardShowSync==='function') cardShowSync(n, r); }catch(e){} };
 const shownR = n => { const s=(S.px[n]||{}).show; if(s && hasR(n,s)) return s; const L=rarities(n); return L[L.length-1]||'starter'; };
 function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return false; g[r]=1; save(); return true; }
 function collectStarter(n, quiet){ if(!n || !P(n).n) return; if(unlockR(n,'starter') && !quiet) say(`🎴 NEW CARD · ${(P(n).s||n).toUpperCase()} · STARTER`); }
@@ -105,7 +108,7 @@ function pxGain(n, xp, why, quiet){
   const after=pxLv(n).lv;
   let evo=null;
   if(after>before){ const e=CR.filter(r=>r.lv>before && r.lv<=after).pop();
-    if(e){ evo=e.k; if(CRK[e.k].i > CRK[prevShown].i) S.px[n].show=e.k; } }   // a new evolution goes on display (never a downgrade)
+    if(e){ evo=e.k; if(CRK[e.k].i > CRK[prevShown].i){ S.px[n].show=e.k; cardShowSet(n,e.k); } } }   // a new evolution goes on display (never a downgrade)
   save();
   if(!quiet) say(`+${xp} EXP · ${P(n).s||n}`);
   if(after>before){ PXQ.push({n, lv:after, evo, from:prevShown}); setTimeout(pxNextLevel, quiet?50:900); }
@@ -136,7 +139,8 @@ function pxNextLevel(){
   if(document.querySelector('.pxlv') || !PXQ.length) return;
   if(document.querySelector('.po,#pfx,.pxd')){ setTimeout(pxNextLevel, 600); return; }   // level-ups wait for the Daily EXP pop-up to close
   const {n, lv, evo, from}=PXQ.shift(), p=P(n), E=evo?CRK[evo]:null, next=pxLv(n).evo;
-  const o=overlay(`<div class="pxlv ${evo?'lvev':'lvnv'}">
+  document.getElementById('pxbd')?.remove();
+  const o=overlay(`<div class="pxlv ${evo?'lvev':'lvnv'} st-${PX_STAMP}">
     <div class="pxc" id="pxc"><div class="wbox">${pcard(n,{noTap:1,r:evo?from:shownR(n)})}${evo?`<div class="wtop">${pcard(n,{noTap:1,r:evo})}</div>`:''}</div>
       <div class="lvstamp"><small>LEVEL</small><b>${lv}</b></div></div>
     <p class="pxmsg">${evo?`<b style="color:${E.c}">${p.n.toUpperCase()} EVOLVED!</b><br>NEW CARD: <b style="color:${E.c}">${E.n}</b>`:`${p.n.toUpperCase()} reached <b>LEVEL ${lv}</b>`}
@@ -146,8 +150,13 @@ function pxNextLevel(){
   const go=()=>box.classList.add('lvgo');
   if(evo){ const wb=o.querySelector('.wbox'), top=o.querySelector('.wtop'); setTimeout(()=>pxWash(wb, top, ()=>{ top.classList.add('pop'); go(); window.SFX?.('lvup'); }), 650); }
   else setTimeout(()=>{ go(); window.SFX?.('lvup'); }, 450);
-  o.querySelector('#okx').onclick=()=>{ o.remove(); render(); setTimeout(pxNextLevel, 250); };
+  /* Dec 16: more level-ups waiting → keep the backdrop up in between, so the page doesn't flash through */
+  o.querySelector('#okx').onclick=()=>{ if(PXQ.length){ const bd=document.createElement('div'); bd.id='pxbd'; document.getElementById('app').appendChild(bd); } o.remove(); render(); setTimeout(pxNextLevel, 250); };
 }
+/* Dec 16 · LEVEL stamp options (Card Studio › LEVEL UP › TRY IT opens ?sample&pxdemo=<option>) */
+const PX_STAMP = new URLSearchParams(location.search).get('pxdemo') || S.lvStamp || 'center';
+if(/[?&]pxdemo=/.test(location.search)) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.tip,.dsplash').forEach(e=>e.remove());
+  const ns=S.fl.act.filter(Boolean).slice(0,3); PXQ.push({n:ns[0],lv:7,evo:'ice',from:'neon'},{n:ns[1],lv:4,evo:null},{n:ns[2],lv:13,evo:'blackout',from:'ice'}); pxNextLevel(); }, 2200);
 
 /* Fantasy: once a day, yesterday's starters collect their EXP */
 function pxDaily(){
@@ -194,11 +203,16 @@ lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU
 const PULL_ODDS = [['starter',62],['neon',20],['ice',10],['blackout',5],['mosaic',2.3],['gold',.7]];   // % per card
 const PITY = 20;   // at most 20 packs between Mosaic/Gold pulls
 const rollR = () => { let x=Math.random()*100; for(const [k,w] of PULL_ODDS){ if((x-=w)<0) return k; } return 'starter'; };
-pullPack = function(){
+/* Dec 16 · three kinds of pack. STANDARD: 3 cards, normal odds (the daily pack). BIG: 5 cards, normal odds.
+   RARE: 1 card, Neon or better guaranteed, with better odds of the top rarities. */
+const RARE_ODDS = [['neon',55],['ice',25],['blackout',12],['mosaic',6],['gold',2]];
+const rollRare = () => { let x=Math.random()*100; for(const [k,w] of RARE_ODDS){ if((x-=w)<0) return k; } return 'neon'; };
+pullPack = function(type='std'){
+  const N = type==='rare' ? 1 : type==='big' ? 5 : 3;
   const pool=PL.filter(p=>p.n), pick=()=>{ const top=pool.slice().sort((a,b)=>b.f-a.f); return Math.random()<.5 ? top[Math.floor(Math.random()*60)] : pool[Math.floor(Math.random()*pool.length)]; };
   const out=[];
-  for(let i=0;i<5;i++){
-    const p=pick(); out.push({v:'base', r:rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
+  for(let i=0;i<N;i++){
+    const p=pick(); out.push({v:'base', r:type==='rare'?rollRare():rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
   /* Dec 15 · the guarantee: 19 packs in a row without a Mosaic or Gold → this one has one (Gold 1 time in 4) */
   const HIT=['mosaic','gold'];
   if((S.dry||0) >= PITY-1 && !out.some(c=>HIT.includes(c.r))){ const lo=out.reduce((m,c,i)=>(CRK[c.r].i<CRK[out[m].r].i?i:m),0); out[lo].r = Math.random()<.25?'gold':'mosaic'; }
@@ -244,7 +258,7 @@ function clList(){
 }
 function clGrid(){ const L=clList();
   return L.length ? L.map(p=>{ const m=met(p.n), L2=pxLv(p.n), have=new Set(rarities(p.n));
-    return `<button class="cli ${m?'':'unmet'}" data-cp="${escA(p.n)}"><div class="cw">${m?pcard(p.n,{noTap:1}):`<div class="cbk">${CARD_BACK}</div>`}</div><b>${p.s}</b>
+    return `<button class="cli ${m?'':'unmet'}" data-cp="${escA(p.n)}"><div class="cw">${m?pcard(p.n,{noTap:1}):`<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`}</div><b>${p.s}</b>
       <span class="rpips">${CR.map(r=>`<i style="${have.has(r.k)?`background:${r.c}`:''}" title="${r.n}"></i>`).join('')}</span>
       <small>${m?`LV ${L2.lv}${L2.max?' · MAX':''}`:'NOT YET'}</small></button>`; }).join('')
     : `<p class="clnone">No cards match. Try another filter.</p>`; }
@@ -255,9 +269,9 @@ function collection(){
   return topBar()+`<div class="screen"><div class="mode cl" style="--mc:var(--gold)"><div class="mhead"><h1>CARDS</h1><span class="clp">${(100*have/tot).toFixed(1)}%</span><button class="qhelp" aria-label="Help" onclick="cardHelp()">?</button></div>
     <div class="panel clsum"><div class="clst c3"><div><b>${metN}</b><span>PLAYERS</span><small>OF ${all.length}</small></div><div><b>${have}</b><span>CARDS</span><small>OF ${tot.toLocaleString()}</small></div><div><b>${sets}</b><span>COMPLETE SETS</span><small>OF PLAYER CARDS</small></div></div>
       <div class="xb big"><i style="width:${100*have/tot}%"></i></div></div>
-    <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>Finish Missions to earn new packs.</small></div>
+    <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>${S.packs&&window.pkHeld?['rare','big','std'].filter(t=>pkHeld(t)).map(t=>`${pkHeld(t)} ${({rare:'RARE',big:'BIG',std:'STANDARD'})[t]}`).join(' · '):'Finish Missions to earn new packs.'}</small></div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN ▶</button>':`<button class="go pv" onclick="S.packs=(S.packs||0)+1;save();render()">+1 (PREVIEW)</button>`}</div>
-    <div class="cltool"><button class="clsbtn cbbtn" onclick="cardBackPick()" aria-label="Card back">🂠 BACK</button><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?`<i>${nf}</i>`:''}</button><span>Tap a Card to customize how it displays</span></div>
+    <div class="cltool"><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?'<i class="dot"></i>':''}</button><span>Tap a Card to customize how it displays</span></div>
     <div class="clg" id="clg">${clGrid()}</div>
   </div></div>`;
 }
@@ -328,7 +342,7 @@ function openCardProfile(n, start){
       <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ ON DISPLAY':'✓ DISPLAY'}</button></div>`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });
-    host.querySelector('#cpd').onclick=()=>{ if(!ok||on) return; (S.px[n] ||= {}).show=r.k; save(); say(`${p.s||n} · ${r.n} card on display`); draw(); const gg=document.getElementById('clg'); if(gg){ gg.innerHTML=clGrid(); AFTER.cards(); } };
+    host.querySelector('#cpd').onclick=()=>{ if(!ok||on) return; (S.px[n] ||= {}).show=r.k; save(); cardShowSet(n,r.k); say(`${p.s||n} · ${r.n} card on display`); draw(); const gg=document.getElementById('clg'); if(gg){ gg.innerHTML=clGrid(); AFTER.cards(); } };
     /* Dec 14: CUSTOMIZE replaces PLAYER. Later it opens Overlay · Border · Name Plate · Sticker · Sleeve for this card */
     host.querySelector('#cpp').onclick=()=>{ const c=overlay(`<div class="sheet" style="--c:#3cc4ff"><h3>🎨 CUSTOMIZE · COMING SOON</h3><p>Soon you'll dress up each card you own: pick its <b>Overlay</b>, <b>Border</b>, <b>Name Plate</b>, <b>Sticker</b> and <b>Sleeve</b>.</p><div class="custl">${['OVERLAY','BORDER','NAME PLATE','STICKER','SLEEVE'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div><div class="acts"><button class="btn" id="cok">GOT IT</button></div></div>`); c.querySelector('#cok').onclick=()=>c.remove(); };
   };
@@ -351,7 +365,7 @@ openPlayer = function(n, actions=[]){
         ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
         : `<div class="evc lk"><div class="evlk"><b>${r.n}</b><i>🔒</i><small>${r.lv>1?'LV '+r.lv:'COLLECT'}</small></div><small>${r.n}</small></div>`; }).join('')}</div>
       <button class="btn cust" id="cust">🛠 CUSTOMIZE CARD ▶</button>`;
-    sec.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ (S.px[n] ||= {}).show=b.dataset.r; save(); if(pc){ pc.innerHTML=pcard(n,{noTap:1}); } draw(); render(); });
+    sec.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ (S.px[n] ||= {}).show=b.dataset.r; save(); cardShowSet(n,b.dataset.r); if(pc){ pc.innerHTML=pcard(n,{noTap:1}); } draw(); render(); });
     sec.querySelector('#cust').onclick=()=>{ document.querySelectorAll('.ov').forEach(x=>x.remove()); go('cards'); setTimeout(()=>openCardProfile(n),120); };
   };
   draw(); box.appendChild(sec);
@@ -395,6 +409,24 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xb.big{height:10px;margin-top:10px}.xb.big i{background:linear-gradient(90deg,#ffd93d,#f5a623)}
 /* level up */
 .pxlv{text-align:center;width:min(300px,86%)}
+#pxbd{position:absolute;inset:0;z-index:39;background:radial-gradient(circle at 50% 38%,#16205a,#060a1c 70%)}
+/* Dec 16 · LEVEL stamp options */
+.pxlv.st-corner .lvstamp{left:auto;top:auto;right:-6%;bottom:-4%;transform:rotate(-8deg) scale(.55);transform-origin:100% 100%}
+.pxlv.st-corner.lvgo .lvstamp{animation:lvcorner .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes lvcorner{0%{opacity:0;transform:rotate(-8deg) scale(1.6)}100%{opacity:1;transform:rotate(-8deg) scale(.55)}}
+.pxlv.st-lift.lvgo .lvstamp{animation:lvslam .5s cubic-bezier(.2,1.6,.4,1) forwards,lvlift .7s 1.5s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes lvlift{0%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}100%{opacity:0;transform:translate(-50%,-260%) rotate(6deg) scale(1.25)}}
+.pxlv.st-fade.lvgo .lvstamp{animation:lvslam .5s cubic-bezier(.2,1.6,.4,1) forwards,lvfade .6s 1.5s ease forwards}
+@keyframes lvfade{0%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+.pxlv.st-small .lvstamp{top:50%}.pxlv.st-small.lvgo .lvstamp{animation:lvsmall .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes lvsmall{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(.5)}}
+.pxlv.st-tag .lvstamp{left:-7%;top:4%;transform:rotate(-12deg);padding:5px 10px 6px;border-width:3px;border-radius:6px}.pxlv.st-tag .lvstamp b{font-size:20px;margin-top:3px}.pxlv.st-tag .lvstamp small{font-size:6px}
+.pxlv.st-tag.lvgo .lvstamp{animation:lvtag .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes lvtag{0%{opacity:0;transform:translateX(-60%) rotate(-12deg)}100%{opacity:1;transform:rotate(-12deg)}}
+.pxlv.st-under .lvstamp{top:auto;bottom:-25%;transform:translate(-50%,0) scale(.6)}
+.pxlv.st-under.lvgo .lvstamp{animation:lvunder .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes lvunder{0%{opacity:0;transform:translate(-50%,-140%) scale(.6)}100%{opacity:1;transform:translate(-50%,0) scale(.6)}}
+.pxlv.st-under .pxmsg{margin-top:44px}
 /* Dec 15: solid backdrop so the level-up text reads cleanly over any page */
 #app>.ov:has(.pxlv){background:radial-gradient(circle at 50% 38%,#16205a,#060a1c 70%)!important;backdrop-filter:none}
 .pxlv .rib{font-size:14px;color:var(--gold);text-shadow:3px 3px 0 #000;margin-bottom:16px;animation:lisPop .5s steps(5) both}
@@ -502,6 +534,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cl .packs2 .pk2t b{font-size:6.5px;margin-bottom:4px}.cl .packs2 .btn{padding:7px 10px;font-size:6.5px}
 .cltool{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .clsbtn{flex:none;position:relative;font-family:inherit;font-size:6px;padding:8px 11px;border-radius:8px;border:2px solid #3cf;background:#062033;color:#9ad8ff;cursor:pointer}
+.clsbtn i.dot{width:9px;height:9px;padding:0;border-radius:50%;top:-4px;right:-4px}
+.cbprof{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:rgba(255,255,255,.04);border:2px solid var(--edge,#1e3258);border-radius:8px;padding:8px;color:inherit;cursor:pointer}
+.cbprof .cbpi{width:46px;flex:none;aspect-ratio:5/7;border-radius:4px;overflow:hidden;display:block}.cbprof .cbpi svg{width:100%;height:100%;display:block}
+.cbprof b{display:block;font-weight:normal;font-size:8px;color:#9fe7ff;margin-bottom:5px}.cbprof small{display:block;font-size:6px;line-height:1.6;color:var(--t3)}.cbprof em{font-style:normal;font-size:6px;color:var(--gold);flex:none}
 .clsbtn i{position:absolute;top:-7px;right:-7px;font-style:normal;background:var(--gold);color:#000;border-radius:8px;font-size:5px;padding:3px 4px;border:1px solid #000}
 .cltool span{margin-left:auto;text-align:right;font-size:5px;line-height:1.8;color:var(--t3)}
 .cbbtn{border-color:#ffd93d!important;color:#ffd93d!important;background:#221a00!important}

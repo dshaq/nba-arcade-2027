@@ -102,8 +102,8 @@ const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+'
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS={six:'THE SIX',fglass:'FIRE GLASS',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
-let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):'six';
+const TABS=window.RS?RS.TABS:{six:'THE SIX',fglass:'FIRE GLASS',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):Object.keys(TABS)[0];
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -115,7 +115,7 @@ const VBG_TABS=['base','fin','bor','ovl','foil','slv'];
 function vbgBar(){ if(!VBG_TABS.includes(TAB)) return; const d=document.createElement('div'); d.className='vbg';
   d.innerHTML=`<span>BACKGROUND</span><div class="chips">${BGS.map(([k,n])=>`<button data-vbg="${k==='dots'?'':k}" class="${(k==='dots'?'':k)===VBG?'on':''}">${n}</button>`).join('')}</div>`;
   pane.prepend(d); d.querySelectorAll('[data-vbg]').forEach(b=>b.onclick=()=>{ VBG=b.dataset.vbg; try{ localStorage.setItem('studio-viewbg',VBG); }catch(e){} const y=scrollY; draw(); scrollTo(0,y); }); }
-function draw(){ tabs(); (VIEW[TAB]||VIEW.base)(); vbgBar(); wireKC(); watch(); }
+function draw(){ if(window.RS && !VIEW._rs){ Object.assign(VIEW, RS.VIEWS); VIEW._rs=1; } tabs(); (VIEW[TAB]||VIEW.base)(); vbgBar(); wireKC(); watch(); }
 const tile=(id,inner,title,desc,i,extra='')=>`<div class="tile ${tcls(id)}" ${extra}><div class="cardbox">${inner}</div><h3>${i!=null?`<i>${String(i+1).padStart(2,'0')}</i>`:''}${title}</h3>${desc?`<p>${desc}</p>`:''}${kc(id)}</div>`;
 
 const REWARD_OVL=[
@@ -130,7 +130,20 @@ let _tcs; function tcSave(t){ const c0=TCOL.all()[t]; if(c0) c0.by=MYNAME||''; t
     for(const [k,v] of Object.entries(TCOL.all())) if(!st.teamColors[k]||!st.teamColors[k].at||(v.at&&v.at>=st.teamColors[k].at)) st.teamColors[k]=v;
     const {error}=await c.from('leagues').upsert({id:CROW,state:JSON.stringify(st)}); if(error) throw error; toast('Team colours saved for everyone'); }
     catch(e){ console.warn('[studio] team colours',e); toast("Couldn't save to the league · kept on this device"); } },600); }
-const ulvCur=()=>'ring';   // Dec 15: EXP RING is the pick
+const ulvCur=()=>'ring';
+/* Dec 16 · LEVEL stamp options for the card level-up (TRY IT runs three level-ups in a row in NEXT, nothing saved) */
+const PXS=[['center','NOW · BIG CENTRE STAMP','Today\'s stamp: slams down big in the middle and stays. Covers most of the card.'],
+ ['corner','1 · CORNER STAMP','The same stamp, small, slammed onto the bottom-right corner. His face and the new card stay clear.'],
+ ['lift','2 · SLAM, THEN LIFT OFF','Slams down in the middle, then after a second peels up and flies off the top, leaving the card clear.'],
+ ['fade','3 · SLAM, THEN FADE','Slams down in the middle, then after a second fades away.'],
+ ['small','4 · SMALLER CENTRE STAMP','Stays in the middle, at half the size.'],
+ ['tag','5 · CORNER TAG','A small LEVEL tag that slides onto the top-left corner of the card, like a price tag.'],
+ ['under','6 · UNDER THE CARD','The stamp lands just under the card instead of on it, so the whole card shows.']];
+function lvlStamps(){ setTimeout(()=>{ const h=`<h2 class="sec">LEVEL STAMP OPTIONS</h2><p class="intro" style="margin-top:0">So the card stays visible. Each TRY IT plays three level-ups in a row (also shows the backdrop now staying up between them). KEEP or CUT.</p>
+  <div class="grid">${PXS.map(([k,n,d])=>`<div class="tile ${tcls('pxs:'+k)}"><h3>${n}</h3><p>${d}</p><button class="trybtn" data-pxs="${k}">▶ TRY IT</button>${kc('pxs:'+k)}</div>`).join('')}</div>`;
+  pane.insertAdjacentHTML('afterbegin',h);
+  pane.querySelectorAll('[data-pxs]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&pxdemo=${b.dataset.pxs}" title="Level-Up"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); });
+  if(typeof wireKC==='function') wireKC(pane); },0); }   // Dec 15: EXP RING is the pick
 const TNAME={ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GSW:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NOP:'Pelicans',NYK:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SAC:'Kings',SAS:'Spurs',TOR:'Raptors',UTA:'Jazz',WAS:'Wizards'};
 const tcCut=(t,n)=>`/cutouts/${t}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=3`;
 /* a stand-in for NEXT's small card: cream sticker card, cut-out, team-colour name bar under him */
@@ -240,7 +253,8 @@ const VIEW={
  mvp(){ const L=[0,pidx('Luka','Doncic'),2,pidx('Anthony','Edwards'),1,pidx('Nikola','Jokic')];
   pane.innerHTML=`<p class="intro">From Card Lab, for a <b>future special card</b>: the 90s hologram. Full-bleed art, a giant ghost of the player behind him, rainbow foil behind him that moves as you tilt (the player himself stays clean, with his CRT lines), and the name in chrome and gold. Now on the cut-outs. Could be the MVP-race card, an award card, or the top pull in a special pack.</p>
    <div class="grid wide">${L.map((i,j)=>j===0?tile('mvp:mvp',mvp(i),'HOLO MVP','Shown on six players.',null):`<div class="tile"><div class="cardbox">${mvp(i)}</div></div>`).join('')}</div>`; },
- lvl(){ pane.innerHTML=`<p class="intro">The level-up you picked: <b>Pixel Wash</b>. A band of pixels washes the card from silver to gold, top to bottom, in about 1.6 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
+ lvl(){ lvlStamps(); return VIEW.lvl0(); },
+ lvl0(){ pane.innerHTML=`<p class="intro">The level-up you picked: <b>Pixel Wash</b>. A band of pixels washes the card from silver to gold, top to bottom, in about 1.6 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:18px">${LVL.map(([k,n])=>`<div class="tile ${tcls('lvl:'+k)}"><h3>${n}</h3>${kc('lvl:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../levellab/?embed" title="Level-Up animations"></iframe>`; },
  pack(){ pane.innerHTML=`<p class="intro">Packs in NEXT: one pack on the Mega Man password-screen backdrop, the standard <b>WINTER ICE</b> design (light blue, ball turned 90°, Round Holo sticker). Tap OPEN and it opens <b>by itself</b>. Try each opening below (it runs the real NEXT pack in a preview; nothing is saved), then KEEP or CUT.</p>
@@ -392,6 +406,7 @@ document.addEventListener('touchstart',()=>{ try{ if(window.DeviceOrientationEve
 
 
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });
+window.SX={tcls,kc,wireKC,savePK,go,get PK(){ return PK; }};
 bar(); draw(); people(); cloudLoad();
 SIX.ready.then(()=>{ if(TAB==='six'){ const y=scrollY; draw(); scrollTo(0,y); } });
 })();

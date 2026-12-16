@@ -215,7 +215,7 @@ function reveal(po, pull){
   pull.forEach((p,i)=>{ const f=document.createElement('div'); const sp=RAR[p.v].rank>=2;
     f.className='flip down'+(sp?' special':''); f.style.zIndex=10+pull.length-i; f.style.transform=`rotateY(180deg) translateY(${-i*3}px)`;
     if(p.v==='gold') f.style.setProperty('--glow','#ffd93d'); if(p.v==='holo') f.style.setProperty('--glow','#b36bff');
-    f.innerHTML=`<div class="front">${cardHtml(p.c, p.v, {isNew:p.isNew})}</div><div class="tback cb">${CARD_BACK}</div>`;
+    f.innerHTML=`<div class="front">${cardHtml(p.c, p.v, {isNew:p.isNew})}</div><div class="tback cb">${window.cbCur?cbCur():CARD_BACK}</div>`;
     st.appendChild(f); });
   const ct=document.createElement('div'); ct.className='ct'; st.appendChild(ct);
   po.append(nm, st);

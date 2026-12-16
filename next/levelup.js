@@ -12,7 +12,7 @@ const LOOKS = { burst:'ARCADE BURST', power:'POWER-UP', ring:'EXP RING', marquee
 const LV_DEMO = new URLSearchParams(location.search).get('lvdemo');
 const look = () => LOOKS[LV_DEMO] ? LV_DEMO : 'ring';   // Dec 15: Dave & Dan picked EXP RING;
 
-function lvSplash(ch, from, to, reward){
+function lvSplash(ch, from, to, reward, onDone){
   ch = ch || S.active; const k = look(), name = (BB.CHARS[ch]||{}).name || 'Your Baller';
   const g = document.createElement('div'); g.className = `ulv ulv-${k}`;
   const digits = n => String(n).split('').map(d=>`<span class="dg"><i>${d}</i></span>`).join('');
@@ -34,7 +34,7 @@ function lvSplash(ch, from, to, reward){
     else if(k==='power'){ num.textContent = to; num.classList.add('flip1'); }
     else { let v=from; const step=()=>{ v++; num.textContent=v; if(v<to) setTimeout(step,120); else num.classList.add('pop'); }; if(to>from) step(); else num.classList.add('pop'); }
   }, k==='ring' ? 1300 : k==='power' ? 1100 : 700);
-  g.querySelector('#ulvok').onclick = () => { g.classList.add('out'); setTimeout(()=>g.remove(), 260); };
+  g.querySelector('#ulvok').onclick = () => { g.classList.add('out'); setTimeout(()=>{ g.remove(); onDone&&onDone(); }, 260); };
 }
 window.lvSplash = lvSplash; window.LV_LOOKS = LOOKS;
 
@@ -43,14 +43,14 @@ const _complete = complete;
 complete = function(k, fromEl, val){
   const had = !!S.done[k]; _complete(k, fromEl, val);
   if(had || !S.done[k] || LV_DEMO) return;
-  const m = MISSIONS.find(x=>x.k===k); if(m && m.xp) { const ch=S.active, b=lvOf(B(ch).exp).lv; B(ch).exp += m.xp; save(); const a=lvOf(B(ch).exp).lv; if(a>b){ S.packs=(S.packs||0)+1; save(); setTimeout(()=>lvSplash(ch,b,a,'+1 CARD PACK'),900); } else say(`+${m.xp} EXP`); }
+  const m = MISSIONS.find(x=>x.k===k); if(m && m.xp) { const ch=S.active, b=lvOf(B(ch).exp).lv; B(ch).exp += m.xp; save(); const a=lvOf(B(ch).exp).lv; if(a>b){ setTimeout(()=>window.lvRewards?lvRewards(ch,b,a):lvSplash(ch,b,a,'+1 STANDARD PACK'),900); } else say(`+${m.xp} EXP`); }
 };
 // Test build: claiming the Daily Missions Reward tops your Baller up to the next level → Level-Up splash + a pack
 const _claim = claim;
 claim = function(){
   _claim();
-  const ch=S.active, L=lvOf(B(ch).exp); B(ch).exp += (L.next - L.into); S.packs=(S.packs||0)+1; save(); render();
-  setTimeout(()=>lvSplash(ch, L.lv, L.lv+1, '+1 CARD PACK'), 700);
+  const ch=S.active, L=lvOf(B(ch).exp); B(ch).exp += (L.next - L.into); save(); render();
+  setTimeout(()=>window.lvRewards?lvRewards(ch, L.lv, L.lv+1):lvSplash(ch, L.lv, L.lv+1, '+1 STANDARD PACK'), 700);
 };
 // Card Studio preview: ?sample&lvdemo=<look> plays the splash on load (nothing is saved)
 if(LV_DEMO) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.dsplash,.tip').forEach(e=>e.remove()); const L=lvOf(B(S.active).exp).lv; lvSplash(S.active, L, L+1, '+1 CARD PACK'); }, 2400);
@@ -71,7 +71,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ulv .who{font-size:7px;line-height:1.9;color:#cfd8ff;margin:0}.ulv .who b{color:#ffd93d;font-weight:normal}
 .ulv .rwd{display:flex;align-items:center;gap:12px;background:#0b1430;border:3px solid #ffd93d;border-radius:10px;padding:8px 16px 8px 10px;box-shadow:0 4px 0 #000;animation:ulvUp .5s 1.6s both}
 @keyframes ulvUp{from{transform:translateY(30px);opacity:0}}
-.ulv .rwd small{display:block;font-size:5.5px;color:#9ad8ff;margin-bottom:5px;text-align:left}.ulv .rwd b{font-weight:normal;font-size:9px;color:#fff}
+.ulv .rwd small{display:block;font-size:5.5px;color:#9ad8ff;margin-bottom:5px;text-align:left}.ulv .rwd b{font-weight:normal;font-size:8px;color:#fff;line-height:1.8}
 .ulv .rpk{position:relative;width:34px;height:50px;flex:none}.ulv .rpk .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.226) rotate(-6deg);transform-origin:0 0}.ulv .rpk .q-pk{animation:none!important}
 .ulv .btn{animation:ulvUp .4s 2s both}
 /* ARCADE BURST */

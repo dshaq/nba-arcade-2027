@@ -1,18 +1,18 @@
 /* NBA Arcade · NEXT · cards (Dec 10 revamp).
-   Every player has SIX cards, one per rarity, in order: STARTER · NEON · FIRE · ICE · BLACKOUT · GOLD (THE SIX, drawn by Card Studio).
+   Every player has SIX cards, one per rarity, in order: STARTER · NEON · ICE · BLACKOUT · MOSAIC · GOLD (THE SIX, drawn by Card Studio).
    · Collect his STARTER card by using him anywhere: draft him, pick him up, trade for him, pick him in a Duel or the Challenge.
    · Packs can hold any rarity. A rarity you don't have yet joins his cards; one you already have feeds his card +EXP.
    · Using him earns EXP (Fantasy starts, Duel picks, Challenge line-ups, pack duplicates). His card levels up to LV 50, and some
-     levels EVOLVE it into the next rarity: NEON at LV 2 · FIRE 7 · ICE 13 · BLACKOUT 20 · GOLD 30. Other level rewards come later.
+     levels EVOLVE it into the next rarity: NEON at LV 2 · ICE 7 · BLACKOUT 13 · MOSAIC 20 · GOLD 30. (Dec 15: MOSAIC replaced FIRE.) Other level rewards come later.
    · You pick which of his unlocked cards is displayed; that card shows everywhere on the site.
    Stored on this device for the preview. */
 const LV_MAX = 50, DUPE_XP = 40;
 const CR = [                                                      // the six rarities (six = Card Studio design key)
   {k:'starter',  n:'STARTER',  six:'base',  lv:1,  c:'#cfd6e4'},
   {k:'neon',     n:'NEON',     six:'nsb',   lv:2,  c:'#39ff6a'},
-  {k:'fire',     n:'FIRE',     six:'fire4', lv:7,  c:'#ff7a2f'},
-  {k:'ice',      n:'ICE',      six:'icec',  lv:13, c:'#9ad8ff'},
-  {k:'blackout', n:'BLACKOUT', six:'voida', lv:20, c:'#a99bff'},
+  {k:'ice',      n:'ICE',      six:'icec',  lv:7,  c:'#9ad8ff'},
+  {k:'blackout', n:'BLACKOUT', six:'voida', lv:13, c:'#a99bff'},
+  {k:'mosaic',   n:'MOSAIC',   six:'mosaic',lv:20, c:'#3fe0c5'},
   {k:'gold',     n:'GOLD',     six:'gold',  lv:30, c:'#ffd93d'},
 ];
 const CRK = Object.fromEntries(CR.map((r,i)=>[r.k,{...r,i}]));
@@ -31,6 +31,9 @@ if(!S.pxSeed){
 
 // Dec 10: anyone already in the collection keeps his STARTER card
 if(!S.cardV3){ for(const n of new Set([...Object.keys(S.px), ...Object.keys(S.own)])){ if(((S.px[n]||{}).xp||0)>0 || ((S.own[n]||{}).base||0)>0) ((S.px[n] ||= {}).got ||= {}).starter=1; } S.cardV3=1; save(); }
+
+// Dec 15: MOSAIC replaced FIRE. Anyone holding a Fire card moves up to Ice (Ice is now the LV 7 card).
+if(!S.cardV4){ for(const v of Object.values(S.px)){ const g=v.got; if(g&&g.fire){ g.ice=1; delete g.fire; } if(v.show==='fire') v.show='ice'; } S.cardV4=1; save(); }
 
 const pxXp = n => (S.px[n]||{}).xp||0;
 function pxLv(n){ const x=pxXp(n); let lv=1; while(lv<LV_MAX && x>=xpAt(lv+1)) lv++;
@@ -69,7 +72,7 @@ const SIXI = {};
 function sixIdx(p){ if(SIXI[p.n]!=null) return SIXI[p.n]; const N=p.n.trim(), sp=N.indexOf(' ');
   SC.PLAYERS.push([sp>0?N.slice(0,sp):'', sp>0?N.slice(sp+1):N, p.t, TEAM_FULL[p.t]||p.t, p.c||'#1d428a', '', String(Math.round(+p.f||0)), p.p||'']);
   return SIXI[p.n]=SC.PLAYERS.length-1; }
-function sixHtml(n, r, size){ const p=P(n), d=SIX.DES.find(x=>x[0]===CRK[r||'starter'].six); return SIX.build(d[3], sixIdx(p), size); }
+function sixHtml(n, r, size){ const p=P(n), d=SIX.DES.find(x=>x[0]===(CRK[r]||CRK.starter).six); return SIX.build(d[3], sixIdx(p), size); }
 function pcard(n, o={}){
   const p=P(n); if(!p||!p.n) return '';
   const r=o.r||shownR(n);
@@ -188,21 +191,21 @@ lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU
 /* (Dec 8: the 'who gets the EXP' daily reward is gone; the reward is just +1 card pack, see claim() in index.html) */
 
 /* ── packs: any player, any rarity ── */
-const PULL_ODDS = [['starter',62],['neon',20],['fire',10],['ice',5],['blackout',2.3],['gold',.7]];   // % per card
-const PITY = 20;   // at most 20 packs between Blackout/Gold pulls
+const PULL_ODDS = [['starter',62],['neon',20],['ice',10],['blackout',5],['mosaic',2.3],['gold',.7]];   // % per card
+const PITY = 20;   // at most 20 packs between Mosaic/Gold pulls
 const rollR = () => { let x=Math.random()*100; for(const [k,w] of PULL_ODDS){ if((x-=w)<0) return k; } return 'starter'; };
 pullPack = function(){
   const pool=PL.filter(p=>p.n), pick=()=>{ const top=pool.slice().sort((a,b)=>b.f-a.f); return Math.random()<.5 ? top[Math.floor(Math.random()*60)] : pool[Math.floor(Math.random()*pool.length)]; };
   const out=[];
   for(let i=0;i<5;i++){
     const p=pick(); out.push({v:'base', r:rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
-  /* Dec 15 · the guarantee: 19 packs in a row without a Blackout or Gold → this one has one (Gold 1 time in 4) */
-  const HIT=['blackout','gold'];
-  if((S.dry||0) >= PITY-1 && !out.some(c=>HIT.includes(c.r))){ const lo=out.reduce((m,c,i)=>(CRK[c.r].i<CRK[out[m].r].i?i:m),0); out[lo].r = Math.random()<.25?'gold':'blackout'; }
+  /* Dec 15 · the guarantee: 19 packs in a row without a Mosaic or Gold → this one has one (Gold 1 time in 4) */
+  const HIT=['mosaic','gold'];
+  if((S.dry||0) >= PITY-1 && !out.some(c=>HIT.includes(c.r))){ const lo=out.reduce((m,c,i)=>(CRK[c.r].i<CRK[out[m].r].i?i:m),0); out[lo].r = Math.random()<.25?'gold':'mosaic'; }
   return out.sort((a,b)=>(CRK[a.r]||{i:9}).i-(CRK[b.r]||{i:9}).i);
 };
 keep = function(pull){
-  S.dry = pull.some(p=>p.r==='blackout'||p.r==='gold') ? 0 : (S.dry||0)+1;
+  S.dry = pull.some(p=>p.r==='mosaic'||p.r==='gold') ? 0 : (S.dry||0)+1;
   return pull.map(p=>{ 
     const n=p.c.n, isNew=!hasR(n,p.r), o=S.own[n] ||= {}; o.base=(o.base||0)+1;
     if(isNew) unlockR(n,p.r); else pxGain(n, DUPE_XP, 'Pack duplicate', true);

@@ -123,7 +123,7 @@ function cut(big,bw){
 /* the real pull: one pack used, cards kept. Rarity for the reveal: a NEW player glows, a duplicate is a plain card */
 const PF_DEMO=new URLSearchParams(location.search).has('autopack');   // Card Studio preview: nothing is saved
 function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { S.packs=Math.max(0,(S.packs||0)-1); if(S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack()); save(); }
-  const TIER={starter:'base',neon:'base',fire:'gold',ice:'gold',blackout:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
+  const TIER={starter:'base',neon:'base',ice:'gold',blackout:'gold',mosaic:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
   return got.map(p=>({p, r: TIER[p.r]||'base'})); }
 function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''}, chip=`<b class="rch rc-${p.r}">${R.n}</b>`;
   return p.isNew ? `NEW ${chip} CARD!` : `${chip} DUPLICATE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`; }
@@ -175,7 +175,7 @@ function deal(cards, pk, bw){
   const pips=el(`<div class="q-pips" style="top:${cy+ch+16}px"></div>`); st.appendChild(pips);
   const ff=el('<button class="q-ffb">SKIP ⏩</button>'); ff.onclick=e=>{ e.stopPropagation(); done(); }; st.appendChild(ff);
   let k=0, down=null, busy=true, over=false, e=null;
-  const tease=c=>RANK[c.r]>=2;   // Blackout / Gold: face down until you flip it
+  const tease=c=>RANK[c.r]>=2;   // Mosaic / Gold: face down until you flip it
   function make(i, fromTop){ const c=cards[i], x=cardEl(c); x.classList.add('q-sk','q-deal'); if(!tease(c)) x.classList.add('q-up');
     x.style.width=cw+'px'; x.style.left=cx+'px'; x.style.top=(fromTop? -ch-60 : cy)+'px'; x.style.zIndex=10;
     if(fromTop){ st.appendChild(x); requestAnimationFrame(()=>requestAnimationFrame(()=>{ x.style.top=cy+'px'; })); }

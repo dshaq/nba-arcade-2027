@@ -722,7 +722,7 @@ function msBuild(){
   ];
   MSDEF.card=[
     [b=>`Collect ${b} cards`, cards, [10,25,50,100,200,400], '+1 PACK','esc'],
-    ...[['neon','Neon'],['fire','Fire'],['ice','Ice'],['blackout','Blackout'],['gold','Gold']].map(([r,n])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, rc(r), r==='gold'||r==='blackout'?[1,3,5,10]:[1,5,15,30], r==='gold'?'+2 PACKS':'+1 PACK','esc']),
+    ...[['neon','Neon'],['ice','Ice'],['blackout','Blackout'],['mosaic','Mosaic'],['gold','Gold']].map(([r,n])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, rc(r), r==='gold'||r==='mosaic'?[1,3,5,10]:[1,5,15,30], r==='gold'?'+2 PACKS':'+1 PACK','esc']),
     [b=>`Earn ${b} new ${pl(b,'card','cards')} by leveling up`, evoCards, [1,5,15,30], '+1 PACK','esc'],
     [b=>`Complete ${b} player card ${pl(b,'set','sets')} (all 6)`, sets, [1,3,5,10], '+2 PACKS','esc'],
     [b=>`Collect ${b} cards for one NBA team`, bestTeam, [8,15,25,40], '+1 PACK','esc'],
@@ -1222,17 +1222,17 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="live.js?v=64" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
 <script src="cards.js?v=60" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<link rel="stylesheet" href="six/six-bundle.css?v=12">
-<script src="six/six-bundle.js?v=9"></script>
+<link rel="stylesheet" href="six/six-bundle.css?v=14">
+<script src="six/six-bundle.js?v=10"></script>
 <script src="teamcolors.js?v=1"></script>
 <script>/* Dec 10: team colours chosen in Card Studio are shared through the studio row; read them once the engine is up */
 (function tcSync(n=0){ try{ const db=(typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=71" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=7"/>
-<script src="packflow.js?v=9"></script>
+<script src="collect.js?v=72" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=8"/>
+<script src="packflow.js?v=10"></script>
 <script src="nba.js?v=63" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=2"></script>
 <script src="trades.js?v=61"></script>

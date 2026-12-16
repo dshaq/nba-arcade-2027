@@ -865,3 +865,4 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).k.th-glass .thover .gfr{position:absolute;inset:0}
 :where(.k,.k *).k.th-glass .thover .gfr .gsh{mix-blend-mode:screen}
 :where(.k,.k *).k.th-glass .plate{background:linear-gradient(160deg,color-mix(in srgb,var(--thA) 30%,rgba(20,20,28,.86)),color-mix(in srgb,var(--thA) 18%,rgba(8,8,12,.94)));box-shadow:inset 0 0 0 .6cqw #1c1a1e,inset 0 0 0 .9cqw rgba(255,255,255,.25),inset 0 2cqw 3cqw rgba(255,255,255,.12)}
+:where(.k,.k *).k.sm.th-glass .fr{background:var(--glFr) 0 0/100% 100%}

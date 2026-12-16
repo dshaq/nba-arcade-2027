@@ -65,14 +65,28 @@ const RANK={base:0,gold:1,holo:2,star:3}, PIPS={base:'◆',gold:'◆◆',holo:'�
 function wo(then){ const w=st.appendChild(el('<div class="q-wo"></div>')); requestAnimationFrame(()=>w.style.opacity=1); S2.whoosh(); setTimeout(()=>{ then(); st.appendChild(w); requestAnimationFrame(()=>w.style.opacity=0); setTimeout(()=>w.remove(),400); },380); }
 function clr(){ st.innerHTML=''; st.onclick=st.onpointermove=st.onpointerdown=st.onpointerup=st.onpointerleave=null; RUN++; }
 
-function clr(){ st.innerHTML=''; st.onclick=st.onpointermove=st.onpointerdown=st.onpointerup=st.onpointerleave=null; RUN++; addX(); }
+function clr(){ const rm=st.querySelector('.q-room'); st.innerHTML=''; if(rm) st.appendChild(rm); else room(); st.onclick=st.onpointermove=st.onpointerdown=st.onpointerup=st.onpointerleave=null; RUN++; addX(); }
 function addX(){ const x=el('<button class="ovx pfx-x" aria-label="Close">✕</button>'); x.onclick=e=>{ e.stopPropagation(); pfClose(); }; st.appendChild(x); }
+/* ── Dec 16 · THE ROOM: the Mega Man tile pattern built as a real 3D room (back wall, side walls, ceiling, floor).
+   It is darkest at the back, right behind the pack/card, and its colour follows the team of the card on screen. ── */
+function room(){ if(st.querySelector('.q-room')) return; const r=el(`<div class="q-room"><div class="q-box"><i class="rw rbk"></i><i class="rw rl"></i><i class="rw rr"></i><i class="rw rt"></i><i class="rw rf"></i></div><i class="q-rvig"></i></div>`); st.prepend(r); sizeRoom(); roomTint(''); }
+function sizeRoom(){ const r=st&&st.querySelector('.q-room'); if(!r) return; const W=st.clientWidth, H=st.clientHeight, p=Math.max(W,H)*.75, D=p*1.5;
+  r.style.setProperty('--W',W+'px'); r.style.setProperty('--H',H+'px'); r.style.setProperty('--D',D+'px'); r.style.perspective=p+'px'; }
+const hexRgb=h=>{ h=String(h||'#2160c8').replace('#',''); if(h.length===3) h=[...h].map(x=>x+x).join(''); const n=parseInt(h,16); return [n>>16&255,n>>8&255,n&255]; };
+function hsl([r,g,b]){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; if(mx===mn) return [0,0,l]; const d=mx-mn, s=l>.5?d/(2-mx-mn):d/(mx+mn);
+  const h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; return [h*60,s,l]; }
+function roomTint(team){ const r=st&&st.querySelector('.q-room'); if(!r) return;
+  let h=215, s=.72;   // Mega Man blue before any card
+  if(team){ const c=(window.TCOL?TCOL.get(team).p:'#2160c8'); const [H,S]=hsl(hexRgb(c)); h=H; s=S<.12?0:Math.max(.45,Math.min(.75,S)); }
+  const C=(l,ss=s)=>`hsl(${h.toFixed(0)} ${(ss*100).toFixed(0)}% ${(l*100).toFixed(0)}%)`;
+  r.style.setProperty('--t1',C(.36)); r.style.setProperty('--t2',C(.58)); r.style.setProperty('--t3',C(.52)); r.style.setProperty('--t4',C(.8,s*.8)); }
+const teamOf=c=>{ try{ return c.p.c.t || (typeof P==='function'&&P(c.p.c.n)||{}).t; }catch(e){ return ''; } };
 function light(p,x,y){ p.style.setProperty('--lx',(50+x*120).toFixed(1)); p.style.setProperty('--ly',(40+y*110).toFixed(1)); }
 function shop(){
   clr(); const W=st.clientWidth, H=st.clientHeight, pw=Math.min(210,W*.52,H*.5/1.6516), ph=pw*1.6516;
   /* Dec 14: no CHASE CARDS row; the pack's name sits on top, bigger; no PACKS/COLLECTION line under the button */
   const p=packEl(pw); p.classList.add('q-shopk'); p.style.left=(W/2-pw/2)+'px'; p.style.top=Math.max(80,(H-ph)/2-30)+'px';
-  { const t=Math.max(80,(H-ph)/2-30), pad=22; st.appendChild(el(`<div class="q-win" style="left:${W/2-pw/2-pad}px;top:${t-pad}px;width:${pw+pad*2}px;height:${ph+pad*2}px"></div>`)); }
+  roomTint('');   // Dec 16: no box around the pack; the room is the backdrop
   st.appendChild(p);
   const by=Math.max(80,(H-ph)/2-30)+ph+48; const b=el(`<button class="q-btnp" style="top:${by+6}px">${S.packs>0||PF_DEMO?'OPEN':'NO PACKS LEFT'}</button>`); st.appendChild(b);
   { const t0=Math.max(80,(H-ph)/2-30); st.appendChild(el(`<div class="q-pcount q-ptitle" style="top:${Math.max(14,t0-22-62)}px">${S.welcome?'WELCOME PACK<small>5 CARDS INSIDE</small>':`${RUN_TXT()}<small>5 CARDS INSIDE</small>`}</div>`)); }
@@ -82,7 +96,11 @@ function shop(){
   st.onpointerleave=()=>{ tx=null; };
   (function sway(){ if(RUN!==my) return; const t=(performance.now()-t0)/1000, gx=tx===null?Math.sin(t*.7)*.28:tx, gy=tx===null?Math.sin(t*.9+1)*.18:ty; cx+=(gx-cx)*.08; cy+=(gy-cy)*.08;
     light(p,cx,cy); p.style.setProperty('--rx',(cx*26)+'deg'); p.style.setProperty('--ry',(-cy*18)+'deg'); p.style.translate=`0 ${Math.sin(t*2)*4}px`; sh.style.opacity=.75-Math.sin(t*2)*.15; requestAnimationFrame(sway); })();
-  b.onclick=e=>{ e.stopPropagation(); if(S.packs<=0 && !PF_DEMO){ pfClose(); return; } b.remove(); st.querySelectorAll('.q-pcount,.q-prow').forEach(x=>x.remove()); RUN++; pfOpen(p); };
+  const go=()=>{ b.remove(); st.querySelectorAll('.q-pcount,.q-prow').forEach(x=>x.remove()); RUN++; pfOpen(p); };
+  b.onclick=e=>{ e.stopPropagation(); if(S.packs<=0 && !PF_DEMO){ pfClose(); return; } go(); };
+  /* or swipe across the top of the pack, like tearing the strip */
+  let sw=null; st.onpointerdown=e=>{ if(S.packs<=0 && !PF_DEMO) return; const r=p.getBoundingClientRect(); if(e.clientY>r.top-20 && e.clientY<r.top+r.height*.3 && e.clientX<r.left+r.width*.5) sw={x:e.clientX,r}; };
+  st.onpointerup=e=>{ if(sw && e.clientX-sw.x>sw.r.width*.55) go(); sw=null; };
 }
 function ring(){
   clr(); const my=RUN, W=st.clientWidth, H=st.clientHeight, N=8, pw=Math.min(160,W*.4), ph=pw*1.6516, R=pw*1.7;
@@ -117,7 +135,7 @@ function cut(big,bw){
   function open(){ tr.style.width=bw+'px'; S_.rip(); hint(''); st.querySelector('.q-cutl')?.remove(); setTimeout(()=>tr.remove(),250);
     big.classList.add('q-torn'); flash();
     const cards=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]);
-    setTimeout(()=>{ if(RUN===my) deal(cards,big,bw); },450); }
+    setTimeout(()=>{ if(RUN===my){ big.remove(); deal(cards,bw); } },450); }
 }
 
 /* the real pull: one pack used, cards kept. Rarity for the reveal: a NEW player glows, a duplicate is a plain card */
@@ -157,51 +175,37 @@ function stack(cards,big,bw){
     setTimeout(()=>t.style.display='none',450); k++; if(k>=cards.length){ over=true; setTimeout(done,350); } else setTimeout(show,260); };
   function done(){ if(RUN!==my || done.d) return; done.d=1; wo(()=>results(cards)); }
 }
-/* ── Dec 15 · the deal: the wrapper dissolves away with the first card already sitting right under it (no movement),
-   then each next card drops in from the top and stops in the middle. One card on screen at a time, so no heads poke out. ── */
-function dissolve(pk, ms=750){ const r=pk.getBoundingClientRect(), W=Math.ceil(r.width), H=Math.ceil(r.height), B=Math.max(6,Math.round(W/26));
-  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), cols=Math.ceil(W/B), rows=Math.ceil(H/B);
-  const order=[...Array(cols*rows).keys()].map(i=>[i, Math.random()+ (Math.floor(i/cols)/rows)*.6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);   // top cells go a touch earlier
-  g.fillStyle='#000'; g.fillRect(0,0,W,H); const steps=14; let k=0;
-  const tick=()=>{ const n=Math.ceil(order.length*(k+1)/steps); for(let i=Math.floor(order.length*k/steps); i<n; i++){ const c=order[i]; g.clearRect((c%cols)*B,Math.floor(c/cols)*B,B,B); }
-    const u=`url(${cv.toDataURL()})`; pk.style.webkitMaskImage=u; pk.style.maskImage=u; pk.style.webkitMaskSize=pk.style.maskSize='100% 100%';
-    if(++k<steps) setTimeout(tick, ms/steps); else pk.remove(); };
-  tick(); }
-function deal(cards, pk, bw){
-  const my=RUN, W=st.clientWidth, H=st.clientHeight, cw=Math.min(250,W*.64,H*.6/1.4), ch=cw*1.4;
-  const pr=pk.getBoundingClientRect(), sr=st.getBoundingClientRect();
-  const pcx=pr.left-sr.left+pr.width/2, pcy=pr.top-sr.top+pr.height/2;
-  const cx=W/2-cw/2, cy=Math.max(10, Math.min(H-ch-120, pcy-ch/2));
+/* ── Dec 16 · THE DEAL, after Pokémon TCG Pocket: the cards rise up from the bottom one at a time and slide
+   sideways as you go (swipe or tap). Mosaic and Gold cards spin in 3D with a flash. The room takes each card's team colour. ── */
+function deal(cards, bw){
+  const my=RUN, W=st.clientWidth, H=st.clientHeight, cw=Math.min(260,W*.66,H*.56/1.4), ch=cw*1.4;
+  const cx=W/2-cw/2, cy=Math.max(54,(H-ch-70)/2);
   const pips=el(`<div class="q-pips" style="top:${cy+ch+16}px"></div>`); st.appendChild(pips);
   const ff=el('<button class="q-ffb">SKIP ⏩</button>'); ff.onclick=e=>{ e.stopPropagation(); done(); }; st.appendChild(ff);
   let k=0, down=null, busy=true, over=false, e=null;
-  const tease=c=>RANK[c.r]>=2;   // Mosaic / Gold: face down until you flip it
-  function make(i, fromTop){ const c=cards[i], x=cardEl(c); x.classList.add('q-sk','q-deal'); if(!tease(c)) x.classList.add('q-up');
-    x.style.width=cw+'px'; x.style.left=cx+'px'; x.style.top=(fromTop? -ch-60 : cy)+'px'; x.style.zIndex=10;
-    if(fromTop){ st.appendChild(x); requestAnimationFrame(()=>requestAnimationFrame(()=>{ x.style.top=cy+'px'; })); }
-    else { x.style.opacity=0; st.insertBefore(x, pk); requestAnimationFrame(()=>{ x.style.transition='opacity .5s'; x.style.opacity=1; setTimeout(()=>x.style.transition='',520); }); }
+  const big=c=>RANK[c.r]>=2;
+  function make(i, from){ const c=cards[i], x=cardEl(c); x.classList.add('q-sk','q-deal2','q-up'); x.style.width=cw+'px'; x.style.left=cx+'px'; x.style.top=cy+'px'; x.style.zIndex=10;
+    x.style.transform = from==='up' ? `translateY(${H-cy+40}px)` : `translateX(${W}px)`; st.appendChild(x);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ x.style.transform='none'; }));
+    roomTint(teamOf(c));
     try{ attachTilt(x, ()=>x.querySelector('.kc6'), .55); }catch(_){}
     return x; }
   const show=()=>{ const c=cards[k]; if(!e) return; const n=PIPS[c.r];
-    pips.innerHTML=[...n].map((s,i)=>`<i style="--pc:${PC[c.r]};animation-delay:${i*.08}s">${s}</i>`).join('')+(tease(c)?'':`<small class="q-pfl">${pfLabel(c)}</small>`); [...n].forEach((_,i)=>S2.pip(i));
-    if(c.r==='holo'||c.r==='star'){ e.style.setProperty('--tz',PC[c.r]); }
-    if(tease(c)){ e.style.setProperty('--tz',PC[c.r]); e.classList.add('q-tease','q-shake'); hint('A HIT! TAP TO FLIP'); }
-    else { sparkle(e,c); hint(k===0?'TAP OR SWIPE FOR THE NEXT CARD':''); }
-    busy=false; };
+    const pip=()=>{ pips.innerHTML=[...n].map((s,i)=>`<i style="--pc:${PC[c.r]};animation-delay:${i*.08}s">${s}</i>`).join('')+`<small class="q-pfl">${pfLabel(c)}</small>`; [...n].forEach((_,i)=>S2.pip(i)); };
+    if(big(c)){ busy=true; e.style.setProperty('--tz',PC[c.r]); e.classList.add('q-spin'); st.classList.add('q-lit'); S_.flip();
+      setTimeout(()=>{ if(RUN!==my) return; flash(); burst(PC[c.r],c.r==='star'?44:28); c.r==='star'?S_.star():S_.hit(); sparkle(e,c); e.classList.add('q-hitglow'); pip(); hint(''); busy=false; },650);
+      setTimeout(()=>{ e&&e.classList.remove('q-spin'); },1300); }
+    else { sparkle(e,c); pip(); hint(k===0?'TAP OR SWIPE FOR THE NEXT CARD':''); busy=false; } };
   function sparkle(x,c){ if(c.r==='base') return; const s=el(`<div class="q-spk" style="--sc:${PC[c.r]}">${[...Array(c.r==='star'?12:7)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-delay:${Math.random()*1.4}s">✦</i>`).join('')}</div>`); x.appendChild(s); }
-  // the first card is already in place under the wrapper; the wrapper dissolves off it
-  pk.style.zIndex=20; e=make(0,false); dissolve(pk); S2.whoosh();
-  setTimeout(()=>{ if(RUN===my) show(); }, 800);
+  e=make(0,'up'); setTimeout(()=>{ if(RUN===my) show(); }, 700);
   st.onpointerdown=ev=>{ if(busy||over||!e) return; down={x:ev.clientX}; e.style.transition='none'; };
-  st.onpointermove=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; if(e.classList.contains('q-up')) e.style.transform=`translateX(${dx}px) rotate(${dx*.06}deg)`; };
-  st.onpointerup=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; down=null; const t=e, c=cards[k]; t.style.transition='';
-    if(!t.classList.contains('q-up')){ busy=true; t.classList.remove('q-shake'); t.classList.add('q-up'); S_.flip();
-      setTimeout(()=>{ t.classList.remove('q-tease'); flash(); burst(PC[c.r],c.r==='star'?44:28); c.r==='star'?S_.star():S_.hit(); sparkle(t,c);
-        pips.insertAdjacentHTML('beforeend',`<small class="q-pfl">${pfLabel(c)}</small>`); t.classList.add('q-hitglow'); hint('SWIPE FOR THE NEXT CARD'); busy=false; },300); return; }
-    busy=true; const dir=dx>25?1:-1; t.style.transform=`translate(${dir*W*1.1}px,-30px) rotate(${dir*22}deg)`; t.classList.add('q-gone'); S2.swish(); pips.innerHTML='';
-    setTimeout(()=>t.remove(),450); k++;
-    if(k>=cards.length){ over=true; setTimeout(done,350); } else { e=make(k,true); setTimeout(()=>{ if(RUN===my) show(); },520); } };
-  function done(){ if(RUN!==my || done.d) return; done.d=1; wo(()=>results(cards)); }
+  st.onpointermove=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; e.style.transform=`translateX(${dx}px)`; };
+  st.onpointerup=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; down=null; const t=e; t.style.transition='';
+    if(dx>25){ t.style.transform='none'; return; }   // a swipe to the right just snaps back (there is no previous card to show)
+    busy=true; st.classList.remove('q-lit'); t.style.transform=`translateX(${-W}px)`; t.classList.add('q-gone'); S2.swish(); pips.innerHTML=''; hint('');
+    setTimeout(()=>t.remove(),500); k++;
+    if(k>=cards.length){ over=true; setTimeout(done,350); } else { e=make(k,'side'); setTimeout(()=>{ if(RUN===my) show(); },480); } };
+  function done(){ if(RUN!==my || done.d) return; done.d=1; st.classList.remove('q-lit'); roomTint(''); wo(()=>results(cards)); }
 }
 function results(cards){
   clr(); const my=RUN, W=st.clientWidth, H=st.clientHeight, rw=Math.min(104,W*.27), rh=rw*1.4, g=12, y1=H*.2, y2=y1+rh+30;
@@ -230,28 +234,34 @@ const OPENERS={
   chest:{n:'TREASURE',d:'Zelda chest: the pack lifts, light rays pour out from behind it, and it opens with a fanfare.'},
   charge:{n:'CHARGE SHOT',d:'Mega Man buster: the pack charges up through three colours, then fires and splits open.'},
 };
-const pkOpener=()=>{ const q=new URLSearchParams(location.search).get('pk'); return OPENERS[q]?q:'charge'; };   // Dec 15: CHARGE SHOT is the opener (then the wrapper dissolves)
+const pkOpener_=()=>{ const q=new URLSearchParams(location.search).get('pk'); return OPENERS[q]?q:'charge'; };   // Dec 15: CHARGE SHOT is the opener (then the wrapper dissolves)
 function pfOpen(p){
-  const my=RUN, k=pkOpener(), W=st.clientWidth, bw=parseFloat(p.style.width), r=p.getBoundingClientRect(), sr=st.getBoundingClientRect();
-  const cx=r.left-sr.left+r.width/2, cy=r.top-sr.top+r.height/2;
-  p.classList.add('q-op','q-op-'+k); st.querySelector('.q-shd')?.classList.add('q-gone'); st.querySelector('.q-win')?.classList.add('q-winoff');
-  const fx=el(`<div class="q-opfx q-opfx-${k}" style="left:${cx}px;top:${cy}px"></div>`); st.appendChild(fx);
-  const T={boss:1500,block:1300,warp:1500,chest:1700,charge:1700}[k];
-  if(k==='boss'){ setTimeout(()=>{ flash(); S_.rip(); for(let ring=0;ring<2;ring++) for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+ring*.39; const o=el(`<i class="q-orb" style="--x:${Math.cos(a)*(150+ring*90)}px;--y:${Math.sin(a)*(150+ring*90)}px;animation-delay:${ring*.12}s"></i>`); fx.appendChild(o); } },900); }
-  if(k==='block'){ [0,420].forEach(t=>setTimeout(()=>S2.thunk(),t)); setTimeout(()=>{ flash(); S_.hit(); },850); }
-  if(k==='warp'){ S2.whoosh(); setTimeout(()=>S_.star(),900); }
-  if(k==='chest'){ setTimeout(()=>S_.star(),700); }
-  if(k==='charge'){ [0,400,800].forEach((t,i)=>setTimeout(()=>tone(300+i*200,{f2:600+i*300,d:.35,v:.05}),t)); setTimeout(()=>{ flash(); S_.rip(); },1250); }
-  setTimeout(()=>{ if(RUN!==my) return; fx.remove();
-    const cards=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]);
-    if(k==='boss'||k==='warp'){ p.classList.add('q-gone2'); }
-    p.classList.remove('q-op','q-op-'+k); deal(cards,p,bw); }, T);
+  const my=RUN, W=st.clientWidth, H=st.clientHeight, pw=parseFloat(p.style.width), r=p.getBoundingClientRect(), sr=st.getBoundingClientRect();
+  const x0=r.left-sr.left, y0=r.top-sr.top, ph=r.height, cutY=y0+ph*.11;
+  st.querySelector('.q-shd')?.classList.add('q-gone'); hint('');
+  /* 1 · a streak of light runs across the top strip */
+  const sk=el(`<div class="q-streak" style="left:${x0}px;top:${cutY}px;width:${pw}px"></div>`); st.appendChild(sk); S2.cut&&S2.cut();
+  setTimeout(()=>{ if(RUN!==my) return; S_.rip();
+    /* 2 · the strip tears off and flies away; rainbow light pours out of the opening */
+    const fl=p.cloneNode(true); fl.classList.add('q-flap'); fl.style.clipPath='inset(0 0 89% 0)'; p.style.clipPath='inset(11% 0 0 0)'; st.appendChild(fl);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ fl.style.translate=`${pw*.75}px ${-ph*.45}px`; fl.style.rotate='24deg'; fl.style.opacity='0'; }));
+    sk.remove();
+    const bm=el(`<div class="q-beams" style="left:${x0-pw*.3}px;width:${pw*1.6}px;top:${cutY-ph*.95}px;height:${ph*.95}px"></div>`); st.appendChild(bm);
+    const sp=el(`<div class="q-spk q-spk2" style="left:${x0}px;top:${cutY-ph*.5}px;width:${pw}px;height:${ph*.5}px;--sc:#fff">${[...Array(10)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*12}px;animation-delay:${Math.random()*.6}s">✦</i>`).join('')}</div>`); st.appendChild(sp);
+    setTimeout(()=>{ fl.remove(); },900); setTimeout(()=>bm.classList.add('q-gone'),520);
+    /* 3 · the pack drops away off the bottom and the first card rises in its place */
+    setTimeout(()=>{ if(RUN!==my) return; p.classList.add('q-sink'); p.style.translate=`0 ${H-y0+40}px`; bm.classList.add('q-gone'); S2.whoosh();
+      const cards=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]);
+      setTimeout(()=>{ if(RUN!==my) return; deal(cards,pw); },260);
+      setTimeout(()=>{ p.remove(); bm.remove(); sp.remove(); },900); },700);
+  },380);
 }
 function pfClose(toCards){ RUN++; if(st){ st.remove(); st=null; } if(toCards && cur!=='cards') go('cards'); else render(); }
 openPack = function(){
   if((S.packs||0)<=0 && !PF_DEMO){ say('No packs yet · fill your Missions bar to earn one'); return; }
   document.getElementById('pfx')?.remove();
   st=document.createElement('div'); st.id='pfx'; st.className='q-stage pro'; document.getElementById('app').appendChild(st);
+  if(!window._pfRs){ window._pfRs=1; addEventListener('resize',()=>sizeRoom()); }
   RUN++; shop();
 };
 // static pack art for the Cards page panel (uses packflow.css via .pfmini)

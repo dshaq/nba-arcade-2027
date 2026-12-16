@@ -599,24 +599,35 @@ function fireGlass(t,v,alt){ if(v==='magma') return memo('fm'+(alt?'a':'')+t,()=
 const FG_VARS=[['magma','MOLTEN','Rounded plates of cooling lava crust floating on glowing rivers of molten rock, the rivers widening and brightening toward the bottom. Curved and flowing, nothing like Ice\'s sharp shards.'],
  ['embers','EMBER BED','No flames drawn: smoky glass that glows hotter toward the bottom, heat shimmer rising, and a bank of glowing coals along the base.'],
  ['litglass','FIRE-LIT GLASS','Plain stained-glass shards with lead, no flame shapes, lit by a fire below: white-hot at the bottom through his team colours to near-black at the top.']];
-/* ══ GLASS (Dec 15 idea): the whole card is leaded stained glass in his team colours. Original emblems only (no team logos). ══ */
+/* ══ GLASS (Dec 15 idea): the whole card is leaded stained glass in his team colours. Original emblems only (no team logos).
+   Each build also makes three "glint" masks (a third of the panes each), so different panes light up as the card tilts. ══ */
 const GW=420, GH=456;
-function glassPanes(t,alt,region,opt={}){ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=41+t.charCodeAt(0), W=GW, H=GH;
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function glassBuild(t,alt,region,o={}){ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const seed=41+t.charCodeAt(0), sc=o.res||1, W=Math.round(GW*sc), H=Math.round(GH*sc);
   const id=new Int32Array(W*H), col=[];
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const r=region(x/W,y/H,A,B); // r = [regionId, colour, subdivide cell size (0 = none)]
-    let k=r[0]*4096; if(r[2]){ const [, , vid]=fgVor(x,y,r[2],seed+r[0]); k+=((vid%4096)+4096)%4096; } id[y*W+x]=k; col[k]=col[k]||r[1]; }
-  const lead=opt.lead||3;
-  return fgImgWH(W,H,(x,y)=>{ const i=y*W+x, k=id[i];
-    for(let d=1;d<=lead;d++){ if((x>=d&&id[i-d]!==k)||(y>=d&&id[i-d*W]!==k)){ const hi=d===1?14:0; return [26+hi,24+hi,28+hi]; } }
-    const v=hash(k,7,seed), base=col[k].map(q=>q*(.82+v*.32));
-    const tex=1+(fbm(x/9,y/9,(k%97)+seed,3)-.5)*.28+(hash(x,y,5)-.5)*.04;           // seedy, uneven glass
-    const light=1.08-Math.hypot(x/W-.5,y/H-.32)*.55;                                // lit from behind his head
-    return base.map(q=>q*tex*light); }); }
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const r=region(x/W,y/H,A,B);
+    let k=r[0]*4096; if(r[2]){ const [, , vid]=fgVor(x,y,r[2]*sc*(o.sub||1),seed+r[0]); k+=((vid%4096)+4096)%4096; } id[y*W+x]=k; col[k]=col[k]||r[1]; }
+  return glassRender(id,col,W,H,seed,o); }
+function glassRender(id,col,W,H,seed,o){ const lead=o.lead||3, pix=!!o.pix, isLead=new Uint8Array(W*H);
+  const img=fgImgWH(W,H,(x,y)=>{ const i=y*W+x, k=id[i];
+    if(k===1){ isLead[i]=1; return [34,32,36]; }
+    for(let d=1;d<=lead;d++){ if((x>=d&&id[i-d]!==k)||(y>=d&&id[i-d*W]!==k)){ isLead[i]=1; const hi=(d===1&&!pix)?14:0; return [26+hi,24+hi,28+hi]; } }
+    const v=hash(k,7,seed);
+    if(pix){ // 16-bit: flat panes, a 1px bevel, light stepped in bands with ordered dithering
+      const bev=(x>0&&id[i-1]!==k)||(y>0&&id[i-W]!==k)?1.25:(x<W-1&&id[i+1]!==k)||(y<H-1&&id[i+W]!==k)?.72:1;
+      const L=1.1-Math.hypot(x/W-.5,y/H-.32)*.6, q=Math.floor(L*4+BAYER[(y%4)*4+x%4]/16)/4;
+      return col[k].map(c=>Math.round(c*(.85+Math.round(v*2)/2*.25)*q*bev/12)*12); }
+    const tex=1+(fbm(x/9,y/9,(k%97)+seed,3)-.5)*.28+(hash(x,y,5)-.5)*.04, light=(o.light??1)?1.08-Math.hypot(x/W-.5,y/H-.32)*.55:1;
+    return col[k].map(q=>q*(.82+v*.32)*tex*light); });
+  const masks=[0,1,2].map(g=>{ const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d'), im=c.createImageData(W,H), D=im.data;
+    for(let i=0;i<W*H;i++){ const k=id[i]; if(isLead[i]||(o.ring&&!o.ring(i%W,(i/W)|0))) continue; if(Math.floor(hash(k,11,seed)*3)===g){ D[i*4]=D[i*4+1]=D[i*4+2]=255; D[i*4+3]=255; } }
+    c.putImageData(im,0,0); return cv.toDataURL(); });
+  return {img,masks}; }
 function fgImgWH(W,H,fn){ const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), im=g.createImageData(W,H), D=im.data;
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const c=fn(x,y), o=(y*W+x)*4; D[o]=Math.max(0,Math.min(255,c[0]));D[o+1]=Math.max(0,Math.min(255,c[1]));D[o+2]=Math.max(0,Math.min(255,c[2]));D[o+3]=255; }
   g.putImageData(im,0,0); return cv.toDataURL(); }
 const dk=(c,k)=>mix(c,K,k), lt=(c,k)=>mix(c,W,k);
-const quarry=(u,v,A,B)=>{ const a=(u*7+v*6.4), b=(u*7-v*6.4), ia=Math.floor(a), ib=Math.floor(b); return [900+((ia*31+ib)&255), (ia+ib)%2?dk(A,.55):dk(mix(A,B,.3),.62), 0]; };  // diamond lattice behind everything
+const quarry=(u,v,A,B)=>{ const a=(u*7+v*6.4), b=(u*7-v*6.4), ia=Math.floor(a), ib=Math.floor(b); return [900+((ia*31+ib)&255), (ia+ib)%2?dk(A,.55):dk(mix(A,B,.3),.62), 0]; };
 const GL_VARS=[
  ['rose','ROSE WINDOW','A round rose window behind his head like a halo: petals in his primary and secondary colours radiating out, set in a lattice of darker glass.',
   (u,v,A,B)=>{ const dx=(u-.5)*1.0, dy=(v-.34)*1.09, r=Math.hypot(dx,dy), an=(Math.atan2(dy,dx)/Math.PI/2+1)%1;
@@ -649,15 +660,18 @@ const GL_VARS=[
     return [4, dk(A,.45), 50]; }],
  ['harle','HARLEQUIN','Simple diamond panes alternating his two colours, brightest right behind him and fading darker to the edges. The calmest option.',
   (u,v,A,B)=>{ const a=u*5+v*4.6, b=u*5-v*4.6, ia=Math.floor(a), ib=Math.floor(b), r=Math.hypot(u-.5,v-.34); const c=(ia+ib)%2?A:B; return [((ia+50)*200+ib+50), mix(lt(c,.08),dk(c,.6),Math.min(1,r*1.3)),0]; }]];
-function glassArt(t,v,alt){ return memo('gl'+v+(alt?'a':'')+t,()=>{ const d=GL_VARS.find(q=>q[0]===v); return glassPanes(t,alt,d[3]); }); }
-function glassFrame(t,alt){ return memo('glf'+(alt?'a':'')+t,()=>{ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const W=200,H=280, seed=61+t.charCodeAt(0), id=new Int32Array(W*H), col=[];
+// looks: 'ball' (standard), 'big' (fewer, bigger pieces), 'b16' (16-bit: low-res pixels, flat dithered panes)
+const GL_LOOK={std:{}, big:{sub:2.1,fsub:2}, b16:{res:1/4,sub:1.5,lead:1,pix:1,fsub:1.1,fres:1/2.5}};
+function glassArt(t,v,alt,look='std'){ return memo('gl'+v+look+(alt?'a':'')+t,()=>{ const d=GL_VARS.find(q=>q[0]===v), L=GL_LOOK[look]; return glassBuild(t,alt,d[3],L); }); }
+function glassFrame(t,alt,look='std'){ return memo('glf'+look+(alt?'a':'')+t,()=>{ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const L=GL_LOOK[look], fr=L.fres||1, W=Math.round(200*fr),H=Math.round(280*fr), seed=61+t.charCodeAt(0), id=new Int32Array(W*H), col=[];
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const e=Math.min(x,y,W-1-x,H-1-y); let k, c;
-    if(e<3){ k=1; c=[34,32,36]; } else { const [, , vid]=fgVor(x,y,16,seed); k=10+(((vid%4096)+4096)%4096); c=hash(vid,3,seed)>.5?lt(A,.18):lt(B,.1); if(hash(vid,4,seed)>.8) c=lt(mix(A,B,.5),.55); }
+    if(e<Math.max(1,Math.round(3*fr))){ k=1; c=[34,32,36]; } else { const [, , vid]=fgVor(x,y,16*fr*(L.fsub||1),seed); k=10+(((vid%4096)+4096)%4096); c=hash(vid,3,seed)>.5?lt(A,.18):lt(B,.1); if(hash(vid,4,seed)>.8) c=lt(mix(A,B,.5),.55); }
     id[y*W+x]=k; col[k]=col[k]||c; }
-  return fgImgWH(W,H,(x,y)=>{ const i=y*W+x, k=id[i]; if(k===1) return [34,32,36];
-    for(let d=1;d<=2;d++) if((x>=d&&id[i-d]!==k)||(y>=d&&id[i-d*W]!==k)) return d===1?[52,50,56]:[24,22,26];
-    const v=hash(k,7,seed), tex=1+(fbm(x/7,y/7,k%97,2)-.5)*.3; return col[k].map(q=>q*(.85+v*.3)*tex); }); }); }
-const glassDes=(v,alt)=>{ const f=P=>({cls:'th th-glass', vars:`--glFr:url(${glassFrame(P.t,alt)})`, art:L('glart',glassArt(P.t,v,alt))}); if(alt) f._alt=false; return f; };
+  const ring=(x,y)=>Math.min(x,y,W-1-x)<W*.06||H-1-y<W*.06;                          // only the border panes glint (the middle is under his picture)
+  return glassRender(id,col,W,H,seed,{lead:L.pix?1:2,pix:L.pix,light:0,ring}); }); }
+const glassDes=(v,alt,look='std')=>{ const f=P=>{ const G=glassArt(P.t,v,alt,look), F=glassFrame(P.t,alt,look), g=(m,c)=>`<i class="gsh ${c}" style="--m:url(${m})"></i>`;
+    return {cls:'th th-glass'+(look==='b16'?' th-g16':''), vars:`--glFr:url(${F.img})`, art:L('glart',G.img)+g(G.masks[0],'gs0')+g(G.masks[1],'gs1')+g(G.masks[2],'gs2'),
+      over:`<div class="gfr">${g(F.masks[0],'gs0')+g(F.masks[1],'gs1')+g(F.masks[2],'gs2')}</div>`}; }; if(alt) f._alt=false; return f; };
 const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-fb fb3 fbs th-fglass', art:L('fglass',fireGlass(P.t,v,alt)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }; if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
@@ -709,5 +723,5 @@ function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+
 const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
 for(const d of DES){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
   for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
-window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt};
+window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK};
 })();

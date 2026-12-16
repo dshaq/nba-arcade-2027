@@ -29,7 +29,7 @@ const COMMISSIONER_EMAIL = 'daveschachter@gmail.com';
 const ROSTER_SIZE   = IS_TEST ? 13 : 10;
 const ACTIVE_SIZE   = IS_TEST ? 10 : 8;
 const INACTIVE_SIZE = IS_TEST ? 3 : 2;
-const WAIVER_WEEKLY = 3;
+const WAIVER_WEEKLY = IS_TEST ? 7 : 3;   // NEXT (test league) rule: 7 acquisitions per matchup; the live league stays at 3 until NEXT launches
 
 // Runs / mini-seasons
 const RUNS = [

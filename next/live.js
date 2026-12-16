@@ -321,6 +321,7 @@ commitPlan = function(di, names){
   clearTimeout(LIVE._planT); LIVE._planT=setTimeout(()=>W.saveLeagueState().then(afterAction), 300);
 };
 lockedN = n => LIVE.on ? !!LIVE.W.isPlayerLocked(LIVE.W.getPlayer(LIVE.pid.get(n))) : false;
+wvMax = () => LIVE.on ? (LIVE.E('WAIVER_WEEKLY')||7) : 7;
 addsLeft = () => LIVE.on ? Math.max(0, LIVE.E('WAIVER_WEEKLY') - LIVE.W.waiverUsedThisWeek(LIVE.mid)) : 3 - S.wv.used;
 const _wvScout = wvScout;
 wvScout = async function(n){ if(!LIVE.on) return _wvScout(n); const was=S.wv.scouted.includes(n); await LIVE.W.toggleScout(LIVE.pid.get(n)); await afterAction(); say(was?'Removed from your Scouting Report':'Added to your Scouting Report'); };

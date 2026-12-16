@@ -270,7 +270,9 @@ const trending = () => pool().filter(p=>!isOut(p.n)).sort((a,b)=>b.l5-a.l5).slic
 /* NEXT rule: 7 acquisitions per matchup (7-day week); resets each matchup week */
 if(S.wv.wk!==weekKey()){ S.wv.wk=weekKey(); S.wv.used=0; }
 let addsLeft = () => Math.max(0, 7 - S.wv.used);
-const addBar = () => `<div class="adds" onclick="wvUsed()" title="See this week's add/drops">ACQUISITIONS <span>${[0,1,2,3,4,5,6].map(k=>`<i class="${k<addsLeft()?'on':''}"></i>`).join('')}</span> ${addsLeft()}/7</div>`;
+let wvMax = () => 7;
+/* Dec 16: says LEFT, so 0/7 can't be read as "none used"; tap it for this week's list */
+const addBar = () => `<div class="adds" onclick="wvUsed()" title="See this week's add/drops">ACQUISITIONS LEFT <span>${[...Array(wvMax())].map((_,k)=>`<i class="${k<addsLeft()?'on':''}"></i>`).join('')}</span> ${addsLeft()}/${wvMax()}</div>`;
 function wvQuick(){
   const t=trending(), sel=FZ.wsel;
   const btns = sel ? `<div class="wbtns"><button class="wb add" onclick="wvAdd('${sel.replace(/'/g,"\\'")}')">+ ADD</button><button class="wb sc ${S.wv.scouted.includes(sel)?'on':''}" onclick="wvScout('${sel.replace(/'/g,"\\'")}')">${S.wv.scouted.includes(sel)?'✓ SCOUTED':'SCOUT'}</button></div>` : '';

@@ -52,7 +52,7 @@ function card16(n, pos, o={}){
   /* Dec 16: THE SIX card (at the rarity on display) with the game/FP strip underneath */
   if(typeof sixHtml==='function' && !o.sticker){ const r = o.r || (typeof cardR==='function' ? cardR(n, o.mid) : 'starter');
     return `<div class="rc16 s6 cr-${r} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`}>
-      <div class="s6c">${sixHtml(n, r, 'sm').replace(/<div class="ft"><div>[\s\S]*?<\/div><div>[\s\S]*?<\/div><\/div>/, `<div class="ft"><div><span class="r ${gl==='OFF'?'x':''}">${lab}</span>${tv}</div><div><span class="b ${fm==='DAY'?'d':''}">FP</span><span class="fpv">${fv}${fs?`<small>${fs==='TDY'?'TODAY':fs}</small>`:''}</span></div></div>`)}${pos==='i0'?'<span class="irtag6">IR</span>':''}${p.inj&&!o.noinj?injTape(p.inj):''}</div></div>`; }
+      <div class="s6c">${sixHtml(n, r, 'sm').replace(/<div class="ft"><div>[\s\S]*?<\/div><div>[\s\S]*?<\/div><\/div>/, `<div class="ft"><div><span class="r ${gl==='OFF'?'x':''}">${lab}</span>${tv}</div><div><span class="b ${fm==='DAY'?'d':''}">FP</span><span class="fpv">${fv}${fs?`<small>${fs==='TDY'?'TODAY':fs}</small>`:''}</span></div></div>`).replace(/<\/div>\s*$/, (p.inj&&!o.noinj?injTape(p.inj):'')+'</div>')}</div></div>`; }
   return `<div class="rc16 sk ${ups} ${pos==='i0'?'onir':''} ${p.inj==='OUT'?'out':''} ${off&&!o.nofoot?'idle':''} ${o.p1?'p1':''}" data-own="1" ${pos?`data-pos="${pos}"`:''} ${o.noTap?'':`data-pn="${escA(n)}"`} style="--tc:${p.c};--nmc:${window.TCOL?TCOL.small(p.t):p.c};--d:${(hsh(n)*-4).toFixed(2)}s">
     <div class="rc-in"><div class="rc-art">${face(p.t,p.n)}${o.p1?'<span class="p1t">P1</span>':''}<i class="stz"></i></div>
     <div class="pop"><img src="${cut}" alt="" draggable="false" onload="rcHead(this)" onerror="cutErr(this)"><i class="crt" style="--cutm:url('${cut}')"></i></div>
@@ -79,7 +79,11 @@ var lockedN = n => false;                         // has this player's game star
 /* Dec 15 · injury tape (Dave & Dan picked "Caution Tape", solid colour): every status gets a band across the card,
    red OUT · orange DOUBTFUL · yellow QUESTIONABLE / DAY-TO-DAY · green PROBABLE. Used on small and large cards. */
 function injCls(l){ l=String(l||'').toUpperCase(); return /OUT|INJ|SUSP/.test(l)?'t-out':/DOUBT/.test(l)?'t-dbt':/PROB/.test(l)?'t-prb':'t-q'; }
-function injTape(l){ const t=String(l).toUpperCase(); return `<span class="itape ${injCls(l)} ${t.length>8?'lng':''}"><i>${t}</i></span>`; }
+/* Dec 17: Dave picked the CORNER RIBBON: a diagonal band across the card's top-right corner, clipped to the card.
+   It goes INSIDE the card (.k) so it tilts with it and sits on the card itself, not the box around it. */
+const injShort = l => { const t=String(l||'').toUpperCase(); return /OUT|INJ/.test(t)?'OUT':/SUSP/.test(t)?'SUSP':/DOUBT/.test(t)?'DOUBT':/PROB/.test(t)?'PROB':/DAY/.test(t)?'DTD':/QUEST|GTD/.test(t)?'GTD':t.slice(0,5); };
+function injTape(l){ const t=injShort(l); return `<span class="iribw"><span class="itape ${injCls(l)} ${t.length>4?'lng':''}"><i>${t}</i></span></span>`; }
+function injIn(html, l){ if(!l) return html; const r=injTape(l); return /<\/div>\s*$/.test(html) ? html.replace(/<\/div>\s*$/, r+'</div>') : html+r; }
 const playsOn = (n, di) => !!n && !isOut(n) && (di===TODAY_I ? plays(n) : dayGame(n, di)!=='NO GAME');
 const lineupScore = (n, di) => (isOut(n)?-500:0) + (playsOn(n,di)?100:0) + P(n).f;
 
@@ -333,13 +337,15 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 .rc16.s6.onir .s6c{box-shadow:0 0 0 2px #a678ff;border-radius:6px}
 .rc16.s6 .irtag6{position:absolute;right:3px;top:3px;z-index:60;font-size:6px;color:#fff;background:#7a3cff;padding:3px 5px;border:1px solid #000}
-.rc16.s6 .itape{bottom:26.5%}
+
+/* Dec 17: no season sticker on small cards */
+.k.sm .emc{display:none!important}
 /* Dec 16: small cards always use the standard name bar (team colour, white pixel name), whatever the rarity */
 .rc16.s6 .k.sm .tb{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 80%,#fff) 0%,var(--tc) 45%,color-mix(in srgb,var(--tc) 70%,#000) 100%)!important;border-color:#111!important;color:#fff!important;text-shadow:.5cqw .5cqw 0 #000!important;-webkit-text-stroke:0!important;filter:none!important}
 .rc16.s6 .ft .fpv{display:flex;align-items:baseline;gap:1.6cqw}.rc16.s6 .ft .fpv small{color:#999}
 .rc16.big{width:116px;flex:none;animation:wob 4.2s ease-in-out infinite}
 .rc16.big .rc-top .nm{font-size:7px!important}.rc16.big .fpg{font-size:8px}.rc16.big .fpn{font-size:6px}.rc16.big .rc-bot{font-size:6px}
-@keyframes wob{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-2px)}}
+@keyframes wob{}   /* Dec 17: no swaying anywhere */
 @keyframes glint{0%,82%{transform:translateX(-120%)}92%,100%{transform:translateX(120%)}}
 @keyframes holo{to{background-position:300% 0}}
 
@@ -489,10 +495,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rc16.sk .rc-art .injb{position:absolute;z-index:5;top:auto;bottom:4%;left:4%}
 /* states */
 /* the tape replaces the grey-out (Dec 15) */
-.itape{position:absolute;left:0;right:0;top:auto;bottom:30%;z-index:90;transform:translateZ(6px);display:flex;justify-content:center;padding:.3em 0 .25em;font-size:5.5px;border-top:1px solid #000;border-bottom:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.55);pointer-events:none;font-family:'Press Start 2P',monospace;line-height:1}
-.itape i{font-style:normal;letter-spacing:.06em}.itape.lng i{font-size:.72em;letter-spacing:0}
+.iribw{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:90;transform:translateZ(8px);pointer-events:none;container-type:size}
+/* centre the band on the top-right corner, turn it 45°, then slide it in along its normal: it crosses the corner 24% of the card's width in */
+.itape{position:absolute;left:auto;right:0;top:0;bottom:auto;width:100%;z-index:90;transform:translate(50%,-50%) rotate(45deg) translateY(24cqw);display:flex;justify-content:center;padding:.4em 0 .32em;font-size:max(5px,7.5cqw);border-top:1px solid #000;border-bottom:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.55);pointer-events:none;font-family:'Press Start 2P',monospace;line-height:1}
+.itape i{font-style:normal;letter-spacing:.04em}.itape.lng i{font-size:.8em;letter-spacing:0}
 .itape.t-out{background:#ff3b5c;color:#fff;text-shadow:1px 1px 0 #7a0a1c}.itape.t-dbt{background:#ff8a1f;color:#1a0a00}.itape.t-q{background:#ffd93d;color:#1a1400}.itape.t-prb{background:#39d98a;color:#00210f}
-.kc6 .itape{transform:translateZ(6px);font-size:9px;top:auto;bottom:23.5%;z-index:90;border-width:2px;padding:.35em 0 .3em}.kduel .kc6 .itape,.evc .kc6 .itape{font-size:6px;border-width:1px}
+.kc6 .itape{border-width:2px}.kduel .kc6 .itape,.evc .kc6 .itape{border-width:1px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}
 .rc16.sk.p1 .rc-in{box-shadow:0 0 0 .9cqw #e94560,0 0 16px rgba(233,69,96,.7)}

@@ -121,7 +121,7 @@
 .bs-locked span{font-family:var(--pixel);font-size:7px;color:#f4f2ff;letter-spacing:.2em}
 .bs-rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 2px 8px;font-family:var(--pixel);font-size:5.5px;color:#8d86c4;letter-spacing:.1em}
 .bs-rhead b{color:#4adfff;font-weight:normal}
-.bs-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:11px 8px 4px 4px}
+.bs-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:11px 8px 4px 4px}
 .bs-tile{position:relative;aspect-ratio:1;border:0;padding:0;cursor:pointer;background:none;transform:skewX(-10deg)}
 .bs-tile .in{position:absolute;inset:0;border:2px solid #000;box-shadow:0 0 0 1px #2d2668;overflow:hidden;background:linear-gradient(160deg,#2a2370,#120d3a 70%)}
 .bs-tile canvas{position:absolute;inset:7%;width:86%;height:86%;image-rendering:pixelated;transform:skewX(10deg)}

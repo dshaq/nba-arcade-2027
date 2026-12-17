@@ -11,7 +11,7 @@
 :is(#pfx,.pfmini) .again{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;font:inherit;font-size:7px;padding:11px 16px;border-radius:9px;border:3px solid #000;background:var(--gold);color:#1a1200;box-shadow:0 4px 0 #8a5a00;cursor:pointer}
 :is(#pfx,.pfmini) .q-flash{position:absolute;inset:0;z-index:25;pointer-events:none;background:#fff;opacity:0}
 :is(#pfx,.pfmini) .q-flash.q-go{animation:pf-fl .5s ease-out}
-@keyframes pf-fl{0%{opacity:.95}100%{opacity:0}}
+@keyframes pf-fl{0%{opacity:.7}100%{opacity:0}}
 :is(#pfx,.pfmini) .q-cd{position:absolute;width:150px;aspect-ratio:5/7;perspective:900px;z-index:10;transition:transform .55s cubic-bezier(.2,.9,.3,1.2),left .55s,top .55s}
 :is(#pfx,.pfmini) .q-cd .q-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 :is(#pfx,.pfmini) .q-cd.q-up .q-in{transform:rotateY(180deg)}
@@ -142,7 +142,7 @@
 :is(#pfx,.pfmini) .q-btnp{position:absolute;left:50%;transform:translateX(-50%);z-index:20;font:inherit;font-size:9px;padding:13px 34px;border-radius:30px;border:0;background:linear-gradient(180deg,#f7e3a6,#d2a84e 55%,#b88a30);color:#241a05;letter-spacing:.2em;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6),0 0 0 1px rgba(255,230,160,.4);cursor:pointer;white-space:nowrap}
 :is(#pfx,.pfmini) .q-btnp:active{transform:translateX(-50%) translateY(2px)}
 :is(#pfx,.pfmini) .q-pcount{position:absolute;left:0;right:0;text-align:center;font-size:6px;color:var(--t2);z-index:5}
-:is(#pfx,.pfmini) .q-wo{position:absolute;inset:0;z-index:60;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+:is(#pfx,.pfmini) .q-wo{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 50% 45%,#140a2a,#030208 75%);opacity:0;pointer-events:none;transition:opacity .3s ease-in-out}
 :is(#pfx,.pfmini) .q-ringw{position:absolute;inset:0;perspective:1000px;perspective-origin:50% 38%;transition:opacity .4s,transform .5s}
 :is(#pfx,.pfmini) .q-ringw .q-rot{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
 :is(#pfx,.pfmini) .q-ringw .q-pk{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,rgba(255,255,255,.28))}

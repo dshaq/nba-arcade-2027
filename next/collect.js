@@ -83,7 +83,7 @@ function sixHtml(n, r, size){ const p=P(n), d=SIX.DES.find(x=>x[0]===(CRK[r]||CR
 function pcard(n, o={}){
   const p=P(n); if(!p||!p.n) return '';
   const r=o.r||shownR(n);
-  return `<div class="kc6 cr-${r}" ${o.noTap?'':`data-pn="${escA(p.n)}"`}>${sixHtml(n,r,o.size)}${o.ov?`<div class="kov">${o.ov}</div>`:''}${p.inj&&!o.noinj&&typeof injTape==='function'?injTape(p.inj):''}</div>`;
+  return `<div class="kc6 cr-${r}" ${o.noTap?'':`data-pn="${escA(p.n)}"`}>${p.inj&&!o.noinj&&typeof injIn==='function'?injIn(sixHtml(n,r,o.size),p.inj):sixHtml(n,r,o.size)}${o.ov?`<div class="kov">${o.ov}</div>`:''}</div>`;
 }
 /* per-player fit for cut-outs drawn too close (head fills the image and touches its top edge): shrink him and keep
    him inside the frame so the cropped top of his hair never shows. Dec 7: Brunson's head was covering the frame. */
@@ -263,13 +263,13 @@ function cardHelp(){ const o=overlay(`<div class="sheet chelp" style="--c:var(--
 /* ── CARDS (the collection page) · search, filter and sort ── */
 const CL_DEF = {q:'', col:'got', fan:'all', sort:'rar', dir:-1, team:''};   // Dec 15: Collected · All Players · Rarity, highest first
 const CL = {...CL_DEF};
-const clRank = n => met(n) ? CRK[rarities(n).slice(-1)[0]].i : -1;
+const clRank = n => met(n) ? Math.max(...rarities(n).map(r=>CRK[r]?CRK[r].i:0)) : -1;   // Dec 17: the RAREST card he has (Gold › Mosaic › Blackout › Ice › Neon › Starter), not the latest one
 function clList(){
   const q=CL.q.trim().toLowerCase(), mine=new Set(myNames());
   let L=PL.filter(p=>p.n && (CL.fan!=='mine'||mine.has(p.n)) && (!CL.team||p.t===CL.team) && (!q||p.n.toLowerCase().includes(q))
     && (CL.col==='all' || (CL.col==='got') === met(p.n)));
   const last=p=>{ const t=p.n.trim(), i=t.indexOf(' '); return (i>0?t.slice(i+1):t).toLowerCase(); };
-  const key={name:p=>last(p), fp:p=>+p.f||0, rar:p=>clRank(p.n)*1000+pxXp(p.n)}[CL.sort];
+  const key={name:p=>last(p), fp:p=>+p.f||0, rar:p=>clRank(p.n)*1000+pxXp(p.n), tot:p=>(met(p.n)?rarities(p.n).length:0)*100000+clRank(p.n)*1000+pxXp(p.n)}[CL.sort];
   L.sort((a,b)=>{ const x=key(a), y=key(b); return (x<y?-1:x>y?1:0)*CL.dir || a.n.localeCompare(b.n); });
   return L.slice(0, 120);
 }
@@ -300,7 +300,7 @@ function clFiltersHtml(){
   return `<input id="clq" type="search" placeholder="Search by name..." value="${escA(CL.q)}" autocomplete="off">
       <div class="clrow"><span>COLLECTION</span>${seg('col',[['got','COLLECTED'],['miss','MISSING'],['all','ALL']])}</div>
       <div class="clrow"><span>FANTASY</span>${seg('fan',[['mine','MY FANTASY'],['all','ALL PLAYERS']])}</div>
-      <div class="clrow"><span>SORT</span><div class="clseg">${sb('name','LAST NAME')}${sb('fp','FP/G')}${sb('rar','RARITY')}</div></div>
+      <div class="clrow"><span>SORT</span><div class="clseg">${sb('name','LAST NAME')}${sb('fp','FP/G')}${sb('rar','RARITY')}${sb('tot','TOTAL')}</div></div>
       <div class="clrow"><span>NBA TEAM</span><select id="clteam"><option value="">ALL 30 TEAMS</option>${Object.keys(TEAM_FULL).sort((a,b)=>TEAM_FULL[a].localeCompare(TEAM_FULL[b])).map(t=>`<option value="${t}" ${CL.team===t?'selected':''}>${TEAM_FULL[t].toUpperCase()}</option>`).join('')}</select></div>`;
 }
 function clSearch(){
@@ -333,10 +333,12 @@ window.cbCur = () => cbSvg(cbOwned(S.cardBack)?S.cardBack:'std');
 function cardBackPick(){
   const cur=cbOwned(S.cardBack)?S.cardBack:'std';
   const tile=k=>{ const own=cbOwned(k); return `<button class="cbt ${k===cur?'on':''} ${own?'':'lk'}" data-k="${k}" ${own?'':'disabled'}><div class="cbi">${cbSvg(k)}${own?'':'<span class="cblock">🔒</span>'}</div><span>${k==='std'?'STANDARD':k}</span></button>`; };
-  const o=overlay(`<div class="sheet cbsheet" style="--c:#3cf"><h3>🂠 CARD BACK</h3><p>The back of every card you own, and what you see when you open a pack. Team Series backs are earned as rewards.</p>
+  const o=overlay(`<div class="sheet cbsheet" style="--c:#3cf"><h3>🂠 CARD BACK</h3><p>Locked Card Backs are earned as Rewards.</p>
     <div class="cbg">${tile('std')}${CB_TEAMS.map(tile).join('')}</div><div class="acts"><button class="btn" id="cbok">DONE</button></div></div>`);
-  o.querySelectorAll('.cbt:not(.lk)').forEach(b=>b.onclick=()=>{ S.cardBack=b.dataset.k; save(); o.querySelectorAll('.cbt').forEach(x=>x.classList.toggle('on',x===b)); say('Card back set'); });
-  o.querySelector('#cbok').onclick=()=>o.remove();
+  o.querySelectorAll('.cbt:not(.lk)').forEach(b=>b.onclick=()=>{ S.cardBack=b.dataset.k; save(); o.querySelectorAll('.cbt').forEach(x=>x.classList.toggle('on',x===b)); say('Card back set');
+    /* Dec 17: Profile behind the pop-up shows the new back straight away */
+    const pi=document.querySelector('.cbprof .cbpi'); if(pi){ pi.innerHTML=cbCur()+'<i class="cbpen">✏️</i>'; const nb=document.querySelector('.cbprof b'); if(nb) nb.textContent=b.dataset.k==='std'?'STANDARD':b.dataset.k+' TEAM SERIES'; } });
+  o.querySelector('#cbok').onclick=()=>{ o.remove(); render(); };   // Dec 17: Profile shows the new back straight away
 }
 SCREENS.cards = collection;
 AFTER.cards = (prev => () => { prev && prev();
@@ -555,8 +557,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bacts .go.ondsp{background:#2f6b45!important;color:#b9e8c8!important;border-color:#1d4a2e!important;box-shadow:none!important}
 .pxr .gx{position:relative}.pxr .plv{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:7px;color:#1a1200;background:var(--gold);padding:3px 5px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 0 #000;animation:plv .4s cubic-bezier(.2,1.6,.4,1)}@keyframes plv{from{transform:translate(-50%,6px) scale(.4);opacity:0}}
 .clsbtn i.dot{width:9px;height:9px;padding:0;border-radius:50%;top:-4px;right:-4px}
+.cbprof .cbpi{position:relative}.cbprof .cbpen{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#ffd93d;border:2px solid #000;display:grid;place-items:center;font-size:11px;box-shadow:0 2px 0 #000}
 .cbprof{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:rgba(255,255,255,.04);border:2px solid var(--edge,#1e3258);border-radius:8px;padding:8px;color:inherit;cursor:pointer}
-.cbprof .cbpi{width:46px;flex:none;aspect-ratio:5/7;border-radius:4px;overflow:hidden;display:block}.cbprof .cbpi svg{width:100%;height:100%;display:block}
+.cbprof .cbpi{width:64px;flex:none;aspect-ratio:5/7;border-radius:4px;overflow:hidden;display:block}.cbprof .cbpi svg{width:100%;height:100%;display:block}
 .cbprof b{display:block;font-weight:normal;font-size:8px;color:#9fe7ff;margin-bottom:5px}.cbprof small{display:block;font-size:6px;line-height:1.6;color:var(--t3)}.cbprof em{font-style:normal;font-size:6px;color:var(--gold);flex:none}
 .clsbtn i{position:absolute;top:-7px;right:-7px;font-style:normal;background:var(--gold);color:#000;border-radius:8px;font-size:5px;padding:3px 4px;border:1px solid #000}
 .cltool span{margin-left:auto;text-align:right;font-size:5px;line-height:1.8;color:var(--t3)}

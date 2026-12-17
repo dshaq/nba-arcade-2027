@@ -139,6 +139,16 @@ const PXS=[['center','NOW · BIG CENTRE STAMP','Today\'s stamp: slams down big i
  ['small','4 · SMALLER CENTRE STAMP','Stays in the middle, at half the size.'],
  ['tag','5 · CORNER TAG','A small LEVEL tag that slides onto the top-left corner of the card, like a price tag.'],
  ['under','6 · UNDER THE CARD','The stamp lands just under the card instead of on it, so the whole card shows.']];
+/* Dec 17 · several cards level up at once: one summary pop-up instead of a level-up per card. TRY IT opens NEXT with ?pxmulti */
+const LVM=[['list','1 · SCOREBOARD','One row per card: a small card, his name, +EXP, LV old → new, and an EVOLVED badge in the new rarity\'s colour.'],
+ ['fan','2 · CARD FAN','The cards fan out in a row with a LV chip on each. Cards that evolved flip over to their new rarity.'],
+ ['grid','3 · TROPHY GRID','Two-column tiles; each EXP bar fills up to the new level. Evolutions get a banner on top.'],
+ ['arcade','4 · HIGH SCORES','An arcade high-score table: rows type in one at a time, evolutions blink, TOTAL at the bottom.']];
+function lvlMulti(){ setTimeout(()=>{ const h=`<h2 class="sec">SEVERAL CARDS LEVEL UP AT ONCE</h2><p class="intro" style="margin-top:0">When more than one card levels up at the same time (a Level-Up bonus gives the whole team EXP), show one summary instead of a level-up per card. One card on its own keeps today's animation. Each TRY IT shows five cards (three evolve). KEEP the one you want.</p>
+  <div class="grid">${LVM.map(([k,n,d])=>`<div class="tile ${tcls('lvm:'+k)}"><h3>${n}</h3><p>${d}</p><button class="trybtn" data-lvm="${k}">▶ TRY IT</button>${kc('lvm:'+k)}</div>`).join('')}</div>`;
+  pane.insertAdjacentHTML('afterbegin',h);
+  pane.querySelectorAll('[data-lvm]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&pxmulti=${b.dataset.lvm}" title="Level-Ups"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); });
+  if(typeof wireKC==='function') wireKC(pane); },0); }
 function lvlStamps(){ setTimeout(()=>{ const h=`<h2 class="sec">LEVEL STAMP OPTIONS</h2><p class="intro" style="margin-top:0">So the card stays visible. Each TRY IT plays three level-ups in a row (also shows the backdrop now staying up between them). KEEP or CUT.</p>
   <div class="grid">${PXS.map(([k,n,d])=>`<div class="tile ${tcls('pxs:'+k)}"><h3>${n}</h3><p>${d}</p><button class="trybtn" data-pxs="${k}">▶ TRY IT</button>${kc('pxs:'+k)}</div>`).join('')}</div>`;
   pane.insertAdjacentHTML('afterbegin',h);
@@ -253,7 +263,7 @@ const VIEW={
  mvp(){ const L=[0,pidx('Luka','Doncic'),2,pidx('Anthony','Edwards'),1,pidx('Nikola','Jokic')];
   pane.innerHTML=`<p class="intro">From Card Lab, for a <b>future special card</b>: the 90s hologram. Full-bleed art, a giant ghost of the player behind him, rainbow foil behind him that moves as you tilt (the player himself stays clean, with his CRT lines), and the name in chrome and gold. Now on the cut-outs. Could be the MVP-race card, an award card, or the top pull in a special pack.</p>
    <div class="grid wide">${L.map((i,j)=>j===0?tile('mvp:mvp',mvp(i),'HOLO MVP','Shown on six players.',null):`<div class="tile"><div class="cardbox">${mvp(i)}</div></div>`).join('')}</div>`; },
- lvl(){ lvlStamps(); return VIEW.lvl0(); },
+ lvl(){ lvlStamps(); lvlMulti(); return VIEW.lvl0(); },
  lvl0(){ pane.innerHTML=`<p class="intro">The level-up you picked: <b>Pixel Wash</b>. A band of pixels washes the card from silver to gold, top to bottom, in about 1.6 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:18px">${LVL.map(([k,n])=>`<div class="tile ${tcls('lvl:'+k)}"><h3>${n}</h3>${kc('lvl:'+k)}</div>`).join('')}</div>
    <iframe class="frame" src="../levellab/?embed" title="Level-Up animations"></iframe>`; },

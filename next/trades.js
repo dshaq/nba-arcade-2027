@@ -4,7 +4,7 @@
    · Waiver order: rolling. A successful claim moves you to the back; it never resets.
      The starting order is the reverse of the draft order.
    · IR roster lock: if your IR player is no longer OUT, you can't add, claim or trade until you move him off IR.
-   · Trades: 2 teams (3-team deals dropped Dec 2). Deadline at 3/5 of the way through each run. 2-day review; 5 veto votes kill a trade.
+   · Trades: 2 teams (3-team deals dropped Dec 2). Deadline at 3/5 of the way through each run. 2-day review; 3 veto votes kill a trade.
    Preview only: sample data on this phone, nothing reaches the real league. */
 
 /* ── IR ROSTER LOCK ── */
@@ -74,7 +74,7 @@ rosterStage = function(){ return lockBanner() + _rosterStage(); };
 /* ── TRADES ── */
 const RUN = {start:'2026-10-20', end:'2026-12-27', name:'FALL RUN'};
 const TRADE_DEADLINE = (()=>{ const a=new Date(RUN.start+'T12:00:00'), b=new Date(RUN.end+'T12:00:00'); return ymdET(new Date(+a + (b-a)*3/5)); })();
-const VETO_N = 5, REVIEW_DAYS = 2;
+const VETO_N = 3, REVIEW_DAYS = 2;   // Dec 17: 3 vetoes (was 5)
 const fmtYmd = ymd => new Date(ymd+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
 const pastDeadline = () => ymdET() > TRADE_DEADLINE;
 const rosterOfT = i => i===0 ? [...S.fl.act,...S.fl.bench].filter(Boolean) : (OTHER[i]||[]).slice();
@@ -205,7 +205,7 @@ function tradeCard(tr){
     ${tr.status==='review'&&mine?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'clear')">REVIEW ENDS</button><button onclick="tmSim(${tr.id},'veto')">LEAGUE VETOES</button></div>`:''}</div>`;
 }
 function tmVeto(id){ const tr=S.trades.find(t=>t.id===id); if(!tr) return; const v=tr.vetoes ||= []; const k=v.indexOf(ME.name); if(k>=0) v.splice(k,1); else v.push(ME.name);
-  if(v.length>=VETO_N){ tr.status='vetoed'; say('5 vetoes · trade cancelled'); } save(); render(); }
+  if(v.length>=VETO_N){ tr.status='vetoed'; say(`${VETO_N} vetoes · trade cancelled`); } save(); render(); }
 function tmSim(id, what){
   const tr=S.trades.find(t=>t.id===id); if(!tr) return;
   if(what==='accept'){ tr.status='review'; tr.ends=addDays(ymdET(),REVIEW_DAYS); say(`Accepted · ${REVIEW_DAYS}-day league review`); }

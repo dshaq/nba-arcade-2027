@@ -83,9 +83,13 @@ function openAvatarEditor(forMid){
 // LEMON: dress Nova in a Gold hood, Espresso seams and a Gold mask -> he goes supernova.
 const BB_SECRET_COMBOS = { lemon: {from:'nova', pick:{ball:9, seam:3, mask:1}} };
 function bbUnlocked(mid){ return (leagueState?.prefs?.[mid]?.secrets) || []; }
-function bbOrder(mid, cur){ return [...BB.ORDER, ...(BB.SECRET||[]).filter(c=>bbUnlocked(mid).includes(c) || c===cur)]; }
+/* Dec 17: Lemon, Fade (karl) and Jack become unlockable rewards later. Until then the roster is the other 10 Ballers,
+   plus 4 "?" tiles for the ones still to come. Someone already using one of the three keeps it. */
+const BB_REWARD = ['karl','jack','lemon'], BB_SLOTS = 14;
+const bbOwned = c => Array.isArray(S.ballerUnlocks) && S.ballerUnlocks.includes(c);   // filled by the future Baller rewards
+function bbOrder(mid, cur){ return [...BB.ORDER, ...(BB.SECRET||[])].filter(c=>!BB_REWARD.includes(c) || c===cur || bbOwned(c)); }
 function bbGridHtml(){
-  const order = _bb.order, fill = (6 - order.length % 6) % 6;   // locked secrets leave no trace
+  const order = _bb.order, fill = Math.max(0, BB_SLOTS - order.length) || (7 - order.length % 7) % 7;   // "?" tiles: Ballers still to unlock
   return `<div class="bs-rhead"><span>ROSTER · <b>${order.length} BALLERS</b></span><span>TAP AGAIN TO PICK</span></div>
     <div class="bs-grid" role="listbox" aria-label="Characters">${order.map(c=>`<button type="button" class="bs-tile" role="option" data-c="${c}" aria-label="${escHtmlBB(BB.CHARS[c].name)}"><span class="in"></span><canvas></canvas></button>`).join('')}${'<div class="bs-tile locked" aria-hidden="true"><span class="in"></span><span class="q">?</span></div>'.repeat(fill)}</div>`;
 }

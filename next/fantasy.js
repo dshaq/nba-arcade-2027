@@ -277,7 +277,7 @@ function wvQuick(){
   const t=trending(), sel=FZ.wsel;
   const btns = sel ? `<div class="wbtns"><button class="wb add" onclick="wvAdd('${sel.replace(/'/g,"\\'")}')">+ ADD</button><button class="wb sc ${S.wv.scouted.includes(sel)?'on':''}" onclick="wvScout('${sel.replace(/'/g,"\\'")}')">${S.wv.scouted.includes(sel)?'✓ SCOUTED':'SCOUT'}</button></div>` : '';
   return `<div class="wtop">${addBar()}<button class="srep" onclick="scoutReport()">SCOUTING REPORT <b>${S.wv.scouted.length}</b></button></div>
-    <div class="qcap">TRENDING · BEST FP/G OVER THE LAST 5 GAMES</div>
+    <div class="qcap trend"><b>TRENDING</b> · BEST FP/G OVER THE LAST 5 GAMES</div>
     <div class="tgrid">${t.map((p,k)=>`<div class="tt" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
       <div class="ph" style="--tc:${p.c}">${face(p.t,p.n)}</div>
       <div class="nm">${p.n[0]}. ${p.s}</div><div class="l5"><b>${p.l5}</b> FP/G</div><div class="u">${gameTxt(p.n)}</div></div>`).join('')}</div>`;
@@ -295,7 +295,7 @@ function wvPage(){
       <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.ceil(p.l5)} FP`})}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
   const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.today&&'PLAYING TODAY', f.team].filter(Boolean).join(' · '):'';
   return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH</button></div></div>
-    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="FZ.wf=null;FZ.wpg=0;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:'TRENDING · BEST FP/G OVER THE LAST 5 GAMES'}</div>
+    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="FZ.wf=null;FZ.wpg=0;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:'<b>TRENDING</b> · BEST FP/G OVER THE LAST 5 GAMES'}</div>
     ${L.length?`<div class="wcar"><button class="warr" ${FZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
       <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage">${L.slice(g*6,g*6+6).map((p,k)=>card(p,g*6+k)).join('')}</div>`).join('')}</div>
       <button class="warr" ${FZ.wpg<pages-1?'':'disabled'} onclick="wvGo(1)" aria-label="Next">▶</button></div>
@@ -451,6 +451,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .wcar{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;gap:4px}
 .warr{height:60px;border:2px solid var(--edge);background:var(--card);color:var(--t1);border-radius:6px;font-size:8px;cursor:pointer;padding:0}
 .warr:disabled{opacity:.25;cursor:default}
+.qcap b{font-weight:normal;color:#ffd93d;text-shadow:0 0 8px rgba(255,217,61,.55),2px 2px 0 #000}.qcap{color:#cfe0ff}
 .wtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.wtrack::-webkit-scrollbar{display:none}
 .wpage{flex:0 0 100%;scroll-snap-align:start;padding:2px}
 .wdots{display:flex;justify-content:center;gap:5px;margin-top:10px}.wdots i{width:6px;height:6px;background:#2a3858}.wdots i.on{background:var(--green)}

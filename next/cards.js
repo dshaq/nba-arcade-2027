@@ -125,7 +125,7 @@ function cardHtml(c, v, extra={}){
     <div class="glare"></div>${extra.dupe>1?`<span class="dupe">×${extra.dupe}</span>`:''}${extra.isNew?'<span class="newb">NEW</span>':''}</div>`;
 }
 
-/* tilt any element toward the pointer, with an idle sway */
+/* tilt any element toward the pointer */
 function attachTilt(host, getEl, amt=1){
   let mode='idle', last=0, down=false;
   const set=(px,py,live)=>{ const el=getEl(); if(!el) return; el.classList.toggle('live',!!live);
@@ -136,9 +136,7 @@ function attachTilt(host, getEl, amt=1){
   host.addEventListener('pointerdown',e=>{ down=true; mode='hand'; set(...rel(e),true); });
   const up=()=>{ down=false; mode='idle'; last=performance.now(); set(.5,.5,false); };
   host.addEventListener('pointerup',up); host.addEventListener('pointerleave',up); host.addEventListener('pointercancel',up);
-  (function idle(t){ if(!host.isConnected) return; if(mode==='idle' && performance.now()-last>900){ const el=getEl(); if(el){ el.classList.add('live'); const a=t/1700;
-      el.style.transform=`rotateY(${Math.sin(a)*8*amt}deg) rotateX(${Math.cos(a*.8)*4*amt}deg)`; el.style.setProperty('--px',.5+Math.sin(a)*.35); el.style.setProperty('--py',.4+Math.cos(a*.8)*.25); } }
-    requestAnimationFrame(idle); })(0);
+  /* Dec 17: no idle sway (Dave: remove swaying across the app). Cards only tilt under a finger or the mouse. */
   return set;
 }
 

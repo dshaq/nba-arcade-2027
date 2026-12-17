@@ -38,7 +38,7 @@ const DESIGNS={
   wwgold:{name:'WHITE · GOLD',dither:['#7aa9d6','#cfe6fb','#f2f8ff','#ffffff'],rot:1,lt:'linear-gradient(180deg,#e7b52c,#a0700a)',sub:'#a0700a',tint:'#f5d061',rule:'#d9a520',shadow:'rgba(255,255,255,.6)'},
   wnavy:{name:'MIDNIGHT · GOLD',dither:['#020817','#0b2350','#1f5fae','#7fc1f2'],rot:1,lt:'linear-gradient(180deg,#fff6c2,#ffd93d 45%,#b8860b)',tint:'#1d2f5c',rule:'#ffd93d'},
   wplat:{name:'WINTER · PLATINUM',dither:['#123a66','#3f86c9','#9fd6f7','#f2fbff'],rot:1,lt:'linear-gradient(100deg,#ffffff,#dfe7f3 30%,#ffffff 50%,#b9c4d6 70%,#ffffff)',tint:'#e6ecf5',rule:'#ffffff',foil:1},
-  purple:{name:'PURPLE DITHER',dither:['#0e0420','#3d1670','#8c4fd6','#e0c2ff']},
+  purple:{name:'PURPLE DITHER',dither:['#0e0420','#3d1670','#8c4fd6','#e0c2ff'],rot:1},   // Dec 17: ball turned 90°, and it's the BIG PACK
   classic:{name:'CLASSIC FOIL'}};
 /* one-colour pixel art: a dithered glow coming off a pixel basketball in the middle, 4 shades only */
 const _dart={};
@@ -56,7 +56,7 @@ function ditherArt(pal,rot){ const key=pal.join()+(rot?'r':''); if(_dart[key]) r
   g.fillStyle=pal[3]; [[8,14],[39,20],[11,58],[37,62],[42,47]].forEach(([x,y])=>{ g.fillRect(x,y,1,1); g.fillRect(x-1,y,3,1); g.fillRect(x,y-1,1,3); });
   return _dart[key]=c.toDataURL(); }
 /* Dec 16 · pack kinds. S.packs stays the total; S.pkq lists each pack's kind (anything earned the old way is a Standard pack) */
-const PK={ std:{n:'STANDARD PACK',des:'winter',cards:3}, big:{n:'BIG PACK',des:'wnavy',cards:5}, rare:{n:'RARE PACK',des:'wwgold',cards:1} };
+const PK={ std:{n:'STANDARD PACK',des:'winter',cards:3}, big:{n:'BIG PACK',des:'purple',cards:5}, rare:{n:'RARE PACK',des:'wwgold',cards:1} };
 const PK_ORDER=['rare','big','std'];
 function pkNorm(){ S.pkq ||= []; const n=S.packs||0; while(S.pkq.length<n) S.pkq.push('std'); if(S.pkq.length>n) S.pkq.splice(n); }
 window.addPack=(t='std',n=1)=>{ pkNorm(); for(let i=0;i<n;i++) S.pkq.push(PK[t]?t:'std'); S.packs=(S.packs||0)+n; save(); };
@@ -69,7 +69,8 @@ function packEl(w,des=DES){ const D=DESIGNS[des]||DESIGNS.classic, art=D.dither?
 function _packEl(w){ return el(`<div class="q-pk" style="width:${w}px"><div class="q-pt"></div><div class="q-pb"><div class="q-ball"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="1.1"><circle cx="50" cy="50" r="48"/><path d="M2 50h96M50 2v96M16 16c18 16 18 52 0 68M84 16c-18 16-18 52 0 68"/></svg></div></div><div class="q-wm">NBA ARCADE</div><i class="q-rule"></i><div class="q-sub">${RUN_TXT()}</div><div class="q-stk q-rh">${(window.SC&&SC.EMB.find(e=>e[0]==='round'))?SC.EMB.find(e=>e[0]==='round')[3]('NYK'):`<span><b>'27</b><small>${RUN_WORD()} RUN</small></span>`}</div><div class="q-gl"></div></div>`); }
 const S2={ whoosh:()=>noise(.35,250,1400,.12), swish:()=>noise(.14,1800,6000,.08), pip:(i=0)=>tone(1320+i*220,{t:i*.07,d:.05,v:.04}), thunk:()=>tone(160,{f2:80,d:.12,type:'triangle',v:.14}), cut:()=>tone(2400,{d:.01,v:.02}) };
 const RANK={base:0,gold:1,holo:2,star:3}, PIPS={base:'◆',gold:'◆◆',holo:'◆◆◆',star:'★'}, PC={base:'#e8ecf2',gold:'#ffd93d',holo:'#b36bff',star:'#ff5fbf'};
-function wo(then){ const w=st.appendChild(el('<div class="q-wo"></div>')); requestAnimationFrame(()=>w.style.opacity=1); S2.whoosh(); setTimeout(()=>{ then(); st.appendChild(w); requestAnimationFrame(()=>w.style.opacity=0); setTimeout(()=>w.remove(),400); },380); }
+/* Dec 17: steps change behind a soft dip to the room's dark (it used to be a bright white flash) */
+function wo(then){ const w=st.appendChild(el('<div class="q-wo"></div>')); requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.opacity=1)); S2.whoosh(); setTimeout(()=>{ then(); st.appendChild(w); requestAnimationFrame(()=>requestAnimationFrame(()=>w.style.opacity=0)); setTimeout(()=>w.remove(),520); },320); }
 function clr(){ st.innerHTML=''; st.onclick=st.onpointermove=st.onpointerdown=st.onpointerup=st.onpointerleave=null; RUN++; }
 
 function clr(){ const rm=st.querySelector('.q-room'); st.innerHTML=''; if(rm) st.appendChild(rm); else room(); st.onclick=st.onpointermove=st.onpointerdown=st.onpointerup=st.onpointerleave=null; RUN++; addX(); }
@@ -155,6 +156,10 @@ function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math
   return got.map(p=>({p, r: TIER[p.r]||'base'})); }
 function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''}, chip=`<b class="rch rc-${p.r}">${R.n}</b>`;
   return p.isNew ? `NEW ${chip} CARD!` : `${chip} DUPLICATE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`; }
+/* preload + decode every image the cards will show; deal() waits for it (at most ~1.2 s) */
+function pfPreload(cards){ const srcs=new Set(); cards.forEach(c=>{ try{ cardEl(c).querySelectorAll('img').forEach(i=>i.getAttribute('src')&&srcs.add(i.src)); }catch(_){} });
+  cards._pre=Promise.all([...srcs].map(s=>{ const im=new Image(); im.src=s; return (im.decode?im.decode():new Promise(r=>{ im.onload=im.onerror=r; })).catch(()=>{}); })); return cards._pre; }
+function pfReady(cards){ const p=cards._pre||pfPreload(cards); return Promise.race([p, new Promise(r=>setTimeout(r,1200))]); }
 function cardEl(c){ const p=c.p, inner = pcard(p.c.n,{r:p.r,noTap:1});
   return el(`<div class="q-cd q-nx r-${c.r}"><div class="q-in"><div class="q-bk">${window.cbCur?cbCur():CARD_BACK}</div><div class="q-fc">${inner}</div></div></div>`); }
 function stack(cards,big,bw){
@@ -197,9 +202,9 @@ function deal(cards, bw){
   function make(i, from){ const c=cards[i], x=cardEl(c); x.classList.add('q-sk','q-deal2','q-up'); x.style.width=cw+'px'; x.style.left=cx+'px'; x.style.top=cy+'px'; x.style.zIndex=10;
     x.style.transform = from==='up' ? `translateY(${H-cy+40}px)` : `translateX(${W}px)`; st.appendChild(x);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ x.style.transform='none'; }));
-    /* Dec 16: once it has landed, redraw the card face once. iPhones sometimes drop a design layer (the Neon checkerboard)
-       on a card that slid in, until something forces a repaint. */
-    setTimeout(()=>{ const f=x.querySelector('.q-fc'); if(f){ const k=f.innerHTML; f.innerHTML=''; f.innerHTML=k; } }, 700);
+    /* Dec 17: the Dec 16 fix rebuilt the card face after it landed, which made the player vanish for a moment on phones.
+       Now the art is preloaded before the deal (pfPreload), and a landed card only gets a gentle repaint nudge that keeps its images. */
+    setTimeout(()=>{ const f=x.querySelector('.q-fc'); if(f){ f.style.opacity='.999'; requestAnimationFrame(()=>{ f.style.opacity=''; }); } }, 700);
     roomTint(teamOf(c));
     try{ attachTilt(x, ()=>x.querySelector('.kc6'), .55); }catch(_){}
     return x; }
@@ -210,12 +215,12 @@ function deal(cards, bw){
       setTimeout(()=>{ e&&e.classList.remove('q-spin'); },1300); }
     else { sparkle(e,c); pip(); hint(k===0?'TAP OR SWIPE FOR THE NEXT CARD':''); busy=false; } };
   function sparkle(x,c){ return;   /* Dec 16: no sparkles on the cards */ if(c.r==='base') return; const s=el(`<div class="q-spk" style="--sc:${PC[c.r]}">${[...Array(c.r==='star'?12:7)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${10+Math.random()*12}px;animation-delay:${Math.random()*1.4}s">✦</i>`).join('')}</div>`); x.appendChild(s); }
-  e=make(0,'up'); setTimeout(()=>{ if(RUN===my) show(); }, 700);
+  busy=true; pfReady(cards).then(()=>{ if(RUN!==my) return; e=make(0,'up'); setTimeout(()=>{ if(RUN===my) show(); }, 700); });
   st.onpointerdown=ev=>{ if(busy||over||!e) return; down={x:ev.clientX}; e.style.transition='none'; };
   st.onpointermove=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; e.style.transform=`translateX(${dx}px)`; };
   st.onpointerup=ev=>{ if(!down||busy||!e) return; const dx=ev.clientX-down.x; down=null; const t=e; t.style.transition='';
-    if(dx>25){ t.style.transform='none'; return; }   // a swipe to the right just snaps back (there is no previous card to show)
-    busy=true; st.classList.remove('q-lit'); t.style.transform=`translateX(${-W}px)`; t.classList.add('q-gone'); S2.swish(); pips.innerHTML=''; hint('');
+    /* Dec 17: a tap or a swipe either way shows the next card (the card leaves the way it was swiped) */
+    busy=true; st.classList.remove('q-lit'); t.style.transform=`translateX(${dx>25?W:-W}px)`; t.classList.add('q-gone'); S2.swish(); pips.innerHTML=''; hint('');
     setTimeout(()=>t.remove(),500); k++;
     if(k>=cards.length){ over=true; setTimeout(done,350); } else { e=make(k,'side'); setTimeout(()=>{ if(RUN===my) show(); },480); } };
   function done(){ if(RUN!==my || done.d) return; done.d=1; st.classList.remove('q-lit'); roomTint(''); wo(()=>results(cards)); }
@@ -257,6 +262,8 @@ function pfOpen(p){
   /* Dec 16: measure in the stage's own units (on desktop the whole app is scaled, so screen rects don't line up) */
   const x0=parseFloat(p.style.left), y0=parseFloat(p.style.top), ph=pw*1057/640, cutY=y0+ph*.075;
   st.querySelector('.q-shd')?.classList.add('q-gone'); hint('');
+  /* Dec 17: pull the cards now and start loading their art while the pack rips, so every card lands with its player */
+  const pulled=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]); pfPreload(pulled);
   /* 1 · a streak of light runs across the top strip */
   const sk=el(`<div class="q-streak" style="left:${x0}px;top:${cutY}px;width:${pw}px"></div>`); st.appendChild(sk); S2.cut&&S2.cut();
   setTimeout(()=>{ if(RUN!==my) return; S_.rip();
@@ -269,7 +276,7 @@ function pfOpen(p){
     setTimeout(()=>{ fl.remove(); },900); setTimeout(()=>bm.classList.add('q-gone'),520);
     /* 3 · the pack drops away off the bottom and the first card rises in its place */
     setTimeout(()=>{ if(RUN!==my) return; p.classList.add('q-sink'); p.style.translate=`0 ${H-y0+40}px`; bm.classList.add('q-gone'); S2.whoosh();
-      const cards=pfPull().sort((a,b)=>RANK[a.r]-RANK[b.r]);
+      const cards=pulled;
       setTimeout(()=>{ if(RUN!==my) return; deal(cards,pw); },260);
       setTimeout(()=>{ p.remove(); bm.remove(); sp.remove(); },900); },700);
   },380);

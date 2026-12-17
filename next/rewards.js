@@ -109,7 +109,7 @@ function lvRewards(ch, from, to){
 }
 window.lvRewards = lvRewards;
 
-/* Collecting Missions: one pop-up listing what you got, gone on its own after 2 seconds (no button to tap).
+/* Collecting Missions: one pop-up listing what you got, gone on its own after 4 seconds (Dec 17: was 2), no X, no tap-to-close.
    Fantasy EXP pop-ups and Level-Ups that the rewards cause follow it. */
 function collect(list){   // list: [{k,i,code,xp}]
   const after=[], lines=[]; let xp=0;
@@ -117,8 +117,8 @@ function collect(list){   // list: [{k,i,code,xp}]
   save();
   const o = overlay(`<div class="sheet rwpop" style="--c:var(--gold)"><h3>${list.length>1?`${list.length} REWARDS COLLECTED`:'REWARD COLLECTED'}</h3>
     <div class="rwl">${lines.map(l=>`<b>${l}</b>`).join('')}<b class="ux">+${xp} User EXP</b></div><i class="rwt"></i></div>`);
-  o.onclick=null;
-  setTimeout(()=>{ o.remove(); render(); chain(after, ()=>userExp(xp)); }, 2000);
+  o.onclick=null; o.querySelector('.ovx')?.remove(); o.addEventListener('click',e=>e.stopPropagation(),true);
+  setTimeout(()=>{ o.remove(); render(); chain(after, ()=>userExp(xp)); }, 4000);
 }
 window.msCollect = function(k, i, code, xp){ collect([{k,i,code,xp}]); };
 window.msCollectAll = function(k){
@@ -129,8 +129,8 @@ window.msCollectAll = function(k){
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .rwpop .rwl{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px;text-align:center}
-.rwpop .rwl b{font-weight:normal;font-size:9px;color:var(--gold);line-height:1.5}.rwpop .rwt{display:block;height:4px;margin-top:12px;background:var(--gold);transform-origin:0 50%;animation:rwt 2s linear forwards}@keyframes rwt{to{transform:scaleX(0)}}
-.msec{display:flex;align-items:center;justify-content:space-between;gap:8px}.colall{font:inherit;font-size:7px;padding:7px 10px;border-radius:6px;border:2px solid #000;background:var(--gold);color:#1a1200;cursor:pointer;box-shadow:0 3px 0 #000;animation:colp 1.4s ease-in-out infinite}@keyframes colp{50%{transform:scale(1.05)}}.rwpop .rwl b.ux{color:#4adfff;font-size:9px}
+.rwpop .rwl b{font-weight:normal;font-size:9px;color:var(--gold);line-height:1.5}.rwpop .rwt{display:block;height:4px;margin-top:12px;background:var(--gold);transform-origin:0 50%;animation:rwt 4s linear forwards}@keyframes rwt{to{transform:scaleX(0)}}
+.mcolw{display:flex;justify-content:center;margin:4px 0 14px}.colall{font:inherit;font-size:9px;padding:11px 18px;border-radius:8px;border:2px solid #000;background:#2fb8ff;color:#00131f;text-shadow:0 1px 0 rgba(255,255,255,.4);cursor:pointer;box-shadow:0 3px 0 #000;animation:colp 1.4s ease-in-out infinite}@keyframes colp{50%{transform:scale(1.05)}}.rwpop .rwl b.ux{color:#4adfff;font-size:9px}
 .pxr.pick{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;background:none;border:0}
 </style>`);
 })();

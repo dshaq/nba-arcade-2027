@@ -521,6 +521,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tgrid,.qgrid{row-gap:24px!important;padding-top:14px}
 /* Dec 16: SIX small cards: leave room for the head that pops out of the top, so a row never covers the FP strip of the row above */
 .cw:has(>.rc16.s6){aspect-ratio:auto!important}
+/* Dec 17: in the 3-across grids (Waivers, Trades…) small cards stay small on wide screens, and the page leaves headroom so heads aren't cut */
+.tgrid .cw:has(>.rc16.s6),.qgrid .cw:has(>.rc16.s6){max-width:108px;margin-left:auto;margin-right:auto}.wpage:has(.rc16.s6){padding-top:16px!important}
 .tgrid .rc16.s6 .k.sm,.qgrid .rc16.s6 .k.sm{margin-top:20%}.tgrid:has(.rc16.s6),.qgrid:has(.rc16.s6){row-gap:8px!important;padding-top:2px}.wpage{padding-bottom:10px!important}
 .cw>.rc16.sk{height:auto!important;aspect-ratio:5/7}
 .ct .ph.cw{margin-top:22%}

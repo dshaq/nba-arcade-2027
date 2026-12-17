@@ -18,30 +18,32 @@ S.wo ||= DRAFT_ORDER.slice().reverse();                   // waiver order starts
 /* keep the order valid for however many teams the league has (the test league has more than the sample) */
 const woList = () => { const n=TEAMS.length; const w=(S.wo||[]).filter(t=>t<n); for(let i=0;i<n;i++) if(!w.includes(i)) w.unshift(i); return S.wo=w; };
 S.claims ||= [];
+/* Dec 17: claims must be a list (an earlier cloud save could turn it into an object on some devices) */
+const CLM = () => Array.isArray(S.claims) ? S.claims : (S.claims = Object.values(S.claims||{}).filter(x=>x&&typeof x==='object'));
 const ymdET = (d=new Date()) => d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const addDays = (ymd,n) => { const d=new Date(ymd+'T12:00:00'); d.setDate(d.getDate()+n); return ymdET(d); };
 /* Sample: three players other teams dropped yesterday are on waivers until tomorrow */
 S.wvDrops ||= (()=>{ const r=rostered(); const L=PL.filter(p=>p.n && !r.has(p.n) && !isOut(p.n)).sort((a,b)=>b.l5-a.l5); return [L[1],L[4],L[8]].filter(Boolean).map((p,k)=>({n:p.n, by:1+k, until:addDays(ymdET(),1)})); })();
-const onWaivers = n => S.wvDrops.some(w=>w.n===n && w.until>ymdET()) || S.claims.some(c=>c.n===n);
+const onWaivers = n => S.wvDrops.some(w=>w.n===n && w.until>ymdET()) || CLM().some(c=>c.n===n);
 const myWaiverSpot = () => woList().indexOf(0)+1;
 
 function placeClaim(n){
-  if(S.claims.some(c=>c.n===n)){ say('You already have a claim on him'); return; }
+  if(CLM().some(c=>c.n===n)){ say('You already have a claim on him'); return; }
   const slots=[...S.fl.act.map((x,i)=>['a'+i,x]), ...S.fl.bench.map((x,i)=>['b'+i,x])].filter(x=>x[1]);
   const full = !S.fl.act.includes(null) && !S.fl.bench.includes(null);
   const o=overlay(`<div class="sheet" style="--c:var(--gold)"><h3>⏳ WAIVER CLAIM</h3>
     <p><b style="color:var(--gold);font-weight:normal">${n}</b> is on waivers until tomorrow. Claims run then, in waiver order. You're <b style="color:var(--gold);font-weight:normal">#${myWaiverSpot()} of ${woList().length}</b>. If you get him, you move to the back of the line.</p>
     ${full?`<div class="cap">PICK WHO TO DROP IF THE CLAIM GOES THROUGH</div><div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G</small></span><b>DROP</b></button>`; }).join('')}</div>`
       :`<div class="acts"><button class="btn" id="go">PLACE CLAIM</button></div>`}</div>`);
-  const done=drop=>{ o.remove(); S.claims.push({n, drop, at:ymdET()}); save(); render(); say(`Claim placed on ${nm(n)} · runs tomorrow`); window.SFX?.('saved'); };
+  const done=drop=>{ o.remove(); CLM().push({n, drop, at:ymdET()}); save(); render(); say(`Claim placed on ${nm(n)} · runs tomorrow`); window.SFX?.('saved'); };
   o.querySelector('#go')?.addEventListener('click',()=>done(null));
   o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>done(getSlot(b.dataset.p)));
 }
 /* Run the claims (preview button; the real thing runs once a day) */
 function runClaims(){
-  if(!S.claims.length){ say('No claims to run'); return; }
+  if(!CLM().length){ say('No claims to run'); return; }
   const res=[];
-  for(const c of S.claims.splice(0)){
+  for(const c of CLM().splice(0)){
     // a CPU team ahead of you in line wants the same player half the time
     const ahead=woList().slice(0, woList().indexOf(0)), rival=ahead.find(t=>hsh(c.n+'|cl'+t)<.25);
     if(rival!=null || addsLeft()<=0){ res.push(`✗ ${nm(c.n)} went to ${TEAMS[rival??1].team}`); if(rival!=null){ S.wo=S.wo.filter(x=>x!==rival).concat(rival); (OTHER[rival] ||= []).push(c.n); } continue; }
@@ -58,13 +60,13 @@ function runClaims(){
 function waiverOrder(){
   overlay(`<div class="sheet" style="--c:var(--gold)"><h3>WAIVER ORDER</h3><p>Rolling order. A successful claim sends that team to the back. It never resets. It started as the reverse of the draft order.</p>
     <div class="wol">${woList().map((t,k)=>`<div class="${t===0?'me':''}"><b>${k+1}</b><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><span>${TEAMS[t].team}</span><small>${t===0?'YOU':TEAMS[t].m}</small></div>`).join('')}</div>
-    ${S.claims.length?`<div class="cap">YOUR CLAIMS · RUN TOMORROW</div>${S.claims.map(c=>`<div class="clm"><span>${c.n}</span><small>${c.drop?'DROP '+nm(c.drop):'OPEN SPOT'}</small><button onclick="S.claims=S.claims.filter(x=>x.n!=='${c.n.replace(/'/g,"\\'")}');save();this.closest('.ov').remove();waiverOrder();render()">CANCEL</button></div>`).join('')}<div class="acts"><button class="btn alt" onclick="this.closest('.ov').remove();runClaims()">PREVIEW: RUN CLAIMS NOW</button></div>`:''}</div>`);
+    ${CLM().length?`<div class="cap">YOUR CLAIMS · RUN TOMORROW</div>${CLM().map(c=>`<div class="clm"><span>${c.n}</span><small>${c.drop?'DROP '+nm(c.drop):'OPEN SPOT'}</small><button onclick="S.claims=CLM().filter(x=>x.n!=='${c.n.replace(/'/g,"\\'")}');save();this.closest('.ov').remove();waiverOrder();render()">CANCEL</button></div>`).join('')}<div class="acts"><button class="btn alt" onclick="this.closest('.ov').remove();runClaims()">PREVIEW: RUN CLAIMS NOW</button></div>`:''}</div>`);
   document.querySelectorAll('.wol .av[data-ch]').forEach(el=>{ if(!el.firstChild&&BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); });
 }
 /* waivers page: lock banner + waiver-order strip on top */
 const _wvPage = wvPage;
 wvPage = function(){
-  return lockBanner() + `<div class="wostrip" onclick="waiverOrder()"><span>WAIVER ORDER</span><b>#${myWaiverSpot()} OF ${woList().length}</b>${S.claims.length?`<i>${S.claims.length} CLAIM${S.claims.length>1?'S':''} PENDING</i>`:'<i>1-DAY WAIVERS</i>'}<em>▶</em></div>` + _wvPage();
+  return lockBanner() + `<div class="wostrip" onclick="waiverOrder()"><span>WAIVER ORDER</span><b>#${myWaiverSpot()} OF ${woList().length}</b>${CLM().length?`<i>${CLM().length} CLAIM${CLM().length>1?'S':''} PENDING</i>`:'<i>1-DAY WAIVERS</i>'}<em>▶</em></div>` + _wvPage();
 };
 const _rosterStage = rosterStage;
 rosterStage = function(){ return lockBanner() + _rosterStage(); };

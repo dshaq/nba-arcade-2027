@@ -1423,7 +1423,7 @@ async function loadWeekGames(){
   const dates = [...Array(7)].map((_,i)=>{ const d=new Date(ws); d.setDate(ws.getDate()+i);
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
   try{
-    const rows = await bdlFetchAll('/games', {'dates[]': dates});
+    const rows = await bdlFetchAll('/games', {'dates[]': dates}).catch(()=>[]);
     const map = {};
     for(const g of rows||[]){
       const dk = String(g.date||'').slice(0,10).replace(/-/g,'');
@@ -1431,7 +1431,20 @@ async function loadWeekGames(){
       const time = iso ? new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}) : '';
       (map[dk] ||= []).push({home:g.home_team?.abbreviation, away:g.visitor_team?.abbreviation, time});
     }
+    /* Dec 16: BDL is rate-limited while the app boots (season stats page through it at the same time), so it often
+       answers with part of the week or nothing. Fill every day it left out from ESPN's scoreboard for that date,
+       and keep the finished week in this browser so a reload never starts from empty again. */
+    try{ const kept = JSON.parse(localStorage.getItem('weekGames:'+key)||'null'); if(kept) for(const [d,g] of Object.entries(kept)) if(!map[d]) map[d]=g; }catch(e){}
+    const gaps = dates.map(d=>d.replace(/-/g,'')).filter(d=>!map[d]);
+    await Promise.all(gaps.map(async d=>{ try{
+      const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?seasontype=2&dates=${d}`); const js = await r.json();
+      const ab = t => { const a=(t?.team?.abbreviation||'').toUpperCase(); return LOGO_ALIAS[a]||a; };
+      const list = (js?.events||[]).map(e=>{ const c=e.competitions?.[0]?.competitors||[], h=c.find(x=>x.homeAway==='home'), a=c.find(x=>x.homeAway==='away');
+        const time = e.date ? new Date(e.date).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}) : '';
+        return {home:ab(h), away:ab(a), time}; }).filter(g=>g.home&&g.away);
+      if(list.length) map[d] = list; }catch(e){} }));
     if(!Object.keys(map).length){ setTimeout(loadWeekGames, 2*60*1000); return; }   // BDL hiccup: try again soon, not in an hour
+    try{ localStorage.setItem('weekGames:'+key, JSON.stringify(map)); }catch(e){}
     WEEK_GAMES = map;
     // Dec 14: BDL sometimes answers with only part of the week (e.g. today and nothing after), which then
     // stuck for the whole session. Only lock the week in once every day left in it has games (or after a

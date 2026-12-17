@@ -11,14 +11,14 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
 (function boot(){
   if(new URLSearchParams(location.search).has('sample') || S.sample){ LIVE.state='sample'; return; }
   /* Dec 15: a loading screen until the league's real data is in, instead of flashing yesterday's (saved) numbers */
-  const ld=document.createElement('div'); ld.id='bootld'; ld.innerHTML='<div><b>NBA <i>ARCADE</i></b><span>LOADING TODAY\'S LEAGUE</span><em><u></u></em></div>';
+  const ld=document.createElement('div'); ld.id='bootld'; ld.innerHTML='<div><b>NBA <i>ARCADE</i></b><span>LOADING</span><em><u></u></em></div>';
   document.body.appendChild(ld); LIVE.unload=()=>{ const x=document.getElementById('bootld'); if(x){ x.classList.add('out'); setTimeout(()=>x.remove(),300); } };
   setTimeout(()=>LIVE.unload(), 15000);   // never hold anyone up longer than this
   document.head.insertAdjacentHTML('beforeend',`<style>#bootld{position:fixed;inset:0;z-index:2000;background:#070b1c;display:grid;place-items:center;transition:opacity .3s;font-family:'Press Start 2P',monospace}
 #bootld.out{opacity:0}#bootld div{display:flex;flex-direction:column;align-items:center;gap:16px}#bootld b{font-weight:normal;font-size:18px;color:#3c8cff;text-shadow:0 0 10px #3c8cff88}#bootld b i{font-style:normal;color:#ffb020;text-shadow:0 0 10px #ffb02088}
 #bootld span{font-size:7px;color:#9ab;letter-spacing:.1em;animation:bootb 1s steps(2) infinite}@keyframes bootb{50%{opacity:.35}}
 #bootld em{display:block;width:180px;height:10px;border:2px solid #3c8cff;padding:2px}#bootld u{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffb020 0 8px,transparent 8px 10px);animation:bootp 6s cubic-bezier(.2,.7,.3,1) forwards}@keyframes bootp{to{width:100%}}</style>`);
-  const fr=document.createElement('iframe'); fr.id='eng'; fr.src='../index.html?league=next';
+  const fr=document.createElement('iframe'); fr.id='eng'; fr.src='../index.html'+(window.LAUNCH&&LAUNCH.league===''?'':'?league='+((window.LAUNCH&&LAUNCH.league)||'next'));
   fr.style.cssText='position:fixed;left:-10000px;top:0;width:390px;height:844px;border:0;visibility:hidden;pointer-events:none';
   fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
   document.body.appendChild(fr);
@@ -128,11 +128,12 @@ function sync(){
   { const tok=ls.prefs?.[mid]?.avatar?.ball, pv=tok&&BB.parse?BB.parse(tok):null; if(pv?.ch && BB.CHARS[pv.ch]){ S.ballTok=tok; S.active=pv.ch; } }   // your saved Baller look (Dec 8)
   Object.assign(OPP,{name:(opM.display_name||'—').replace(' (CPU)',''), team:opM.team_name||'—'});
   OPP.ch = opM.id!=null ? chFor(opM) : 'bee';
-  LEAGUES[0].name="NBA ARCADE · TEST"; LEAGUES.length=1;
+  LEAGUES[0].name=(window.LAUNCH&&LAUNCH.league==='')?"NBA ARCADE":"NBA ARCADE · TEST"; LEAGUES.length=1;
   // Your line-up
   const roster=(ls.rosters?.[mid]||[]), ir=W.getIrSlot(mid), act=(ls.active?.[mid]||W.autoActiveFor(mid)).filter(id=>id!==ir);
   const bench=roster.filter(id=>id!==ir && !act.includes(id));
   const pad=(a,n)=>{ const x=a.map(nameOf); while(x.length<n) x.push(null); return x; };
+  ACT_N = E('ACTIVE_SIZE') || ACT_N; BENCH_N = E('INACTIVE_SIZE') || BENCH_N;   // Dec 16: the league's own sizes (real league Fall Run: 8 + 2)
   S.fl={act:pad(act,ACT_N), bench:pad(bench,BENCH_N), ir:[ir!=null?nameOf(ir):null]};
   /* Dec 8: never more than 3 on the bench (like never more than 10 active). If the saved line-up left an
      active spot empty, the 4th bench player was showing as an extra bench card and pushing IR to the next

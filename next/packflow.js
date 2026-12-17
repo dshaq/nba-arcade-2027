@@ -221,14 +221,18 @@ function deal(cards, bw){
   function done(){ if(RUN!==my || done.d) return; done.d=1; st.classList.remove('q-lit'); roomTint(''); wo(()=>results(cards)); }
 }
 function results(cards){
-  clr(); const my=RUN, W=st.clientWidth, H=st.clientHeight, rw=Math.min(104,W*.27), rh=rw*1.4, g=12, y1=H*.2, y2=y1+rh+30;
+  clr(); const my=RUN, W=st.clientWidth, H=st.clientHeight, N=cards.length;
+  /* Dec 16: layout by pack: Standard 2 + 1, Big 3 + 2, Rare one big card in the middle */
+  const rw = N===1 ? Math.min(190,W*.5,H*.42/1.4) : Math.min(N===3?118:104, W*(N===3?.34:.27)), rh=rw*1.4, g=12, y1 = N===1 ? Math.max(70,(H-rh)/2-50) : H*.2, y2=y1+rh+30;
   st.appendChild(el(`<div class="q-res-t">PACK RESULTS</div>`));
   let COLL=pfColl()-cards.filter(c=>c.p.isNew).length;
-  const pos=cards.map((c,i)=>i<3?[W/2-(rw*1.5+g)+i*(rw+g),y1]:[W/2-(rw+g/2)+(i-3)*(rw+g),y2]);
+  const top = N===3 ? 2 : N===1 ? 1 : 3;
+  const rowX = (k, n) => W/2 - (n*rw + (n-1)*g)/2 + k*(rw+g);
+  const pos=cards.map((c,i)=> i<top ? [rowX(i, Math.min(top,N)), y1] : [rowX(i-top, N-top), y2]);
   const els=cards.map((c,i)=>{ const e=cardEl(c); e.classList.add('q-rc','q-up','q-pop'); e.style.width=rw+'px'; e.style.left=pos[i][0]+'px'; e.style.top=pos[i][1]+'px'; e.style.animationDelay=(.25+i*.09)+'s'; st.appendChild(e);
     const dupe=!c.p.isNew; const t=el(`<div class="q-rtag ${dupe?'q-d':'q-n'}" style="left:${pos[i][0]}px;width:${rw}px;right:auto;top:${pos[i][1]+rh+7}px">${dupe?`DUPE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`:'★ NEW'}</div>`); st.appendChild(t);
     setTimeout(()=>{ if(RUN===my) S2.pip(0); },250+i*90); return e; });
-  const by=y2+rh+34; const b=el(`<button class="q-btnp" style="top:${Math.min(by,H-150)}px">NEXT ▶</button>`); st.appendChild(b);
+  const by=(N===1?y1:y2)+rh+34; const b=el(`<button class="q-btnp" style="top:${Math.min(by,H-150)}px">NEXT ▶</button>`); st.appendChild(b);
   const bd=el('<div class="q-binder">CARDS</div>'), tot=el(`<div class="q-tot">COLLECTION<b>${COLL.toLocaleString()}</b></div>`); st.appendChild(bd); st.appendChild(tot);
   b.onclick=e=>{ e.stopPropagation(); b.remove(); st.querySelectorAll('.q-rtag,.q-res-t').forEach(x=>x.style.opacity=0); tot.style.opacity=1;
     const tx=W/2-rw/2, ty=H-16-44/2-rh/2;

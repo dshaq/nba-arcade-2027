@@ -44,9 +44,11 @@ const met = n => Object.keys(got(n)).length>0;
 const hasR = (n,r) => !!got(n)[r] || (met(n) && pxLv(n).lv >= CRK[r].lv);
 const rarities = n => CR.filter(r=>hasR(n,r.k)).map(r=>r.k);
 /* Dec 16: which rarity a card shows. Yours everywhere; on another manager's Roster page, the one HE chose (shared via the league) */
-const cardR = (n, mid) => { if(mid && typeof LIVE!=='undefined' && LIVE.on && String(mid)!==String(LIVE.mid)){ const r=(((LIVE.E('leagueState')||{}).cardShow||{})[mid]||{})[LIVE.pid.get(n)]; return CRK[r]?r:'starter'; } return shownR(n); };
+const cardR = (n, mid) => { if(window.LAUNCH && LAUNCH.look) return 'starter'; if(mid && typeof LIVE!=='undefined' && LIVE.on && String(mid)!==String(LIVE.mid)){ const r=(((LIVE.E('leagueState')||{}).cardShow||{})[mid]||{})[LIVE.pid.get(n)]; return CRK[r]?r:'starter'; } return shownR(n); };
 const cardShowSet = (n, r) => { try{ if(typeof cardShowSync==='function') cardShowSync(n, r); }catch(e){} };
-const shownR = n => { const s=(S.px[n]||{}).show; if(s && hasR(n,s)) return s; const L=rarities(n); return L[L.length-1]||'starter'; };
+const shownR = n => { if(window.LAUNCH && LAUNCH.look) return 'starter';   // launch: everyone sees Starter cards until Dec 28
+  return shownR0(n); };
+const shownR0 = n => { const s=(S.px[n]||{}).show; if(s && hasR(n,s)) return s; const L=rarities(n); return L[L.length-1]||'starter'; };
 function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return false; g[r]=1; save(); return true; }
 function collectStarter(n, quiet){ if(!n || !P(n).n) return; if(unlockR(n,'starter') && !quiet) say(`🎴 NEW CARD · ${(P(n).s||n).toUpperCase()} · STARTER`); }
 const copies = n => (S.own[n]||{}).base||0;
@@ -72,9 +74,11 @@ function cardFace({src, name, team, tc, cls='', tap='', ov='', logo=false, lv=''
 /* THE card: Card Studio's SIX design for the rarity he's displaying (or o.r). Drawn by the studio's own engine (six/six-bundle.js). */
 const POSN = {G:'GUARD', F:'FORWARD', C:'CENTER'};
 const SIXI = {};
-function sixIdx(p){ if(SIXI[p.n]!=null) return SIXI[p.n]; const N=p.n.trim(), sp=N.indexOf(' ');
+/* Dec 16 fix: cache by name AND team. Cards drawn before the league loaded (no team yet) were cached team-less, so that
+   player showed a blank card everywhere (Waivers, Cards page, packs) until the app was reopened. */
+function sixIdx(p){ const key=p.n+'|'+(p.t||''); if(SIXI[key]!=null) return SIXI[key]; const N=p.n.trim(), sp=N.indexOf(' ');
   SC.PLAYERS.push([sp>0?N.slice(0,sp):'', sp>0?N.slice(sp+1):N, p.t, TEAM_FULL[p.t]||p.t, p.c||'#1d428a', '', String(Math.round(+p.f||0)), p.p||'']);
-  return SIXI[p.n]=SC.PLAYERS.length-1; }
+  return SIXI[key]=SC.PLAYERS.length-1; }
 function sixHtml(n, r, size){ const p=P(n), d=SIX.DES.find(x=>x[0]===(CRK[r]||CRK.starter).six); return SIX.build(d[3], sixIdx(p), size); }
 function pcard(n, o={}){
   const p=P(n); if(!p||!p.n) return '';
@@ -135,31 +139,45 @@ function pxWash(box, top, done, o={dur:1300,band:4,jit:1.2,cols:['#ffffff','#fff
   requestAnimationFrame(frame); }
 /* LEVEL UP · with an evolution: Pixel Wash from his old card to the new rarity, then a big LEVEL X stamp slams down.
    Without one: LEVEL X flies in and sticks onto his card like a sticker. */
-function pxNextLevel(){
-  if(document.querySelector('.pxlv') || !PXQ.length) return;
+function pxNextLevel(prev){
+  if((!prev && document.querySelector('.pxlv')) || !PXQ.length) return;
   if(document.querySelector('.po,#pfx,.pxd')){ setTimeout(pxNextLevel, 600); return; }   // level-ups wait for the Daily EXP pop-up to close
   const {n, lv, evo, from}=PXQ.shift(), p=P(n), E=evo?CRK[evo]:null, next=pxLv(n).evo;
   document.getElementById('pxbd')?.remove();
+  const more=PXQ.length;
   const o=overlay(`<div class="pxlv ${evo?'lvev':'lvnv'} st-${PX_STAMP}">
     <div class="pxc" id="pxc"><div class="wbox">${pcard(n,{noTap:1,r:evo?from:shownR(n)})}${evo?`<div class="wtop">${pcard(n,{noTap:1,r:evo})}</div>`:''}</div>
       <div class="lvstamp"><small>LEVEL</small><b>${lv}</b></div></div>
     <p class="pxmsg">${evo?`<b style="color:${E.c}">${p.n.toUpperCase()} EVOLVED!</b><br>NEW CARD: <b style="color:${E.c}">${E.n}</b>`:`${p.n.toUpperCase()} reached <b>LEVEL ${lv}</b>`}
       ${lv>=LV_MAX?'<br>MAX LEVEL':next?`<br><small>${next.n} AT LEVEL ${next.lv}</small>`:''}</p>
-    <div class="acts"><button class="btn" id="okx">${evo?'SWEET ▶':'NICE ▶'}</button></div></div>`, true);
+    <div class="acts"><button class="btn" id="okx">${evo?'SWEET ▶':'NICE ▶'}</button>${more?`<button class="btn ghost" id="skx">SKIP ANIMATIONS · ${more} MORE</button>`:''}</div></div>`, true);
+  /* Dec 16: the next level-up replaces this one in the same tick, so the page underneath never shows between them */
+  if(prev){ o.style.animation='none'; o.style.background=getComputedStyle(prev).background; prev.remove(); }
   const box=o.querySelector('.pxlv'); attachTilt(box, ()=>o.querySelector('#pxc .wbox'), .6);
   const go=()=>box.classList.add('lvgo');
   if(evo){ const wb=o.querySelector('.wbox'), top=o.querySelector('.wtop'); setTimeout(()=>pxWash(wb, top, ()=>{ top.classList.add('pop'); go(); window.SFX?.('lvup'); }), 650); }
   else setTimeout(()=>{ go(); window.SFX?.('lvup'); }, 450);
   /* Dec 16: more level-ups waiting → keep the backdrop up in between, so the page doesn't flash through */
-  o.querySelector('#okx').onclick=()=>{ if(PXQ.length){ const bd=document.createElement('div'); bd.id='pxbd'; document.getElementById('app').appendChild(bd); } o.remove(); render(); setTimeout(pxNextLevel, 250); };
+  o.querySelector('#okx').onclick=()=>{ if(PXQ.length){ pxNextLevel(o); return; } o.remove(); render(); };
+  o.querySelector('#skx')?.addEventListener('click',()=>{ PXQ.length=0; o.remove(); render(); });
 }
 /* Dec 16 · LEVEL stamp options (Card Studio › LEVEL UP › TRY IT opens ?sample&pxdemo=<option>) */
-const PX_STAMP = new URLSearchParams(location.search).get('pxdemo') || S.lvStamp || 'center';
+const PX_STAMP = new URLSearchParams(location.search).get('pxdemo') || S.lvStamp || 'lift';   // Dec 16: Dave picked 2 · Slam, then Lift Off
 if(/[?&]pxdemo=/.test(location.search)) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.tip,.dsplash').forEach(e=>e.remove());
   const ns=S.fl.act.filter(Boolean).slice(0,3); PXQ.push({n:ns[0],lv:7,evo:'ice',from:'neon'},{n:ns[1],lv:4,evo:null},{n:ns[2],lv:13,evo:'blackout',from:'ice'}); pxNextLevel(); }, 2200);
 
+/* Dec 16: fill an EXP bar the right way. Gaining a level runs the bar to the end, starts it again from empty and fills
+   to the new amount (never backwards), and a "+1 LV" pops up over the +EXP. */
+function pxBarFill(r, L0, L1){ const i=r.querySelector('.xb i'), sm=r.querySelector('small'), up=L1.lv-L0.lv;
+  const txt=()=>{ sm.textContent=`LV ${L1.lv} · ${L1.max?'MAX':`${L1.need} TO LV ${L1.lv+1}`}`; };
+  r.classList.add('got');
+  if(up<=0){ i.style.width=L1.pct+'%'; txt(); return; }
+  i.style.transition='width .45s ease-in'; i.style.width='100%';
+  setTimeout(()=>{ i.style.transition='none'; i.style.width='0%'; void i.offsetWidth; i.style.transition='width .5s ease-out'; i.style.width=(L1.max?100:L1.pct)+'%'; txt();
+    const g=r.querySelector('.gx'); if(g && !r.querySelector('.plv')) g.insertAdjacentHTML('beforeend',`<em class="plv">+${up} LV</em>`); }, 470); }
+window.pxBarFill = pxBarFill;
 /* Fantasy: once a day, yesterday's starters collect their EXP */
-function pxDaily(){
+function pxDaily(){ if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards')) return;
   if(S.pxDay===TODAY || !S.greeted || document.querySelector('#app>.ov,.greet,.vss')) return;
   const yest = (S.pxStarters||[]).filter(Boolean);
   S.pxDay=TODAY; S.pxStarters=(S.fl&&S.fl.act||[]).filter(Boolean); save();
@@ -170,8 +188,7 @@ function pxDaily(){
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></div>`; }).join('')}</div>
     <div class="acts"><button class="btn" id="col">COLLECT ${rows.reduce((a,r)=>a+r[1],0)} EXP ▶</button></div></div>`);
   o.querySelector('#col').onclick=()=>{
-    rows.forEach(([n,x],i)=>{ pxGain(n,x,'Fantasy starter',true); const L=pxLv(n), r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`);
-      if(r){ r.querySelector('.xb i').style.width=L.pct+'%'; r.querySelector('small').textContent=`LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}`; r.classList.add('got'); } });
+    rows.forEach(([n,x],i)=>{ const L0=pxLv(n); pxGain(n,x,'Fantasy starter',true); const r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`); if(r) pxBarFill(r, L0, pxLv(n)); });
     /* Dec 15: one press does it: the bars fill, then the pop-up closes by itself and any level-ups play after */
     const b=o.querySelector('#col'); b.textContent='NICE!'; b.disabled=true;
     setTimeout(()=>{ o.remove(); render(); pxNextLevel(); }, 1400);
@@ -225,7 +242,7 @@ keep = function(pull){
     if(isNew) unlockR(n,p.r); else pxGain(n, DUPE_XP, 'Pack duplicate', true);
     return {...p, isNew, dupe:!isNew, copies:o.base}; });
 };
-cardHtml = (orig => function(c, v, extra={}){ return pcard(c.n,{r:extra.r,noTap:1}).replace(/<\/div>$/, (extra.isNew?'<span class="newb">NEW</span>':'')+'</div>'); })(cardHtml);
+cardHtml = (orig => function(c, v, extra={}){ return pcard(c.n,{r:extra.r,noTap:1,noinj:1}).replace(/<\/div>$/, (extra.isNew?'<span class="newb">NEW</span>':'')+'</div>'); })(cardHtml);
 
 /* ── CARDS help: the whole card system in one place (Cards page HELP button + Rules/Help CARDS tab) ── */
 function cardHelpHtml(){
@@ -258,7 +275,7 @@ function clList(){
 }
 function clGrid(){ const L=clList();
   return L.length ? L.map(p=>{ const m=met(p.n), L2=pxLv(p.n), have=new Set(rarities(p.n));
-    return `<button class="cli ${m?'':'unmet'}" data-cp="${escA(p.n)}"><div class="cw">${m?pcard(p.n,{noTap:1}):`<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`}</div><b>${p.s}</b>
+    return `<button class="cli ${m?'':'unmet'}" data-cp="${escA(p.n)}"><div class="cw">${m?pcard(p.n,{noTap:1,noinj:1}):`<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`}</div><b>${p.s}</b>
       <span class="rpips">${CR.map(r=>`<i style="${have.has(r.k)?`background:${r.c}`:''}" title="${r.n}"></i>`).join('')}</span>
       <small>${m?`LV ${L2.lv}${L2.max?' · MAX':''}`:'NOT YET'}</small></button>`; }).join('')
     : `<p class="clnone">No cards match. Try another filter.</p>`; }
@@ -334,12 +351,12 @@ function openCardProfile(n, start){
   const o=overlay(`<div class="sheet cprof" style="--c:#3cc4ff"><div class="bench"><div class="bt">CARD WORKBENCH<span>${p.n.toUpperCase()}</span></div><div id="cpb"></div></div></div>`);
   const host=o.querySelector('#cpb');
   const draw=()=>{ const r=CR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
-    const why = ok ? (on?'<span class="pk">★ ON DISPLAY</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
-    host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1})}</div>${ok?'':'<div class="cplock" aria-label="Locked"><span>🔒</span></div>'}</div>
+    const why = ok ? (on?'<span class="pk">★ CURRENTLY ON DISPLAY</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
+    host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div>${ok?'':'<div class="cplock" aria-label="Locked"><span>🔒</span></div>'}</div>
       <div class="cplv"><span>LV ${L.lv}</span><div class="xb"><i style="width:${L.pct}%"></i></div><small>${!met(n)?'NOT COLLECTED YET':L.max?'MAX LEVEL':`${L.need} EXP TO LV ${L.lv+1}${L.evo?` · ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div>
       <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${CR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
       <div class="dots">${CR.map((x,j)=>`<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
-      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ ON DISPLAY':'✓ DISPLAY'}</button></div>`;
+      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENTLY ON DISPLAY':'DISPLAY THIS CARD'}</button></div>`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });
     host.querySelector('#cpd').onclick=()=>{ if(!ok||on) return; (S.px[n] ||= {}).show=r.k; save(); cardShowSet(n,r.k); say(`${p.s||n} · ${r.n} card on display`); draw(); const gg=document.getElementById('clg'); if(gg){ gg.innerHTML=clGrid(); AFTER.cards(); } };
@@ -362,7 +379,7 @@ openPlayer = function(n, actions=[]){
       <small>${!met(n)?'USE HIM ANYWHERE TO COLLECT HIS STARTER CARD':L.max?'MAX LEVEL':`${L.xp.toLocaleString()} / ${L.hi.toLocaleString()} EXP${L.evo?` · EVOLVES TO ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div></div>
       <div class="cap">CARD EVOLUTIONS <span style="color:var(--t3)">· TAP TO DISPLAY</span></div>
       <div class="evrow">${CR.map(r=>{ const ok=hasR(n,r.k); return ok
-        ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
+        ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
         : `<div class="evc lk"><div class="evlk"><b>${r.n}</b><i>🔒</i><small>${r.lv>1?'LV '+r.lv:'COLLECT'}</small></div><small>${r.n}</small></div>`; }).join('')}</div>
       <button class="btn cust" id="cust">🛠 CUSTOMIZE CARD ▶</button>`;
     sec.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ (S.px[n] ||= {}).show=b.dataset.r; save(); cardShowSet(n,b.dataset.r); if(pc){ pc.innerHTML=pcard(n,{noTap:1}); } draw(); render(); });
@@ -534,6 +551,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cl .packs2 .pk2t b{font-size:6.5px;margin-bottom:4px}.cl .packs2 .btn{padding:7px 10px;font-size:6.5px}
 .cltool{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .clsbtn{flex:none;position:relative;font-family:inherit;font-size:6px;padding:8px 11px;border-radius:8px;border:2px solid #3cf;background:#062033;color:#9ad8ff;cursor:pointer}
+.pxlv .acts{display:flex;flex-direction:column;align-items:center;gap:8px}.pxlv .btn.ghost{background:transparent;color:var(--t2,#cfd8ea);border:2px solid rgba(255,255,255,.3);box-shadow:none;font-size:7px}
+.bacts .go.ondsp{background:#2f6b45!important;color:#b9e8c8!important;border-color:#1d4a2e!important;box-shadow:none!important}
+.pxr .gx{position:relative}.pxr .plv{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:7px;color:#1a1200;background:var(--gold);padding:3px 5px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 0 #000;animation:plv .4s cubic-bezier(.2,1.6,.4,1)}@keyframes plv{from{transform:translate(-50%,6px) scale(.4);opacity:0}}
 .clsbtn i.dot{width:9px;height:9px;padding:0;border-radius:50%;top:-4px;right:-4px}
 .cbprof{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:rgba(255,255,255,.04);border:2px solid var(--edge,#1e3258);border-radius:8px;padding:8px;color:inherit;cursor:pointer}
 .cbprof .cbpi{width:46px;flex:none;aspect-ratio:5/7;border-radius:4px;overflow:hidden;display:block}.cbprof .cbpi svg{width:100%;height:100%;display:block}

@@ -450,6 +450,8 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .allstar.x7{background:#23412e;color:#f4f4ec;padding:9px 12px!important;box-shadow:0 0 0 4px #8a5a2b,0 0 0 6px #000!important;text-shadow:0 0 1px #fff!important;border-radius:2px;margin:6px}.allstar.x7 small{color:#cfe3c4}
 .allstar.x8{background:#111;padding:9px 12px!important;color:transparent!important;background-image:linear-gradient(100deg,#ff5f6d,#ffc371,#c6ff3d,#3cf,#b36bff,#ff5f6d);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:xh 3s linear infinite!important;-webkit-text-stroke:.5px #fff}.allstar.x8 small{-webkit-text-fill-color:#fff;color:#fff}
 @keyframes xh{to{background-position:200% 0}}
+/* Dec 16 · launch: Missions + Cards greyed out until Dec 28 */
+html.launch [onclick*="go('missions')"],html.launch [onclick*="goMis("],html.launch [onclick*="go('cards')"]{filter:grayscale(1) brightness(.55);opacity:.6}
 </style>
 </head>
 <body>
@@ -803,8 +805,10 @@ function missions(){
     body=`<div class="mhero ${set.art}">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</div>
     ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
         ${x.done?`<button class="go done">✓ DONE</button>`:!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.code||'STD'}',${x.xp||40})">COLLECT ${x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
-      const it=set.items.map((x,i)=>[x,i]), prog=it.filter(([x])=>!x.award), aw=it.filter(([x])=>x.award);
-      return `<div class="panel"><div class="sec">${set.n} MISSIONS${set.k==='card'||LIVE.on?'':' · SAMPLE NUMBERS'}</div>${prog.map(([x,i])=>row(x,i)).join('')}</div>`
+      const it=set.items.map((x,i)=>[x,i]), ready=([x])=>!x.done&&!x.award&&x.a>=x.b, prog=[...it.filter(([x])=>!x.award&&ready([x])), ...it.filter(([x])=>!x.award&&!ready([x]))], aw=it.filter(([x])=>x.award);
+      /* Dec 16: missions ready to collect go to the top, with COLLECT ALL in the section's title row */
+      const nReady=it.filter(ready).length;
+      return `<div class="panel"><div class="sec msec">${set.n} MISSIONS${set.k==='card'||LIVE.on?'':' · SAMPLE NUMBERS'}${nReady?`<button class="colall" onclick="msCollectAll('${set.k}')">COLLECT ALL${nReady>1?` · ${nReady}`:''}</button>`:''}</div>${prog.map(([x,i])=>row(x,i)).join('')}</div>`
         +(aw.length?`<div class="panel"><div class="sec">${set.k==='run'?'END-OF-RUN AWARDS':'END-OF-SEASON AWARDS'}</div>${aw.map(([x,i])=>row(x,i)).join('')}</div>`:''); })()}`;
   }
   return topBar()+`<div class="screen ms"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>MISSIONS</h1><button class="mhelp" onclick="say('Finish missions to earn card packs and more')" aria-label="Help">?</button></div>${tabBar}${body}</div>`;
@@ -1209,7 +1213,8 @@ function dissolve(swap, color='#020c18'){
           for(let i=k2;i<N;i++){ const v=cells[i]; c.fillRect(v%cols,(v/cols)|0,1,1); }
           if(k2<N) requestAnimationFrame(rev); else { cv.hidden=true; done(); } })(t1); } })(t0); });
 }
-async function go(k){ if(k==='baller') k='settings'; if(busy||k===cur) return; busy=true; if(k==='baller') bi=null; await dissolve(()=>{ cur=k; render(); }); busy=false; }
+async function go(k){ if(k==='baller') k='settings';
+  if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes(k)){ say(`${k==='cards'?'Cards':'Missions'} arrive with the Winter Run · Dec 28`); return; } if(busy||k===cur) return; busy=true; if(k==='baller') bi=null; await dissolve(()=>{ cur=k; render(); }); busy=false; }
 function say(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.getElementById('app').appendChild(d); setTimeout(()=>d.remove(),1800); }
 
 function start(){ if(start.done) return; start.done=true; dust(document.getElementById('dust')); render(); if(!S.greeted) greet(); }
@@ -1222,11 +1227,12 @@ setTimeout(async()=>{ if(start.done) return;
   if(!start.done){ if(miss.length && PARTS.some(p=>!LOADED.has(p))) showErr('still missing: '+PARTS.filter(p=>!LOADED.has(p)).join(', ')); start(); }
 }, 5000);
 </script>
-<script src="data.js?v=56" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=65" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=65" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=68" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=66" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="launch.js?v=1"></script>
+<script src="data.js?v=57" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
+<script src="modes.js?v=66" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=66" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=69" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=67" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
 <script src="cards.js?v=61" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
 <link rel="stylesheet" href="six/six-bundle.css?v=14">
@@ -1234,18 +1240,18 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="teamcolors.js?v=1"></script>
 <script>/* Dec 10: team colours chosen in Card Studio are shared through the studio row; read them once the engine is up */
 (function tcSync(n=0){ try{ const db=(typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null;
-  if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
+  if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=73" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=74" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=11"/>
-<script src="packflow.js?v=15"></script>
+<script src="packflow.js?v=16"></script>
 <script src="nba.js?v=64" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=2"></script>
 <script src="trades.js?v=61"></script>
 <script src="gauntlet.js?v=57"></script>
-<script src="levelup.js?v=3"></script>
-<script src="rewards.js?v=1"></script>
+<script src="levelup.js?v=4"></script>
+<script src="rewards.js?v=2"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 </body>
 </html>

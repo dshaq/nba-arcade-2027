@@ -40,7 +40,7 @@ const TEAMS = [
 ];
 let chOf = t => t.me ? S.active : t.ch;
 /* NEXT roster: 13 players = 10 Active + 3 Bench, plus 1 IR slot (14 with someone on IR) */
-const ACT_N = 10, BENCH_N = 3;
+let ACT_N = 10, BENCH_N = 3;   // the real league sets these from the league engine (8 + 2 in the Fall Run)
 const MY_START = {act:['Shai Gilgeous-Alexander','Nikola Jokic','Cade Cunningham','Jalen Brunson','Anthony Edwards','Victor Wembanyama','Jayson Tatum','Scottie Barnes','Tyrese Maxey','Jalen Williams'],
                   bench:['Alperen Sengun','Dyson Daniels','Amen Thompson'], ir:[null]};
 if(!S.fl || !Array.isArray(S.fl.act)) S.fl = JSON.parse(JSON.stringify(MY_START));

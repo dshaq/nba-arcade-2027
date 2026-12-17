@@ -73,7 +73,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .slot img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .slot .pv{position:absolute;left:0;right:0;bottom:0;font-size:5.5px;text-align:center;padding:4px 0 3px;background:rgba(0,0,0,.75)}
 .slot .pos{position:absolute;top:3px;left:3px;font-size:5px;background:#000;padding:2px 3px;border-radius:2px}
-.slot.out img{filter:grayscale(1) brightness(.5)}
+
 .slot.out::after{content:'OUT';position:absolute;top:38%;left:0;right:0;text-align:center;font-size:8px;color:#ff3b5c;text-shadow:0 2px 0 #000}
 .slot.sel{border-color:transparent}
 .slot.sel::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
@@ -237,8 +237,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .qt .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
 .qt .nm{font-size:6px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qt .u{font-size:5px;color:var(--green);margin-top:4px;white-space:nowrap}
-.qt.idle .u{color:var(--t3)}.qt.idle .ph img{filter:grayscale(.7) brightness(.75)}
-.qt.out .u{color:#ff3b5c}.qt.out .ph img{filter:grayscale(1) brightness(.5)}
+.qt.idle .u{color:var(--t3)}
+.qt.out .u{color:#ff3b5c}
 .qt .inj{position:absolute;top:3px;right:3px;font-size:5px;padding:2px 3px;border-radius:2px;background:var(--gold);color:#1a1200}
 .qt .inj.o{background:#ff3b5c;color:#fff}
 .qt.empty .ph{border-style:dashed}

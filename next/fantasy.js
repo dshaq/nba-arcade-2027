@@ -177,7 +177,7 @@ function weekKey(){ const [y,m,d]=new Date().toLocaleDateString('en-CA',{timeZon
 /* MATCH-UP */
 function fzBattle(){
   const tot=Math.max(1,MU.me+MU.opp), playing=S.fl.act.filter(plays), t=threat();
-  const views=['score','days',...(t?['boss']:[])]; FZ.mu=Math.min(FZ.mu||0, views.length-1); const v=views[FZ.mu];
+  const views=['score','days']; /* Dec 16: Today's Boss parked for now */ FZ.mu=Math.min(FZ.mu||0, views.length-1); const v=views[FZ.mu];
   const panel = v==='score' ? `<div class="boss"><div class="sp" id="bossSp"></div><div>
         <div class="bn">${OPP.name.toUpperCase()}'S<b>${OPP.team.toUpperCase()}</b></div>
         <div class="bhp two"><i style="width:${100*MU.me/tot}%"></i><span style="width:${100*MU.opp/tot}%"></span></div>
@@ -279,7 +279,7 @@ function wvQuick(){
   return `<div class="wtop">${addBar()}<button class="srep" onclick="scoutReport()">SCOUTING REPORT <b>${S.wv.scouted.length}</b></button></div>
     <div class="qcap">TRENDING · BEST FP/G OVER THE LAST 5 GAMES</div>
     <div class="tgrid">${t.map((p,k)=>`<div class="tt" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
-      <div class="ph" style="--tc:${p.c}">${face(p.t,p.n)}<span class="rk">${k+1}</span>${S.wv.scouted.includes(p.n)?'<span class="scd">🔭</span>':''}</div>
+      <div class="ph" style="--tc:${p.c}">${face(p.t,p.n)}</div>
       <div class="nm">${p.n[0]}. ${p.s}</div><div class="l5"><b>${p.l5}</b> FP/G</div><div class="u">${gameTxt(p.n)}</div></div>`).join('')}</div>`;
 }
 /* WAIVERS · one page: trending carousel (or search results) six at a time, arrows to page. */
@@ -292,7 +292,7 @@ function wvPage(){
   const L=wvList(), pages=Math.max(1,Math.ceil(L.length/6)), r=rostered();
   FZ.wpg=Math.min(FZ.wpg,pages-1);
   const card=(p,k)=>{ const own=r.has(p.n); return `<div class="tt ${own?'own':''}" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
-      <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.ceil(p.l5)} FP`})}<span class="rk">${k+1}</span>${S.wv.scouted.includes(p.n)?'<span class="scd">🔭</span>':''}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
+      <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.ceil(p.l5)} FP`})}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
   const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.today&&'PLAYING TODAY', f.team].filter(Boolean).join(' · '):'';
   return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="FZ.wf=null;FZ.wpg=0;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:'TRENDING · BEST FP/G OVER THE LAST 5 GAMES'}</div>

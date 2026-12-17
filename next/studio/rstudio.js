@@ -98,7 +98,32 @@ function drawBal(k, s){
   for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(G[y][x]){ g.fillStyle=G[y][x]; g.fillRect(x*s,y*s,s,s); }
   return cv; }
 
-window.RS={ TABS:{themes:'APP THEMES', ballers:'BALLERS', chat:'CHAT THEMES'}, VIEWS };
+/* ── MISSION REWARDS + LEVEL-UP REWARDS (Dec 16): pick the reward for every mission and every level. Shared for everyone
+   (like Team Colors: the latest change wins) and read by NEXT, which uses these picks in place of its defaults. ── */
+const RWO=[['STD','+1 Standard Pack'],['STD2','+2 Standard Packs'],['BIG','+1 Big Pack'],['BIG2','+2 Big Packs'],['RARE','+1 Rare Pack'],['RARE2','+2 Rare Packs'],
+ ['FPX','+Fantasy Player EXP'],['FTX','+Fantasy Team EXP'],['BACK','+Card Back Design'],['ELEM','+Card Element'],['CHAT','+Chat Theme'],['THEME','+App Theme'],['BALLER','+New Baller'],['TROPHY','Trophy'],['FCARD','Fantasy Card']];
+const MS_OK=c=>!['THEME','BALLER'].includes(c), LV_OK=c=>!['ELEM','TROPHY','FCARD'].includes(c);
+const LV_DEF={2:'STD',3:'STD',4:'BIG',5:'STD2',6:'CHAT',7:'STD',8:'BIG',9:'STD2',10:'RARE',11:'STD',12:'BALLER',13:'BIG',14:'STD2',15:'THEME',16:'STD',17:'BIG',18:'CHAT',19:'STD2',20:'RARE',21:'STD',22:'BIG2',23:'STD2',24:'BALLER',25:'THEME',26:'STD',27:'BIG',28:'CHAT',29:'STD2',30:'RARE2'};
+let RWP=(()=>{ try{ return JSON.parse(localStorage.getItem('studio-rewards')||'null')||{ms:{},lv:{}}; }catch(e){ return {ms:{},lv:{}}; } })();
+let _rwLoaded=false, _rwT;
+async function rwLoad(){ if(_rwLoaded) return; _rwLoaded=true; try{ const c=await SX.sb(); const st=await SX.readRow(c); if(st.rewards){ RWP={ms:{},lv:{},...st.rewards}; localStorage.setItem('studio-rewards',JSON.stringify(RWP)); SX.go(TABNOW()); } }catch(e){} }
+const TABNOW=()=>location.hash.slice(1)||'themes';
+function rwSave(){ RWP.at=new Date().toISOString(); try{ localStorage.setItem('studio-rewards',JSON.stringify(RWP)); }catch(e){} const s=document.querySelector('.rwsave'); if(s) s.textContent='Saving…';
+  clearTimeout(_rwT); _rwT=setTimeout(async()=>{ try{ const c=await SX.sb(); const st=await SX.readRow(c); st.rewards={...(st.rewards||{}),ms:{...((st.rewards||{}).ms||{}),...RWP.ms},lv:{...((st.rewards||{}).lv||{}),...RWP.lv},at:RWP.at};
+    const {error}=await c.from('leagues').upsert({id:SX.CROW,state:JSON.stringify(st)}); if(error) throw error; if(s) s.textContent='Saved for everyone ✓'; }catch(e){ if(s) s.textContent='Saved on this device (sign in to NBA Arcade to share)'; } },600); }
+const opts=(cur,ok)=>RWO.filter(([c])=>ok(c)||c===cur).map(([c,l])=>`<option value="${c}" ${c===cur?'selected':''}>${l}</option>`).join('');
+const xpFor=m=>m.kind==='award'?(m.s==='season'?200:150):m.kind==='esc'?'25 → 150':m.s==='weekly'?50:40;
+VIEWS.msrw=function(){ rwLoad(); const sets=[...new Set(RS_MS.map(m=>m.s))];
+  pane.innerHTML=`<p class="intro"><b>MISSION REWARDS.</b> Every mission in NEXT, with its reward. They start on my suggested ladder (rarer further down each list); change any of them and NEXT uses your pick. User EXP is added to every mission on top (shown on the right). Shared with everyone: the latest change wins. <span class="rwsave">${RWP.at?'Saved':''}</span></p>
+  ${sets.map(s=>{ const L=RS_MS.filter(m=>m.s===s); return `<h2 class="sec">${L[0].n}</h2><div class="rwtab">${L.map(m=>{ const k=m.s+':'+m.i, cur=RWP.ms[k]||m.def;
+    return `<div class="rwr ${RWP.ms[k]?'chg':''}"><div class="rwm"><b>${m.t}</b>${m.lad&&m.lad.length>1?`<small>Steps: ${m.lad.join(' → ')}</small>`:m.kind==='every'?'<small>Repeats</small>':m.kind==='award'?'<small>End-of-'+(m.s==='run'?'run':'season')+' award</small>':''}</div>
+      <select data-ms="${k}">${opts(cur,MS_OK)}</select><span class="rwx">+${xpFor(m)} EXP</span></div>`; }).join('')}</div>`; }).join('')}`;
+  pane.querySelectorAll('[data-ms]').forEach(x=>x.onchange=()=>{ RWP.ms[x.dataset.ms]=x.value; x.closest('.rwr').classList.add('chg'); rwSave(); }); };
+VIEWS.lvrw=function(){ rwLoad();
+  pane.innerHTML=`<p class="intro"><b>USER LEVEL-UP REWARDS.</b> What each User Level gives, from Level 2 to 30. Every level-up also gives <b>+50 Card EXP</b> to the whole Fantasy team on top. They start on my suggested table (App Themes, Ballers and Chat Themes spread out, rarer packs at round numbers). Shared with everyone: the latest change wins. <span class="rwsave">${RWP.at?'Saved':''}</span></p>
+  <div class="rwtab">${Object.keys(LV_DEF).map(L=>{ const cur=RWP.lv[L]||LV_DEF[L]; return `<div class="rwr ${RWP.lv[L]?'chg':''}"><div class="rwm"><b>LEVEL ${L}</b><small>+50 Card EXP · Fantasy team</small></div><select data-lv="${L}">${opts(cur,LV_OK)}</select></div>`; }).join('')}</div>`;
+  pane.querySelectorAll('[data-lv]').forEach(x=>x.onchange=()=>{ RWP.lv[x.dataset.lv]=x.value; x.closest('.rwr').classList.add('chg'); rwSave(); }); };
+window.RS={ TABS:{msrw:'MISSION REWARDS', lvrw:'LEVEL-UP REWARDS', themes:'APP THEMES', ballers:'BALLERS', chat:'CHAT THEMES'}, VIEWS };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .rsthm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .rst{cursor:pointer}.rst.sel,.rsc.sel{outline:3px solid #ffd93d;outline-offset:2px}
@@ -109,5 +134,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .rsph iframe{width:390px;height:844px;border:0;transform-origin:0 0;display:block}
 .rsbal .bcv{display:grid;place-items:center;padding:10px 0;animation:rsb 1.6s ease-in-out infinite}.rsbal .bcv canvas{width:min(190px,80%);height:auto;image-rendering:pixelated}
 @keyframes rsb{50%{transform:translateY(-5px)}}
+.rwtab{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.rwr{display:grid;grid-template-columns:1fr minmax(150px,210px) 70px;gap:10px;align-items:center;padding:10px;border:2px solid #1e3258;border-radius:8px;background:#0b1430}
+.rwr.chg{border-color:#ffd93d}
+.rwm b{display:block;font-weight:normal;font-size:8px;line-height:1.6;color:#e8f0ff}.rwm small{display:block;font-size:6px;color:#7f93b8;margin-top:4px}
+.rwr select{font:inherit;font-size:7px;padding:8px 6px;border-radius:6px;border:2px solid #2a3a5a;background:#06102a;color:#ffd93d;width:100%}
+.rwx{font-size:6px;color:#4adfff;text-align:right}
+.rwsave{color:#39ff6a}
+@media (max-width:560px){ .rwr{grid-template-columns:1fr 1fr} .rwx{grid-column:1/-1;text-align:left} }
 </style>`);
 })();

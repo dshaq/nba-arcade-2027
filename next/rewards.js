@@ -29,7 +29,9 @@ window.RW = RW;
 
 /* Missions: the placeholder rewards, rarer from the top of each list to the bottom */
 const MS_LADDER = ['STD','FPX','FTX','BACK','BIG','ELEM'];
+try{ window.RW_PICKS = window.RW_PICKS || JSON.parse(localStorage.getItem('studio-rewards')||'null'); }catch(e){}
 window.msReward = (k, i, N, old) => {
+  const pk = window.RW_PICKS && RW_PICKS.ms && RW_PICKS.ms[k+':'+i]; if(pk && RW[pk]) return pk;   // Reward Studio pick
   if(old==='TROPHY') return 'TROPHY'; if(old==='FANTASY CARD') return 'FCARD';
   if(/\+3 PACKS/.test(old)) return 'RARE';
   if(/\+2 PACKS/.test(old)) return (k==='run'||k==='season') ? 'BIG' : 'STD2';
@@ -47,7 +49,7 @@ window.msUserExp = (kind, step, steps, k) => {
 /* User Level-up rewards by level (then levels 31–40 repeat) */
 const LV_RW = {2:'STD',3:'STD',4:'BIG',5:'STD2',6:'CHAT',7:'STD',8:'BIG',9:'STD2',10:'RARE',11:'STD',12:'BALLER',13:'BIG',14:'STD2',15:'THEME',16:'STD',17:'BIG',18:'CHAT',19:'STD2',20:'RARE',
   21:'STD',22:'BIG2',23:'STD2',24:'BALLER',25:'THEME',26:'STD',27:'BIG',28:'CHAT',29:'STD2',30:'RARE2',31:'STD',32:'BIG',33:'STD2',34:'THEME',35:'BIG2',36:'BALLER',37:'STD',38:'CHAT',39:'BIG',40:'RARE2'};
-window.lvReward = L => LV_RW[L] || LV_RW[31 + ((L-31)%10)] || 'STD';
+window.lvReward = L => { const pk = window.RW_PICKS && RW_PICKS.lv && RW_PICKS.lv[L]; return (pk && RW[pk]) ? pk : (LV_RW[L] || LV_RW[31 + ((L-31)%10)] || 'STD'); };
 window.LV_RW = LV_RW;
 
 /* Give a reward. Returns the text for the pop-up. Fantasy EXP rewards open their own pop-up afterwards. */
@@ -75,8 +77,7 @@ function teamExp(x, title, desc, done){
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></div>`; }).join('')}</div>
     <div class="acts"><button class="btn" id="col">COLLECT ${x*names.length} EXP ▶</button></div></div>`);
   o.querySelector('#col').onclick = () => {
-    names.forEach(n=>{ pxGain(n, x, title, true); const L=pxLv(n), r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`);
-      if(r){ r.querySelector('.xb i').style.width=L.pct+'%'; r.querySelector('small').textContent=`LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}`; r.classList.add('got'); } });
+    names.forEach(n=>{ const L0=pxLv(n); pxGain(n, x, title, true); const r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`); if(r) pxBarFill(r, L0, pxLv(n)); });
     const b=o.querySelector('#col'); b.textContent='NICE!'; b.disabled=true;
     setTimeout(()=>{ o.remove(); render(); pxNextLevel(); done&&done(); }, 1400);
   };
@@ -89,8 +90,7 @@ function playerExpPick(x, done){
   const o = overlay(`<div class="sheet pxd" style="--c:var(--gold)"><h3>FANTASY PLAYER EXP</h3><p>Pick one player on your Fantasy team. His card earns <b>${x} EXP</b>.</p>
     <div class="pxrows">${names.map(n=>{ const L=pxLv(n); return `<button class="pxr pick" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></button>`; }).join('')}</div></div>`);
-  o.querySelectorAll('.pxr.pick').forEach(r=>r.onclick=()=>{ if(o._done) return; o._done=1; const n=r.dataset.n; pxGain(n, x, 'Fantasy Player EXP', true);
-    const L=pxLv(n); r.querySelector('.xb i').style.width=L.pct+'%'; r.querySelector('small').textContent=`LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}`; r.classList.add('got');
+  o.querySelectorAll('.pxr.pick').forEach(r=>r.onclick=()=>{ if(o._done) return; o._done=1; const n=r.dataset.n, L0=pxLv(n); pxGain(n, x, 'Fantasy Player EXP', true); pxBarFill(r, L0, pxLv(n));
     o.querySelectorAll('.pxr.pick').forEach(q=>{ if(q!==r) q.style.opacity=.35; });
     setTimeout(()=>{ o.remove(); render(); pxNextLevel(); done&&done(); }, 1300); });
 }
@@ -109,18 +109,28 @@ function lvRewards(ch, from, to){
 }
 window.lvRewards = lvRewards;
 
-/* Collecting a Mission: the reward + its User EXP in one pop-up */
-window.msCollect = function(k, i, code, xp){
-  (S.msTier ||= {})[k+':'+i] = msTier(k,i)+1; save();
-  const after = [], line = give(code, after);
-  const o = overlay(`<div class="sheet rwpop" style="--c:var(--gold)"><h3>REWARD COLLECTED</h3>
-    <div class="rwl"><b>${line}</b><b class="ux">+${xp} User EXP</b></div><div class="acts"><button class="btn" id="rwok">NICE ▶</button></div></div>`);
-  o.querySelector('#rwok').onclick = () => { o.remove(); render(); chain(after, ()=>userExp(xp)); };
+/* Collecting Missions: one pop-up listing what you got, gone on its own after 2 seconds (no button to tap).
+   Fantasy EXP pop-ups and Level-Ups that the rewards cause follow it. */
+function collect(list){   // list: [{k,i,code,xp}]
+  const after=[], lines=[]; let xp=0;
+  for(const m of list){ (S.msTier ||= {})[m.k+':'+m.i] = msTier(m.k,m.i)+1; lines.push(give(m.code, after)); xp+=m.xp||0; }
+  save();
+  const o = overlay(`<div class="sheet rwpop" style="--c:var(--gold)"><h3>${list.length>1?`${list.length} REWARDS COLLECTED`:'REWARD COLLECTED'}</h3>
+    <div class="rwl">${lines.map(l=>`<b>${l}</b>`).join('')}<b class="ux">+${xp} User EXP</b></div><i class="rwt"></i></div>`);
+  o.onclick=null;
+  setTimeout(()=>{ o.remove(); render(); chain(after, ()=>userExp(xp)); }, 2000);
+}
+window.msCollect = function(k, i, code, xp){ collect([{k,i,code,xp}]); };
+window.msCollectAll = function(k){
+  const set=MSETS().find(s=>s.k===k); if(!set) return;
+  const list=(set.items||[]).map((x,i)=>({x,i})).filter(({x})=>!x.done&&!x.award&&x.a>=x.b).map(({x,i})=>({k,i,code:x.code||'STD',xp:x.xp||40}));
+  if(list.length) collect(list);
 };
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .rwpop .rwl{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px;text-align:center}
-.rwpop .rwl b{font-weight:normal;font-size:10px;color:var(--gold);line-height:1.5}.rwpop .rwl b.ux{color:#4adfff;font-size:9px}
+.rwpop .rwl b{font-weight:normal;font-size:9px;color:var(--gold);line-height:1.5}.rwpop .rwt{display:block;height:4px;margin-top:12px;background:var(--gold);transform-origin:0 50%;animation:rwt 2s linear forwards}@keyframes rwt{to{transform:scaleX(0)}}
+.msec{display:flex;align-items:center;justify-content:space-between;gap:8px}.colall{font:inherit;font-size:7px;padding:7px 10px;border-radius:6px;border:2px solid #000;background:var(--gold);color:#1a1200;cursor:pointer;box-shadow:0 3px 0 #000;animation:colp 1.4s ease-in-out infinite}@keyframes colp{50%{transform:scale(1.05)}}.rwpop .rwl b.ux{color:#4adfff;font-size:9px}
 .pxr.pick{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;background:none;border:0}
 </style>`);
 })();

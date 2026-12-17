@@ -406,7 +406,7 @@ document.addEventListener('touchstart',()=>{ try{ if(window.DeviceOrientationEve
 
 
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(h in TABS && h!==TAB){ TAB=h; draw(); window.scrollTo({top:0}); } });
-window.SX={tcls,kc,wireKC,savePK,go,get PK(){ return PK; }};
+window.SX={tcls,kc,wireKC,savePK,go,sb,readRow,CROW,get PK(){ return PK; },get ME(){ return ME; }};
 bar(); draw(); people(); cloudLoad();
 SIX.ready.then(()=>{ if(TAB==='six'){ const y=scrollY; draw(); scrollTo(0,y); } });
 })();

@@ -661,7 +661,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* small cards carry their own name/game/FP, so lists show nothing extra underneath */
-.ph.cw>.owt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-8deg);z-index:9;font-size:5px;padding:3px 4px;background:#39ff6a;color:#000;border:1px solid #000;box-shadow:1px 1px 0 #000;white-space:nowrap}
+.ph.cw>.owt{position:absolute;left:50%;bottom:auto;top:36%;transform:translateX(-50%) rotate(-8deg);z-index:9;font-size:5px;padding:3px 4px;background:#39ff6a;color:#000;border:1px solid #000;box-shadow:1px 1px 0 #000;white-space:nowrap}
 .tt.own .ph.cw>.owt{background:#9ad8ff}
 .tonight>div{font-size:0}
 .tonight .ph.cw{width:84px!important}

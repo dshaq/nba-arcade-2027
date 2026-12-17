@@ -42,7 +42,7 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
     }
     if(Date.now()-t0>60000) done('timeout');
   }, 700);
-  function done(st){ clearInterval(poll); LIVE.state=st; if(st==='on') setTimeout(()=>{ try{ cardShowSeed(); }catch(e){} }, 5000);
+  function done(st){ clearInterval(poll); LIVE.state=st; if(st==='on'){ setTimeout(()=>{ try{ cardShowSeed(); }catch(e){} }, 5000); setTimeout(()=>{ try{ CLOUD.start(); }catch(e){} }, 1500); }
     if(LIVE.on){ try{ sync(); }catch(e){ console.error('[live] sync', e); LIVE.on=false; LIVE.state='error'; } }
     render(); liveNotice(); LIVE.unload();
     if(LIVE.on) setInterval(refresh, 20000);

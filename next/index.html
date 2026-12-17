@@ -1183,7 +1183,9 @@ function autoLineup(){
 }
 function wlcGreet(){
   if(S.wphase!=='live') return `Weekly Challenge: <b>${WLC.pool}</b> is open. Picks lock Monday.`;
-  const r=cEntries().find(e=>e.me).rank, was=1;
+  const mine=cEntries().find(e=>e.me);
+  if(!mine||!mine.rank) return `Weekly Challenge: <b>${WLC.pool}</b> is live. You're sitting this week out.`;
+  const r=mine.rank, was=1;
   return `Weekly Challenge: ${r>was?'Dropped to':r<was?'Climbed to':'Holding'} <b class="${r>was?'bad':''}">${ordinal(r).toLowerCase()} place</b>.`;
 }
 

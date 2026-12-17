@@ -49,34 +49,36 @@ function merge(L, R, rNewer){
 async function client(){ const db = LIVE.E('db'); if(!db) throw new Error('no db'); return db; }
 const rowId = () => `${LIVE.E('LEAGUE_KEY')}:next:${LIVE.mid}`;
 
+/* read BOTH places a save can be (its own row, and the league-state fallback) and combine them */
 async function readRemote(){
-  const db = await client();
-  if(C.mode==='row'){
-    const {data, error} = await db.from('leagues').select('state').eq('id', rowId()).maybeSingle();
-    if(error){ C.mode='ls'; C.err=error.message; }
-    else { let st = data && data.state; if(typeof st==='string') st = JSON.parse(st); return st || null; }
-  }
-  const ls = LIVE.E('leagueState'); return ((ls && ls.nextProg) || {})[LIVE.mid] || null;
+  const db = await client(); let row = null;
+  try{ const {data, error} = await db.from('leagues').select('state').eq('id', rowId()).maybeSingle();
+    if(error){ C.mode='ls'; C.err='read: '+error.message; } else { let st = data && data.state; if(typeof st==='string') st = JSON.parse(st); row = st || null; } }catch(e){ C.err='read: '+(e.message||e); }
+  const ls = LIVE.E('leagueState'), fb = ((ls && ls.nextProg) || {})[LIVE.mid] || null;
+  C.seen = { row: !!(row&&row.p), ls: !!(fb&&fb.p) };
+  if(row && row.p && fb && fb.p){ const rn = (row.at||0) >= (fb.at||0); return { at: Math.max(row.at||0, fb.at||0), p: merge(fb.p, row.p, rn) }; }
+  return (row && row.p) ? row : fb;
 }
 async function writeRemote(rec){
   const db = await client();
   if(C.mode==='row'){
     const {error} = await db.from('leagues').upsert({id: rowId(), state: JSON.stringify(rec)});
-    if(!error) return true; C.mode='ls'; C.err=error.message;
+    if(!error){ C.where='own save slot'; C.okAt=Date.now(); return true; } C.mode='ls'; C.err='write: '+error.message;
   }
-  const ls = LIVE.E('leagueState'); if(!ls) return false; (ls.nextProg ||= {})[LIVE.mid] = rec; await LIVE.W.saveLeagueState(); return true;
+  const ls = LIVE.E('leagueState'); if(!ls) return false; (ls.nextProg ||= {})[LIVE.mid] = rec; await LIVE.W.saveLeagueState(); C.where='league state'; C.okAt=Date.now(); return true;
 }
 
 /* pull: combine the league copy into this device */
 async function pull(){
   if(!C.on) return; C.lastPull = Date.now();
   let R; try{ R = await readRemote(); }catch(e){ C.err = String(e.message||e); return; }
-  if(!R || !R.p) return;
+  if(!R || !R.p){ C.pulledAt = Date.now(); return; }
   const L = pick(), M = merge(L, R.p, (R.at||0) > (S._progAt||0));
   const mj = JSON.stringify(M);
-  if(mj !== JSON.stringify(L)){ Object.assign(S, M); S._progAt = Math.max(S._progAt||0, R.at||0); _save(); C.lastJSON = mj;
+  C.lastJSON = JSON.stringify(R.p);   // what the league has; if this device has more, the next push sends it
+  if(mj !== JSON.stringify(L)){ Object.assign(S, M); S._progAt = Math.max(S._progAt||0, R.at||0); _save();
     if(!document.querySelector('#app>.ov, #pfx, .pxlv, .ulv')) try{ render(); }catch(e){} }
-  else C.lastJSON = mj;
+  C.pulledAt = Date.now();
 }
 /* push: read, combine, write (so another device's newer changes are never lost) */
 let T = null;
@@ -91,6 +93,11 @@ async function push(fast){
   C.pushing = false;
 }
 C.merge = merge;
+/* status line for Profile, and SYNC NOW */
+C.status = () => { if(typeof LIVE==='undefined' || !LIVE.on) return 'Not signed in to the league: progress stays on this device.';
+  if(!C.on) return 'Starting…'; const t = x => x ? new Date(x).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) : '—';
+  return `Last saved ${t(C.okAt)} (${C.where||'not yet'}) · last loaded ${t(C.pulledAt)}${C.err?` · ⚠ ${C.err}`:''}`; };
+C.now = async () => { await pull(); C.lastJSON=''; await push(false); };
 const later = () => { clearTimeout(T); T = setTimeout(()=>push(false), 2500); };
 
 /* every save marks the time if progress changed, and schedules an upload */
@@ -99,7 +106,7 @@ window.save = function(){ if(C.on){ const j = JSON.stringify(pick()); if(j !== C
 
 /* start once the league is on */
 C.start = async function(){
-  if(C.on || !window.LIVE || !LIVE.on || LIVE.mid==null) return;
+  if(C.on || typeof LIVE==='undefined' || !LIVE.on || LIVE.mid==null) return;
   const lk = LIVE.E('LEAGUE_KEY');
   // a different league than this device's progress came from (e.g. launch day): start clean for this league
   if(S.progLeague && S.progLeague !== lk){

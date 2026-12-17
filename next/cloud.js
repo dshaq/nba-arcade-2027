@@ -15,7 +15,7 @@
    · A different league (e.g. the switch from the test league at launch) starts its own clean progress.          */
 (function(){
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
-  'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','claims','bonus','gold','ballers','unlocked','unlocks',
+  'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
   'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp'];
 const MAXNUM = (a,b) => Math.max(+a||0, +b||0);
 const union = (a,b) => [...new Set([...(a||[]), ...(b||[])])];
@@ -39,7 +39,8 @@ function merge(L, R, rNewer){
   // lists that only grow
   for(const k of ['unlocked','backs','themes']) if(N[k]||O[k]) M[k] = union(N[k], O[k]);
   if(N.unlocks||O.unlocks){ const seen=new Set(); M.unlocks=[...(N.unlocks||[]),...(O.unlocks||[])].filter(u=>{ const id=u.code+':'+u.at; if(seen.has(id)) return false; seen.add(id); return true; }); }
-  for(const k of ['claims','gold','portraits']) if(N[k]||O[k]) M[k] = {...(O[k]||{}), ...(N[k]||{})};
+  for(const k of ['gold','portraits']) if(N[k]||O[k]) M[k] = {...(O[k]||{}), ...(N[k]||{})};
+  for(const k of Object.keys(M)) if(!KEYS.includes(k)) delete M[k];   // only progress keys, never anything else
   // today's daily missions: same day → join what's done; different day → the later day
   if(N.day && O.day && N.day===O.day) M.done = {...(O.done||{}), ...(N.done||{})};
   else if(O.day && (!N.day || O.day > N.day)){ M.day=O.day; M.done=clone(O.done); }
@@ -101,6 +102,7 @@ C.now = async () => { await pull(); C.lastJSON=''; await push(false); };
 const later = () => { clearTimeout(T); T = setTimeout(()=>push(false), 2500); };
 
 /* every save marks the time if progress changed, and schedules an upload */
+if(S.claims && !Array.isArray(S.claims)) S.claims = Object.values(S.claims).filter(x=>x&&typeof x==='object');
 const _save = window.save;
 window.save = function(){ if(C.on){ const j = JSON.stringify(pick()); if(j !== C.lastJSON){ S._progAt = Date.now(); later(); } } _save(); };
 
@@ -111,7 +113,7 @@ C.start = async function(){
   // a different league than this device's progress came from (e.g. launch day): start clean for this league
   if(S.progLeague && S.progLeague !== lk){
     Object.assign(S, { px:{}, own:{}, cards:{}, packs:0, pkq:[], pkSel:null, dailyHeld:0, dpOpened:null, dailyNew:null, dry:0, pxDay:null, pxSeed:null, pxStarters:null, pxWlc:null,
-      msTier:{}, done:{}, claims:{}, bonus:null, gold:{}, ballers:{}, unlocked:[], unlocks:[], backs:[], cardBack:'std', themes:[], featured:null, ulv:null });
+      msTier:{}, done:{}, bonus:null, gold:{}, ballers:{}, unlocked:[], unlocks:[], backs:[], cardBack:'std', themes:[], featured:null, ulv:null });
     S._progAt = 0; }
   S.progLeague = lk; _save();
   C.on = true;

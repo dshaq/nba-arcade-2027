@@ -397,7 +397,7 @@ function fzStand(){
 
 /* VS splash: first visit to Fantasy each week */
 function vsSplash(){
-  const me=standings().find(t=>t.me), op=standings().find(t=>t.i===1);
+  const me=standings().find(t=>t.me)||{w:0,l:0}, op=standings().find(t=>t.i===1)||{w:0,l:0};
   const g=document.createElement('div'); g.className='vss';
   g.innerHTML=`<div class="half a"><span id="vsa"></span><div><b>${ME.team.toUpperCase()}</b><small>${ME.name.toUpperCase()} · ${me.w}-${me.l}</small></div></div>
     <div class="half b"><div><b>${OPP.team.toUpperCase()}</b><small>${OPP.name.toUpperCase()} · ${op.w}-${op.l}</small></div><span id="vsb"></span></div>

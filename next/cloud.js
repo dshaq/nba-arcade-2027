@@ -120,5 +120,5 @@ C.start = async function(){
 };
 document.addEventListener('visibilitychange', ()=>{ if(!C.on) return; if(document.visibilityState==='hidden') push(true); else if(Date.now()-C.lastPull > 15000) pull(); });
 addEventListener('pagehide', ()=>{ if(C.on) push(true); });
-setInterval(()=>{ if(C.on && document.visibilityState==='visible') pull(); }, 120000);
+setInterval(()=>{ if(C.on && document.visibilityState==='visible') pull(); }, 60000);
 })();

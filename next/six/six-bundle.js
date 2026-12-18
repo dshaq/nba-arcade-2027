@@ -283,6 +283,12 @@ const blobURL=seed=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%2332
   const n=26; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, k=i%n, R=(k%5===0?.92+r()*.08:.42+r()*.16), x=50+Math.cos(a)*R*48, y=50+Math.sin(a)*R*48; d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
   let dots=''; for(let i=0;i<9;i++){ const a=r()*Math.PI*2, R=30+r()*18; dots+=`<circle cx="${(50+Math.cos(a)*R).toFixed(1)}" cy="${(50+Math.sin(a)*R).toFixed(1)}" r="${(1+r()*3).toFixed(1)}"/>`; }
   return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${d}Z"/>${dots}</svg>`).replace(/'/g,'%27')}')`; };   // single quotes: it goes inside a style="" attribute
+/* a four-point star with bloom: x,y in %, size in cqw, hue (0 = white), depth for tilt parallax */
+const star=(x,y,sz,h,z)=>`<i class="s4" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${sz.toFixed(1)}cqw;--h:${h};--z:${z.toFixed(2)};--c:${h?`hsl(${h|0} 100% 82%)`:'#fff'};animation-duration:${rnd(1.8,3.4).toFixed(2)}s;animation-delay:-${rnd(0,3.4).toFixed(2)}s"><b></b></i>`;
+/* a tile of scattered 1-pixel motes (SVG), for the slow constant pixel drifts */
+const pxField=(seed,n,cols,w,h)=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%233280)/233280); let b='';
+  for(let i=0;i<n;i++){ const sz=r()<.2?2:1; b+=`<rect x="${(r()*w)|0}" y="${(r()*h)|0}" width="${sz}" height="${sz}" fill="${cols[i%cols.length]}"/>`; }
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges">${b}</svg>`).replace(/'/g,'%27')}')`; };
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -329,6 +335,25 @@ const OVL=[
    ()=>({front:scatter(5,i=>`<i class="pr" style="left:${[6,64,20,72,40][i]}%;top:${[12,6,58,52,30][i]}%;--z:${[1,.8,.9,1.1,.6][i]};--d:${[.6,1,.8,1.2,1.4][i]}"></i>`)})],
  ['leaf','GOLD LEAF','Flakes of gold leaf tumbling down slowly, flashing as they flip. (Gold)',
    ()=>({front:scatter(16,i=>`<i class="lf" style="left:${rnd(0,96).toFixed(1)}%;--z:${rnd(.7,1.3).toFixed(2)};--cp:${['polygon(0 20%,60% 0,100% 45%,70% 100%,10% 80%)','polygon(10% 0,100% 15%,80% 90%,0 70%)','polygon(30% 0,100% 40%,60% 100%,0 60%)'][i%3]};animation-duration:${rnd(7,11).toFixed(1)}s,${rnd(1.4,2.4).toFixed(1)}s;animation-delay:-${rnd(0,10).toFixed(1)}s,-${rnd(0,2).toFixed(1)}s"></i>`)})],
+ /* ── Dec 17 PM, from Dave's Pokémon recordings: sparkles with bloom that pop in and out, some spilling past the card's
+      edges, a flare riding the edge toward the light, a comet circling the card, a glitter field behind him. Plus the
+      slow, constant pixel drifts Dave likes (Blackout's dust, Ice's snow) as overlays anyone can earn. ── */
+ ['twinkles','TWINKLE FIELD','Crisp white four-point stars with a soft glow, popping in and out all over the picture at their own pace. Near ones slide more than far ones as you tilt.',
+   ()=>({front:scatter(22,i=>star(rnd(4,96),rnd(4,96),rnd(5,12),0,rnd(.5,1.5)))})],
+ ['starburst','RAINBOW STARBURST','Pastel rainbow stars bursting on and around the card, some spilling past its edges, each a different colour, big and small.',
+   ()=>({out:scatter(26,i=>{ const edge=i%3===0; const x=edge?(i%2?rnd(-6,6):rnd(94,106)):rnd(2,98), y=edge?rnd(4,96):(i%2?rnd(-4,10):rnd(2,98)); return star(x,y,rnd(5,13),rnd(0,360),rnd(.6,1.4)); })})],
+ ['flare','EDGE FLARE','A bright flare riding the edge of the card nearest the light: tilt left and it flares on the left edge, tilt right and it jumps to the right, sliding up and down with you.',
+   ()=>({out:`<i class="fla l"></i><i class="fla r"></i><i class="fla t"></i>`})],
+ ['comet','COMET RING','A bright streak of light racing round the outside of the card, trailing off behind it, with a couple of stars thrown off at the corners.',
+   ()=>({out:`<i class="cmt"><b></b></i>`+star(-2,-1,6,40,1)+star(102,101,5,200,1)})],
+ ['glitter','GLITTER FIELD','Fine glitter behind him that shimmers as you tilt, two layers catching the light at different angles.',
+   ()=>({back:`<i class="gfl a" style="--g:${pxField(11,90,['#fff','#fff6c8','#ffe08a'],48,48)}"></i><i class="gfl b" style="--g:${pxField(23,70,['#fff','#d8f4ff'],40,40)}"></i>`})],
+ ['drift','DRIFTING DUST','Blackout\'s overlay: dim pixel motes drifting slowly up the card, constant and quiet.',
+   ()=>({front:`<i class="pdr a" style="--g:${pxField(557,26,['rgba(150,146,160,.75)','rgba(100,98,110,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(571,18,['rgba(190,186,200,.6)'],48,72)}"></i>`})],
+ ['snowfall','SNOWFALL','Ice\'s snow from today: fine 1–2 pixel flakes drifting down in two layers, constant and gentle.',
+   ()=>({front:`<i class="psn a" style="--g:${pxField(313,40,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,26,['rgba(255,255,255,.8)'],48,48)}"></i>`})],
+ ['glints','GOLD GLINTS','The diamond glints that used to come on every Gold card: each flashes at its own tilt angle, around him, never over him.',
+   ()=>({card:[[8,10,.12],[90,7,.3],[5,46,.45],[94,38,.62],[7,80,.78],[93,74,.9],[20,92,.2],[78,93,.55],[50,3,.7],[52,95,.38]].map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}%;--a:${a}"></i>`).join('')})],
  ['hearts','FAN HEARTS','Pixel hearts floating up past him, like a live-stream reaction. For a fan-favourite card.',
    ()=>({front:scatter(8,i=>`<i class="ht" style="left:${i%2?rnd(4,22):rnd(76,92)}%;animation-duration:${rnd(3.2,4.6).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s;--z:${rnd(.7,1.2).toFixed(2)};--dx:${rnd(-5,5).toFixed(1)}cqw"></i>`)})],
 ];
@@ -460,6 +485,7 @@ function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cl
     if(L.back) h=h.replace(/(<div class="art">(?:<div class="bgx"[^>]*><\/div>)?)/,'$1<div class="ob">'+L.back+'</div>');
     if(L.front) h=h.replace('<div class="ov">','<div class="ovl">'+L.front+'</div><div class="ov">');
     if(L.card) h=h.replace('<div class="glare"></div>','<div class="ovc">'+L.card+'</div><div class="glare"></div>');
+    if(L.out) h=h.replace(/<\/div>$/,'<div class="ovo">'+L.out+'</div></div>');   // outside the card's clip: things can spill past its edges
     cls+=' o-'+ovl; }
   if(cls) h=h.replace('class="k ','class="k '+cls+' ');
   return h; }
@@ -1236,10 +1262,15 @@ function inkScheme(t,v,alt){ const {A,B}=teamPal(t), dark=glow(A,.11,.7), team=g
   // secondary colour for the Inverse shiny; if it's the same hue as the primary (Philly's two blues), use the team's shiny colour instead
   const hA=hsl(A), hB=hsl(B), dh=Math.min(Math.abs(hA[0]-hB[0]),1-Math.abs(hA[0]-hB[0])), B2=(dh<.06&&hB[1]>.12)||hB[1]<.08&&TALT[t]?hx(TALT[t]):B, team2=glow(B2,.46,.85);
   if(v==='swap') return alt?{w:PAPER,i:dark,f:INKBLK}:{w:PAPER,i:INKBLK,f:dark};
-  if(v==='inverse') return {w:[12,12,15],i:alt?team2:team,f:INKBLK,pl:INKBLK};   // ✦ shiny: same look, his team's secondary colour in the streaks
+  if(v==='inverse') return alt?{w:team2,i:[12,12,15],f:INKBLK,pl:INKBLK}:{w:[12,12,15],i:team,f:INKBLK,pl:INKBLK};   // ✦ shiny: flipped again, a secondary-colour pool with black streaks
   return alt?{w:PAPER,i:dark,f:dark}:{w:PAPER,i:INKBLK,f:INKBLK}; }
 function marblePal(C){ return [C.w, mix(C.w,C.i,.42), C.i]; }
 const toneIx=v=>v>.7?2:v>.2?1:0;
+/* the pattern continued under the name plate (mirrored at the bottom edge, so it flows on), blurred by CSS into frosted glass */
+function marblePlate(t,v,alt){ return memo('mP'+v+(alt?'a':'')+t,()=>{ const D=marbleD(t), P=marblePal(inkScheme(t,v,alt)), W2=IKW*2, H2=IKH*2, h=84;
+  const c=document.createElement('canvas'); c.width=IKW; c.height=h; const g=c.getContext('2d'), im=g.createImageData(IKW,h), d=im.data;
+  for(let y=0;y<h;y++) for(let x=0;x<IKW;x++){ const yy=Math.max(0,H2-1-y*2), q=P[toneIx(D[yy*W2+x*2])], o=(y*IKW+x)*4; d[o]=q[0]; d[o+1]=q[1]; d[o+2]=q[2]; d[o+3]=255; }
+  g.putImageData(im,0,0); return c.toDataURL(); }); }
 /* still image (small cards) and the wet-ink sheen mask */
 function marbleStill(t,v,alt){ return memo('mS'+v+(alt?'a':'')+t,()=>{ const D=marbleD(t), P=marblePal(inkScheme(t,v,alt)), W2=IKW*2, F=FIBRE;
   const c=document.createElement('canvas'); c.width=IKW; c.height=IKH; const g=c.getContext('2d'), im=g.createImageData(IKW,IKH), d=im.data;
@@ -1249,10 +1280,10 @@ function marbleMask(t){ return memo('mM'+t,()=>{ const D=marbleD(t), W2=IKW*2; c
   for(let i=0;i<IKW*IKH;i++){ const x=i%IKW, y=(i/IKW)|0, v=D[(((y*.9+IKH*.05)*2)|0)*W2+(((x*.9+IKW*.05)*2)|0)]; d[i*4]=d[i*4+1]=d[i*4+2]=255; d[i*4+3]=v>.7?255:v>.2?110:0; } g.putImageData(im,0,0); return c.toDataURL(); }); }
 const INK_VARS=[['classic','CLASSIC','Black ink rings on cream with a clean black glossy frame. ✦ Shiny: the ink and the frame in a deep, dark version of his team colour.','Ink and frame in a deep, dark version of his team colour.'],
  ['swap','SWAPPED FRAMES','Classic with the frames swapped: the regular card gets the dark team-colour frame, the ✦ shiny gets the black one.','Dark team-colour ink on cream, black frame.'],
- ['inverse','INVERSE','Flipped: a black pool with his team colour in the streaks, black name plate with dark lettering like Blackout. ✦ Shiny: the same with his team\'s secondary colour in the streaks.','The same black pool, with his team\'s secondary colour in the streaks.']];
+ ['inverse','INVERSE','Flipped: a black pool with his team colour in the streaks; the name plate is frosted glass with the ink carrying on underneath it, dark lettering like Blackout. ✦ Shiny: his team\'s secondary colour as the pool, with black streaks.','His team\'s secondary colour as the pool, black streaks, the same frosted plate.']];
 const inkDes=(v,alt)=>{ const f=P=>{ const C=inkScheme(P.t,v,alt), fr=css(C.f), pl=css(C.pl||C.f);
     const art=L('inkart',marbleStill(P.t,v,alt));   // Dec 17: still again (the live pool didn't work)
-    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${fr};--inkP:${pl};--inkM:url(${marbleMask(P.t)})`, art, over:'<i class="ish"></i>'}; };
+    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${fr};--inkP:${pl};--inkM:url(${marbleMask(P.t)})`+(v==='inverse'?`;--inkPl:url(${marblePlate(P.t,v,alt)})`:''), art, over:'<i class="ish"></i>'}; };
   if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
@@ -1270,9 +1301,9 @@ const DES=[
   '✦ ALT FLAME','The same fire burning in the team\'s second colour.',
    shiny(P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; })],
  ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards with his team colour in the cracks. Pixel-ice frame. A soft sun glint slides across the ice as you tilt, and gentle pixel snow falls over the card.',
-   P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t)})`,over:'<i class="isun"></i>',top:L('snw',SNOW)+L('snw2',SNOW2)}),
+   P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t)})`,over:'<i class="isun"></i>'}),   // Dec 17: snow is the SNOWFALL overlay now
   '✦ BLACK ICE','The same ice in black, the team\'s second colour sharp in every crack.',
-   shiny(P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`,over:'<i class="isun"></i>',top:L('snw',SNOW)+L('snw2',SNOW2)}))],
+   shiny(P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`,over:'<i class="isun"></i>'}))],
  ['voida','BLACKOUT','Dark stepped arches radiating out from behind him like a shrine, pulsing slowly outward, the innermost ring touched with his team colour, stars glinting in the dark. Worn stone frame, grey lettering on black, and faint dust drifting up.',
    P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}),
   '✦ ECLIPSE','The same darkness with its accents in the team\'s second colour.',
@@ -1282,9 +1313,9 @@ const DES=[
   '✦ ALT GLASS','The same window with his team\'s two colours swapped.',
    shiny(P=>glassDes('ball',true,'big')(P))],
  ['gold','GOLD','All gold: gold frame, etched-gold backdrop, the argyle pattern under it, gold name plate and lettering. Diamond glints twinkle on the gold as you tilt (never over him).',
-   P=>({o:{border:'gold',fx:'gold',bg:'argyle'},cls:'v-gold np-gold g7',over:twinkles()}),
+   P=>({o:{border:'gold',fx:'gold',bg:'argyle'},cls:'v-gold np-gold g7'}),   // Dec 17: glints are the GOLD GLINTS overlay now
   '✦ PLATINUM','Gold\'s rarer twin: cool white platinum, its diamond glints flashing in the team\'s second colour.',
-   shiny(P=>({o:{border:'silver',fx:'gold',bg:'argyle'},cls:'th-plat np-void g7',over:twinkles()}))],
+   shiny(P=>({o:{border:'silver',fx:'gold',bg:'argyle'},cls:'th-plat np-void g7'}))],
 ];
 
 /* build one design's card for player p */

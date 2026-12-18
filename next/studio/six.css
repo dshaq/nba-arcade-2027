@@ -381,3 +381,14 @@
 .k.th-ink.ink-inverse .plate .ln{color:#58545f;text-shadow:0 -.25cqw 0 rgba(255,255,255,.07),0 .4cqw 0 #000}
 .k.th-ink.ink-inverse .plate .fn,.k.th-ink.ink-inverse .plate .tm{color:#3d3a43}
 .k.th-ink.ink-inverse .plate{box-shadow:inset 0 0 0 .4cqw rgba(255,255,255,.08),inset 0 -.5cqw 0 color-mix(in srgb,var(--tc) 45%,transparent)}
+/* Inverse: the name plate is frosted glass with the ink pattern carrying on underneath */
+.k.th-ink.ink-inverse .plate{isolation:isolate;background:#0b0b0e}
+.k.th-ink.ink-inverse .plate::before{content:'';position:absolute;inset:-1.5cqw;z-index:-2;background:var(--inkPl) 50% 0/100% 100%;filter:blur(1.1cqw) saturate(1.15)}
+.k.th-ink.ink-inverse .plate::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 40%,rgba(0,0,0,.18)),rgba(10,10,14,.38);
+  box-shadow:inset 0 0 0 .35cqw rgba(255,255,255,.14),inset 0 .5cqw .6cqw rgba(255,255,255,.12)}
+.k.th-ink.ink-inverse .plate .ln{color:#2a2830;text-shadow:0 .25cqw 0 rgba(255,255,255,.14),0 -.2cqw 0 rgba(0,0,0,.5)}
+.k.th-ink.ink-inverse .plate .fn,.k.th-ink.ink-inverse .plate .tm{color:#26242b;text-shadow:0 .2cqw 0 rgba(255,255,255,.12)}
+.k.th-ink.ink-inverse .plate .tw{display:none}
+.k.sm.th-ink.ink-inverse .tb{background:#0b0b0e;color:#8a8692}   /* small cards: plain, so the name stays readable */
+.k.th-ink.ink-inverse:not(.ink-alt) .plate .ln{color:#5f5b67;text-shadow:0 -.25cqw 0 rgba(255,255,255,.08),0 .4cqw 0 #000}
+.k.th-ink.ink-inverse:not(.ink-alt) .plate .fn,.k.th-ink.ink-inverse:not(.ink-alt) .plate .tm{color:#45424c;text-shadow:none}

@@ -196,6 +196,12 @@ const blobURL=seed=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%2332
   const n=26; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, k=i%n, R=(k%5===0?.92+r()*.08:.42+r()*.16), x=50+Math.cos(a)*R*48, y=50+Math.sin(a)*R*48; d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
   let dots=''; for(let i=0;i<9;i++){ const a=r()*Math.PI*2, R=30+r()*18; dots+=`<circle cx="${(50+Math.cos(a)*R).toFixed(1)}" cy="${(50+Math.sin(a)*R).toFixed(1)}" r="${(1+r()*3).toFixed(1)}"/>`; }
   return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${d}Z"/>${dots}</svg>`).replace(/'/g,'%27')}')`; };   // single quotes: it goes inside a style="" attribute
+/* a four-point star with bloom: x,y in %, size in cqw, hue (0 = white), depth for tilt parallax */
+const star=(x,y,sz,h,z)=>`<i class="s4" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${sz.toFixed(1)}cqw;--h:${h};--z:${z.toFixed(2)};--c:${h?`hsl(${h|0} 100% 82%)`:'#fff'};animation-duration:${rnd(1.8,3.4).toFixed(2)}s;animation-delay:-${rnd(0,3.4).toFixed(2)}s"><b></b></i>`;
+/* a tile of scattered 1-pixel motes (SVG), for the slow constant pixel drifts */
+const pxField=(seed,n,cols,w,h)=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%233280)/233280); let b='';
+  for(let i=0;i<n;i++){ const sz=r()<.2?2:1; b+=`<rect x="${(r()*w)|0}" y="${(r()*h)|0}" width="${sz}" height="${sz}" fill="${cols[i%cols.length]}"/>`; }
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges">${b}</svg>`).replace(/'/g,'%27')}')`; };
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -242,6 +248,25 @@ const OVL=[
    ()=>({front:scatter(5,i=>`<i class="pr" style="left:${[6,64,20,72,40][i]}%;top:${[12,6,58,52,30][i]}%;--z:${[1,.8,.9,1.1,.6][i]};--d:${[.6,1,.8,1.2,1.4][i]}"></i>`)})],
  ['leaf','GOLD LEAF','Flakes of gold leaf tumbling down slowly, flashing as they flip. (Gold)',
    ()=>({front:scatter(16,i=>`<i class="lf" style="left:${rnd(0,96).toFixed(1)}%;--z:${rnd(.7,1.3).toFixed(2)};--cp:${['polygon(0 20%,60% 0,100% 45%,70% 100%,10% 80%)','polygon(10% 0,100% 15%,80% 90%,0 70%)','polygon(30% 0,100% 40%,60% 100%,0 60%)'][i%3]};animation-duration:${rnd(7,11).toFixed(1)}s,${rnd(1.4,2.4).toFixed(1)}s;animation-delay:-${rnd(0,10).toFixed(1)}s,-${rnd(0,2).toFixed(1)}s"></i>`)})],
+ /* ── Dec 17 PM, from Dave's Pokémon recordings: sparkles with bloom that pop in and out, some spilling past the card's
+      edges, a flare riding the edge toward the light, a comet circling the card, a glitter field behind him. Plus the
+      slow, constant pixel drifts Dave likes (Blackout's dust, Ice's snow) as overlays anyone can earn. ── */
+ ['twinkles','TWINKLE FIELD','Crisp white four-point stars with a soft glow, popping in and out all over the picture at their own pace. Near ones slide more than far ones as you tilt.',
+   ()=>({front:scatter(22,i=>star(rnd(4,96),rnd(4,96),rnd(5,12),0,rnd(.5,1.5)))})],
+ ['starburst','RAINBOW STARBURST','Pastel rainbow stars bursting on and around the card, some spilling past its edges, each a different colour, big and small.',
+   ()=>({out:scatter(26,i=>{ const edge=i%3===0; const x=edge?(i%2?rnd(-6,6):rnd(94,106)):rnd(2,98), y=edge?rnd(4,96):(i%2?rnd(-4,10):rnd(2,98)); return star(x,y,rnd(5,13),rnd(0,360),rnd(.6,1.4)); })})],
+ ['flare','EDGE FLARE','A bright flare riding the edge of the card nearest the light: tilt left and it flares on the left edge, tilt right and it jumps to the right, sliding up and down with you.',
+   ()=>({out:`<i class="fla l"></i><i class="fla r"></i><i class="fla t"></i>`})],
+ ['comet','COMET RING','A bright streak of light racing round the outside of the card, trailing off behind it, with a couple of stars thrown off at the corners.',
+   ()=>({out:`<i class="cmt"><b></b></i>`+star(-2,-1,6,40,1)+star(102,101,5,200,1)})],
+ ['glitter','GLITTER FIELD','Fine glitter behind him that shimmers as you tilt, two layers catching the light at different angles.',
+   ()=>({back:`<i class="gfl a" style="--g:${pxField(11,90,['#fff','#fff6c8','#ffe08a'],48,48)}"></i><i class="gfl b" style="--g:${pxField(23,70,['#fff','#d8f4ff'],40,40)}"></i>`})],
+ ['drift','DRIFTING DUST','Blackout\'s overlay: dim pixel motes drifting slowly up the card, constant and quiet.',
+   ()=>({front:`<i class="pdr a" style="--g:${pxField(557,26,['rgba(150,146,160,.75)','rgba(100,98,110,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(571,18,['rgba(190,186,200,.6)'],48,72)}"></i>`})],
+ ['snowfall','SNOWFALL','Ice\'s snow from today: fine 1–2 pixel flakes drifting down in two layers, constant and gentle.',
+   ()=>({front:`<i class="psn a" style="--g:${pxField(313,40,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,26,['rgba(255,255,255,.8)'],48,48)}"></i>`})],
+ ['glints','GOLD GLINTS','The diamond glints that used to come on every Gold card: each flashes at its own tilt angle, around him, never over him.',
+   ()=>({card:[[8,10,.12],[90,7,.3],[5,46,.45],[94,38,.62],[7,80,.78],[93,74,.9],[20,92,.2],[78,93,.55],[50,3,.7],[52,95,.38]].map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}%;--a:${a}"></i>`).join('')})],
  ['hearts','FAN HEARTS','Pixel hearts floating up past him, like a live-stream reaction. For a fan-favourite card.',
    ()=>({front:scatter(8,i=>`<i class="ht" style="left:${i%2?rnd(4,22):rnd(76,92)}%;animation-duration:${rnd(3.2,4.6).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s;--z:${rnd(.7,1.2).toFixed(2)};--dx:${rnd(-5,5).toFixed(1)}cqw"></i>`)})],
 ];
@@ -373,6 +398,7 @@ function card({size='big',border='silver',fx='',p=0,pfoil='',emb='',sleeve='',cl
     if(L.back) h=h.replace(/(<div class="art">(?:<div class="bgx"[^>]*><\/div>)?)/,'$1<div class="ob">'+L.back+'</div>');
     if(L.front) h=h.replace('<div class="ov">','<div class="ovl">'+L.front+'</div><div class="ov">');
     if(L.card) h=h.replace('<div class="glare"></div>','<div class="ovc">'+L.card+'</div><div class="glare"></div>');
+    if(L.out) h=h.replace(/<\/div>$/,'<div class="ovo">'+L.out+'</div></div>');   // outside the card's clip: things can spill past its edges
     cls+=' o-'+ovl; }
   if(cls) h=h.replace('class="k ','class="k '+cls+' ');
   return h; }

@@ -478,3 +478,41 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .o-leaf .lf{top:-8%;width:calc(3cqw*var(--z));height:calc(2.4cqw*var(--z));clip-path:var(--cp);background:linear-gradient(135deg,#fff3b0,#e8b931 40%,#9a6a12 70%,#f5d061);animation:lff 9s linear infinite,lfl 2s ease-in-out infinite}
 @keyframes lff{from{transform:translate(0,0) rotate(0)}to{transform:translate(8cqw,150cqw) rotate(300deg)}}
 @keyframes lfl{0%,100%{filter:brightness(.7)}50%{filter:brightness(1.6)}}
+
+/* ── Dec 17 PM overlays (from Dave's Pokémon recordings) ── */
+.k .ovo{position:absolute;inset:0;z-index:15;pointer-events:none}
+.ovo i{position:absolute;display:block}
+/* four-point star with bloom: the glow lives on the outer <i>, the star shape is clipped on the <b> */
+:is(.ovl,.ovo,.ovc) .s4{width:var(--s);aspect-ratio:1;margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);filter:drop-shadow(0 0 calc(var(--s)*.08) #fff) drop-shadow(0 0 calc(var(--s)*.22) var(--c)) drop-shadow(0 0 calc(var(--s)*.5) color-mix(in srgb,var(--c) 60%,transparent));
+  translate:calc((var(--mx,.5) - .5)*-10cqw*var(--z)) calc((var(--my,.5) - .5)*-8cqw*var(--z));animation:s4p 2.6s ease-in-out infinite}
+:is(.ovl,.ovo,.ovc) .s4 b{position:absolute;inset:0;background:radial-gradient(circle,#fff 0 18%,var(--c) 40%);clip-path:polygon(50% 0,57% 40%,100% 50%,57% 60%,50% 100%,43% 60%,0 50%,43% 40%)}
+@keyframes s4p{0%,100%{transform:scale(0) rotate(0)}12%{transform:scale(1.15) rotate(20deg)}22%{transform:scale(.9) rotate(30deg)}40%,100%{transform:scale(0) rotate(45deg)}}
+.k.sm .s4{--s:5cqw}
+/* edge flare: a vertical lens flare on the edge nearest the light */
+.ovo .fla{width:22cqw;height:70%;top:calc(var(--my,.4)*55% + 2%);background:radial-gradient(40% 30% at 50% 50%,#fff 0 10%,rgba(255,255,255,.85) 22%,rgba(255,244,210,.35) 50%,transparent 75%),linear-gradient(90deg,transparent 45%,#fff 50%,transparent 55%);mix-blend-mode:screen;filter:blur(.3cqw) drop-shadow(0 0 2cqw rgba(255,250,230,.9))}
+.ovo .fla.l{left:-11cqw;opacity:clamp(0,calc((.55 - var(--mx,.5))*3.2),1)}
+.ovo .fla.r{right:-11cqw;opacity:clamp(0,calc((var(--mx,.5) - .45)*3.2),1)}
+.ovo .fla.t{left:calc(var(--mx,.5)*80%);top:-5cqw;width:30%;height:10cqw;background:radial-gradient(50% 50% at 50% 50%,#fff 0 6%,rgba(255,255,255,.6) 16%,transparent 60%),linear-gradient(0deg,transparent 46%,rgba(255,255,255,.85) 50%,transparent 54%);opacity:clamp(0,calc((.45 - var(--my,.4))*3.5),1)}
+/* comet: a bright arc racing round a ring just outside the card */
+@property --ca{syntax:'<angle>';inherits:false;initial-value:0deg}
+.ovo .cmt{inset:-3.2%;border-radius:6%/4.4%;filter:drop-shadow(0 0 1.2cqw #fff) drop-shadow(0 0 2.4cqw rgba(160,220,255,.9))}
+.ovo .cmt b{position:absolute;inset:0;border-radius:inherit;padding:1.8cqw;background:conic-gradient(from var(--ca),transparent 0 62%,rgba(255,255,255,.25) 76%,rgba(220,240,255,.9) 90%,#fff 96%,transparent 98%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-mask-composite:xor;animation:cmt 3.2s linear infinite}
+@keyframes cmt{to{--ca:360deg}}
+/* glitter field behind him */
+.ob .gfl{inset:0;background:var(--g) 0 0/24cqw 24cqw;image-rendering:pixelated;mix-blend-mode:screen}
+.ob .gfl.a{background-position:calc(var(--mx,.5)*6cqw) calc(var(--my,.5)*6cqw);opacity:calc(.15 + clamp(0,1 - (var(--mx,.5) - .35)*(var(--mx,.5) - .35)*14,1)*.85*(.4 + var(--pd,.3)))}
+.ob .gfl.b{background-size:19cqw 19cqw;background-position:calc(var(--mx,.5)*-8cqw) calc(var(--my,.5)*-5cqw);opacity:calc(.15 + clamp(0,1 - (var(--mx,.5) - .65)*(var(--mx,.5) - .65)*14,1)*.85*(.4 + var(--pd,.3)))}
+/* slow pixel drifts: dust up, snow down */
+.ovl .pdr,.ovl .psn{inset:0;background:var(--g) 0 0/40cqw 60cqw;image-rendering:pixelated}
+.ovl .pdr.a{animation:pdu 26s linear infinite}.ovl .pdr.b{background-size:30cqw 45cqw;animation:pdu2 18s linear infinite}
+@keyframes pdu{to{background-position:6cqw -60cqw}}@keyframes pdu2{to{background-position:-4cqw -45cqw}}
+.ovl .psn.a{background-size:32cqw 32cqw;animation:psd 14s linear infinite}.ovl .psn.b{background-size:24cqw 24cqw;animation:psd2 9s linear infinite}
+@keyframes psd{to{background-position:-5cqw 32cqw}}@keyframes psd2{to{background-position:4cqw 24cqw}}
+.k.o-drift .ovl,.k.o-snowfall .ovl{-webkit-mask-image:none;mask-image:none}
+/* gold glints as an overlay (same look as the old default) */
+.ovc .twk{position:absolute;width:14cqw;height:14cqw;margin:-7cqw 0 0 -7cqw;pointer-events:none;
+  --o:clamp(0,calc(1 - max(var(--mx) - var(--a),var(--a) - var(--mx))*5.5),1);opacity:var(--o);transform:scale(calc(.25 + var(--o)*.9)) rotate(calc(var(--mx)*90deg));
+  background:radial-gradient(circle,#fff 0 5%,rgba(255,246,214,.95) 8%,transparent 22%),linear-gradient(90deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(0deg,transparent 48%,#fff 50%,transparent 52%);
+  -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%);filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.4cqw rgba(255,214,110,.95))}
+.k.sm .ovc .twk{display:none}

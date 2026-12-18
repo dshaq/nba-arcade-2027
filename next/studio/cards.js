@@ -6,7 +6,7 @@ const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
 /* Dec 17: a traded player whose cut-out is still filed under his old team used to 404, and the card fell back to his
    full portrait (team-colour backdrop) on top of the rarity's background. CUTIDX (built from /cutouts) finds the file. */
 const cutTeam=(t,n)=>{ const I=window.CUTIDX&&CUTIDX[n]; return I&&!I.includes(t)?I[0]:t; };
-const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=4`;
+const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=5`;
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */
@@ -113,7 +113,12 @@ function baseCard({size='big',border='silver',fx='',p=0}){ const [f,l,t,tn,tc,tm
   return `<div class="k ${size==='big'?'':'sm'} b-${border} ${fx?'e-'+fx:''}" style="--tc:${tc};--src:url('${src}');--cut:url('${cut}')">${body}${pl}<div class="ov">${fil}${extras(fx,border)}</div><div class="glare"></div></div>`; }
 /* centre each player's head in his card (same rule as the Base Card Lab) */
 const K_HX={};
-window.kHead=img=>{ const k=img.closest('.k'), put=v=>k&&k.style.setProperty('--hx',v.toFixed(1)+'%'); if(K_HX[img.src]!=null) return put(K_HX[img.src]);
+/* Dec 18: players the head rule gets wrong (a big ponytail or arm up top pulls it off his face): fixed shift, same units as --hx */
+const K_FIX=window.HX_FIX={'Carlton Carrington':-14,'Bub Carrington':-14};
+window.hxFix=src=>{ const n=decodeURIComponent((String(src).split('/').pop()||'').split('.webp')[0]); return K_FIX[n]; };   /* NEXT's own small cards ask this too */
+window.kHead=img=>{ const k=img.closest('.k'), put=v=>k&&k.style.setProperty('--hx',v.toFixed(1)+'%');
+  if(hxFix(img.src)!=null) return put(hxFix(img.src));
+  if(K_HX[img.src]!=null) return put(K_HX[img.src]);
   try{ const S=96, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
     let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }
     let sx=0,n=0; for(let y=top;y<Math.min(S,top+S*.3);y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ sx+=x; n++; }

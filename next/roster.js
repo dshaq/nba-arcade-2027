@@ -63,6 +63,7 @@ function card16(n, pos, o={}){
 const RC_HX={};
 function rcHead(img){ const c=img.closest('.rc16'); if(!c) return; c.classList.add('cut'); const k=img.src;
   const put=v=>c.style.setProperty('--hx',v.toFixed(1)+'%');
+  const fx=window.hxFix&&hxFix(k); if(fx!=null) return put(fx);
   if(RC_HX[k]!=null) return put(RC_HX[k]);
   try{ const S=96, cv=document.createElement('canvas'); cv.width=cv.height=S; const g=cv.getContext('2d'); g.drawImage(img,0,0,S,S); const d=g.getImageData(0,0,S,S).data;
     let top=-1; for(let y=0;y<S&&top<0;y++) for(let x=0;x<S;x++) if(d[(y*S+x)*4+3]>128){ top=y; break; }

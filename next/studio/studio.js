@@ -108,7 +108,7 @@ const SECTIONS=[['ovx','OVERLAYS (TILT + SLOW)',OVX_ITEMS],['six','THE SIX',SIX.
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS=window.RS?RS.TABS:{six:'THE SIX',ovx:'OVERLAYS ×3',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS=window.RS?RS.TABS:{six:'THE SIX',ovx:'OVERLAYS BY CARD',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):Object.keys(TABS)[0];
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -278,18 +278,21 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><p class="intro" style="margin-top:0">Winter Ice is the standard pack. The new Winter combos (gold, silver, platinum, white, midnight) are ideas for <b>special packs</b> with better odds, earned as rewards later.</p><iframe class="frame" src="../?sample&packgrid" title="Pack designs" style="height:640px"></iframe><div class="grid" style="margin:14px 0 18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">OLD PACK LAB</h2><iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`;
   pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
- ovx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.oxp??3, D=k=>SIX.DES.find(d=>d[0]===k)[3], O=k=>(OVL.find(o=>o[0]===k)||[k,k.toUpperCase(),''])
-  const noTop=f=>{ const g=P=>{ const R=f(P); return {...R, top:''}; }; if(f._alt) g._alt=1; return g; };
-  const ROWS=OVX_ROWS.map(([n,dk,ks])=>[n,D(dk),ks]);
+ ovx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.oxp??3, DE=k=>SIX.DES.find(d=>d[0]===k), O=k=>(OVL.find(o=>o[0]===k)||[k,k.toUpperCase(),'']);
+  /* Dec 18: card by card. Pick a card type; each overlay shows on the regular card and on its ✦ shiny, side by side. */
   const SLOW=new Set(['drift','embers','snowfall','motes','goldrift']);
-  const cell=(row,f,k)=>{ if(k==='@snow') return [SIX.build(D('icec'),p),'CURRENT SNOW','The gentle pixel snow Ice has today, drifting down over the card.'];
-    const o=O(k); return [SIX.build(f,p,null,{ovl:k}),o[1],String(o[2]).replace(/\s*\((Starter|Neon|Ice|Ink|Mosaic|Gold)\)$/,'')]; };
-  pane.innerHTML=`<p class="intro"><b>OVERLAYS.</b> Your 14 keeps, plus <b style="color:#39ff6a">NEW</b> tilt ideas: two more each for Starter, Neon, Ink and Mosaic. Same rule as before: nothing runs on a timer, everything answers to the tilt. Overlays will be rewards, unlocked per card type and only for their own type. <b>On desktop, move the mouse over a card; on your phone, drag it.</b></p>
+  const ct=MIX.oxc||'STARTER', row=OVX_ROWS.find(r=>r[0]===ct)||OVX_ROWS[0], [n,dk,ks]=row, d=DE(dk), reg=d[3], shy=d[6]||d[3];
+  const desc=k=>String(O(k)[2]).replace(/\s*\((Starter|Neon|Ice|Ink|Mosaic|Gold)( only)?\)$/,'');
+  const pair=(k,head,txt,key)=>`<h2 class="sec" style="margin-top:18px">${head}</h2><p class="intro" style="margin:0 0 8px">${txt}</p>
+    <div class="sixrow ovxpair"><div class="six tile ${key?tcls(key):''}"><div class="cardbox">${SIX.build(reg,p,null,k?{ovl:k}:{})}</div><h3><span class="rk">REGULAR</span></h3>${key?kc(key):''}</div>
+    <div class="six tile"><div class="cardbox">${SIX.build(shy,p,null,k?{ovl:k}:{})}</div><h3 class="sh"><span class="rk">✦ SHINY</span></h3></div></div>`;
+  pane.innerHTML=`<p class="intro"><b>OVERLAYS, card by card.</b> Pick a card type. Each overlay is shown on the <b>regular</b> card and on its <b style="color:#ffd93d">✦ shiny</b>, side by side. Nothing runs on a timer: everything answers to the tilt (SLOW ones drift gently on their own). Overlays will be rewards, unlocked per card type, only for their own type. <b>Desktop: move the mouse over a card. Phone: drag it.</b></p>
+   <div class="chips">${OVX_ROWS.map(([c])=>`<button class="${c===ct?'on':''}" data-oc="${c}">${c}</button>`).join('')}</div>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-op="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
-   ${ROWS.map(([n,f,ks])=>`<h2 class="sec">${n}</h2><div class="sixrow ovxrow">
-     <div class="six tile"><div class="cardbox">${SIX.build(f,p)}</div><h3><span class="rk">NO OVERLAY ·</span> DEFAULT</h3><p>How every ${n.toLowerCase()} card starts.</p></div>
-     ${ks.map((k,i)=>{ const [h,t,d]=cell(n,f,k), key='ovx:'+n.toLowerCase()+':'+k.replace('@','cur-'); return `<div class="six tile ${tcls(key)}"><div class="cardbox">${h}</div><h3><span class="rk">${SLOW.has(k)?'SLOW ·':'TILT ·'}</span> ${t}${OVX_NEW.has(k)?' <b style="color:#39ff6a;font-weight:normal">NEW</b>':''}</h3><p>${d}</p>${kc(key)}</div>`; }).join('')}</div>`).join('')}`;
-  pane.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{ MIX.oxp=+b.dataset.op; const y=scrollY; draw(); scrollTo(0,y); }); },
+   ${pair('', n+' · NO OVERLAY', 'How every '+n.toLowerCase()+' card starts.', '')}
+   ${ks.map(k=>pair(k, `<span class="rk">${SLOW.has(k)?'SLOW':'TILT'} ·</span> ${O(k)[1]}${OVX_NEW.has(k)?' <b style="color:#39ff6a;font-weight:normal">NEW</b>':''}`, desc(k), 'ovx:'+n.toLowerCase()+':'+k)).join('')}`;
+  pane.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{ MIX.oxp=+b.dataset.op; const y=scrollY; draw(); scrollTo(0,y); });
+  pane.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{ MIX.oxc=b.dataset.oc; draw(); scrollTo(0,0); }); },
  six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;
   pane.innerHTML=`<p class="intro">The six cards every player gets, in order of rarity. Each one is a whole design (frame, name plate, background and effects) built from <b>his team's colours</b>; the portrait never changes. Next to each is its <b style="color:#ffd93d">✦ shiny</b>: a rarer parallel of the same card. Tilt the cards (or move your mouse over them). KEEP or CUT anything.</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-sp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>

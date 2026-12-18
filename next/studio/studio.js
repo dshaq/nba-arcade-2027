@@ -99,16 +99,17 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
   ['pixel','8-BIT','His name in the pixel font, bright team colour with a hard shadow, like a game title screen.'],['ice','ICE','A frosted pale box with deep-blue letters.']];
 /* OVERLAYS (round 3): one row per card type, a SLOW overlay then three TILT ones. Shared by the tab and COPY PICKS. */
 /* Dec 18 round 4: Dave's 14 keeps stay; the cuts are swapped for two NEW tilt ideas each on Starter, Neon, Ink and Mosaic */
-const OVX_ROWS=[['STARTER','base',['drift','starlight','holodots','coinflip']],['NEON','nsb',['embers','pixband','scanbar','signs']],['ICE','icec',['snowfall','diamond','flakes']],
-  ['INK','ink',['drift','silver','inkfoil','inkglint']],['MOSAIC','mosaic',['motes','prismg','panes','sunbeam']],['GOLD','gold',['goldrift','glints','glitter']]];
-const OVX_NEW=new Set(['holodots','coinflip','scanbar','signs','inkfoil','inkglint','panes','sunbeam']);
+/* Dec 18 (Dave, card by card): each row is the reward order, 1 → 3 */
+const OVX_ROWS=[['STARTER','base',['drift','holodots2','starlight']],['NEON','nsb',['embers','checkpixels','checkpop']],['ICE','icec',['snowfall','diamond','flakes2']],
+  ['INK','ink',['inkdust','inkglint','inkfoil']],['MOSAIC','mosaic',['motes','prismg','rainbowpanes']],['GOLD','gold',['goldrift','glints','glitter']]];
+const OVX_NEW=new Set(['holodots2','checkpixels','checkpop','flakes2','inkdust','rainbowpanes']);
 const OVX_ITEMS=OVX_ROWS.flatMap(([n,,ks])=>ks.map(k=>[n.toLowerCase()+':'+k, n+' · '+(((OVL.find(o=>o[0]===k)||[])[1])||k.toUpperCase())]));
-const SECTIONS=[['ovx','OVERLAYS (TILT + SLOW)',OVX_ITEMS],['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
+const SECTIONS=[['shx','SHINY IDEAS',[...SIX.CLUB_IDEAS.map(([k,n])=>['club:'+k,'NIGHTCLUB · '+n]),...SIX.MOSAIC_IDEAS.map(([k,n])=>['mosaic:'+k,'MOSAIC SHINY · '+n])]],['ovx','OVERLAYS (TILT + SLOW)',OVX_ITEMS],['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS=window.RS?RS.TABS:{six:'THE SIX',ovx:'OVERLAYS BY CARD',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS=window.RS?RS.TABS:{six:'THE SIX',ovx:'OVERLAYS BY CARD',shx:'SHINY IDEAS',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):Object.keys(TABS)[0];
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -278,9 +279,22 @@ const VIEW={
    <h2 class="sec" style="border:0;padding:0">PACK DESIGN</h2><p class="intro" style="margin-top:0">Winter Ice is the standard pack. The new Winter combos (gold, silver, platinum, white, midnight) are ideas for <b>special packs</b> with better odds, earned as rewards later.</p><iframe class="frame" src="../?sample&packgrid" title="Pack designs" style="height:640px"></iframe><div class="grid" style="margin:14px 0 18px">${PDES.map(([k,n])=>`<div class="tile ${tcls('pack:'+k)}"><h3>${n}</h3>${kc('pack:'+k)}</div>`).join('')}</div>
    <h2 class="sec" style="border:0;padding:0">OLD PACK LAB</h2><iframe class="frame" src="../packlab/?embed" title="Pack Lab"></iframe>`;
   pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
+ shx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.shp??0, DE=k=>SIX.DES.find(d=>d[0]===k);
+  const tile=(html,h,d,key)=>`<div class="six tile ${key?tcls(key):''}"><div class="cardbox">${html}</div><h3>${h}</h3><p>${d}</p>${key?kc(key):''}</div>`;
+  pane.innerHTML=`<p class="intro"><b>SHINY IDEAS.</b> Shinies keep their own names: <b>Arcade</b> (Starter), <b>Nightclub</b> (Neon), <b>Black Ice</b>, <b>Marble</b> (Ink), Mosaic's (still to name) and <b>Platinum</b>. Two of them looked too close to their regular card, so here are three ideas each. Every one keeps the card's frame and name plate; what changes is the room behind him. <b>Tilt them:</b> the dance floor pulses, the spotlights and lasers swing.</p>
+   <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-shp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
+   <h2 class="sec">NIGHTCLUB <span style="color:var(--t3)">· the Neon shiny</span></h2><div class="sixrow">
+     ${tile(SIX.build(DE('nsb')[3],p),'<span class="rk">REGULAR ·</span> NEON','For comparison.','')}
+     ${tile(SIX.build(DE('nsb')[6],p),'<span class="rk">NOW ·</span> NIGHTCLUB','Today: the same sign in his second colour.','')}
+     ${SIX.CLUB_IDEAS.map(([k,n,d])=>tile(SIX.build(SIX.clubDes(k),p),'<span class="rk">IDEA ·</span> '+n,d,'shx:club:'+k)).join('')}</div>
+   <h2 class="sec">MOSAIC SHINY <span style="color:var(--t3)">· name to come</span></h2><div class="sixrow">
+     ${tile(SIX.build(DE('mosaic')[3],p),'<span class="rk">REGULAR ·</span> MOSAIC','For comparison.','')}
+     ${tile(SIX.build(DE('mosaic')[6],p),'<span class="rk">NOW ·</span> ALT GLASS','Today: his two colours swapped.','')}
+     ${SIX.MOSAIC_IDEAS.map(([k,n,d])=>tile(SIX.build(SIX.mosaicIdea(k),p),'<span class="rk">IDEA ·</span> '+n,d,'shx:mosaic:'+k)).join('')}</div>`;
+  pane.querySelectorAll('[data-shp]').forEach(b=>b.onclick=()=>{ MIX.shp=+b.dataset.shp; const y=scrollY; draw(); scrollTo(0,y); }); },
  ovx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.oxp??3, DE=k=>SIX.DES.find(d=>d[0]===k), O=k=>(OVL.find(o=>o[0]===k)||[k,k.toUpperCase(),'']);
   /* Dec 18: card by card. Pick a card type; each overlay shows on the regular card and on its ✦ shiny, side by side. */
-  const SLOW=new Set(['drift','embers','snowfall','motes','goldrift']);
+  const SLOW=new Set(['drift','embers','snowfall','motes','goldrift','inkdust']);
   const ct=MIX.oxc||'STARTER', row=OVX_ROWS.find(r=>r[0]===ct)||OVX_ROWS[0], [n,dk,ks]=row, d=DE(dk), reg=d[3], shy=d[6]||d[3];
   const desc=k=>String(O(k)[2]).replace(/\s*\((Starter|Neon|Ice|Ink|Mosaic|Gold)( only)?\)$/,'');
   const pair=(k,head,txt,key)=>`<h2 class="sec" style="margin-top:18px">${head}</h2><p class="intro" style="margin:0 0 8px">${txt}</p>
@@ -290,7 +304,7 @@ const VIEW={
    <div class="chips">${OVX_ROWS.map(([c])=>`<button class="${c===ct?'on':''}" data-oc="${c}">${c}</button>`).join('')}</div>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-op="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    ${pair('', n+' · NO OVERLAY', 'How every '+n.toLowerCase()+' card starts.', '')}
-   ${ks.map(k=>pair(k, `<span class="rk">${SLOW.has(k)?'SLOW':'TILT'} ·</span> ${O(k)[1]}${OVX_NEW.has(k)?' <b style="color:#39ff6a;font-weight:normal">NEW</b>':''}`, desc(k), 'ovx:'+n.toLowerCase()+':'+k)).join('')}`;
+   ${ks.map((k,i)=>pair(k, `<span class="rk">REWARD ${i+1} · ${SLOW.has(k)?'SLOW':'TILT'} ·</span> ${O(k)[1]}${OVX_NEW.has(k)?' <b style="color:#39ff6a;font-weight:normal">NEW</b>':''}`, desc(k), 'ovx:'+n.toLowerCase()+':'+k)).join('')}`;
   pane.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{ MIX.oxp=+b.dataset.op; const y=scrollY; draw(); scrollTo(0,y); });
   pane.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{ MIX.oxc=b.dataset.oc; draw(); scrollTo(0,0); }); },
  six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;

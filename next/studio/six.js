@@ -610,15 +610,16 @@ function glassBuild(t,alt,region,o={}){ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A
   return glassRender(id,col,W,H,seed,o); }
 function glassRender(id,col,W,H,seed,o){ const lead=o.lead||3, pix=!!o.pix, isLead=new Uint8Array(W*H);
   const img=fgImgWH(W,H,(x,y)=>{ const i=y*W+x, k=id[i];
-    if(k===1){ isLead[i]=1; return [34,32,36]; }
-    for(let d=1;d<=lead;d++){ if((x>=d&&id[i-d]!==k)||(y>=d&&id[i-d*W]!==k)){ isLead[i]=1; const hi=(d===1&&!pix)?14:0; return [26+hi,24+hi,28+hi]; } }
+    const LC=o.leadCol;
+    if(k===1){ isLead[i]=1; return LC||[34,32,36]; }
+    for(let d=1;d<=lead;d++){ if((x>=d&&id[i-d]!==k)||(y>=d&&id[i-d*W]!==k)){ isLead[i]=1; const hi=(d===1&&!pix)?14:0; return LC?LC.map(c=>c*(d===1?1.15:.85)):[26+hi,24+hi,28+hi]; } }
     const v=hash(k,7,seed);
     if(pix){ // 16-bit: flat panes, a 1px bevel, light stepped in bands with ordered dithering
       const bev=(x>0&&id[i-1]!==k)||(y>0&&id[i-W]!==k)?1.25:(x<W-1&&id[i+1]!==k)||(y<H-1&&id[i+W]!==k)?.72:1;
       const L=1.1-Math.hypot(x/W-.5,y/H-.32)*.6, q=Math.floor(L*4+BAYER[(y%4)*4+x%4]/16)/4;
       return col[k].map(c=>Math.round(c*(.85+Math.round(v*2)/2*.25)*q*bev/12)*12); }
     const tex=1+(fbm(x/9,y/9,(k%97)+seed,3)-.5)*.28+(hash(x,y,5)-.5)*.04, light=(o.light??1)?1.08-Math.hypot(x/W-.5,y/H-.32)*.55:1;
-    return col[k].map(q=>q*(.82+v*.32)*tex*light); });
+    const out=col[k].map(q=>q*(.82+v*.32)*tex*light); return o.tone?o.tone(out,v,k):out; });
   const masks=[0,1,2].map(g=>{ const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d'), im=c.createImageData(W,H), D=im.data;
     for(let i=0;i<W*H;i++){ const k=id[i]; if(isLead[i]||(o.ring&&!o.ring(i%W,(i/W)|0))) continue; if(Math.floor(hash(k,11,seed)*3)===g){ D[i*4]=D[i*4+1]=D[i*4+2]=255; D[i*4+3]=255; } }
     c.putImageData(im,0,0); return cv.toDataURL(); });
@@ -662,7 +663,12 @@ const GL_VARS=[
   (u,v,A,B)=>{ const a=u*5+v*4.6, b=u*5-v*4.6, ia=Math.floor(a), ib=Math.floor(b), r=Math.hypot(u-.5,v-.34); const c=(ia+ib)%2?A:B; return [((ia+50)*200+ib+50), mix(lt(c,.08),dk(c,.6),Math.min(1,r*1.3)),0]; }]];
 // looks: 'ball' (standard), 'big' (fewer, bigger pieces), 'b16' (16-bit: low-res pixels, flat dithered panes)
 const GL_LOOK={std:{}, big:{sub:2.1,fsub:2}, b16:{res:1/4,sub:1.5,lead:1,pix:1,fsub:1.1,fres:1/2.5}};
-function glassArt(t,v,alt,look='std'){ return memo('gl'+v+look+(alt?'a':'')+t,()=>{ const d=GL_VARS.find(q=>q[0]===v), L=GL_LOOK[look]; return glassBuild(t,alt,d[3],L); }); }
+/* Dec 18 · ideas for the Mosaic shiny (Dave: too close to the regular). Same ball window, a different kind of glass. */
+const glum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
+GL_LOOK.night={sub:2.1,fsub:2,light:0,tone:(c,v)=>v>.78?c.map(q=>Math.min(255,q*1.7+30)):c.map(q=>q*.26)};                       // NIGHT WINDOW: lit from behind at night
+GL_LOOK.etched={sub:2.1,fsub:2,leadCol:null,tone:(c,v)=>{ const l=glum(c); return [1,1,1].map((_,j)=>Math.min(255,212+l*.12+v*18+(c[j]-l)*.12)); }};   // ETCHED: frosted white glass, colour only in the lead
+GL_LOOK.jewel={sub:2.1,fsub:2,leadCol:[196,150,52],tone:(c,v)=>{ const l=glum(c); return c.map(q=>Math.max(0,Math.min(255,l+(q-l)*1.9)*.92)); }};  // CATHEDRAL: gold leading, jewel-deep panes
+function glassArt(t,v,alt,look='std'){ return memo('gl'+v+look+(alt?'a':'')+t,()=>{ const d=GL_VARS.find(q=>q[0]===v); let L=GL_LOOK[look]; if(look==='etched'){ const {A}=teamPal(t); L={...L,leadCol:glow(A,.34,.85)}; } return glassBuild(t,alt,d[3],L); }); }
 function glassFrame(t,alt,look='std'){ return memo('glf'+look+(alt?'a':'')+t,()=>{ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const L=GL_LOOK[look], fr=L.fres||1, W=Math.round(200*fr),H=Math.round(280*fr), seed=61+t.charCodeAt(0), id=new Int32Array(W*H), col=[];
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const e=Math.min(x,y,W-1-x,H-1-y); let k, c;
     if(e<Math.max(1,Math.round(3*fr))){ k=1; c=[34,32,36]; } else { const [, , vid]=fgVor(x,y,16*fr*(L.fsub||1),seed); k=10+(((vid%4096)+4096)%4096); c=hash(vid,3,seed)>.5?lt(A,.18):lt(B,.1); if(hash(vid,4,seed)>.8) c=lt(mix(A,B,.5),.55); }
@@ -727,11 +733,11 @@ const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u
 const DES=[
  ['base','STARTER','The everyday card, collected by using a player anywhere.',
    P=>({o:{}}),
-  '✦ DITHER','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
+  '✦ ARCADE','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
    shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))}))],
  ['nsb','NEON SIGN','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square a bright holographic panel), and his name lit up in neon, all in his team colours. An electric sheen runs across the glass as you tilt; soft neon glows drift over it.',
    P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),
-  '✦ ALT','The same sign lit in the team\'s second colour.',
+  '✦ NIGHTCLUB','The same sign lit in the team\'s second colour.',
    shiny(P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}))],
  ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards with his team colour in the cracks. Pixel-ice frame. A soft sun glint slides across the ice as you tilt, and gentle pixel snow falls over the card.',
    P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t)})`,over:'<i class="isun"></i>'}),   // Dec 17: snow is the SNOWFALL overlay now
@@ -739,7 +745,7 @@ const DES=[
    shiny(P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`,over:'<i class="isun"></i>'}))],
  ['ink','INK','A black pool of marbled ink (suminagashi: rings of ink dropped on water, pushed into each other and combed into waves) with his team colour in the streaks. Glossy black frame; the name plate is frosted glass with the ink carrying on underneath, dark lettering. The wet ink catches a sweep of light as you tilt.',
    P=>inkDes('inverse',false)(P),
-  '✦ SHINY','Flipped: his team\'s secondary colour as the pool, with black streaks.',
+  '✦ MARBLE','Flipped: his team\'s secondary colour as the pool, with black streaks.',
    P=>inkDes('inverse',true)(P)],
  ['mosaic','MOSAIC','The whole card is stained glass in his team colours: a leaded glass border, a glass name plate, and a huge basketball cut in big panes of glass behind his head. As you tilt, different pieces of glass catch the light.',
    P=>glassDes('ball',false,'big')(P),
@@ -763,6 +769,26 @@ const ARCHIVE=[
   '✦ ECLIPSE','The same darkness with its accents in the team\'s second colour.',
    shiny(P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}))],
 ];
+/* ══ Dec 18 · NIGHTCLUB ideas (the Neon shiny): Dave wants it more than Neon in the second colour ══ */
+function clubArt(kind,t){ const {A,B}=teamPal(t), a=css(glow(A,.55,1)), b=css(glow(B,.55,1));
+  if(kind==='floor'){ let tiles=''; const rows=6; for(let r=0;r<rows;r++){ const y0=52+r*r*1.5+r*6, y1=52+(r+1)*(r+1)*1.5+(r+1)*6, w0=30+r*14, w1=30+(r+1)*14, n=6;
+      for(let c=0;c<n;c++){ const x00=50-w0+c*(2*w0/n), x01=50-w0+(c+1)*(2*w0/n), x10=50-w1+c*(2*w1/n), x11=50-w1+(c+1)*(2*w1/n);
+        tiles+=`<polygon class="cfl ${(r+c)%2?'b':'a'}" style="--i:${(r*7+c*3)%5}" points="${x00},${y0} ${x01},${y0} ${x11},${y1} ${x10},${y1}"/>`; } }
+    return `<svg class="nsvg club" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style="--ca:${a};--cb:${b}"><defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <rect width="100" height="100" fill="#06040c"/><g class="cones"><polygon class="cn a" points="8,-4 18,-4 62,70 26,70"/><polygon class="cn b" points="82,-4 92,-4 74,70 38,70"/></g><g>${tiles}</g></svg>`; }
+  if(kind==='laser'){ let L=''; for(let i=0;i<14;i++){ const ang=-70+i*10; L+=`<line class="lz ${i%2?'b':'a'}" x1="50" y1="104" x2="${50+Math.sin(ang*Math.PI/180)*150}" y2="${104-Math.cos(ang*Math.PI/180)*150}"/>`; }
+    return `<svg class="nsvg club" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style="--ca:${a};--cb:${b}"><rect width="100" height="100" fill="#05030a"/><g class="haze"><ellipse cx="50" cy="70" rx="60" ry="26" fill="${b}" opacity=".12"/></g><g class="lzr">${L}</g><circle cx="50" cy="104" r="6" fill="#fff" opacity=".8"/></svg>`; }
+  /* vip: a dark brick wall, his name in a neon sign script behind him */
+  let br=''; for(let r=0;r<14;r++) for(let c=-1;c<8;c++) br+=`<rect x="${c*14+(r%2?7:0)+.6}" y="${r*7.4+.6}" width="12.8" height="6.2" rx=".6"/>`;
+  return `<svg class="nsvg club" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style="--ca:${a};--cb:${b}"><rect width="100" height="100" fill="#0a0709"/><g fill="#1b1216">${br}</g><rect width="100" height="100" fill="url(#vg)" opacity="0"/></svg>`; }
+const CLUB_IDEAS=[['floor','DANCE FLOOR','A nightclub dance floor: a lit tile floor running away behind him in his team\'s two colours, and two spotlights sweeping down. The tiles pulse as you tilt.'],
+  ['laser','LASER SHOW','Black room, a fan of lasers in his two team colours firing up from the floor behind him, swinging as you tilt.'],
+  ['vip','VIP NEON','A dark brick wall, and his own outline traced in a neon tube in his team\'s second colour, like the sign over the VIP door.']];
+const clubDes=k=>shiny(P=>({cls:'th th-ns th-club club-'+k+(P.ln.length>9?' ns-long':''), art:clubArt(k,P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}));
+const MOSAIC_IDEAS=[['night','NIGHT WINDOW','The same ball window at night, lit from behind: most panes dark, a few glowing bright in his team colours.'],
+  ['etched','ETCHED GLASS','Frosted white glass, the colour moved into the leading: his team colour traces every pane.'],
+  ['jewel','CATHEDRAL','Gold leading and deep jewel-tone panes, like a cathedral window.']];
+const mosaicIdea=k=>shiny(P=>glassDes('ball',false,k)(P));
 /* build one design's card for player p */
 function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1],size:size||'big'}, D=fn(P);
   let h=card({...(D.o||{}),...(ext||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
@@ -784,5 +810,5 @@ function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+
 const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],ink:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
 for(const d of [...DES,...ARCHIVE]){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
   for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
-window.SIX={DES,ARCHIVE,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes};
+window.SIX={DES,ARCHIVE,build,CLUB_IDEAS,clubDes,MOSAIC_IDEAS,mosaicIdea,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes};
 })();

@@ -393,3 +393,13 @@
 .k.th-ink.ink-inverse:not(.ink-alt) .plate .ln{color:#5f5b67;text-shadow:0 -.25cqw 0 rgba(255,255,255,.08),0 .4cqw 0 #000}
 .k.th-ink.ink-inverse:not(.ink-alt) .plate .fn,.k.th-ink.ink-inverse:not(.ink-alt) .plate .tm{color:#45424c;text-shadow:none}
 .sixrow.ovxpair{grid-template-columns:repeat(2,minmax(0,280px));justify-content:start}
+/* NIGHTCLUB ideas (Dec 18) */
+.k.th-club .nholo{display:none}
+.nsvg.club .cfl{stroke:#000;stroke-width:.4;fill-opacity:calc(.35 + clamp(0,calc(1 - max(calc(var(--mx,.5)*5 - var(--i)),calc(var(--i) - var(--mx,.5)*5))*.6),1)*.65)}
+.nsvg.club .cfl.a{fill:var(--ca)}.nsvg.club .cfl.b{fill:var(--cb)}
+.nsvg.club .cn{fill:url(#cone);mix-blend-mode:screen;transform-box:view-box;opacity:.55}
+.nsvg.club .cn.a{transform-origin:13% 0;transform:rotate(calc((var(--mx,.5) - .5)*-30deg))}.nsvg.club .cn.b{transform-origin:87% 0;transform:rotate(calc((var(--mx,.5) - .5)*-30deg))}
+.nsvg.club .lz{stroke-width:.7;stroke-linecap:round;filter:drop-shadow(0 0 1px currentColor) drop-shadow(0 0 2.5px currentColor)}
+.nsvg.club .lz.a{stroke:var(--ca);color:var(--ca)}.nsvg.club .lz.b{stroke:var(--cb);color:var(--cb)}
+.nsvg.club .lzr{transform-box:view-box;transform-origin:50% 104%;transform:rotate(calc((var(--mx,.5) - .5)*24deg))}
+.k.club-vip .pl img{filter:drop-shadow(.45cqw 0 0 var(--thB)) drop-shadow(-.45cqw 0 0 var(--thB)) drop-shadow(0 .45cqw 0 var(--thB)) drop-shadow(0 -.45cqw 0 var(--thB)) drop-shadow(0 0 1.2cqw var(--thB)) drop-shadow(0 0 3cqw var(--thB))}

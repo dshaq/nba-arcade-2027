@@ -600,3 +600,37 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ovl .sbm{top:-30%;bottom:-30%;left:calc(20% + var(--o2)*24% + (var(--mx,.5) - .5)*30%);width:calc(8cqw + var(--o2)*3cqw);rotate:calc(-30deg + var(--mx,.5)*60deg);mix-blend-mode:screen;filter:blur(1.2cqw);
   background:linear-gradient(180deg,rgba(255,250,225,.75),rgba(255,240,200,.25) 55%,transparent);opacity:calc((.15 + var(--pd,.3)*.75)*(1 - var(--o2)*.2))}
 .k.o-sunbeam .ovl{-webkit-mask-image:none;mask-image:none}
+
+/* ── Dec 18 round 5 ── */
+/* Holo Dots v2: the Starter background's own dots (same grid as .k .art) light up in a rainbow band that follows the tilt */
+.ob .hdg{inset:0;background:linear-gradient(110deg,#ff4d6d,#ffd93d,#39ff6a,#4adfff,#7b5cff,#ff4d6d) calc(var(--mx,.5)*100%) 0/260% 100%;
+  -webkit-mask:radial-gradient(circle,#000 0 .62cqw,transparent .75cqw) 0 0/3.2cqw 3.2cqw,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*110% - 30%),#000 calc(var(--mx,.5)*110% - 12%),#000 calc(var(--mx,.5)*110% - 2%),transparent calc(var(--mx,.5)*110% + 16%));
+  -webkit-mask-composite:source-in;mask:radial-gradient(circle,#000 0 .62cqw,transparent .75cqw) 0 0/3.2cqw 3.2cqw,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*110% - 30%),#000 calc(var(--mx,.5)*110% - 12%),#000 calc(var(--mx,.5)*110% - 2%),transparent calc(var(--mx,.5)*110% + 16%));mask-composite:intersect;
+  filter:brightness(1.8) saturate(1.4) drop-shadow(0 0 .8cqw rgba(255,255,255,.8));opacity:1}
+.k.sm .ob .hdg{display:none}
+/* Starlight in team colours */
+.ag.st.t1{background:color-mix(in srgb,var(--tc,#fff) 55%,#fff);box-shadow:0 0 1.2cqw var(--tc,#fff),0 0 2.4cqw var(--tc,#fff)}
+.ag.st.t2{background:color-mix(in srgb,var(--tc2,#fff) 55%,#fff);box-shadow:0 0 1.2cqw var(--tc2,#fff),0 0 2.4cqw var(--tc2,#fff)}
+.ag.st.t1.big::before,.ag.st.t1.big::after{background:color-mix(in srgb,var(--tc,#fff) 55%,#fff)}.ag.st.t2.big::before,.ag.st.t2.big::after{background:color-mix(in srgb,var(--tc2,#fff) 55%,#fff)}
+/* neon checker overlays: an SVG drawn exactly like the Neon card's checkerboard, so they sit on its squares */
+.ob .nckov{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nckov .agp{--o:clamp(0,calc(1 - max(calc(var(--mx,.5) - var(--a)),calc(var(--a) - var(--mx,.5)))*7),1);fill:var(--nc,#3cf0ff);opacity:calc(.05 + var(--o)*.95);filter:drop-shadow(0 0 1.2px var(--nc,#3cf0ff))}
+.nckov .agp.m{fill:var(--nc2,#ff4fd8);filter:drop-shadow(0 0 1.2px var(--nc2,#ff4fd8))}
+.nckov.pop .cpq{--dx:max(calc(var(--mx,.5) - var(--a)),calc(var(--a) - var(--mx,.5)));--dy:max(calc(var(--my,.5) - var(--b)),calc(var(--b) - var(--my,.5)));--o:clamp(0,calc(1.15 - (var(--dx) + var(--dy))*1.5),1);
+  transform-box:fill-box;transform-origin:center;transform:scale(calc(1 + var(--o)*.22));fill:color-mix(in srgb,var(--nc,#3cf0ff) 55%,#fff);fill-opacity:calc(var(--o)*.85);
+  stroke:#fff;stroke-width:calc(var(--o)*1.4px);stroke-opacity:var(--o);filter:drop-shadow(0 0 calc(var(--o)*3px) var(--nc,#3cf0ff)) drop-shadow(0 calc(var(--o)*2px) calc(var(--o)*2px) rgba(0,0,0,.6))}
+.nckov.pop .cpq.alt{fill:color-mix(in srgb,var(--nc2,#ff4fd8) 70%,#fff);filter:drop-shadow(0 0 calc(var(--o)*3px) var(--nc2,#ff4fd8)) drop-shadow(0 calc(var(--o)*2px) calc(var(--o)*2px) rgba(0,0,0,.6))}
+/* snowfall fades in below the top edge, so it doesn't look like it pours out of his head */
+.k.o-snowfall .ovl{-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 18%,#000 42%);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 18%,#000 42%)}
+/* big branched snowflakes */
+.ag.sf2{width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);background:#fff;opacity:calc(.28 + var(--o)*.72);
+  transform:scale(calc(.45 + var(--o)*.75)) rotate(calc(var(--mx,.5)*90deg));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg stroke='%23000' stroke-width='5' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-46M0-18L-11-29M0-18L11-29M0-32L-8-40M0-32L8-40'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3Ccircle r='6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg stroke='%23000' stroke-width='5' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-46M0-18L-11-29M0-18L11-29M0-32L-8-40M0-32L8-40'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3Ccircle r='6'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 0 .3cqw rgba(30,90,170,.95)) drop-shadow(0 0 calc(.6cqw + var(--o)*2cqw) #9fdcff) drop-shadow(0 0 calc(var(--o)*4cqw) #5fb8ff)}
+/* rainbow panes */
+.ag.pn.rb{opacity:calc(.18 + var(--o)*.82)}
+/* PLATINUM (the Gold shiny): the gold overlays turn platinum */
+.k.th-plat .ovc .twk{filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.4cqw rgba(200,220,255,.95));background:radial-gradient(circle,#fff 0 5%,rgba(230,240,255,.95) 8%,transparent 22%),linear-gradient(90deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(0deg,transparent 48%,#fff 50%,transparent 52%)}
+.k.th-plat .ob .gfl,.k.th-plat .ovl .pdr{filter:grayscale(1) brightness(1.25)}
+.k .ob:has(>.nckov),.k .ob:has(>.hdg){z-index:4}

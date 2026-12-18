@@ -569,3 +569,34 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 /* gold flakes: gold leaf that flashes at its angle */
 .ag.gf{width:var(--w);height:calc(var(--w)*.8);margin:calc(var(--w)*-.4) 0 0 calc(var(--w)*-.5);rotate:var(--r);clip-path:var(--cp);
   background:linear-gradient(135deg,#fff6c8,#e8b931 40%,#9a6a12 75%,#f5d061);opacity:calc(.6 + var(--o)*.4);filter:brightness(calc(.7 + var(--o)*1.7)) drop-shadow(0 0 calc(var(--o)*1.4cqw) #ffe9a0)}
+
+/* ── Dec 18 round 4 TILT overlays ── */
+.ag.hd{width:2.2cqw;height:2.2cqw;margin:-1.1cqw 0 0 -1.1cqw;border-radius:50%;background:hsl(var(--h) 100% 70%);box-shadow:0 0 1.4cqw hsl(var(--h) 100% 65%);opacity:calc(.04 + var(--o)*.9);transform:scale(calc(.6 + var(--o)*.7))}
+/* coins: width follows the tilt (a spin), gold flash when facing the light */
+.ag.cf2{width:11cqw;height:11cqw;margin:-5.5cqw 0 0 -5.5cqw;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(120,70,0,.6) 47% 52%,transparent 53%),radial-gradient(circle at 35% 30%,#fff6c8,#f1c232 45%,#a06a08 80%);
+  box-shadow:0 0 0 .4cqw #6b4400;transform:scaleX(calc(.12 + max(calc(var(--mx,.5) - var(--a)),calc(var(--a) - var(--mx,.5)))*2.6));filter:brightness(calc(.75 + var(--o)*1.3)) drop-shadow(0 0 calc(var(--o)*2cqw) #ffe27a);opacity:1}
+/* neon scan line, riding the vertical tilt */
+.ovl .nsb2{left:-5%;right:-5%;height:1cqw;top:calc(8% + var(--my,.5)*84%);background:#3cf0ff;box-shadow:0 0 1.2cqw #3cf0ff,0 0 3cqw #3cf0ff,0 0 6cqw rgba(60,240,255,.6);opacity:calc(.45 + var(--pd,.3)*.7)}
+.ovl .nsb2.t{height:12cqw;margin-top:-12cqw;background:linear-gradient(transparent,rgba(60,240,255,.18));box-shadow:none;opacity:calc(.3 + var(--pd,.3)*.6)}
+.k.o-scanbar .ovl{-webkit-mask-image:none;mask-image:none}
+/* neon signs: outlined shapes that switch on at their angle */
+.ag.nsg{width:18cqw;height:18cqw;margin:-9cqw 0 0 -9cqw;--nc:#3cf0ff;opacity:calc(.22 + var(--o)*.78);filter:drop-shadow(0 0 .5cqw var(--nc)) drop-shadow(0 0 calc(var(--o)*2.4cqw) var(--nc));
+  background:var(--nc);-webkit-mask:var(--sh) center/contain no-repeat;mask:var(--sh) center/contain no-repeat}
+.ag.nsg.m{--nc:#ff4fd8}
+.ag.nsg.bolt{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2L4 14h7l-1 8 9-12h-7z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.ag.nsg.star{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 7 7 .6-5.3 4.6L18.4 22 12 18l-6.4 4 1.7-7.8L2 9.6 9 9z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.ag.nsg.ball{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3v18M6 5c3 3 3 11 0 14M18 5c-3 3-3 11 0 14'/%3E%3C/g%3E%3C/svg%3E")}
+.ag.nsg.crown{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18L2 7l5 4 5-7 5 7 5-4-1 11z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+/* ink foil: an oil-slick rainbow on the streaks only (uses the Ink card's streak mask) */
+.ob .ifo{inset:0;mix-blend-mode:color-dodge;-webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;
+  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),#ff4d6d,#ffd93d,#39ff6a,#4adfff,#7b5cff,#ff4d6d,#ffd93d) calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)/300% 300%;opacity:calc(.35 + var(--pd,.3)*.65)}
+.ob .isp{inset:0;background:var(--g) 0 0/20cqw 20cqw;image-rendering:pixelated;mix-blend-mode:screen;background-position:calc(var(--mx,.5)*-5cqw) calc(var(--my,.5)*-5cqw);
+  -webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;opacity:calc(.3 + var(--pd,.3)*.9)}
+.k.o-inkfoil .ovl,.k.o-inkglint .ovl{-webkit-mask-image:none;mask-image:none}
+/* lit panes: glass shards that light at their angle */
+.ag.pn{width:var(--w);height:calc(var(--w)*.8);margin:calc(var(--w)*-.4) 0 0 calc(var(--w)*-.5);rotate:var(--r);clip-path:var(--cp);background:radial-gradient(circle at 40% 35%,#fff,var(--c) 60%);mix-blend-mode:screen;opacity:calc(.1 + var(--o)*.9)}
+/* sunbeams: angle follows the tilt */
+.ovl .sbm{top:-30%;bottom:-30%;left:calc(20% + var(--o2)*24% + (var(--mx,.5) - .5)*30%);width:calc(8cqw + var(--o2)*3cqw);rotate:calc(-30deg + var(--mx,.5)*60deg);mix-blend-mode:screen;filter:blur(1.2cqw);
+  background:linear-gradient(180deg,rgba(255,250,225,.75),rgba(255,240,200,.25) 55%,transparent);opacity:calc((.15 + var(--pd,.3)*.75)*(1 - var(--o2)*.2))}
+.k.o-sunbeam .ovl{-webkit-mask-image:none;mask-image:none}

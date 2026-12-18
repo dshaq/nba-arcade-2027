@@ -101,7 +101,7 @@ function drawBal(k, s){
 /* ── MISSION REWARDS + LEVEL-UP REWARDS (Dec 16): pick the reward for every mission and every level. Shared for everyone
    (like Team Colors: the latest change wins) and read by NEXT, which uses these picks in place of its defaults. ── */
 const RWO=[['STD','+1 Standard Pack'],['STD2','+2 Standard Packs'],['BIG','+1 Big Pack'],['BIG2','+2 Big Packs'],['RARE','+1 Rare Pack'],['RARE2','+2 Rare Packs'],
- ['FPX','+Fantasy Player EXP'],['FTX','+Fantasy Team EXP'],['BACK','+Card Back Design'],['ELEM','+Card Element'],['CHAT','+Chat Theme'],['THEME','+App Theme'],['BALLER','+New Baller'],['TROPHY','Trophy'],['FCARD','Fantasy Card']];
+ ['FPX','+Fantasy Player EXP'],['FTX','+Fantasy Team EXP'],['BACK','+Card Back Design'],['ELEM','+Card Element'],['CHAT','+Chat Theme'],['THEME','+App Theme'],['BALLER','+New Baller'],['FCARD','Fantasy Card']];
 const MS_OK=c=>!['THEME','BALLER'].includes(c), LV_OK=c=>!['ELEM','TROPHY','FCARD'].includes(c);
 const LV_DEF={2:'STD',3:'STD',4:'BIG',5:'STD2',6:'CHAT',7:'STD',8:'BIG',9:'STD2',10:'RARE',11:'STD',12:'BALLER',13:'BIG',14:'STD2',15:'THEME',16:'STD',17:'BIG',18:'CHAT',19:'STD2',20:'RARE',21:'STD',22:'BIG2',23:'STD2',24:'BALLER',25:'THEME',26:'STD',27:'BIG',28:'CHAT',29:'STD2',30:'RARE2'};
 let RWP=(()=>{ try{ return JSON.parse(localStorage.getItem('studio-rewards')||'null')||{ms:{},lv:{}}; }catch(e){ return {ms:{},lv:{}}; } })();
@@ -115,6 +115,8 @@ const opts=(cur,ok)=>RWO.filter(([c])=>ok(c)||c===cur).map(([c,l])=>`<option val
 const xpFor=m=>m.kind==='award'?(m.s==='season'?200:150):m.kind==='esc'?'25 → 150':m.s==='weekly'?50:40;
 VIEWS.msrw=function(){ rwLoad(); const sets=[...new Set(RS_MS.map(m=>m.s))];
   pane.innerHTML=`<p class="intro"><b>MISSION REWARDS.</b> Every mission in NEXT, with its reward. They start on my suggested ladder (rarer further down each list); change any of them and NEXT uses your pick. User EXP is added to every mission on top (shown on the right). Shared with everyone: the latest change wins. <span class="rwsave">${RWP.at?'Saved':''}</span></p>
+  <h2 class="sec">BONUSES</h2><div class="rwtab">${[['daily','DAILY BONUS','Finish every Daily mission','STD',0],['weekly','WEEKLY BONUS','Finish every Weekly mission','RARE',50]].map(([k,n,d,def,x])=>{ const key='bonus:'+k, cur=RWP.ms[key]||def;
+    return `<div class="rwr ${RWP.ms[key]?'chg':''}"><div class="rwm"><b>${n}</b><small>${d}</small></div><select data-ms="${key}">${opts(cur,MS_OK)}</select><span class="rwx">${x?'+'+x+' EXP':''}</span></div>`; }).join('')}</div>
   ${sets.map(s=>{ const L=RS_MS.filter(m=>m.s===s); return `<h2 class="sec">${L[0].n}</h2><div class="rwtab">${L.map(m=>{ const k=m.s+':'+m.i, cur=RWP.ms[k]||m.def;
     return `<div class="rwr ${RWP.ms[k]?'chg':''}"><div class="rwm"><b>${m.t}</b>${m.lad&&m.lad.length>1?`<small>Steps: ${m.lad.join(' → ')}</small>`:m.kind==='every'?'<small>Repeats</small>':m.kind==='award'?'<small>End-of-'+(m.s==='run'?'run':'season')+' award</small>':''}</div>
       <select data-ms="${k}">${opts(cur,MS_OK)}</select><span class="rwx">+${xpFor(m)} EXP</span></div>`; }).join('')}</div>`; }).join('')}`;

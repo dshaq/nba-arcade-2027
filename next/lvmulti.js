@@ -10,13 +10,15 @@
 const MZ_STYLES = ['list','fan','grid','arcade'];
 const thumb = (n, r, w) => `<div class="lmt" style="width:${w}px">${pcard(n,{r,noTap:1,noinj:1})}</div>`;
 const rc = r => (CRK[r]||CRK.starter);
-const lvTxt = x => `LV ${x.from} <i>&gt;</i> <b>${x.lv}</b>`;
+const lvTxt = x => `<span class="lvl">LV ${x.from} <i>&gt;</i> <b>${x.lv}</b></span>`;
 
 function body(items, st){
   const tot = items.reduce((a,x)=>a+x.xp, 0), nev = items.filter(x=>x.evo).length;
-  if(st==='list') return `<div class="lmh"><b>${items.length} CARDS LEVELED UP</b><small>+${tot} CARD EXP${nev?` · ${nev} EVOLVED`:''}</small></div>
-    <div class="lml">${items.map((x,i)=>`<div class="lmr ${x.evo?'ev':''}" style="--d:${i*.12}s;--ec:${x.evo?rc(x.evo).c:'#fff'}">${thumb(x.n, x.evo||x.r, 40)}
-      <div class="lmn"><b>${P(x.n).s.toUpperCase()}</b><small>+${x.xp} EXP</small></div><div class="lmv">${lvTxt(x)}${x.evo?`<em>${rc(x.evo).n}!</em>`:''}</div></div>`).join('')}</div>`;
+  if(st==='list'){ const PG=5, pages=Math.ceil(items.length/PG);
+    return `<div class="lmh"><b>${items.length} CARDS LEVELED UP</b><small>+${tot} CARD EXP${nev?` · ${nev} EVOLVED`:''}</small></div>
+    <div class="lmpg" data-pages="${pages}">${Array.from({length:pages},(_,g)=>`<div class="lml" data-pg="${g}" ${g?'hidden':''}>${items.slice(g*PG,g*PG+PG).map((x,i)=>`<div class="lmr ${x.evo?'ev':''}" style="--d:${i*.12}s;--ec:${x.evo?rc(x.evo).c:'#fff'}">${thumb(x.n, x.evo||x.r, 40)}
+      <div class="lmn"><b>${P(x.n).s.toUpperCase()}</b><small>+${x.xp} EXP</small></div><div class="lmv">${lvTxt(x)}${x.evo?`<em>${rc(x.evo).n}!</em>`:''}</div></div>`).join('')}</div>`).join('')}</div>
+    ${pages>1?`<div class="lmnav"><button class="lmgo" data-d="-1" disabled>◀</button><span class="lmpi">1 / ${pages}</span><button class="lmgo" data-d="1">▶</button></div>`:''}`; }
   if(st==='fan') return `<div class="lmh"><b>LEVEL UP ×${items.length}</b><small>+${tot} CARD EXP</small></div>
     <div class="lmf" style="--n:${items.length}">${items.map((x,i)=>{ const a=(i-(items.length-1)/2); return `<div class="lmc ${x.evo?'ev':''}" style="--a:${a};--d:${.15+i*.12}s;--ec:${x.evo?rc(x.evo).c:'#ffd93d'}">
       <div class="lmflip"><div class="lmfa">${thumb(x.n, x.r, 74)}</div>${x.evo?`<div class="lmfb">${thumb(x.n, x.evo, 74)}</div>`:''}</div>
@@ -33,8 +35,13 @@ function body(items, st){
 
 window.pxMulti = function(items, st='list'){
   document.getElementById('pxbd')?.remove();
-  const o = overlay(`<div class="lmx lm-${st}">${body(items, st)}<div class="acts"><button class="btn" id="lmok">NICE ▶</button></div></div>`, true);
+  const o = overlay(`<div class="lmx lm-${st}">${body(items, st)}<div class="acts"><button class="btn" id="lmok">DONE</button></div></div>`, true);
   o.querySelector('#lmok').onclick = () => { o.remove(); render(); };
+  /* more than 5 cards: arrows page through them, 5 at a time */
+  let pg=0; const pgs=[...o.querySelectorAll('.lml[data-pg]')];
+  o.querySelectorAll('.lmgo').forEach(b=>b.onclick=()=>{ pg=Math.max(0,Math.min(pgs.length-1,pg+(+b.dataset.d))); pgs.forEach((x,i)=>x.hidden=i!==pg);
+    o.querySelector('.lmpi').textContent=`${pg+1} / ${pgs.length}`; o.querySelector('.lmgo[data-d="-1"]').disabled=pg===0; o.querySelector('.lmgo[data-d="1"]').disabled=pg===pgs.length-1;
+    pgs[pg].querySelectorAll('.lmr').forEach(r=>{ r.style.animation='none'; r.offsetWidth; r.style.animation=''; }); });
   setTimeout(()=>o.querySelector('.lmx')?.classList.add('go'), 60);
   return o;
 };
@@ -60,9 +67,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .lml{display:flex;flex-direction:column;gap:7px}
 .lmr{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.08);opacity:0;transform:translateX(-14px)}
 .lmx.go .lmr{animation:lmin .35s var(--d) ease-out forwards}
+.lmnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}.lmnav .lmgo{font:inherit;font-size:9px;width:34px;height:28px;border-radius:6px;border:2px solid #000;background:var(--gold,#ffd93d);color:#000;cursor:pointer;box-shadow:0 2px 0 #000}.lmnav .lmgo:disabled{opacity:.3}.lmpi{font-size:7px;color:#9ad8ff}
+.lml[hidden]{display:none!important}
 .lmr.ev{border-color:var(--ec);box-shadow:0 0 12px color-mix(in srgb,var(--ec) 45%,transparent)}
 .lmn{flex:1;min-width:0}.lmn b{display:block;font-weight:normal;font-size:7.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmn small{display:block;margin-top:5px;font-size:6px;color:#39ff6a}
-.lmv{text-align:right;font-size:6.5px;color:#aab}.lmv i{font-style:normal;color:#666}.lmv b{font-weight:normal;font-size:10px;color:#ffd93d}.lmv em{display:block;margin-top:5px;font-style:normal;font-size:6px;color:var(--ec)}
+.lmv{text-align:right;font-size:6.5px;color:#aab;display:flex;flex-direction:column;align-items:flex-end}.lmv .lvl{display:inline-flex;align-items:center;gap:4px;line-height:1}.lmv i{font-style:normal;color:#666}.lmv b{font-weight:normal;font-size:10px;line-height:1;color:#ffd93d;position:relative;top:1px}.lmv em{display:block;margin-top:5px;font-style:normal;font-size:6px;color:var(--ec)}
 @keyframes lmin{to{opacity:1;transform:none}}
 /* 2 fan */
 .lmf{display:flex;justify-content:center;padding:18px 10px 6px;min-height:150px}

@@ -142,7 +142,7 @@ function fantasy(){
   const body = {battle:fzBattle, roster:rosterStage, waivers:wvPage, trades:()=>typeof tradesPage==='function'?tradesPage():'', sched:fzSched, stand:fzStand}[FZ.tab]();
   const head = runHead();
   if(S.run==='winter') return mframe('fz run-winter','FANTASY', winterBody(), head);
-  return mframe('fz run-'+S.run+(FZ.tab==='roster'&&S.rq==='quick'||FZ.tab==='waivers'?' quick':''),'FANTASY', `<div class="mtabs t5 t6">${tabs.map(([k,l])=>`<button class="${FZ.tab===k?'on':''}" onclick="FZ.tab='${k}';FZ.sel=null;FZ.wsel=null;FZ.drop=false;render()">${l}</button>`).join('')}</div>${body}`, head);
+  return mframe('fz run-'+S.run+(FZ.tab==='roster'&&S.rq==='quick'||FZ.tab==='waivers'?' quick':''),'FANTASY', `<div class="mtabs t5 t6">${tabs.map(([k,l])=>`<button class="${FZ.tab===k?'on':''}" onclick="FZ.tab='${k}';FZ.sel=null;FZ.wsel=null;FZ.drop=false;render()">${l}${k==='trades'&&window.tradeAlert&&tradeAlert()?'<i class="tdot"></i>':''}</button>`).join('')}</div>${body}`, head);
 }
 
 /* Run picker beside the title: Fall Run now, Winter Run after the December draft.
@@ -567,7 +567,7 @@ function draft(){
   }
   const L=drList(), pages=Math.max(1,Math.ceil(L.length/6)); DR.wpg=Math.min(DR.wpg,pages-1);
   const taken=drTaken(), canPick=m&&who===0;
-  const card=(p,k)=>`<div class="tt ${taken.has(p.n)?'own':''}" data-act="1" onclick="drOpen('${p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(p.n,{fm:'AVG',gl:p.p})}<span class="rk">${k+1}</span>${taken.has(p.n)?'<span class="owt">DRAFTED</span>':''}</div></div>`;
+  const card=(p,k)=>`<div class="tt ${taken.has(p.n)?'own':''}" data-act="1" onclick="drOpen('${p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(p.n,{fm:'AVG',gl:p.p})}${taken.has(p.n)?'<span class="owt">DRAFTED</span>':''}</div></div>`;
   const f=DR.wf;
   const mine=(m?.picks||[]).filter(x=>x.team===0);
   const ad=drAuto(0), comm=drIsComm();

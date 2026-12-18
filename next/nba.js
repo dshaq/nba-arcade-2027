@@ -86,7 +86,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .prof .pav{position:relative;flex:none;width:104px;height:104px;border-radius:50%;border:3px solid #000;background:radial-gradient(circle at 50% 40%,#24366a,#0a1530);display:grid;place-items:center;cursor:pointer;padding:0}
 .prof .pav canvas{width:76px;height:76px;image-rendering:pixelated}
 .prof .uring.big{inset:-10px;width:calc(100% + 20px)!important;height:calc(100% + 20px)!important}
-.prof .pen{position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;background:var(--gold);border:3px solid #000;display:grid;place-items:center;box-shadow:0 3px 0 #000}.prof .pen svg{width:18px;height:18px}
+.prof .pen{position:absolute;right:16px;bottom:16px;width:30px;height:30px;border-radius:50%;background:var(--gold);border:3px solid #000;display:grid;place-items:center;box-shadow:0 3px 0 #000}.prof .pen svg{width:18px;height:18px}
 .prof .pid{display:flex;flex-direction:column;gap:6px;min-width:0}.prof .pid b{font-weight:normal;font-size:12px}.prof .pid small{font-size:5.5px;color:var(--t2)}
 .prof .plv{align-self:flex-start;font-size:7px;color:#000;background:var(--gold);border:2px solid #000;border-radius:6px;padding:4px 7px}
 .prof .pxp{height:8px;border-radius:4px;background:#16224a;border:2px solid #000;overflow:hidden}.prof .pxp i{display:block;height:100%;background:linear-gradient(90deg,#ffe98a,#f5a623)}

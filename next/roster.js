@@ -148,7 +148,7 @@ function rosterStage(){
     ${mine?`<div class="autos"><button onclick="autoDay()">⚡ AUTO-SET TODAY</button><button onclick="autoWeek()">📅 AUTO-SET WEEK</button></div>`:''}
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
     <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n, mid:mine?null:T.mid})).join('')}</div>
-    <div class="sg-lbl"><span style="color:var(--red)">BENCH</span>${mine?`<span>HOLD + DRAG TO SWAP · TAP FOR PROFILE</span>`:'<span>TAP A CARD FOR PROFILE</span>'}</div>
+    <div class="sg-lbl"><span style="color:var(--red)">BENCH</span>${mine?`<span>HOLD + DRAG TO SWAP · TAP FOR PROFILE</span>`:'<span>TAP A CARD FOR PROFILE</span>'}<button class="injq" aria-label="Injuries and IR" onclick="event.stopPropagation();injHelp()"><i></i></button></div>
     <div class="cgrid fan bn">${bench.slice(0,BENCH_N).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n, mid:mine?null:T.mid})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
   </div>`;
 }
@@ -162,7 +162,7 @@ function stageDrag(){
     const canDrag = ()=> FZ.view===0 && !!card.dataset.pos && !!card.dataset.pn;
     const lift=()=>{ held=true; navigator.vibrate?.(12); window.SFX?.('lift'); const r=card.getBoundingClientRect(); dx=sx-r.left; dy=sy-r.top;
       ghost=card.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
-      document.body.appendChild(ghost); card.classList.add('lifted'); };
+      document.body.appendChild(ghost); card.classList.add('lifted'); window.RDRAG={drop:()=>{ over=null; drop(); }}; };
     const start=(x,y)=>{ held=false; moved=false; sx=x; sy=y; clearTimeout(t); if(canDrag()) t=setTimeout(lift, 280); };
     const move=(x,y)=>{
       if(!held){ if(Math.hypot(x-sx,y-sy)>10){ moved=true; clearTimeout(t); } return; }
@@ -172,6 +172,7 @@ function stageDrag(){
       if(tgt!==over){ over?.classList.remove('over'); over=tgt; over?.classList.add('over'); }
     };
     const drop=()=>{ const a=card.dataset.pos, b=over?.dataset.pos; ghost?.remove(); ghost=null; card.classList.remove('lifted'); over?.classList.remove('over'); over=null; held=false;
+      const pend=window.RDRAG&&window.RDRAG.pend; window.RDRAG=null; if(!(a&&b)&&pend) render();
       if(a&&b){ FZ.pick=null; if(swapPos(a,b)){ window.SFX?.('swap'); render(); say('Swapped'); lineupCheck(); } else render(); } };
     const end=()=>{ clearTimeout(t); if(held){ drop(); return; } if(moved) return;
       if(card.dataset.pn) openPlayer(card.dataset.pn, FZ.view===0&&card.dataset.pos?rosterActions(card.dataset.pos):[]); };
@@ -185,8 +186,25 @@ function stageDrag(){
     card.addEventListener('contextmenu', e=>e.preventDefault());
   });
 }
+/* Dec 17 PM: a red-cross "?" on the roster: what each injury status means and when a player can go on IR (from the Rules page) */
+function injHelp(){
+  const st=[['OUT','#e53e3e','Out','Will not play.',1],['DOUBT','#dd6b20','Doubtful','Unlikely to play.',0],['Q','#d69e2e','Questionable','Uncertain; decided close to tip-off.',0],['DTD','#d69e2e','Day-To-Day','Minor injury; may play any given day.',0],['PROB','#38a169','Probable','Expected to play.',0]];
+  const o=overlay(`<div class="sheet injh"><h3><span class="injx"></span>INJURIES &amp; IR</h3>
+    <div class="ihl">${st.map(([l,c,n,d,ok])=>`<div class="ihr"><span style="background:${c}">${l}</span><em><b>${n.toUpperCase()}</b> ${d}</em><i class="${ok?'y':''}">IR: ${ok?'YES':'NO'}</i></div>`).join('')}</div>
+    <div class="ihn"><b>INJURED RESERVE</b><p>Each team has one IR slot, for a player listed <b>OUT</b> only. While he's on IR you can carry an extra player beyond the 13-player limit.</p>
+    <p>To take a player off IR, you first need no more than 12 other players on your roster.</p>
+    <p>If your IR player is no longer listed OUT, your roster locks (no adds, claims or trades) until you move him off IR.</p>
+    <p class="dim">Statuses come from the official injury report and refresh every 15 minutes. Players without a tag are healthy.</p></div>
+    <div class="acts"><button class="btn" onclick="this.closest('.ov').remove()">GOT IT</button></div></div>`);
+}
+window.injHelp=injHelp;
 function tap(card){ if(card.dataset.pn) openPlayer(card.dataset.pn, FZ.view===0&&card.dataset.pos?rosterActions(card.dataset.pos):[]); }
-function killGhosts(){}
+/* Dec 17 PM (Dave: a held card got "stuck" until reload). A screen refresh mid-drag (live scores, cloud sync) used to rebuild the
+   roster under your finger and leave the floating card behind. Now: no refresh while a card is held (it runs right after),
+   leftover ghosts are cleared on every render, any lift-off anywhere ends the drag, and images can't start a native drag. */
+function killGhosts(){ if(window.RDRAG) return; document.querySelectorAll('body>.rc16.ghost').forEach(g=>g.remove()); document.querySelectorAll('.rc16.lifted').forEach(c=>c.classList.remove('lifted')); }
+if(!window._rdragWired){ window._rdragWired=1; const endAll=()=>{ if(window.RDRAG) setTimeout(()=>{ window.RDRAG?.drop(); },0); };
+  ['touchend','touchcancel','mouseup','blur'].forEach(ev=>addEventListener(ev,endAll,true)); document.addEventListener('visibilitychange',endAll); }
 function rosterActions(pos){
   const n=getSlot(pos); if(!n) return [];
   const a=[];
@@ -328,6 +346,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rc16.lifted{opacity:.25;animation:none}
 .rc16.over{outline:3px solid var(--gold);outline-offset:2px;animation:none;transform:scale(1.05)}
 .rc-art img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+.stage .rc16 img{-webkit-user-drag:none;user-drag:none}
+.sg-lbl .injq{margin-left:8px;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #000;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 0 #000}
+.sg-lbl .injq i,.injh .injx{display:block;width:12px;height:12px;background:linear-gradient(#e53e3e,#e53e3e) 50% 0/4px 100% no-repeat,linear-gradient(#e53e3e,#e53e3e) 0 50%/100% 4px no-repeat}
+.injh h3{display:flex;align-items:center;justify-content:center;gap:8px}.injh .injx{width:14px;height:14px;background-color:#fff;border-radius:3px;box-shadow:0 0 0 3px #fff}
+.injh .ihl{margin:22px 0 12px}.injh .ihr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--edge)}
+.injh .ihr span{color:#fff;font-size:6px;padding:3px 5px;border-radius:3px;min-width:40px;text-align:center}.injh .ihr em{flex:1;font-style:normal;font-size:6px;color:var(--t2);line-height:1.6}.injh .ihr em b{font-weight:normal;color:var(--t1)}
+.injh .ihr i{font-style:normal;font-size:6px;color:var(--t3);white-space:nowrap}.injh .ihr i.y{color:var(--green)}
+.injh .ihn b{font-weight:normal;font-size:7px;color:var(--blue)}.injh .ihn p{font-size:6px;line-height:1.8;color:var(--t2);margin:7px 0}.injh .ihn p b{font-size:6px;color:#e53e3e}
 .rc16.ghost{position:fixed;z-index:80;pointer-events:none;animation:none;transform:rotate(-4deg) scale(1.12);box-shadow:0 0 0 2px var(--gold),0 18px 30px rgba(0,0,0,.6)}
 .rc16.s6{aspect-ratio:auto;padding:0;background:transparent;box-shadow:none;border-radius:6px;display:flex;flex-direction:column;gap:2px}
 .rc16.s6 .k.sm{margin-top:12%}
@@ -367,7 +393,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .issues{display:flex;flex-direction:column;gap:5px}
 .iss{font-size:6px;line-height:1.7;color:#ffd0d8;background:rgba(233,69,96,.14);border:1px solid #e94560;border-radius:6px;padding:6px 8px}
 .okline.sm{padding:7px;font-size:6px}
-.sg-lbl{display:flex;justify-content:space-between;align-items:center;font-size:6px;color:var(--green)}.sg-lbl>span:last-child:not(:first-child):not(.fpt){color:var(--t3);font-size:5px}
+.sg-lbl{display:flex;justify-content:space-between;align-items:center;font-size:6px;color:var(--green)}.sg-lbl>span:last-child:not(:first-child):not(.fpt),.sg-lbl>span+span:not(.fpt){color:var(--t3);font-size:5px}.sg-lbl>span+span:has(+.injq){margin-left:auto}
 .cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 8px}
 .stage.ro .rc16{cursor:pointer}
 /* lightbox */
@@ -455,7 +481,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cgrid.fan>.irtray>span{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;font-size:6px;color:#fff;background:#7a3cff;padding:2px 6px;border:1px solid #000}
 .cgrid.fan>.irtray>.rc16{width:100%;max-width:none;margin:0;transform:rotate(-8deg)}
 /* Dec 8: empty slots (active, bench, IR) sit straight, no slant; their text too */
-.cgrid.fan>.rc16.empty,.cgrid.fan>.irtray>.rc16.empty{transform:none!important;animation:none!important}
+.cgrid.fan>.rc16.empty,.cgrid.fan>.irtray>.rc16.empty{animation:none!important}
+/* Dec 17 PM: an open slot is exactly the size, position and tilt of the card that would sit there (same box as a small SIX card) */
+.rc16.empty{aspect-ratio:auto!important;padding:0!important;border:0!important;background:transparent!important;display:flex;flex-direction:column}
+.rc16.empty .rc-in{position:relative;aspect-ratio:5/7;margin-top:12%;border:2px dashed #3b4a66;border-radius:6px;background:rgba(59,74,102,.15)!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6%}
+.rc16.empty.irs .rc-in{border:2px solid rgba(122,60,255,.45);background:rgba(122,60,255,.14)!important}
+.rc16.empty .rc-art{flex:0 0 auto;height:auto!important;display:grid;place-items:center}.rc16.empty .rc-bot{flex:0 0 auto;height:auto!important;padding:0!important}
+.rc16.empty .plus{font-size:12px;color:var(--t3)}.rc16.empty .rc-bot b{font-size:5px}
 .rc16.empty .plus,.rc16.empty .rc-bot b{transform:none!important}
 .cgrid.fan>.rc16:nth-last-child(2){margin-right:0}
 </style>`);

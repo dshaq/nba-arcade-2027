@@ -16,7 +16,7 @@
 (function(){
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
   'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
-  'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp'];
+  'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus'];
 const MAXNUM = (a,b) => Math.max(+a||0, +b||0);
 const union = (a,b) => [...new Set([...(a||[]), ...(b||[])])];
 const C = window.CLOUD = { on:false, row:null, mode:'row', pushing:false, lastJSON:'', lastPull:0, err:null };

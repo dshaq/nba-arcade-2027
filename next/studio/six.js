@@ -682,7 +682,7 @@ const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cl
 const IKW=240, IKH=256, PAPER=[238,232,218], INKBLK=[14,13,16];
 const sstep=(a,b,x)=>{ const k=Math.max(0,Math.min(1,(x-a)/(b-a))); return k*k*(3-2*k); };
 /* the marbling itself, at 2× (one per team): 0 = water/paper, .42 = diluted ink, 1 = ink */
-function marbleD(t){ return memo('mD'+t,()=>{ const ss=2, W=IKW*ss, H=IKH*ss, D=new Float32Array(W*H); SEED=501+t.charCodeAt(1);
+function marbleD(t){ return memo('mD'+t,()=>{ const ss=2, W=IKW*ss, H=IKH*ss, D=new Float32Array(W*H); SEED=501+((String(t||'')+'XX').charCodeAt(1)||7);   // (a player with no team has t='': keep the seed a number)
   const C=[[.06,.1],[.94,.18],[.1,.88],[.9,.86],[.5,1.06],[.5,-.08],[-.06,.5],[1.06,.52]], drops=[];
   C.forEach(([cu,cv],ci)=>{ const n=26+(ci%3)*4; for(let k=0;k<n;k++) drops.push({x:(cu+(rnd()-.5)*.02)*W,y:(cv+(rnd()-.5)*.02)*H,r:(.06+rnd()*.045)*W*(ci>3?.85:1),c:k%4}); });
   for(let i=drops.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); if((i^j)&1){ const tmp=drops[i]; drops[i]=drops[j]; drops[j]=tmp; } }

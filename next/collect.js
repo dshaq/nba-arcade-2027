@@ -115,7 +115,7 @@ function pxGain(n, xp, why, quiet){
     if(e){ evo=e.k; if(CRK[e.k].i > CRK[prevShown].i){ S.px[n].show=e.k; cardShowSet(n,e.k); } } }   // a new evolution goes on display (never a downgrade)
   save();
   if(!quiet) say(`+${xp} EXP · ${P(n).s||n}`);
-  if(after>before){ PXQ.push({n, lv:after, evo, from:prevShown}); setTimeout(pxNextLevel, quiet?50:900); }
+  if(after>before){ PXQ.push({n, lv:after, evo, from:prevShown, xp, lv0:before}); setTimeout(pxNextLevel, quiet?50:900); }
 }
 /* Pixel Wash (Card Studio's level-up): the new card sits on top of the old one and is uncovered from the top down,
    a ragged band of bright pixels riding the edge. box = .wbox holding both cards, top = the new card's wrapper. */
@@ -142,6 +142,14 @@ function pxWash(box, top, done, o={dur:1300,band:4,jit:1.2,cols:['#ffffff','#fff
 function pxNextLevel(prev){
   if((!prev && document.querySelector('.pxlv')) || !PXQ.length) return;
   if(document.querySelector('.po,#pfx,.pxd')){ setTimeout(pxNextLevel, 600); return; }   // level-ups wait for the Daily EXP pop-up to close
+  /* Dec 17 PM: two or more cards levelling up at once (a pack, a Fantasy Team EXP reward) → one Scoreboard summary instead of a
+     level-up per card. A single card still gets its own animation. */
+  if(!prev && PXQ.length>1 && window.pxMulti){ const by=new Map();
+    for(const q of PXQ.splice(0)){ const m=by.get(q.n); if(!m) by.set(q.n,{n:q.n, xp:q.xp||0, from:q.lv0||Math.max(1,q.lv-1), lv:q.lv, r:q.from, evo:q.evo||null});
+      else { m.xp+=q.xp||0; m.lv=Math.max(m.lv,q.lv); if(q.evo) m.evo=q.evo; } }
+    const L=[...by.values()];
+    if(L.length>1){ pxMulti(L,'list'); return; }
+    const m=L[0]; PXQ.push({n:m.n, lv:m.lv, evo:m.evo, from:m.r}); }
   const {n, lv, evo, from}=PXQ.shift(), p=P(n), E=evo?CRK[evo]:null, next=pxLv(n).evo;
   document.getElementById('pxbd')?.remove();
   const more=PXQ.length;
@@ -557,7 +565,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bacts .go.ondsp{background:#2f6b45!important;color:#b9e8c8!important;border-color:#1d4a2e!important;box-shadow:none!important}
 .pxr .gx{position:relative}.pxr .plv{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:7px;color:#1a1200;background:var(--gold);padding:3px 5px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 0 #000;animation:plv .4s cubic-bezier(.2,1.6,.4,1)}@keyframes plv{from{transform:translate(-50%,6px) scale(.4);opacity:0}}
 .clsbtn i.dot{width:9px;height:9px;padding:0;border-radius:50%;top:-4px;right:-4px}
-.cbprof .cbpi{position:relative}.cbprof .cbpen{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#ffd93d;border:2px solid #000;display:grid;place-items:center;font-size:11px;box-shadow:0 2px 0 #000}
+.cbprof .cbpi{position:relative}.cbprof .cbpen{position:absolute;right:4px;bottom:6px;width:22px;height:22px;border-radius:50%;background:#ffd93d;border:2px solid #000;display:grid;place-items:center;font-size:11px;box-shadow:0 2px 0 #000}
 .cbprof{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:rgba(255,255,255,.04);border:2px solid var(--edge,#1e3258);border-radius:8px;padding:8px;color:inherit;cursor:pointer}
 .cbprof .cbpi{width:64px;flex:none;aspect-ratio:5/7;border-radius:4px;overflow:hidden;display:block}.cbprof .cbpi svg{width:100%;height:100%;display:block}
 .cbprof b{display:block;font-weight:normal;font-size:8px;color:#9fe7ff;margin-bottom:5px}.cbprof small{display:block;font-size:6px;line-height:1.6;color:var(--t3)}.cbprof em{font-style:normal;font-size:6px;color:var(--gold);flex:none}

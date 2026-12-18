@@ -9,7 +9,7 @@
 (function(){
 let st=null, RUN=0;
 const pfSnd=()=>false;   // Dec 10: sounds are off for now
-const RUN_WORD=()=>(S.run==='winter'?'WINTER':'FALL');
+const RUN_WORD=()=>'WINTER';   // Dec 17: every pack reads WINTER RUN '27
 const RUN_TXT=()=>`${RUN_WORD()} RUN '27`;
 const pfColl=()=> (typeof met==='function') ? PL.filter(p=>p.n && met(p.n)).length : 0;
 let AC=null;

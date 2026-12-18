@@ -177,7 +177,7 @@ const CARD_BACK = `<svg viewBox="0 0 250 350"><defs>
     <path d="M90 23H160V25H162V27H164V30H162V32H160V34H90V32H88V30H86V27H88V25H90Z" fill="#ba9653"/><text x="125.45" y="31.2" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="5.4" letter-spacing="0.9" fill="#003d1a" transform="rotate(180 125 28.5)">NBA ARCADE</text><path d="M90 316H160V318H162V320H164V323H162V325H160V327H90V325H88V323H86V320H88V318H90Z" fill="#ba9653"/><text x="125.45" y="324.2" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="5.4" letter-spacing="0.9" fill="#003d1a" >NBA ARCADE</text>
     <rect x="9" y="9" width="232" height="332" rx="8" fill="url(#sc-cbk)"/></svg>`;
 /* the run and season printed on every pack, e.g. FALL RUN '27 (older runs become retro packs) */
-const RUN_TAG = () => `${(typeof S!=='undefined'&&S.run==='winter')?'WINTER':'FALL'} RUN '27`;
+const RUN_TAG = () => `WINTER RUN '27`;   // Dec 17
 function openPack(){
   if(S.packs<=0){ say('No packs yet · fill your Missions bar to earn one'); return; }
   const app=document.getElementById('app');

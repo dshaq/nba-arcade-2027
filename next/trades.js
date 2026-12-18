@@ -141,6 +141,7 @@ function tmWant(n, i){
   window.SFX?.('tap'); render();
 }
 function tradesPage(){
+  tmSeen();   // Dec 17: seeing the Trades tab clears the red dot for trades in review
   const locked=rosterLocked(), dead=pastDeadline(), dl=Math.ceil((new Date(TRADE_DEADLINE+'T23:59:00') - new Date())/864e5);
   TZ.teams[2]=null; const pt=TZ.teams[1], parts=pt!=null?[0,pt]:[0];
   const L=tmPool(), f=TZ.f, chips=f?[f.q&&`“${f.q}”`, f.ft!==''&&f.ft!=null&&TEAMS[+f.ft]?.team.toUpperCase(), f.team, f.hide&&'NO OUT/INJ', ({a:'FP/G > 25',b:'FP/G 20–25',c:'FP/G 15–20',d:'FP/G < 15'})[f.fpg]].filter(Boolean).join(' · '):'';
@@ -201,9 +202,20 @@ function tradeCard(tr){
     ${tr.status==='review'?`<div class="veto"><span>REVIEW ENDS ${fmtYmd(tr.ends)}</span><div class="vd">${[...Array(VETO_N)].map((_,k)=>`<i class="${k<vv.length?'on':''}"></i>`).join('')}</div><b>${vv.length}/${VETO_N} VETOES</b>
       ${mine?'':`<button class="${iVoted?'on':''}" onclick="tmVeto(${tr.id})">${iVoted?'✓ VETOED':'VETO'}</button>`}</div>`:''}
     ${tr.status==='vetoed'?'<div class="trx">✗ VETOED BY THE LEAGUE</div>':tr.status==='declined'?'<div class="trx">✗ DECLINED</div>':tr.status==='done'?'<div class="trok">✓ TRADE COMPLETE</div>':''}
-    ${tr.status==='pending'?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'accept')">THEY ACCEPT</button><button onclick="tmSim(${tr.id},'decline')">THEY DECLINE</button></div>`:''}
+    ${tr.status==='pending'&&mine&&!(tr.accepted||[]).includes(0)?`<div class="trans"><b>! THIS TRADE WAS SENT TO YOU</b><div><button class="ok" onclick="tmAnswer(${tr.id},true)">ACCEPT</button><button onclick="tmAnswer(${tr.id},false)">DECLINE</button></div></div>`:''}
+    ${tr.status==='pending'&&(tr.accepted||[]).includes(0)?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'accept')">THEY ACCEPT</button><button onclick="tmSim(${tr.id},'decline')">THEY DECLINE</button></div>`:''}
     ${tr.status==='review'&&mine?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'clear')">REVIEW ENDS</button><button onclick="tmSim(${tr.id},'veto')">LEAGUE VETOES</button></div>`:''}</div>`;
 }
+/* Dec 17 PM: trade alerts. A trade someone sent you (waiting on your answer), or a league trade in its veto window that you
+   haven't looked at yet, puts a "!" + REVIEW TRADE on Home's Fantasy tile and a red dot on the TRADES tab. */
+const trIncoming = () => (S.trades||[]).filter(t=>t.status==='pending' && t.teams.includes(0) && !(t.accepted||[]).includes(0));
+const trVetoable = () => (S.trades||[]).filter(t=>t.status==='review' && !t.teams.includes(0) && !(t.vetoes||[]).includes(ME.name) && !(S.trSeen||[]).includes(t.id));
+window.tradeAlert = () => trIncoming().length + trVetoable().length;
+function tmSeen(){ const ids=trVetoable().map(t=>t.id); if(ids.length){ S.trSeen=[...new Set([...(S.trSeen||[]),...ids])].slice(-60); save(); } }
+function tmAnswer(id, yes){ const tr=S.trades.find(t=>t.id===id); if(!tr) return;
+  if(yes){ (tr.accepted ||= []).push(0); if(tr.teams.every(t=>tr.accepted.includes(t))){ tr.status='review'; tr.ends=addDays(ymdET(),REVIEW_DAYS); } say(`Accepted · ${REVIEW_DAYS}-day league review`); window.SFX?.('saved'); }
+  else { tr.status='declined'; say('Trade declined'); }
+  save(); render(); }
 function tmVeto(id){ const tr=S.trades.find(t=>t.id===id); if(!tr) return; const v=tr.vetoes ||= []; const k=v.indexOf(ME.name); if(k>=0) v.splice(k,1); else v.push(ME.name);
   if(v.length>=VETO_N){ tr.status='vetoed'; say(`${VETO_N} vetoes · trade cancelled`); } save(); render(); }
 function tmSim(id, what){
@@ -293,6 +305,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .veto>b{font-weight:normal;font-size:5.5px;color:#ff6b81}.veto button{grid-row:1/3;grid-column:2;font:inherit;font-size:6px;padding:7px 10px;border-radius:6px;border:2px solid #ff3b5c;background:none;color:#ff6b81;cursor:pointer}.veto button.on{background:#ff3b5c;color:#fff}
 .veto .vd{grid-column:1}.veto>b{grid-column:1}
 .trx{font-size:6px;color:#ff6b81;margin-top:6px}.trok{font-size:6px;color:var(--green);margin-top:6px}
+.trans{margin-top:10px;padding:9px;border:2px solid var(--gold);border-radius:8px;background:rgba(255,217,61,.08);display:flex;flex-direction:column;gap:8px;align-items:center}.trans b{font-weight:normal;font-size:6.5px;color:var(--gold)}.trans div{display:flex;gap:8px}.trans button{font:inherit;font-size:7px;padding:8px 12px;border-radius:6px;border:2px solid #000;background:#2a2f45;color:#fff;cursor:pointer}.trans button.ok{background:var(--green,#39ff6a);color:#002;}
+.mtabs button .tdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3b5c;margin-left:4px;vertical-align:top;box-shadow:0 0 0 1.5px #000}
 .trprev{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:4.5px;color:var(--t3)}.trprev button{font:inherit;font-size:5px;padding:5px 7px;border-radius:5px;border:1px dashed var(--t3);background:none;color:var(--t2);cursor:pointer}
 .tmrule{font-size:5px;line-height:1.9;color:var(--t3);text-align:center;margin:12px 0 4px}
 </style>`);

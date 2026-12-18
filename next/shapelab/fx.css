@@ -28,6 +28,9 @@
     radial-gradient(85% 70% at 50% 62%,color-mix(in srgb,var(--tc) 85%,#fff 15%),var(--tc) 45%,color-mix(in srgb,var(--tc) 45%,#000) 100%)}
 .k .art .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .k.nocut .art .bgi{opacity:1}
+/* Dec 17 PM: a player with no cut-out art shows his full portrait. On a rarity card (anything but the plain Starter look) it's
+   feathered into the card's own background, so the design still reads around him instead of his portrait's team-colour backdrop. */
+.k.nocut.th .art .bgi,.k.nocut.v-gold .art .bgi,.k.nocut.th-plat .art .bgi{-webkit-mask:radial-gradient(62% 58% at 50% 46%,#000 52%,transparent 86%);mask:radial-gradient(62% 58% at 50% 46%,#000 52%,transparent 86%);z-index:3}
 .k .art .wm{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-family:var(--tk,'Teko'),sans-serif;font-weight:700;font-size:58cqw;line-height:.8;color:rgba(255,255,255,.08);white-space:nowrap}
 .k .fx1,.k .fx2,.k .ov{position:absolute;inset:0;pointer-events:none;display:none}
 .k .fx1{z-index:2}.k .fx2{z-index:3}

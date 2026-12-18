@@ -66,7 +66,10 @@ function liveNotice(){
 async function refresh(){
   if(!LIVE.on || document.querySelector('#app>.ov,.greet,.vss,.rc16.ghost') || document.activeElement?.tagName==='INPUT') return;
   const E=LIVE.E, live=E('livePlayerStats')||{};
-  const sig = String(E('_leagueTs'))+'|'+Object.values(live).reduce((a,x)=>a+(x?.fp||0),0)+'|'+Object.values(E('todayGamesCache')||{}).map(g=>g.myScore).join(',');
+  /* Dec 17 PM: the injury report loads on its own schedule (after the first sync on fast desktop loads, then every 15 min);
+     it's part of the signature now, so new or changed tags show up without waiting for a score change. */
+  const injSig = (()=>{ try{ const I=E('BDL_INJURIES')||{}; return Object.keys(I).length+':'+Object.values(I).map(x=>x&&x.status?x.status[0]:'').join(''); }catch(e){ return ''; } })();
+  const sig = String(E('_leagueTs'))+'|'+Object.values(live).reduce((a,x)=>a+(x?.fp||0),0)+'|'+Object.values(E('todayGamesCache')||{}).map(g=>g.myScore).join(',')+'|'+injSig;
   if(sig===LIVE.sig) return;
   try{ sync(); render(); }catch(e){ console.error('[live] refresh', e); }
 }

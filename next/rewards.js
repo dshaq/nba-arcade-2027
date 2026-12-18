@@ -22,7 +22,6 @@ const RW = {
   CHAT:  {l:'+Chat Theme',       soon:1},
   THEME: {l:'+App Theme',        soon:1},
   BALLER:{l:'+New Baller',       soon:1},
-  TROPHY:{l:'Trophy',            soon:1},
   FCARD: {l:'Fantasy Card',      soon:1},
 };
 window.RW = RW;
@@ -32,7 +31,7 @@ const MS_LADDER = ['STD','FPX','FTX','BACK','BIG','ELEM'];
 try{ window.RW_PICKS = window.RW_PICKS || JSON.parse(localStorage.getItem('studio-rewards')||'null'); }catch(e){}
 window.msReward = (k, i, N, old) => {
   const pk = window.RW_PICKS && RW_PICKS.ms && RW_PICKS.ms[k+':'+i]; if(pk && RW[pk]) return pk;   // Reward Studio pick
-  if(old==='TROPHY') return 'TROPHY'; if(old==='FANTASY CARD') return 'FCARD';
+  if(old==='FANTASY CARD') return 'FCARD';   // (Dec 17: Trophy removed as a reward)
   if(/\+3 PACKS/.test(old)) return 'RARE';
   if(/\+2 PACKS/.test(old)) return (k==='run'||k==='season') ? 'BIG' : 'STD2';
   if(old==='STICKER') return 'ELEM';
@@ -87,7 +86,7 @@ window.teamExp = teamExp;
 /* Fantasy Player EXP: pick one player on your team */
 function playerExpPick(x, done){
   const names = (typeof myNames==='function' ? myNames() : []).filter(Boolean); if(!names.length){ done&&done(); return; }
-  const o = overlay(`<div class="sheet pxd" style="--c:var(--gold)"><h3>FANTASY PLAYER EXP</h3><p>Pick one player on your Fantasy team. His card earns <b>${x} EXP</b>.</p>
+  const o = overlay(`<div class="sheet pxd" style="--c:var(--gold)"><h3>FANTASY PLAYER EXP</h3><p><b class="pk1">TAP ONE PLAYER</b> on your Fantasy team. His card earns <b>${x} EXP</b>.</p>
     <div class="pxrows">${names.map(n=>{ const L=pxLv(n); return `<button class="pxr pick" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></button>`; }).join('')}</div></div>`);
   o.querySelectorAll('.pxr.pick').forEach(r=>r.onclick=()=>{ if(o._done) return; o._done=1; const n=r.dataset.n, L0=pxLv(n); pxGain(n, x, 'Fantasy Player EXP', true); pxBarFill(r, L0, pxLv(n));
@@ -109,16 +108,19 @@ function lvRewards(ch, from, to){
 }
 window.lvRewards = lvRewards;
 
-/* Collecting Missions: one pop-up listing what you got, gone on its own after 4 seconds (Dec 17: was 2), no X, no tap-to-close.
+/* Collecting Missions: one pop-up listing what you got, gone on its own after 4 seconds (Dec 17: was 2), no X; a tap anywhere closes it early.
    Fantasy EXP pop-ups and Level-Ups that the rewards cause follow it. */
 function collect(list){   // list: [{k,i,code,xp}]
   const after=[], lines=[]; let xp=0;
-  for(const m of list){ (S.msTier ||= {})[m.k+':'+m.i] = msTier(m.k,m.i)+1; lines.push(give(m.code, after)); xp+=m.xp||0; }
+  const SETS=MSETS();
+  for(const m of list){ const it=((SETS.find(s=>s.k===m.k)||{}).items||[])[m.i], tm=it&&/ for one NBA team · /.test(it.t)?it.t.split(' · ').pop():'';   // Dec 17: team-collection rewards name the team
+    (S.msTier ||= {})[msKey(m.k,m.i)] = msTier(m.k,m.i)+1; lines.push(give(m.code, after)+(tm?` · ${tm}`:'')); xp+=m.xp||0; }
   save();
   const o = overlay(`<div class="sheet rwpop" style="--c:var(--gold)"><h3>${list.length>1?`${list.length} REWARDS COLLECTED`:'REWARD COLLECTED'}</h3>
     <div class="rwl">${lines.map(l=>`<b>${l}</b>`).join('')}<b class="ux">+${xp} User EXP</b></div><i class="rwt"></i></div>`);
-  o.onclick=null; o.querySelector('.ovx')?.remove(); o.addEventListener('click',e=>e.stopPropagation(),true);
-  setTimeout(()=>{ o.remove(); render(); chain(after, ()=>userExp(xp)); }, 4000);
+  /* Dec 17 PM: a tap anywhere closes it early; otherwise it goes on its own after 4 seconds. Still no X. */
+  o.querySelector('.ovx')?.remove(); let gone=false; const done=()=>{ if(gone) return; gone=true; o.remove(); render(); chain(after, ()=>userExp(xp)); };
+  o.onclick=null; o.addEventListener('click',e=>{ e.stopPropagation(); done(); },true); setTimeout(done, 4000);
 }
 window.msCollect = function(k, i, code, xp){ collect([{k,i,code,xp}]); };
 window.msCollectAll = function(k){
@@ -131,6 +133,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rwpop .rwl{display:flex;flex-direction:column;gap:10px;margin:12px 0 4px;text-align:center}
 .rwpop .rwl b{font-weight:normal;font-size:9px;color:var(--gold);line-height:1.5}.rwpop .rwt{display:block;height:4px;margin-top:12px;background:var(--gold);transform-origin:0 50%;animation:rwt 4s linear forwards}@keyframes rwt{to{transform:scaleX(0)}}
 .mcolw{display:flex;justify-content:center;margin:4px 0 14px}.colall{font:inherit;font-size:9px;padding:11px 18px;border-radius:8px;border:2px solid #000;background:#2fb8ff;color:#00131f;text-shadow:0 1px 0 rgba(255,255,255,.4);cursor:pointer;box-shadow:0 3px 0 #000;animation:colp 1.4s ease-in-out infinite}@keyframes colp{50%{transform:scale(1.05)}}.rwpop .rwl b.ux{color:#4adfff;font-size:9px}
+.pxd .pk1{font-weight:normal;color:#39ff6a;text-shadow:0 0 6px rgba(57,255,106,.45)}
 .pxr.pick{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;background:none;border:0}
 </style>`);
 })();

@@ -637,7 +637,7 @@ function home(){
         <h2>FANTASY</h2><div class="eyebrow">FALL RUN · WEEK ${MU.week}</div>
         <div class="fsc"><b class="${lead?'lead':''}">${MU.me}</b><span class="dash"></span><b class="${lead?'':'lead'}">${MU.opp}</b></div>
         <div class="wl ${MU.me===MU.opp?'tie':lead?'win':'lose'}">${MU.me===MU.opp?'TIED':lead?'WINNING':'LOSING'}</div>
-        ${todoLine('lineup',{need:'SET LINE-UP!',done:'LINE-UP SET'})}
+        ${window.tradeAlert&&tradeAlert()?`<div class="todo" onclick="event.stopPropagation();FZ.tab='trades';go('fantasy')"><span class="w">!</span>REVIEW TRADE</div>`:todoLine('lineup',{need:'SET LINE-UP!',done:'LINE-UP SET'})}
       </div>
       ${cardsTileOn() ? cardsTile() : `<div class="box drft" onclick="go('draft')">
         <div class="allstar dr"><span class="dk">DRAFT DAY</span>WINTER<br>RUN<br>DRAFT<small>DEC 20 · 8:00 ET</small></div>
@@ -678,7 +678,13 @@ const msArt=k=>({weekly:MS_ART.weekly,run:MS_ART.run,season:MS_ART.season,fantas
      once  · one target, one reward (ladder = [n])
      award · decided at the end of the run / season (ranked against the league), no progress bar
    Card missions read your real cards. The rest show sample numbers until they're wired to the league (Winter Run). */
-const msTier=(k,i)=>((S.msTier||{})[k+':'+i]||0);
+/* Dec 17: Fantasy, Duel, Challenge and Run missions start over each Run, and Weekly missions each week: their progress is
+   stored under the run (or week) it belongs to, so a new one starts clean (and syncing devices can't bring old steps back). */
+const MS_PER_RUN=['fantasy','duel','wlc','run'];
+const runId=()=>Date.now()>=Date.parse('2026-12-28T05:00:00Z')?'winter27':'fall27';
+const msKey=(k,i)=>MS_PER_RUN.includes(k)?`${k}:${i}@${runId()}`:k==='weekly'?`weekly:${i}@${weekKey()}`:k+':'+i;
+const msTier=(k,i)=>((S.msTier||{})[msKey(k,i)]||0);
+window.msKey=msKey;
 function msItem(k,i,[title,have,ladder,rw,kind]){
   const it=msItem0(k,i,[title,have,ladder,rw,kind]);
   /* Dec 16: rewards come from rewards.js (packs by kind, Fantasy EXP, card backs…) plus User EXP shown only when you collect */
@@ -701,7 +707,7 @@ function msBuild(){
   const all=(typeof PL!=='undefined'?PL:[]).filter(p=>p.n&&typeof met==='function'&&met(p.n));
   const cards=all.reduce((a,p)=>a+rarities(p.n).length,0), rc=r=>all.filter(p=>hasR(p.n,r)).length;
   const sets=all.filter(p=>rarities(p.n).length>=6).length;
-  const byTeam={}; all.forEach(p=>byTeam[p.t]=(byTeam[p.t]||0)+rarities(p.n).length); const bestTeam=Math.max(0,...Object.values(byTeam));
+  const byTeam={}; all.forEach(p=>byTeam[p.t]=(byTeam[p.t]||0)+rarities(p.n).length); const bestTeam=Math.max(0,...Object.values(byTeam)), bestTeamCode=Object.keys(byTeam).find(t=>byTeam[t]===bestTeam&&bestTeam>0), bestTeamName=bestTeamCode?((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[bestTeamCode])||bestTeamCode).toUpperCase():'';
   const evoCards=all.reduce((a,p)=>a+(typeof pxLv==='function'?CR.filter(r=>r.lv>1&&pxLv(p.n).lv>=r.lv).length:0),0);
   const E=[1,3,10,20], W=(t,a,r='+1 PACK')=>[t,a,[1],r,'once'];
   MSDEF.fantasy=[
@@ -709,7 +715,7 @@ function msBuild(){
     [b=>`Add ${b} ${pl(b,'player','players')} from Waivers`, MSAMPLE('f',2), E, '+1 PACK','esc'],
     [b=>`Add ${b} ${pl(b,'player','players')} to your Scouting Report`, MSAMPLE('f',1), E, '+1 PACK','esc'],
     [b=>`Put ${b} ${pl(b,'player','players')} on Injured Reserve`, MSAMPLE('f',0), [1,3,6,10], '+1 PACK','esc'],
-    [b=>`Win a Fantasy match-up (${b} total)`, MSAMPLE('f',2), [1], '+1 PACK','every'],
+    [b=>`Win ${b} Fantasy ${pl(b,'match-up','match-ups')}`, MSAMPLE('f',2), [1,3,6,10], '+1 PACK','esc'],   // Dec 17: steps, not repeats
     [b=>`Win ${b} Fantasy match-ups in a row`, MSAMPLE('f',1), [3], '+2 PACKS','every'],
     [b=>`Lose ${b} Fantasy match-ups in a row`, MSAMPLE('f',0), [3], '+1 PACK','every'],
   ];
@@ -718,8 +724,7 @@ function msBuild(){
     [b=>`Win ${b} Daily ${pl(b,'Duel','Duels')}`, MSAMPLE('d',5), [1,10,25,50,100], '+1 PACK','esc'],
     [b=>`Win ${b} Daily Duels in a row`, MSAMPLE('d',2), [3,5,8,12], '+2 PACKS','esc'],
     [b=>`Play ${b} Futures ${pl(b,'Duel','Duels')}`, MSAMPLE('d',4), [1,10,30,75], '+1 PACK','esc'],
-    [b=>`Win a Futures Duel (${b} total)`, MSAMPLE('d',1), [1,3], '+1 PACK','esc'],
-    [b=>`Play a Daily Duel and a Futures Duel on the same day (${b})`, MSAMPLE('d',3), [1], '+1 PACK','every'],
+    [b=>`Win ${b} Futures ${pl(b,'Duel','Duels')}`, MSAMPLE('d',1), [1,3], '+1 PACK','esc'],
     [b=>`Lose ${b} Daily Duels in a row`, MSAMPLE('d',1), [5], '+1 PACK','every'],
   ];
   MSDEF.wlc=[
@@ -734,16 +739,16 @@ function msBuild(){
   ];
   MSDEF.card=[
     [b=>`Collect ${b} cards`, cards, [10,25,50,100,200,400], '+1 PACK','esc'],
-    ...[['neon','Neon'],['ice','Ice'],['blackout','Ink'],['mosaic','Mosaic'],['gold','Gold']].map(([r,n])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, rc(r), r==='gold'||r==='mosaic'?[1,3,5,10]:[1,5,15,30], r==='gold'?'+2 PACKS':'+1 PACK','esc']),
+    ...[['neon','Neon',[1,40,60,80]],['ice','Ice',[1,30,50,70]],['blackout','Ink',[1,20,40,60]],['mosaic','Mosaic',[1,15,35,50]],['gold','Gold',[1,10,20,30]]].map(([r,n,L])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, rc(r), L, r==='gold'?'+2 PACKS':'+1 PACK','esc']),   // Dec 17 steps
     [b=>`Earn ${b} new ${pl(b,'card','cards')} by leveling up`, evoCards, [1,5,15,30], '+1 PACK','esc'],
     [b=>`Complete ${b} player card ${pl(b,'set','sets')} (all 6)`, sets, [1,3,5,10], '+2 PACKS','esc'],
-    [b=>`Collect ${b} cards for one NBA team`, bestTeam, [8,15,25,40], '+1 PACK','esc'],
-    [b=>`Open ${b} Daily Card ${pl(b,'Pack','Packs')}`, S.dpOpened||0, [1,7,30,60], '+1 PACK','esc'],
+    [b=>`Collect ${b} cards for one NBA team`+(bestTeamName?` · ${bestTeamName}`:''), bestTeam, [8,10,12,15], '+1 PACK','esc'],
+    [b=>`Open ${b} Daily Card ${pl(b,'Pack','Packs')}`, S.dpOpened||0, [7,20,40,60], '+1 PACK','esc'],
   ];
   const A=(t,r)=>[()=>t,0,[1],r,'award'];
   const T=(t,ladder,r,v)=>[b=>t(b),v,ladder,r,'esc'];
   MSDEF.run=[
-    A('🏆 Win the Fantasy Run','TROPHY'), A('Earn the most FP','+3 PACKS'), A("Earn the most FP but don't win the run",'+2 PACKS'),
+    A('🏆 Win the Fantasy Run','+3 PACKS'), A('Earn the most FP','+3 PACKS'), A("Earn the most FP but don't win the run",'+2 PACKS'),
     A('Your player earns the most FP','+2 PACKS'), A('Your player makes the All-Run Team (top-5 FP)','+1 PACK'), A('Your added player earns the most FP (Best Pick-up)','+2 PACKS'),
     T(b=>`Finish the run with ${b}+ wins`,[5,7,10],'+2 PACKS',MSAMPLE('r',2)), T(b=>`Earn ${b/1000}k FP this run`,[4000,5000,6000,7000],'+2 PACKS',MSAMPLE('r',1830)),
     T(b=>`Add more than ${b} players from Waivers`,[10,15,20],'+1 PACK',MSAMPLE('r',4)), A('Add fewer than 5 players from Waivers','+1 PACK'),
@@ -753,7 +758,7 @@ function msBuild(){
     T(b=>`Enter ${b} Challenges`,[3,5,8],'+1 PACK',MSAMPLE('r',2)),
   ];
   MSDEF.season=[
-    T(b=>`Win ${b} Fantasy ${pl(b,'Run','Runs')}`,[1,2,3],'TROPHY',0), T(b=>`Play in ${b} Fantasy Runs`,[1,2,3,4],'+1 PACK',MSAMPLE('s',1)),
+    T(b=>`Win ${b} Fantasy ${pl(b,'Run','Runs')}`,[1,2,3],'+3 PACKS',0), T(b=>`Play in ${b} Fantasy Runs`,[1,2,3,4],'+1 PACK',MSAMPLE('s',1)),
     A('Earn the most FP this season','+3 PACKS'), A("Earn FP but don't win a run",'+1 PACK'),
     T(b=>`Draft the same player in ${b} runs`,[2,3,4],'FANTASY CARD',MSAMPLE('s',1)), T(b=>`Have a player on ${b} All-Run ${pl(b,'Team','Teams')}`,[1,2,3,4],'+2 PACKS',0),
     T(b=>`Finish the season with ${b}+ wins`,[20,25,30,35,40],'+2 PACKS',MSAMPLE('s',6)), T(b=>`Earn ${b/1000}k FP this season`,[15000,20000,25000,30000],'+2 PACKS',MSAMPLE('s',5400)),
@@ -766,7 +771,7 @@ function msBuild(){
 }
 const MSETS=()=>{ msBuild(); return [
  {k:'daily',  n:'DAILY',     t:'Daily',           end:endOfDay(), art:'m-daily'},
- {k:'weekly', n:'WEEKLY',    t:'Weekly',          end:inDays(4),  art:'m-weekly', items:[['Set your line-up 5 days this week',3,5,'+1 PACK'],['Win 3 Daily Duels',1,3,'+1 PACK'],['Enter the Weekly Challenge',1,1,'STICKER'],['Open 3 card packs',0,3,'+1 PACK']]},
+ {k:'weekly', n:'WEEKLY',    t:'Weekly',          end:inDays(4),  art:'m-weekly', items:[['Set your line-up 5 days this week',3,5,'+1 PACK'],['Win 3 Daily Duels',1,3,'+1 PACK'],['Enter the Weekly Challenge',1,1,'STICKER'],['Open 5 card packs',0,5,'+1 PACK']]},
  {k:'fantasy',n:'FANTASY',   t:'Fantasy',         end:null, art:'m-fantasy',items:MSDEF.fantasy},
  {k:'duel',   n:'DUEL',      t:'Duel',            end:null, art:'m-duel',   items:MSDEF.duel},
  {k:'wlc',    n:'CHALLENGE', t:'Challenge',       end:null, art:'m-wlc',    items:MSDEF.wlc},
@@ -776,8 +781,8 @@ const MSETS=()=>{ msBuild(); return [
 ].map(st=>st.items?{...st, items:st.items.map((x,i)=>msItem(st.k,i,x))}:st); };
 /* Dec 10: a finished mission whose reward hasn't been collected shows REWARD! + a red dot; CLEAR! only once everything in the set is done AND collected */
 const msCl=(k,i)=>false;   // (Dec 15: collected missions step up or show done via S.msTier)
-function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; return (set.items||[]).some(x=>!x.award && !x.done && x.a>=x.b); }
-function msCollect(k,i,r){ (S.msTier ||= {})[k+':'+i]=msTier(k,i)+1; if(/PACK/.test(r)) S.packs=(S.packs||0)+(parseInt(r.replace(/\D/g,''))||1); save(); render(); say(`Collected · ${r}${/PACK/.test(r)?'':' (coming soon)'}`); }
+function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; if(set.k==='weekly'&&(set.items||[]).length&&set.items.every(x=>x.done)&&S.wbonus!==weekKey()) return true; return (set.items||[]).some(x=>!x.award && !x.done && x.a>=x.b); }
+function msCollect(k,i,r){ (S.msTier ||= {})[msKey(k,i)]=msTier(k,i)+1; if(/PACK/.test(r)) S.packs=(S.packs||0)+(parseInt(r.replace(/\D/g,''))||1); save(); render(); say(`Collected · ${r}${/PACK/.test(r)?'':' (coming soon)'}`); }
 function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; const it=(set.items||[]).filter(x=>!x.award&&!x.rep); return [it.filter(x=>x.done).length, it.length]; }
 function missions(){
   const sets=MSETS(), tabs=[['list','LIST'],...sets.filter(x=>!x.locked).map(x=>[x.k,x.n]),['done','DONE']];
@@ -800,8 +805,8 @@ function missions(){
     body=`<div class="mhero m-daily"><span class="mtime">⏱ ${msLeft(endOfDay())}</span><b>Daily</b>${pill(sets[0])}</div>
     <div class="panel"><div class="sec">TODAY · RESETS 12 AM ET</div>
       <div class="bigbar"><div class="pbar" id="pbar">${MIS().map((m,i)=>`<span class="${i<n?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
-      <div class="reward">${all?(S.bonus?'✓ REWARD CLAIMED · <b>+1 STANDARD PACK</b>':'ALL DONE · YOUR <b>+1 STANDARD PACK</b> IS READY'):'FILL THE BAR: <b>+1 STANDARD PACK</b>'}</div>
-      ${all&&!S.bonus?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claim()">CLAIM +1 STANDARD PACK</button></div>`:''}
+      <div class="reward">${all?(S.bonus?`✓ REWARD CLAIMED · <b>${bonusTxt('daily')}</b>`:`ALL DONE · YOUR <b>${bonusTxt('daily')}</b> IS READY`):`FILL THE BAR: <b>${bonusTxt('daily')}</b>`}</div>
+      ${all&&!S.bonus?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claim()">CLAIM ${bonusTxt('daily')}</button></div>`:''}
       ${all&&S.bonus?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="go('cards')">OPEN IT IN CARDS ▶</button></div>`:''}
     </div>
     <div class="panel"><div class="sec">DAILY</div>
@@ -817,7 +822,12 @@ function missions(){
       /* Dec 16: missions ready to collect go to the top. Dec 17: no "X MISSIONS" title; one centred COLLECT ALL REWARDS;
          collected (done) missions leave this tab and live in the DONE tab */
       const nReady=it.filter(ready).length, open=prog.filter(([x])=>!x.done);
-      return `<div class="panel">${nReady?`<div class="mcolw"><button class="colall" onclick="msCollectAll('${set.k}')">COLLECT ALL REWARDS</button></div>`:''}${open.length?open.map(([x,i])=>row(x,i)).join(''):'<div class="mnone">ALL CLEAR · SEE THE DONE TAB</div>'}</div>`
+      /* Dec 17: like the Daily, finishing every Weekly mission earns a bonus (+50 User EXP and a Rare Pack) */
+      const wb=set.k==='weekly'?(()=>{ const all=it.length&&it.every(x=>x.done), got=S.wbonus===weekKey(), nd=it.filter(x=>x.done).length;
+        return `<div class="panel wbon"><div class="sec">WEEKLY BONUS</div><div class="bigbar"><div class="pbar">${it.map((x,i)=>`<span class="${i<nd?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
+          <div class="reward">${got?`✓ CLAIMED · <b>+50 EXP · ${bonusTxt('weekly')}</b>`:all?`ALL DONE · YOUR <b>+50 EXP · ${bonusTxt('weekly')}</b> IS READY`:`FINISH EVERY WEEKLY MISSION: <b>+50 EXP · ${bonusTxt('weekly')}</b>`}</div>
+          ${all&&!got?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claimWeekly()">CLAIM +50 EXP · ${bonusTxt('weekly')}</button></div>`:''}</div>`; })():'';
+      return wb+`<div class="panel">${nReady?`<div class="mcolw"><button class="colall" onclick="msCollectAll('${set.k}')">COLLECT ALL REWARDS</button></div>`:''}${open.length?open.map(([x,i])=>row(x,i)).join(''):'<div class="mnone">ALL CLEAR · SEE THE DONE TAB</div>'}</div>`
         +(aw.length?`<div class="panel"><div class="sec">${set.k==='run'?'END-OF-RUN AWARDS':'END-OF-SEASON AWARDS'}</div>${aw.map(([x,i])=>row(x,i)).join('')}</div>`:''); })()}`;
   }
   return topBar()+`<div class="screen ms"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>MISSIONS</h1><button class="mhelp" onclick="say('Finish missions to earn card packs and more')" aria-label="Help">?</button></div>${tabBar}${body}</div>`;
@@ -882,6 +892,7 @@ function fitPlates(root=document){ const k=typeof TXT_K==='function'?TXT_K():1;
     el.dataset.fs0 = el.style.fontSize ? String(f/k) : '';   // the text-size switch rescales from this, so the fit survives it
   }); }
 function render(){
+  if(window.RDRAG){ window.RDRAG.pend=true; return; }   // Dec 17: never rebuild the screen under a held card (roster.js)
   try{ renderInner(); requestAnimationFrame(()=>fitPlates()); }
   catch(e){ showErr(`render ${cur}: ${e.message}\n${(e.stack||'').split('\n').slice(0,3).join('\n')}`);
     if(typeof LIVE!=='undefined' && LIVE.on){ LIVE.on=false; LIVE.state='error'; try{ renderInner(); }catch(e2){} } }
@@ -1086,8 +1097,11 @@ function giftIc(sz){
   if(S.bonus) return `<span class="chest got" title="Claimed">${chestSvg(CHEST_OPEN,px)}CLAIMED</span>`;
   return `<span class="chest ${all?'on':''}">${chestSvg(CHEST_SHUT,px)}</span>`;
 }
-function claim(){   // Dec 8: the Daily Checklist reward is a card pack (no EXP)
-  S.bonus=true; S.packs=(S.packs||0)+1; save(); window.SFX?.('newcard'); render(); say('+1 card pack · open it in Cards');
+const bonusCode=k=>{ const p=window.RW_PICKS&&RW_PICKS.ms&&RW_PICKS.ms['bonus:'+k]; return (p&&window.RW&&RW[p])?p:(k==='weekly'?'RARE':'STD'); };   // Reward Studio › MISSION REWARDS › BONUSES
+const bonusTxt=k=>((window.RW&&RW[bonusCode(k)])||{l:'+1 Standard Pack'}).l.replace(/^\+/,'+').toUpperCase();
+function claimWeekly(){ if(S.wbonus===weekKey()) return; S.wbonus=weekKey(); const after=[], l=window.giveReward?giveReward(bonusCode('weekly'),after):(addPack('rare',1),'+1 Rare Pack'); save(); window.SFX?.('newcard'); render(); say(`${l} · +50 User EXP`); setTimeout(()=>{ if(window.userExp) userExp(50); },400); }
+function claim(){   // Dec 8: the Daily Checklist reward (Dec 17: pickable in Reward Studio, default +1 Standard Pack)
+  S.bonus=true; const after=[], l=window.giveReward?giveReward(bonusCode('daily'),after):(S.packs=(S.packs||0)+1,'+1 card pack'); save(); window.SFX?.('newcard'); render(); say(`${l} · open it in Cards`);
 }
 function setActive(ch){ S.active=ch; save(); render(); say(`${BB.CHARS[ch].name} earns your EXP now`); }
 
@@ -1241,31 +1255,31 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="launch.js?v=1"></script>
 <script src="data.js?v=57" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=66" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=70" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=74" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=69" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="fantasy.js?v=71" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="roster.js?v=75" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=70" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=59">
-<script src="cards.js?v=62" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<link rel="stylesheet" href="six/six-bundle.css?v=20">
+<script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
+<link rel="stylesheet" href="six/six-bundle.css?v=21">
 <script src="six/cutidx.js?v=1"></script>
-<script src="six/six-bundle.js?v=16"></script>
+<script src="six/six-bundle.js?v=17"></script>
 <script src="teamcolors.js?v=1"></script>
 <script>/* Dec 10: team colours chosen in Card Studio are shared through the studio row; read them once the engine is up */
 (function tcSync(n=0){ try{ const db=(typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=76" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=77" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=12"/>
-<script src="packflow.js?v=17"></script>
-<script src="nba.js?v=67" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="packflow.js?v=18"></script>
+<script src="nba.js?v=68" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=3"></script>
-<script src="trades.js?v=63"></script>
+<script src="trades.js?v=64"></script>
 <script src="gauntlet.js?v=57"></script>
 <script src="levelup.js?v=4"></script>
-<script src="rewards.js?v=3"></script>
-<script src="lvmulti.js?v=1"></script>
-<script src="cloud.js?v=4"></script>
+<script src="rewards.js?v=4"></script>
+<script src="lvmulti.js?v=2"></script>
+<script src="cloud.js?v=5"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 </body>
 </html>

@@ -1210,62 +1210,69 @@ const glassDes=(v,alt,look='std')=>{ const f=P=>{ const G=glassArt(P.t,v,alt,loo
     return {cls:'th th-glass'+(look==='b16'?' th-g16':''), vars:`--glFr:url(${F.img})`, art:L('glart',G.img)+g(G.masks[0],'gs0')+g(G.masks[1],'gs1')+g(G.masks[2],'gs2'),
       over:`<div class="gfr">${g(F.masks[0],'gs0')+g(F.masks[1],'gs1')+g(F.masks[2],'gs2')}</div>`}; }; if(alt) f._alt=false; return f; };
 const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-fb fb3 fbs th-fglass', art:L('fglass',fireGlass(P.t,v,alt)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }; if(alt) f._alt=false; return f; };
-/* ══ INK (Dec 17, Dave): Blackout's replacement. No object behind his head: ink is a material that fills the whole
-   background, so it reads as ink from any corner (the lesson from Fire, and why Mosaic works). Regular = black ink on
-   cream paper; ✦ shiny = the same in a deep, dark version of his team colour. Clean glossy-ink frame and plate; wet ink
-   catches a light sweep as you tilt (the tilt effect, not an overlay).
-     brush  · SUMI-E BRUSH  big dry-brush strokes sweeping round the card, splatters, a wash, his team colour as a seal
-     bloom  · INK IN WATER  clouds of ink billowing up from the bottom and sides, fine tendrils curling off them
-     marble · MARBLED       suminagashi: rings of ink dropped on water at the corners, pushed into each other and combed */
-const IKW=240, IKH=256, PAPER=[238,232,218];
-const inkOf=(t,alt)=>{ const {A}=teamPal(t); return alt?glow(A,.11,.7):[14,13,16]; };
+/* ══ INK · MARBLED (Dec 17, Dave picked Marbled): suminagashi, rings of ink dropped on water at the corners, pushed into
+   each other and combed into waves. Nothing behind his head. On big cards the ink is a live pool: tilt the card and it
+   slides toward the low side and ripples, then settles (a spring), so it feels like liquid. Small cards are a still.
+   Three colour schemes, each with a ✦ shiny:
+     classic · CLASSIC   black ink on cream, black frame        ✦ dark team-colour ink, dark team-colour frame
+     swap    · SWAPPED   black ink on cream, team-colour frame  ✦ team-colour ink, black frame
+     inverse · INVERSE   black pool with team-colour streaks, black plate   ✦ team-colour pool with white streaks, team-colour plate */
+const IKW=240, IKH=256, PAPER=[238,232,218], INKBLK=[14,13,16];
 const sstep=(a,b,x)=>{ const k=Math.max(0,Math.min(1,(x-a)/(b-a))); return k*k*(3-2*k); };
-function inkPaint(W,H,D,ink,paper,ss=1){ // D = density 0..1 per pixel → {img, mask}
-  const pc=document.createElement('canvas'); pc.width=W; pc.height=H; const g=pc.getContext('2d'), im=g.createImageData(W,H), d=im.data;
-  const mc=document.createElement('canvas'); mc.width=W; mc.height=H; const gm=mc.getContext('2d'), mm=gm.createImageData(W,H), m=mm.data;
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x, o=i*4, v=D[i], fib=(hash(x>>1,y,7)-.5)*7+(vn(x*.06,y*.5,9)-.5)*9;
-    const c=mix(paper.map(q=>q+fib),ink,Math.min(1,v)); const gl=(vn(x*.05/ss,y*.05/ss,13)-.5)*14*v; // ink isn't flat: wetter and drier patches
-    d[o]=c[0]+gl; d[o+1]=c[1]+gl; d[o+2]=c[2]+gl; d[o+3]=255; m[o]=m[o+1]=m[o+2]=255; m[o+3]=Math.round(255*sstep(.55,.95,v)); }
-  g.putImageData(im,0,0); gm.putImageData(mm,0,0); return {img:pc.toDataURL(), mask:mc.toDataURL()}; }
-function inkBrush(t,alt){ const W=IKW, H=IKH, D=new Float32Array(W*H), {A}=teamPal(t); SEED=301+t.charCodeAt(0)+t.charCodeAt(1)*7;
-  const put=(x,y,v)=>{ x|=0; y|=0; if(x<0||y<0||x>=W||y>=H) return; const i=y*W+x; if(v>D[i]) D[i]=v; };
-  const bez=(P,t)=>{ const u=1-t; return [0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]); };
-  const ST=[[[-.16,.34],[.2,-.12],[.62,.06],[1.14,-.06],.19],[[-.12,1.06],[.32,.7],[.7,.92],[1.14,.5],.22],[[.16,-.1],[-.06,.3],[.24,.7],[-.02,1.1],.1],[[1.08,.24],[.84,.46],[1.02,.8],[.8,1.1],.12]];
-  ST.forEach((S,si)=>{ const P=S.slice(0,4).map(([u,v])=>[u*W,v*H]), w0=S[4]*W, n=900;
-    for(let j=0;j<=n;j++){ const tt=j/n, [x,y]=bez(P,tt), [x2,y2]=bez(P,Math.min(1,tt+.002)); let nx=-(y2-y), ny=x2-x; const L=Math.hypot(nx,ny)||1; nx/=L; ny/=L;
-      const r=w0*Math.pow(Math.sin(Math.PI*Math.min(.98,tt*.9+.06)),.35)*(1-.4*tt);
-      for(let o=-r;o<=r;o+=.5){ const e=Math.abs(o/r), b=Math.floor((o/r+1)*14), dry=vn(tt*18+b*2.9,b*1.7,si*11+5), gap=dry<(e>.7?.15+.75*tt*tt:.02+.55*Math.pow(tt,3))*(.6+e);
-        if(!gap) put(x+nx*o,y+ny*o, .92+.08*hash(b,j>>4,si)); else if(hash(b,j,si)<.15) put(x+nx*o,y+ny*o,.55); } } });
-  for(let k=0;k<70;k++){ const cx=rnd()<.5?rnd()*W*.3:W*(.7+rnd()*.3), cy=rnd()*H, rr=.6+Math.pow(rnd(),3)*5; for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++) if(x*x+y*y<=rr*rr) put(cx+x,cy+y,.95); }
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const w=fbm(x*.012,y*.012,77,4); const v=sstep(.55,.72,w)*.2+sstep(.62,.8,w)*.12; if(v>D[y*W+x]) D[y*W+x]=v; }
-  const R=inkPaint(W,H,D,inkOf(t,alt),PAPER);
-  // his team colour as a carved seal (hanko), bottom right
-  return {...R, seal:css(alt?glow(A,.55,.9):glow(A,.42,.9))}; }
-function inkBloom(t,alt){ const W=IKW, H=IKH, D=new Float32Array(W*H), s=401+t.charCodeAt(0);
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const u=x/W, v=y/H;
-    const q=fbm(u*2.6,v*2.6,s,4), r=fbm(u*2.6+3.5*q+1.7,v*2.6+3.5*q+9.2,s+5,4), b=fbm(u*2.2+2.8*r,v*2.2-2.2*r,s+9,5);
-    const edge=Math.max(0,1-Math.min(u,1-u)*3), top=Math.max(0,1-v*5), bias=.75*Math.pow(v,1.6)+.5*edge+.25*top-.5;
-    const body=sstep(.56,.76,b+bias*.7), fil=Math.pow(1-Math.abs(2*fbm(u*5+r*2,v*5+q*2,s+13,3)-1),7)*sstep(.4,.62,b+bias*.6);
-    D[y*W+x]=Math.min(1,body*.95+fil*.6+sstep(.48,.58,b+bias*.6)*.14); }
-  return inkPaint(W,H,D,inkOf(t,alt),[232,233,234]); }
-function inkMarble(t,alt){ const ss=2, W=IKW*ss, H=IKH*ss, D=new Float32Array(W*H); SEED=501+t.charCodeAt(1);
+/* the marbling itself, at 2× (one per team): 0 = water/paper, .42 = diluted ink, 1 = ink */
+function marbleD(t){ return memo('mD'+t,()=>{ const ss=2, W=IKW*ss, H=IKH*ss, D=new Float32Array(W*H); SEED=501+t.charCodeAt(1);
   const C=[[.06,.1],[.94,.18],[.1,.88],[.9,.86],[.5,1.06],[.5,-.08],[-.06,.5],[1.06,.52]], drops=[];
   C.forEach(([cu,cv],ci)=>{ const n=26+(ci%3)*4; for(let k=0;k<n;k++) drops.push({x:(cu+(rnd()-.5)*.02)*W,y:(cv+(rnd()-.5)*.02)*H,r:(.06+rnd()*.045)*W*(ci>3?.85:1),c:k%4}); });
-  for(let i=drops.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); if((i^j)&1){ const tmp=drops[i]; drops[i]=drops[j]; drops[j]=tmp; } }   // centres interleave a little
+  for(let i=drops.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); if((i^j)&1){ const tmp=drops[i]; drops[i]=drops[j]; drops[j]=tmp; } }
   const tone=[1,0,.42,0];
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-    // comb (applied last, so undone first): a slow wave across, then a gentle swirl
     let px=x+Math.sin(y/H*Math.PI*4.2)*W*.05+Math.sin(y/H*Math.PI*11)*W*.008, py=y+Math.sin(x/W*Math.PI*2.6+1)*H*.04, v=0;
     for(let k=drops.length-1;k>=0;k--){ const d=drops[k], dx=px-d.x, dy=py-d.y, r2=dx*dx+dy*dy;
       if(r2<d.r*d.r){ v=tone[d.c]; break; } const f=Math.sqrt(1-d.r*d.r/r2); px=d.x+dx*f; py=d.y+dy*f; }
     D[y*W+x]=v; }
-  const R=inkPaint(W,H,D,inkOf(t,alt),PAPER,ss); return R; }
-const INK_VARS=[['brush','SUMI-E BRUSH','Huge dry-brush strokes sweeping round the card in one breath, ragged where the brush ran dry, with splatters and a faint wash on cream paper. His team colour appears once, as a carved seal in the corner.'],
- ['bloom','INK IN WATER','Clouds of ink billowing up from the bottom and in from the sides like ink dropped in water, fine tendrils curling off them. Softest of the three.'],
- ['marble','MARBLED','Suminagashi, the Japanese marbling: rings of ink dropped on water at the corners, pushed into each other and combed into waves. Crisp and graphic; a pattern, never a picture.']];
-function inkArt(t,v,alt){ return memo('ink'+v+(alt?'a':'')+t,()=>v==='bloom'?inkBloom(t,alt):v==='marble'?inkMarble(t,alt):inkBrush(t,alt)); }
-const inkDes=(v,alt)=>{ const f=P=>{ const G=inkArt(P.t,v,alt), ink=css(inkOf(P.t,alt));
-    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${ink};--inkM:url(${G.mask})`, art:L('inkart',G.img)+(G.seal?`<i class="iseal" style="--sc:${G.seal}"></i>`:''), over:'<i class="ish"></i>'}; };
+  return D; }); }
+const FIBRE=memo('fibre',()=>{ const F=new Float32Array(IKW*IKH); for(let y=0;y<IKH;y++) for(let x=0;x<IKW;x++) F[y*IKW+x]=(hash(x>>1,y,7)-.5)*7+(vn(x*.06,y*.5,9)-.5)*9; return F; });
+/* colours for a scheme: [water, ink, frame/plate] */
+function inkScheme(t,v,alt){ const {A}=teamPal(t), dark=glow(A,.11,.7), team=glow(A,.36,.85);
+  if(v==='swap') return alt?{w:PAPER,i:dark,f:INKBLK}:{w:PAPER,i:INKBLK,f:dark};
+  if(v==='inverse') return alt?{w:team,i:[244,242,236],f:team,pl:team}:{w:[12,12,15],i:team,f:INKBLK,pl:INKBLK};
+  return alt?{w:PAPER,i:dark,f:dark}:{w:PAPER,i:INKBLK,f:INKBLK}; }
+function marblePal(C){ return [C.w, mix(C.w,C.i,.42), C.i]; }
+const toneIx=v=>v>.7?2:v>.2?1:0;
+/* still image (small cards) and the wet-ink sheen mask */
+function marbleStill(t,v,alt){ return memo('mS'+v+(alt?'a':'')+t,()=>{ const D=marbleD(t), P=marblePal(inkScheme(t,v,alt)), W2=IKW*2, F=FIBRE;
+  const c=document.createElement('canvas'); c.width=IKW; c.height=IKH; const g=c.getContext('2d'), im=g.createImageData(IKW,IKH), d=im.data;
+  for(let y=0;y<IKH;y++) for(let x=0;x<IKW;x++){ const q=P[toneIx(D[(((y*.9+IKH*.05)*2)|0)*W2+(((x*.9+IKW*.05)*2)|0)])], o=(y*IKW+x)*4, n=F[y*IKW+x]; d[o]=q[0]+n; d[o+1]=q[1]+n; d[o+2]=q[2]+n; d[o+3]=255; }
+  g.putImageData(im,0,0); return c.toDataURL(); }); }
+function marbleMask(t){ return memo('mM'+t,()=>{ const D=marbleD(t), W2=IKW*2; const c=document.createElement('canvas'); c.width=IKW; c.height=IKH; const g=c.getContext('2d'), im=g.createImageData(IKW,IKH), d=im.data;
+  for(let i=0;i<IKW*IKH;i++){ const x=i%IKW, y=(i/IKW)|0, v=D[(((y*.9+IKH*.05)*2)|0)*W2+(((x*.9+IKW*.05)*2)|0)]; d[i*4]=d[i*4+1]=d[i*4+2]=255; d[i*4+3]=v>.7?255:v>.2?110:0; } g.putImageData(im,0,0); return c.toDataURL(); }); }
+/* the live pool (big cards) */
+let INK_N=0; const INKS={};
+function inkLive(t,v,alt){ return `<canvas class="thl fcv inkc" data-ink="ik${++INK_N}" data-t="${t}" data-v="${v}"${alt?' data-alt="1"':''} width="${IKW}" height="${IKH}"></canvas>`; }
+function inkInit(cb){ const t=cb.dataset.t, D=marbleD(t), P=marblePal(inkScheme(t,cb.dataset.v,!!cb.dataset.alt)); const g=cb.getContext('2d');
+  return {cb,g,D,P,im:g.createImageData(IKW,IKH),sx:0,sy:0,vx:0,vy:0,amp:0,drawn:0}; }
+function inkDraw(S,tm){ const TL=tiltOf(S.cb), tx=(TL.mx-.5), ty=(TL.my-.5);
+  // a spring with a little lag: the pool runs toward the low side, overshoots a touch, and settles
+  S.vx=(S.vx+(tx-S.sx)*.16)*.8; S.vy=(S.vy+(ty-S.sy)*.16)*.8; S.sx+=S.vx; S.sy+=S.vy;
+  const sp=Math.hypot(S.vx,S.vy); S.amp=Math.max(S.amp*.93,Math.min(1,sp*9));
+  if(S.drawn&&S.amp<.004&&Math.abs(S.sx-tx)<.002&&Math.abs(S.sy-ty)<.002) return;
+  S.drawn=1; const {D,P,im}=S, d=im.data, W2=IKW*2, H2=IKH*2, F=FIBRE, ox=-S.sx*IKW*.07, oy=-S.sy*IKH*.05;
+  const L=Math.hypot(S.vx,S.vy)||1, nx=S.vx/L, ny=S.vy/L, A=S.amp*3.2, ph=tm*7;
+  for(let y=0;y<IKH;y++){ const yy=y/IKH, sh=ox*(.6+.8*yy); for(let x=0;x<IKW;x++){
+    const w=A*Math.sin((x*nx+y*ny)*.11-ph), sx=x+sh+w*nx+Math.sin(yy*9+ph*.3)*A*.4, sy=y+oy*(.6+.8*(x/IKW))+w*ny;
+    let X=((sx*.9+IKW*.05)*2)|0, Y=((sy*.9+IKH*.05)*2)|0;   // zoomed in 10%, so the pool has ink beyond the edges to slide in X=X<0?0:X>=W2?W2-1:X; Y=Y<0?0:Y>=H2?H2-1:Y;
+    const q=P[toneIx(D[Y*W2+X])], o=(y*IKW+x)*4, n=F[y*IKW+x]; d[o]=q[0]+n; d[o+1]=q[1]+n; d[o+2]=q[2]+n; d[o+3]=255; } }
+  S.g.putImageData(im,0,0); }
+let _ikl=0; (function inkLoop(ts){ requestAnimationFrame(inkLoop); if(ts-_ikl<40) return; _ikl=ts;
+  const seen=new Set(); document.querySelectorAll('canvas.inkc[data-ink]').forEach(cb=>{ const id=cb.dataset.ink; seen.add(id); const rc=cb.getBoundingClientRect(); if(rc.bottom<-100||rc.top>innerHeight+100) return;
+    const S=INKS[id]||(INKS[id]=inkInit(cb)); if(S.cb!==cb){ S.cb=cb; S.g=cb.getContext('2d'); S.drawn=0; } inkDraw(S,ts/1000); });
+  for(const k in INKS) if(!seen.has(k)) delete INKS[k]; })(0);
+const INK_VARS=[['classic','CLASSIC','Black ink rings on cream with a clean black glossy frame. ✦ Shiny: the ink and the frame in a deep, dark version of his team colour.','Ink and frame in a deep, dark version of his team colour.'],
+ ['swap','SWAPPED FRAMES','Classic with the frames swapped: the regular card gets the dark team-colour frame, the ✦ shiny gets the black one.','Dark team-colour ink on cream, black frame.'],
+ ['inverse','INVERSE','Flipped: a black pool with his team colour in the streaks, black name plate. ✦ Shiny: a team-colour pool with white streaks and a team-colour name plate.','A team-colour pool with white streaks and a team-colour name plate.']];
+const inkDes=(v,alt)=>{ const f=P=>{ const C=inkScheme(P.t,v,alt), fr=css(C.f), pl=css(C.pl||C.f);
+    const art=P.size==='sm'?L('inkart',marbleStill(P.t,v,alt)):inkLive(P.t,v,alt);
+    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${fr};--inkP:${pl};--inkM:url(${marbleMask(P.t)})`, art, over:'<i class="ish"></i>'}; };
   if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
@@ -1301,7 +1308,7 @@ const DES=[
 ];
 
 /* build one design's card for player p */
-function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1]}, D=fn(P);
+function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1],size:size||'big'}, D=fn(P);
   let h=card({...(D.o||{}),...(ext||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
   if(t!==t0) h=h.replace(/--tc2:[^;"]*;?/,'').replace(/--tc:[^;"]*/,'--tc2:'+TN[t0][1]+';--tc:'+TN[t][1]);
   const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, ga=glow(A,.62), gb=glow(B,.66);
@@ -1321,7 +1328,7 @@ function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+
 const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
 for(const d of DES){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
   for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
-window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes,inkArt};
+window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes};
 })();
 
 })();

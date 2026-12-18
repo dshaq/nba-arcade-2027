@@ -230,6 +230,7 @@
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Carrington.webp"]){--ly:34%;--ry:34%}
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Avdija.webp"]){--ks:1.06}
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Lillard.webp"]){--ks:1.06}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Embiid.webp"]){--ks:1.06}
 /* Kent: only his head pops out; his raised arm stays behind the top and right of the frame */
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Jayson%20Kent.webp"],img[src*="Jayson Kent.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,20% 5.5%,20% -40%,79% -40%,79% -4.9%,82.5% 5.5%,94.5% 5.5%,94.5% 73%)}
 /* hair the portrait cut off flat at the top: the tips are drawn back in on the cut-out, and he sits a little lower so they pop out over the top of the card */

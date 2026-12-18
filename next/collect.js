@@ -1,9 +1,9 @@
 /* NBA Arcade · NEXT · cards (Dec 10 revamp).
-   Every player has SIX cards, one per rarity, in order: STARTER · NEON · ICE · BLACKOUT · MOSAIC · GOLD (THE SIX, drawn by Card Studio).
+   Every player has SIX cards, one per rarity, in order: STARTER · NEON · ICE · INK · MOSAIC · GOLD (THE SIX, drawn by Card Studio).
    · Collect his STARTER card by using him anywhere: draft him, pick him up, trade for him, pick him in a Duel or the Challenge.
    · Packs can hold any rarity. A rarity you don't have yet joins his cards; one you already have feeds his card +EXP.
    · Using him earns EXP (Fantasy starts, Duel picks, Challenge line-ups, pack duplicates). His card levels up to LV 50, and some
-     levels EVOLVE it into the next rarity: NEON at LV 2 · ICE 7 · BLACKOUT 13 · MOSAIC 20 · GOLD 30. (Dec 15: MOSAIC replaced FIRE.) Other level rewards come later.
+     levels EVOLVE it into the next rarity: NEON at LV 2 · ICE 7 · INK 13 · MOSAIC 20 · GOLD 30. (Dec 15: MOSAIC replaced FIRE; Dec 17: INK replaced BLACKOUT, same 'blackout' key.) Other level rewards come later.
    · You pick which of his unlocked cards is displayed; that card shows everywhere on the site.
    Stored on this device for the preview. */
 const LV_MAX = 50, DUPE_XP = 40;
@@ -11,7 +11,7 @@ const CR = [                                                      // the six rar
   {k:'starter',  n:'STARTER',  six:'base',  lv:1,  c:'#cfd6e4'},
   {k:'neon',     n:'NEON',     six:'nsb',   lv:2,  c:'#39ff6a'},
   {k:'ice',      n:'ICE',      six:'icec',  lv:7,  c:'#9ad8ff'},
-  {k:'blackout', n:'BLACKOUT', six:'voida', lv:13, c:'#a99bff'},
+  {k:'blackout', n:'INK',      six:'ink',   lv:13, c:'#a99bff'},   // Dec 17: INK replaced BLACKOUT (key kept so saved cards carry over)
   {k:'mosaic',   n:'MOSAIC',   six:'mosaic',lv:20, c:'#3fe0c5'},
   {k:'gold',     n:'GOLD',     six:'gold',  lv:30, c:'#ffd93d'},
 ];
@@ -263,7 +263,7 @@ function cardHelp(){ const o=overlay(`<div class="sheet chelp" style="--c:var(--
 /* ── CARDS (the collection page) · search, filter and sort ── */
 const CL_DEF = {q:'', col:'got', fan:'all', sort:'rar', dir:-1, team:''};   // Dec 15: Collected · All Players · Rarity, highest first
 const CL = {...CL_DEF};
-const clRank = n => met(n) ? Math.max(...rarities(n).map(r=>CRK[r]?CRK[r].i:0)) : -1;   // Dec 17: the RAREST card he has (Gold › Mosaic › Blackout › Ice › Neon › Starter), not the latest one
+const clRank = n => met(n) ? Math.max(...rarities(n).map(r=>CRK[r]?CRK[r].i:0)) : -1;   // Dec 17: the RAREST card he has (Gold › Mosaic › Ink › Ice › Neon › Starter), not the latest one
 function clList(){
   const q=CL.q.trim().toLowerCase(), mine=new Set(myNames());
   let L=PL.filter(p=>p.n && (CL.fan!=='mine'||mine.has(p.n)) && (!CL.team||p.t===CL.team) && (!q||p.n.toLowerCase().includes(q))

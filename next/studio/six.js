@@ -733,18 +733,14 @@ const DES=[
    P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),
   '✦ ALT','The same sign lit in the team\'s second colour.',
    shiny(P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}))],
- ['fire4','FIRE','A wall of live pixel fire behind him in his team colours, on a clean dark background. Clean dark steel border with a faint shimmer. Tilt left and right for the embers.',
-   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
-  '✦ ALT FLAME','The same fire burning in the team\'s second colour.',
-   shiny(P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; })],
  ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards with his team colour in the cracks. Pixel-ice frame. A soft sun glint slides across the ice as you tilt, and gentle pixel snow falls over the card.',
    P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t)})`,over:'<i class="isun"></i>'}),   // Dec 17: snow is the SNOWFALL overlay now
   '✦ BLACK ICE','The same ice in black, the team\'s second colour sharp in every crack.',
    shiny(P=>({o:{fx:'ice'},cls:'th th-ice th-ice2 th-icec th-bice ice7 v-team',vars:`--iceFr:url(${iceFrame(P.t,1)})`,over:'<i class="isun"></i>'}))],
- ['voida','BLACKOUT','Dark stepped arches radiating out from behind him like a shrine, pulsing slowly outward, the innermost ring touched with his team colour, stars glinting in the dark. Worn stone frame, grey lettering on black, and faint dust drifting up.',
-   P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}),
-  '✦ ECLIPSE','The same darkness with its accents in the team\'s second colour.',
-   shiny(P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}))],
+ ['ink','INK','A black pool of marbled ink (suminagashi: rings of ink dropped on water, pushed into each other and combed into waves) with his team colour in the streaks. Glossy black frame; the name plate is frosted glass with the ink carrying on underneath, dark lettering. The wet ink catches a sweep of light as you tilt.',
+   P=>inkDes('inverse',false)(P),
+  '✦ SHINY','Flipped: his team\'s secondary colour as the pool, with black streaks.',
+   P=>inkDes('inverse',true)(P)],
  ['mosaic','MOSAIC','The whole card is stained glass in his team colours: a leaded glass border, a glass name plate, and a huge basketball cut in big panes of glass behind his head. As you tilt, different pieces of glass catch the light.',
    P=>glassDes('ball',false,'big')(P),
   '✦ ALT GLASS','The same window with his team\'s two colours swapped.',
@@ -755,6 +751,18 @@ const DES=[
    shiny(P=>({o:{border:'silver',fx:'gold',bg:'argyle'},cls:'th-plat np-void g7'}))],
 ];
 
+/* ── ARCHIVE (Dec 17): retired from THE SIX and from Card Studio, kept for down the road. FIRE (replaced by MOSAIC, Dec 15) and
+   BLACKOUT (replaced by INK, Dec 17). Same shape as DES entries; SIX.ARCHIVE + SIX.build can still draw them. ── */
+const ARCHIVE=[
+ ['fire4','FIRE','A wall of live pixel fire behind him in his team colours, on a clean dark background. Clean dark steel border with a faint shimmer. Tilt left and right for the embers.',
+   P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; },
+  '✦ ALT FLAME','The same fire burning in the team\'s second colour.',
+   shiny(P=>{ const Z=fireBack(P.t,P.p), Q=fireLive(P.t); return {cls:'th th-fire th-live th-fb fb3 fbs', art:Q.art, front:Q.front, top:L('eL',Z.eL)+L('eR',Z.eR)}; })],
+ ['voida','BLACKOUT','Dark stepped arches radiating out from behind him like a shrine, pulsing slowly outward, the innermost ring touched with his team colour, stars glinting in the dark. Worn stone frame, grey lettering on black, and faint dust drifting up.',
+   P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}),
+  '✦ ECLIPSE','The same darkness with its accents in the team\'s second colour.',
+   shiny(P=>({cls:'th th-void th-blk blk7', vars:`--stFr:url(${stoneFrame(P.t)})`, art:voidLive(P.t,'halo'), top:L('dust',DUST)}))],
+];
 /* build one design's card for player p */
 function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1],size:size||'big'}, D=fn(P);
   let h=card({...(D.o||{}),...(ext||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
@@ -773,8 +781,8 @@ function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+
   return h; }
 // Dec 7: one design per slot (Neon Sign checker, Fire border 3, Ice cracked, Blackout halo, Gold)
 /* default season sticker by card type (Dec 7): [regular, shiny] */
-const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
-for(const d of DES){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
+const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],ink:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
+for(const d of [...DES,...ARCHIVE]){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
   for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
-window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes};
+window.SIX={DES,ARCHIVE,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes};
 })();

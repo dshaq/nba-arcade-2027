@@ -261,7 +261,7 @@ const OVL=[
    ()=>({out:`<i class="cmt"><b></b></i>`+star(-2,-1,6,40,1)+star(102,101,5,200,1)})],
  ['glitter','GLITTER FIELD','Fine glitter behind him that shimmers as you tilt, two layers catching the light at different angles.',
    ()=>({back:`<i class="gfl a" style="--g:${pxField(11,90,['#fff','#fff6c8','#ffe08a'],48,48)}"></i><i class="gfl b" style="--g:${pxField(23,70,['#fff','#d8f4ff'],40,40)}"></i>`})],
- ['drift','DRIFTING DUST','Blackout\'s overlay: dim pixel motes drifting slowly up the card, constant and quiet.',
+ ['drift','DRIFTING DUST','The dust that used to drift on the old Blackout card: dim pixel motes drifting slowly up the card, constant and quiet.',
    ()=>({front:`<i class="pdr a" style="--g:${pxField(557,26,['rgba(150,146,160,.75)','rgba(100,98,110,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(571,18,['rgba(190,186,200,.6)'],48,72)}"></i>`})],
  ['snowfall','SNOWFALL','Ice\'s snow from today: fine 1–2 pixel flakes drifting down in two layers, constant and gentle.',
    ()=>({front:`<i class="psn a" style="--g:${pxField(313,40,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,26,['rgba(255,255,255,.8)'],48,48)}"></i>`})],

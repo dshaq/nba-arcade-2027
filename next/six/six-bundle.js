@@ -1211,12 +1211,11 @@ const glassDes=(v,alt,look='std')=>{ const f=P=>{ const G=glassArt(P.t,v,alt,loo
       over:`<div class="gfr">${g(F.masks[0],'gs0')+g(F.masks[1],'gs1')+g(F.masks[2],'gs2')}</div>`}; }; if(alt) f._alt=false; return f; };
 const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-fb fb3 fbs th-fglass', art:L('fglass',fireGlass(P.t,v,alt)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }; if(alt) f._alt=false; return f; };
 /* ══ INK · MARBLED (Dec 17, Dave picked Marbled): suminagashi, rings of ink dropped on water at the corners, pushed into
-   each other and combed into waves. Nothing behind his head. On big cards the ink is a live pool: tilt the card and it
-   slides toward the low side and ripples, then settles (a spring), so it feels like liquid. Small cards are a still.
+   each other and combed into waves. Nothing behind his head. Still (a live tilting pool was tried and dropped).
    Three colour schemes, each with a ✦ shiny:
      classic · CLASSIC   black ink on cream, black frame        ✦ dark team-colour ink, dark team-colour frame
      swap    · SWAPPED   black ink on cream, team-colour frame  ✦ team-colour ink, black frame
-     inverse · INVERSE   black pool with team-colour streaks, black plate   ✦ team-colour pool with white streaks, team-colour plate */
+     inverse · INVERSE   black pool with team-colour streaks, black plate, dark lettering   ✦ same with the secondary colour */
 const IKW=240, IKH=256, PAPER=[238,232,218], INKBLK=[14,13,16];
 const sstep=(a,b,x)=>{ const k=Math.max(0,Math.min(1,(x-a)/(b-a))); return k*k*(3-2*k); };
 /* the marbling itself, at 2× (one per team): 0 = water/paper, .42 = diluted ink, 1 = ink */
@@ -1233,9 +1232,11 @@ function marbleD(t){ return memo('mD'+t,()=>{ const ss=2, W=IKW*ss, H=IKH*ss, D=
   return D; }); }
 const FIBRE=memo('fibre',()=>{ const F=new Float32Array(IKW*IKH); for(let y=0;y<IKH;y++) for(let x=0;x<IKW;x++) F[y*IKW+x]=(hash(x>>1,y,7)-.5)*7+(vn(x*.06,y*.5,9)-.5)*9; return F; });
 /* colours for a scheme: [water, ink, frame/plate] */
-function inkScheme(t,v,alt){ const {A}=teamPal(t), dark=glow(A,.11,.7), team=glow(A,.36,.85);
+function inkScheme(t,v,alt){ const {A,B}=teamPal(t), dark=glow(A,.11,.7), team=glow(A,.36,.85);
+  // secondary colour for the Inverse shiny; if it's the same hue as the primary (Philly's two blues), use the team's shiny colour instead
+  const hA=hsl(A), hB=hsl(B), dh=Math.min(Math.abs(hA[0]-hB[0]),1-Math.abs(hA[0]-hB[0])), B2=(dh<.06&&hB[1]>.12)||hB[1]<.08&&TALT[t]?hx(TALT[t]):B, team2=glow(B2,.46,.85);
   if(v==='swap') return alt?{w:PAPER,i:dark,f:INKBLK}:{w:PAPER,i:INKBLK,f:dark};
-  if(v==='inverse') return alt?{w:team,i:[244,242,236],f:team,pl:team}:{w:[12,12,15],i:team,f:INKBLK,pl:INKBLK};
+  if(v==='inverse') return {w:[12,12,15],i:alt?team2:team,f:INKBLK,pl:INKBLK};   // ✦ shiny: same look, his team's secondary colour in the streaks
   return alt?{w:PAPER,i:dark,f:dark}:{w:PAPER,i:INKBLK,f:INKBLK}; }
 function marblePal(C){ return [C.w, mix(C.w,C.i,.42), C.i]; }
 const toneIx=v=>v>.7?2:v>.2?1:0;
@@ -1246,32 +1247,11 @@ function marbleStill(t,v,alt){ return memo('mS'+v+(alt?'a':'')+t,()=>{ const D=m
   g.putImageData(im,0,0); return c.toDataURL(); }); }
 function marbleMask(t){ return memo('mM'+t,()=>{ const D=marbleD(t), W2=IKW*2; const c=document.createElement('canvas'); c.width=IKW; c.height=IKH; const g=c.getContext('2d'), im=g.createImageData(IKW,IKH), d=im.data;
   for(let i=0;i<IKW*IKH;i++){ const x=i%IKW, y=(i/IKW)|0, v=D[(((y*.9+IKH*.05)*2)|0)*W2+(((x*.9+IKW*.05)*2)|0)]; d[i*4]=d[i*4+1]=d[i*4+2]=255; d[i*4+3]=v>.7?255:v>.2?110:0; } g.putImageData(im,0,0); return c.toDataURL(); }); }
-/* the live pool (big cards) */
-let INK_N=0; const INKS={};
-function inkLive(t,v,alt){ return `<canvas class="thl fcv inkc" data-ink="ik${++INK_N}" data-t="${t}" data-v="${v}"${alt?' data-alt="1"':''} width="${IKW}" height="${IKH}"></canvas>`; }
-function inkInit(cb){ const t=cb.dataset.t, D=marbleD(t), P=marblePal(inkScheme(t,cb.dataset.v,!!cb.dataset.alt)); const g=cb.getContext('2d');
-  return {cb,g,D,P,im:g.createImageData(IKW,IKH),sx:0,sy:0,vx:0,vy:0,amp:0,drawn:0}; }
-function inkDraw(S,tm){ const TL=tiltOf(S.cb), tx=(TL.mx-.5), ty=(TL.my-.5);
-  // a spring with a little lag: the pool runs toward the low side, overshoots a touch, and settles
-  S.vx=(S.vx+(tx-S.sx)*.16)*.8; S.vy=(S.vy+(ty-S.sy)*.16)*.8; S.sx+=S.vx; S.sy+=S.vy;
-  const sp=Math.hypot(S.vx,S.vy); S.amp=Math.max(S.amp*.93,Math.min(1,sp*9));
-  if(S.drawn&&S.amp<.004&&Math.abs(S.sx-tx)<.002&&Math.abs(S.sy-ty)<.002) return;
-  S.drawn=1; const {D,P,im}=S, d=im.data, W2=IKW*2, H2=IKH*2, F=FIBRE, ox=-S.sx*IKW*.07, oy=-S.sy*IKH*.05;
-  const L=Math.hypot(S.vx,S.vy)||1, nx=S.vx/L, ny=S.vy/L, A=S.amp*3.2, ph=tm*7;
-  for(let y=0;y<IKH;y++){ const yy=y/IKH, sh=ox*(.6+.8*yy); for(let x=0;x<IKW;x++){
-    const w=A*Math.sin((x*nx+y*ny)*.11-ph), sx=x+sh+w*nx+Math.sin(yy*9+ph*.3)*A*.4, sy=y+oy*(.6+.8*(x/IKW))+w*ny;
-    let X=((sx*.9+IKW*.05)*2)|0, Y=((sy*.9+IKH*.05)*2)|0;   // zoomed in 10%, so the pool has ink beyond the edges to slide in X=X<0?0:X>=W2?W2-1:X; Y=Y<0?0:Y>=H2?H2-1:Y;
-    const q=P[toneIx(D[Y*W2+X])], o=(y*IKW+x)*4, n=F[y*IKW+x]; d[o]=q[0]+n; d[o+1]=q[1]+n; d[o+2]=q[2]+n; d[o+3]=255; } }
-  S.g.putImageData(im,0,0); }
-let _ikl=0; (function inkLoop(ts){ requestAnimationFrame(inkLoop); if(ts-_ikl<40) return; _ikl=ts;
-  const seen=new Set(); document.querySelectorAll('canvas.inkc[data-ink]').forEach(cb=>{ const id=cb.dataset.ink; seen.add(id); const rc=cb.getBoundingClientRect(); if(rc.bottom<-100||rc.top>innerHeight+100) return;
-    const S=INKS[id]||(INKS[id]=inkInit(cb)); if(S.cb!==cb){ S.cb=cb; S.g=cb.getContext('2d'); S.drawn=0; } inkDraw(S,ts/1000); });
-  for(const k in INKS) if(!seen.has(k)) delete INKS[k]; })(0);
 const INK_VARS=[['classic','CLASSIC','Black ink rings on cream with a clean black glossy frame. ✦ Shiny: the ink and the frame in a deep, dark version of his team colour.','Ink and frame in a deep, dark version of his team colour.'],
  ['swap','SWAPPED FRAMES','Classic with the frames swapped: the regular card gets the dark team-colour frame, the ✦ shiny gets the black one.','Dark team-colour ink on cream, black frame.'],
- ['inverse','INVERSE','Flipped: a black pool with his team colour in the streaks, black name plate. ✦ Shiny: a team-colour pool with white streaks and a team-colour name plate.','A team-colour pool with white streaks and a team-colour name plate.']];
+ ['inverse','INVERSE','Flipped: a black pool with his team colour in the streaks, black name plate with dark lettering like Blackout. ✦ Shiny: the same with his team\'s secondary colour in the streaks.','The same black pool, with his team\'s secondary colour in the streaks.']];
 const inkDes=(v,alt)=>{ const f=P=>{ const C=inkScheme(P.t,v,alt), fr=css(C.f), pl=css(C.pl||C.f);
-    const art=P.size==='sm'?L('inkart',marbleStill(P.t,v,alt)):inkLive(P.t,v,alt);
+    const art=L('inkart',marbleStill(P.t,v,alt));   // Dec 17: still again (the live pool didn't work)
     return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${fr};--inkP:${pl};--inkM:url(${marbleMask(P.t)})`, art, over:'<i class="ish"></i>'}; };
   if(alt) f._alt=false; return f; };
 /* ── the designs ── */

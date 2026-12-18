@@ -38,6 +38,9 @@
 .k .pl{position:absolute;inset:0;z-index:8;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
 /* Dec 18: hair that sticks out sideways (Carrington's ponytail) may cross the side frame too, above the shoulders. Add a player by his cut-out file name. */
 .k .pl:has(img[src*="Carrington.webp"]){--ly:34%;--ry:34%}
+.k .pl:has(img[src*="Avdija.webp"]){--ks:1.06}
+/* Kent: only his head pops out; his raised arm stays behind the top and right of the frame */
+.k .pl:has(img[src*="Jayson%20Kent.webp"],img[src*="Jayson Kent.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,20% 5.5%,20% -40%,83% -40%,83% 5.5%,94.5% 5.5%,94.5% 73%)}
 /* hair the portrait cut off flat at the top: the tips are drawn back in on the cut-out, and he sits a little lower so they pop out over the top of the card */
 .k .pl:has(img[src*="Castle.webp"]){--vy:.8%}
 .k .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}

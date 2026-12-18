@@ -50,7 +50,7 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .picks textarea{width:100%;height:220px;font-family:ui-monospace,monospace;font-size:11px;background:#06101f;color:#dfe8ff;border:2px solid var(--edge);border-radius:10px;padding:10px;margin-top:14px}
 
 /* ── portrait foil: only on the jersey, never the face ── */
-.k .pl .pf{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:26.5%;aspect-ratio:1;-webkit-mask:var(--pm) 0 0/100% 100%;mask:var(--pm) 0 0/100% 100%;background-size:260% 260%;background-position:calc(var(--mx)*100%) calc(var(--my)*100%)}
+.k .pl .pf{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:26.5%;aspect-ratio:1;-webkit-mask:var(--pm) 0 0/100% 100%;mask:var(--pm) 0 0/100% 100%;background-size:260% 260%;background-position:calc(var(--mx)*100%) calc(var(--my)*100%)}
 .k.sm .pl .pf{bottom:0}
 .pf.holo{background-image:repeating-linear-gradient(115deg,#ff5fbf 0%,#ffd93d 6%,#39ff6a 12%,#4adfff 18%,#b36bff 24%,#ff5fbf 30%);mix-blend-mode:hard-light;opacity:.9}
 .pf.gold{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 2px,rgba(255,250,220,.35) 2px 3px),linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%,#5a3a00);background-size:100% 100%,300% 300%;mix-blend-mode:hard-light;opacity:.95}

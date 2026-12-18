@@ -97,7 +97,11 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
   ['neon','NEON','A dark glass box; his name is a glowing neon tube in the team\'s main colour, with the second colour on the small lines.'],['neonc','NEON SOLID','The letters themselves are the bright team colour (bright green TATUM), glowing on black.'],
   ['neon2','NEON · 2ND COLOUR','The neon tube in the team\'s second colour instead (gold for Boston, orange for OKC).'],['team','TEAM PLATE','The box filled with the team colour, white letters, trimmed in the second colour.'],
   ['pixel','8-BIT','His name in the pixel font, bright team colour with a hard shadow, like a game title screen.'],['ice','ICE','A frosted pale box with deep-blue letters.']];
-const SECTIONS=[['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
+/* OVERLAYS (round 3): one row per card type, a SLOW overlay then three TILT ones. Shared by the tab and COPY PICKS. */
+const OVX_ROWS=[['STARTER','base',['drift','foil','starlight','lamp']],['NEON','nsb',['embers','pixband','neonglint','starlight']],['ICE','icec',['snowfall','diamond','flakes','lamp']],
+  ['INK','ink',['drift','drops','silver','starlight']],['MOSAIC','mosaic',['motes','prismg','caustic','diamond']],['GOLD','gold',['goldrift','glints','glitter','goldfoil']]];
+const OVX_ITEMS=OVX_ROWS.flatMap(([n,,ks])=>ks.map(k=>[n.toLowerCase()+':'+k, n+' · '+(((OVL.find(o=>o[0]===k)||[])[1])||k.toUpperCase())]));
+const SECTIONS=[['ovx','OVERLAYS (TILT + SLOW)',OVX_ITEMS],['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
@@ -115,7 +119,7 @@ const VBG_TABS=['base','fin','bor','ovl','foil','slv'];
 function vbgBar(){ if(!VBG_TABS.includes(TAB)) return; const d=document.createElement('div'); d.className='vbg';
   d.innerHTML=`<span>BACKGROUND</span><div class="chips">${BGS.map(([k,n])=>`<button data-vbg="${k==='dots'?'':k}" class="${(k==='dots'?'':k)===VBG?'on':''}">${n}</button>`).join('')}</div>`;
   pane.prepend(d); d.querySelectorAll('[data-vbg]').forEach(b=>b.onclick=()=>{ VBG=b.dataset.vbg; try{ localStorage.setItem('studio-viewbg',VBG); }catch(e){} const y=scrollY; draw(); scrollTo(0,y); }); }
-function draw(){ if(window.RS && !VIEW._rs){ Object.assign(VIEW, RS.VIEWS); VIEW._rs=1; } tabs(); (VIEW[TAB]||VIEW.base)(); vbgBar(); wireKC(); watch(); }
+function draw(){ if(window.RS && !VIEW._rs){ Object.assign(VIEW, RS.VIEWS); VIEW._rs=1; } tabs(); (VIEW[TAB]||VIEW.base)(); vbgBar(); wireKC(); watch(); if($("#bar")) bar(); }
 const tile=(id,inner,title,desc,i,extra='')=>`<div class="tile ${tcls(id)}" ${extra}><div class="cardbox">${inner}</div><h3>${i!=null?`<i>${String(i+1).padStart(2,'0')}</i>`:''}${title}</h3>${desc?`<p>${desc}</p>`:''}${kc(id)}</div>`;
 
 const REWARD_OVL=[
@@ -274,8 +278,7 @@ const VIEW={
   pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
  ovx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.oxp??3, D=k=>SIX.DES.find(d=>d[0]===k)[3], O=k=>(OVL.find(o=>o[0]===k)||[k,k.toUpperCase(),''])
   const noTop=f=>{ const g=P=>{ const R=f(P); return {...R, top:''}; }; if(f._alt) g._alt=1; return g; };
-  const ROWS=[['STARTER',D('base'),['drift','foil','starlight','lamp']],['NEON',D('nsb'),['embers','pixband','neonglint','starlight']],['ICE',D('icec'),['snowfall','diamond','flakes','lamp']],
-    ['INK',D('ink'),['drift','drops','silver','starlight']],['MOSAIC',D('mosaic'),['motes','prismg','caustic','diamond']],['GOLD',D('gold'),['goldrift','glints','glitter','goldfoil']]];
+  const ROWS=OVX_ROWS.map(([n,dk,ks])=>[n,D(dk),ks]);
   const SLOW=new Set(['drift','embers','snowfall','motes','goldrift']);
   const cell=(row,f,k)=>{ if(k==='@snow') return [SIX.build(D('icec'),p),'CURRENT SNOW','The gentle pixel snow Ice has today, drifting down over the card.'];
     const o=O(k); return [SIX.build(f,p,null,{ovl:k}),o[1],String(o[2]).replace(/\s*\((Starter|Neon|Ice|Ink|Mosaic|Gold)\)$/,'')]; };
@@ -392,13 +395,17 @@ function usePlayer(n,t){ const sp=n.indexOf(' ');
   PLAYERS[0]=[n.slice(0,sp),n.slice(sp+1),t,(TN[t]||[t])[0],(TN[t]||[0,'#1d428a'])[1],'7:30 PM',fpOf(n),posOf(n)]; MIX.p=0; }
 
 /* ── copy-out ── */
-function pickText(){ const P=vPK(), lines=['CARD STUDIO PICKS'+(ME?' · '+nameOf(WHO||ME).toUpperCase():'')]; for(const [sk,name,L] of SECTIONS){ const k=L.filter(i=>P[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>P[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
+function pickText(){ const P=vPK(), lines=['CARD STUDIO PICKS'+(ME?' · '+nameOf(WHO||ME).toUpperCase():'')+(TAB!=='picks'&&TABS[TAB]?' · '+TABS[TAB]:'')]; for(const [sk,name,L] of (window.TAB_ONLY===false?SECTIONS:tabSecs())){ const k=L.filter(i=>P[sk+':'+i[0]]==='keep').map(i=>i[1]), c=L.filter(i=>P[sk+':'+i[0]]==='cut').map(i=>i[1]); if(!k.length&&!c.length) continue;
   lines.push('',name); if(k.length) lines.push('  keep: '+k.join(', ')); if(c.length) lines.push('  cut: '+c.join(', ')); }
   for(const [m,lab] of [['redo','PORTRAITS TO REDO'],['fit','PLAYERS TO FIX IN THE CARD']]){ const L=Object.keys(P).filter(k=>k.startsWith(m+':')).map(k=>k.slice(m.length+1)).sort(); if(L.length) lines.push('',lab,...L.map(x=>'  '+x.replace('/',' · '))); }
   const ch=SET0.filter(([k])=>vSET()[k]); if(ch.length){ lines.push('','THE SET · CHANGES'); const nm=(L,v)=>((L.find(x=>x[0]===v)||[])[1])||'NONE'; ch.forEach(([k,n])=>{ const o=setOpts(k); lines.push(`  ${n}: background ${nm(BGS,o.bg||'dots')}, finish ${nm(FIN,o.fx)}, frame ${nm(BOR,o.border||'silver')}, overlay ${nm(OVL,o.ovl)}${o.team==='1'?', team finish colours':''}${o.bteam==='1'?', team frame colours':''}${o.np?', name plate '+nm(NPS,o.np):''}`); }); }
   return lines.length>1?lines.join('\n'):'CARD STUDIO PICKS\n(nothing marked yet)'; }
-function bar(){ const v=Object.values(vPK()).filter(x=>x==='keep'||x==='cut'), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
-  $('#bar').innerHTML=`<span><b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;
+/* Dec 18: the bar counts THIS tab's picks, and COPY PICKS copies this tab's (old picks on other tabs stay saved, they just
+   don't pile into the count). The PICKS tab still copies everything. */
+const tabSecs=()=>TAB==='picks'?SECTIONS:SECTIONS.filter(x=>x[0]===TAB||(TAB==='pack'&&x[0]==='open'));
+function bar(){ const P=vPK(), ids=tabSecs().flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])), v=ids.map(i=>P[i]).filter(x=>x==='keep'||x==='cut'), k=v.filter(x=>x==='keep').length, c=v.filter(x=>x==='cut').length;
+  const lab=TAB==='picks'?'ALL TABS':(TABS[TAB]||'').toUpperCase();
+  $('#bar').innerHTML=`<span><small style="color:var(--t3)">${lab} ·</small> <b class="k1">${k} KEEP</b> · <b class="c1">${c} CUT</b></span><button id="cp">COPY PICKS</button>`;
   $('#cp').onclick=()=>{ const t=pickText(); const done=()=>toast('Copied. Paste it to Claude.');
     const fall=()=>{ go('picks'); const a=$('#ptxt'); if(a){ a.focus(); a.select(); } toast('Select all and copy'); };
     try{ navigator.clipboard.writeText(t).then(done,fall); }catch(e){ fall(); } };

@@ -1258,9 +1258,9 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="fantasy.js?v=71" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=76" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=70" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
-<link rel="stylesheet" href="kcard.css?v=70">
+<link rel="stylesheet" href="kcard.css?v=71">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<link rel="stylesheet" href="six/six-bundle.css?v=36">
+<link rel="stylesheet" href="six/six-bundle.css?v=37">
 <script src="six/cutidx.js?v=7"></script>
 <script src="six/six-bundle.js?v=34"></script>
 <script src="teamcolors.js?v=1"></script>
@@ -1270,7 +1270,7 @@ setTimeout(async()=>{ if(start.done) return;
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
 <script src="collect.js?v=78" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=23"/>
+<link rel="stylesheet" href="packflow.css?v=24"/>
 <script src="packflow.js?v=18"></script>
 <script src="nba.js?v=68" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=3"></script>

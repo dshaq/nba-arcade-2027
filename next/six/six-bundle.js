@@ -289,6 +289,9 @@ const star=(x,y,sz,h,z)=>`<i class="s4" style="left:${x.toFixed(1)}%;top:${y.toF
 const pxField=(seed,n,cols,w,h)=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%233280)/233280); let b='';
   for(let i=0;i<n;i++){ const sz=r()<.2?2:1; b+=`<rect x="${(r()*w)|0}" y="${(r()*h)|0}" width="${sz}" height="${sz}" fill="${cols[i%cols.length]}"/>`; }
   return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges">${b}</svg>`).replace(/'/g,'%27')}')`; };
+/* an angle-gated piece: x,y in %, (a,b) = the tilt (0–1 each way) where it shines brightest, k = how narrow that window is.
+   1-D pieces (oneD) only care about left/right. */
+const ag=(x,y,a,b,k,cls,oneD)=>{ const [cl,ex]=String(cls).split('" style="'); return `<i class="ag ${cl}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--a:${a.toFixed(2)};--b:${b.toFixed(2)};--k:${k}${oneD?';--yw:0':''}${ex?';'+ex:''}"></i>`; };
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -354,6 +357,37 @@ const OVL=[
    ()=>({front:`<i class="psn a" style="--g:${pxField(313,40,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,26,['rgba(255,255,255,.8)'],48,48)}"></i>`})],
  ['glints','GOLD GLINTS','The diamond glints that used to come on every Gold card: each flashes at its own tilt angle, around him, never over him.',
    ()=>({card:[[8,10,.12],[90,7,.3],[5,46,.45],[94,38,.62],[7,80,.78],[93,74,.9],[20,92,.2],[78,93,.55],[50,3,.7],[52,95,.38]].map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}%;--a:${a}"></i>`).join('')})],
+ /* ── Dec 18: TILT overlays. Nothing here runs on a timer: every piece has its own angle and only lights when the card is
+      tilted to it (like Gold Glints), or slides with the tilt (like Glitter Field). Move the card and the overlay moves. ── */
+ ['foil','FOIL CONFETTI','Pieces of foil confetti scattered behind him. Each one catches the light at its own angle and its colour shifts as you tilt.',
+   ()=>({back:scatter(40,i=>ag(rnd(2,98),rnd(2,96),rnd(.05,.95),rnd(.05,.95),4,`fc" style="--w:${rnd(3.6,5.6).toFixed(1)}cqw;--r:${rnd(0,180)|0}deg;--h:${rnd(0,360)|0}`))})],
+ ['starlight','STARLIGHT','A field of pixel stars. Each star has its own angle, so as you tilt, different stars light up and constellations sweep across.',
+   ()=>({front:scatter(46,i=>ag(rnd(2,98),rnd(2,96),rnd(.02,.98),rnd(.02,.98),6,`st${i%6?'':' big'}" style="--z:${rnd(.3,1.4).toFixed(2)}`))})],
+ ['lamp','LIGHT POOL','A pool of light follows your tilt across the card, and fine glitter sparkles only where the light falls.',
+   ()=>({back:`<i class="lpg" style="--g:${pxField(41,120,['#fff','#fff4c8','#cfeeff'],48,48)}"></i><i class="lpl"></i>`})],
+ ['pixband','PIXEL LIGHTS','A grid of neon pixels behind him. A band of them lights up and runs across the card as you tilt.',
+   ()=>({back:scatter(84,i=>{ const x=(i%12)*8.4+4, y=Math.floor(i/12)*14+5; return ag(x,y,(x/100*.8+y/100*.2),.5,7,`px${i%2?' m':''}`,1); })})],
+ ['neonglint','NEON GLINTS','Cyan and pink pixel glints around the edges, each flashing at its own tilt angle.',
+   ()=>({card:scatter(14,i=>{ const e=i%4, t=rnd(6,94); const [x,y]=e===0?[t,rnd(3,9)]:e===1?[rnd(91,97),t]:e===2?[t,rnd(88,95)]:[rnd(3,9),t]; return ag(x,y,rnd(.05,.95),rnd(.1,.9),3.2,`ng${i%2?' m':''}`); })})],
+ ['diamond','DIAMOND DUST','Tiny ice crystals hanging in the air. They glint at their own angles and drift a little as you tilt, near ones more than far ones.',
+   ()=>({front:scatter(70,i=>ag(rnd(2,98),rnd(2,96),rnd(.02,.98),rnd(.02,.98),3.5,`dd${i%7?'':' big'}" style="--z:${rnd(.3,1.4).toFixed(2)}`))})],
+ ['flakes','SNOWFLAKE GLINTS','Six-point snowflakes around the edges that flash bright at their own tilt angle.',
+   ()=>({card:scatter(10,i=>{ const e=i%4, t=rnd(8,92); const [x,y]=e===0?[t,rnd(3,8)]:e===1?[rnd(92,97),t]:e===2?[t,rnd(70,76)]:[rnd(3,8),t]; return ag(x,y,rnd(.05,.95),rnd(.1,.9),3.2,'sf'); })})],
+ ['drops','INK DROPLETS','Glossy drops of ink sitting on the card. Their highlights slide as you tilt, as if the light is moving over real wet ink.',
+   ()=>({card:scatter(9,i=>{ const P=[[7,9],[90,6],[94,30],[5,40],[8,66],[92,62],[30,4],[70,72],[48,3]][i]; return `<i class="idr" style="left:${P[0]}%;top:${P[1]}%;--s:${[11,7,5,6.5,9,5.5,4.5,7,4][i]}cqw"></i>`; })})],
+ ['silver','SILVER GLITTER','Silver glitter behind him that catches the light in two layers as you tilt: a cooler, darker take on Glitter Field.',
+   ()=>({back:`<i class="gfl a sv" style="--g:${pxField(61,100,['#fff','#d9dee8','#9aa3b5'],48,48)}"></i><i class="gfl b sv" style="--g:${pxField(73,80,['#e8ecf5','#bfc6d4'],40,40)}"></i>`})],
+ ['prismg','PRISM GLINTS','Glints that split into rainbow colours. Each lights at its own angle, and its colour changes as you keep tilting.',
+   ()=>({card:scatter(16,i=>{ const e=i%4, t=rnd(6,94); const [x,y]=e===0?[t,rnd(3,10)]:e===1?[rnd(90,97),t]:e===2?[t,rnd(66,74)]:[rnd(3,10),t]; return ag(x,y,rnd(.05,.95),rnd(.1,.9),3.2,`pg" style="--h:${rnd(0,360)|0}`); })})],
+ ['caustic','CAUSTICS','A rainbow band of light, like sun through glass, that slides across the card with your tilt and brightens the further you lean.',
+   ()=>({front:`<i class="cau"></i><i class="cau b"></i>`})],
+ ['goldfoil','GOLD FLAKES','Flakes of gold leaf pressed behind him. Each flake flashes bright at its own angle as you tilt.',
+   ()=>({back:scatter(36,i=>ag(rnd(2,98),rnd(2,96),rnd(.05,.95),rnd(.05,.95),4,`gf" style="--w:${rnd(4,6.5).toFixed(1)}cqw;--r:${rnd(0,180)|0}deg;--cp:${['polygon(0 20%,60% 0,100% 45%,70% 100%,10% 80%)','polygon(10% 0,100% 15%,80% 90%,0 70%)','polygon(30% 0,100% 40%,60% 100%,0 60%)'][i%3]}`))})],
+ /* slow particles (constant, gentle) for the card types that didn't have one */
+ ['embers','NEON EMBERS','Slow pink and cyan pixels rising up the card, constant and quiet.',
+   ()=>({front:`<i class="pdr a" style="--g:${pxField(811,24,['rgba(255,80,200,.8)','rgba(80,230,255,.8)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(823,16,['rgba(255,140,230,.6)','rgba(140,240,255,.6)'],48,72)}"></i>`})],
+ ['goldrift','GOLD DUST','Slow specks of gold drifting up the card, constant and quiet.',
+   ()=>({front:`<i class="pdr a" style="--g:${pxField(911,26,['rgba(255,214,110,.85)','rgba(255,240,180,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(923,18,['rgba(255,226,140,.6)'],48,72)}"></i>`})],
  ['hearts','FAN HEARTS','Pixel hearts floating up past him, like a live-stream reaction. For a fan-favourite card.',
    ()=>({front:scatter(8,i=>`<i class="ht" style="left:${i%2?rnd(4,22):rnd(76,92)}%;animation-duration:${rnd(3.2,4.6).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s;--z:${rnd(.7,1.2).toFixed(2)};--dx:${rnd(-5,5).toFixed(1)}cqw"></i>`)})],
 ];

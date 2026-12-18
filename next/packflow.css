@@ -228,6 +228,8 @@
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
 /* Dec 18: hair that sticks out sideways (Carrington's ponytail) may cross the side frame too, above the shoulders. Add a player by his cut-out file name. */
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Carrington.webp"]){--ly:34%;--ry:34%}
+/* hair that is cut flat by the top of his portrait: tuck it behind the top of the frame instead of popping out */
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Castle.webp"],img[src*="Vassell.webp"]){clip-path:polygon(5.5% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%)}
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}   /* a touch smaller so hand and head both fit inside the card; hand + head free over the frame, slanted cut across his wrist */
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Carrington.webp"],img[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly2,var(--ly,5.5%)))}
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl img,:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl .q-crt{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:26.5%;aspect-ratio:1}

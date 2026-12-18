@@ -191,6 +191,11 @@ const SPR={
 };
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const scatter=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+/* an ink splat as an SVG mask: a lumpy blob with spikes, plus flecks flung off it */
+const blobURL=seed=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%233280)/233280); let d='';
+  const n=26; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, k=i%n, R=(k%5===0?.92+r()*.08:.42+r()*.16), x=50+Math.cos(a)*R*48, y=50+Math.sin(a)*R*48; d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+  let dots=''; for(let i=0;i<9;i++){ const a=r()*Math.PI*2, R=30+r()*18; dots+=`<circle cx="${(50+Math.cos(a)*R).toFixed(1)}" cy="${(50+Math.sin(a)*R).toFixed(1)}" r="${(1+r()*3).toFixed(1)}"/>`; }
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${d}Z"/>${dots}</svg>`).replace(/'/g,'%27')}')`; };   // single quotes: it goes inside a style="" attribute
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -214,6 +219,29 @@ const OVL=[
    ()=>({card:`<i class="gl" style="left:3%;top:2%"></i><i class="gl" style="right:3%;top:2%;--d:.3"></i><i class="gl" style="left:3%;bottom:2%;--d:.6"></i><i class="gl" style="right:3%;bottom:2%;--d:.9"></i>`})],
  ['dust','GLITTER DUST','Fine pixel glitter over the whole picture that only catches the light where you tilt it.',
    ()=>({front:`<i class="gd"></i>`})],
+ /* ── Dec 17: three overlays per card type (all of them rewards; every card starts with none) ── */
+ ['confetti','CONFETTI','Pixel confetti in his team\'s colours fluttering down past him, like a championship parade. (Starter)',
+   ()=>({front:scatter(36,i=>{ const z=rnd(.7,1.3); return `<i class="cf" style="left:${rnd(0,96).toFixed(1)}%;--z:${z.toFixed(2)};--c:${['var(--tc)','var(--tc2,#fff)','#fff','#ffd93d'][i%4]};animation-duration:${(7/z).toFixed(1)}s,${rnd(.4,.7).toFixed(2)}s;animation-delay:-${rnd(0,7).toFixed(1)}s,0s;--r:${rnd(-1,1).toFixed(2)}"></i>`; })})],
+ ['rain','NEON RAIN','A rainy night: thin streaks of rain slanting down over him in two layers, catching the neon. (Neon)',
+   ()=>({front:scatter(46,i=>{ const z=i%3?.7:1.2; return `<i class="rn" style="left:${rnd(-10,100).toFixed(1)}%;--z:${z};animation-duration:${(.9/z).toFixed(2)}s;animation-delay:-${rnd(0,1).toFixed(2)}s"></i>`; })})],
+ ['glitch','VHS GLITCH','Faint scanlines, and every few seconds the picture tears: bars of colour jump sideways for a split second. (Neon)',
+   ()=>({front:`<i class="scn"></i><i class="gb"></i><i class="gb" style="animation-delay:-1.1s;--o:.6"></i><i class="gb" style="animation-delay:-2.3s;--o:.8"></i>`})],
+ ['frost','CREEPING FROST','Frost crystals growing in from the corners of the picture, breathing in and out, with a few glints. (Ice)',
+   ()=>({front:`<i class="fz" style="left:0;top:0;--x:0%;--y:0%"></i><i class="fz" style="right:0;top:0;--x:100%;--y:0%;animation-delay:-2s"></i><i class="fz" style="left:0;bottom:0;--x:0%;--y:100%;animation-delay:-4s"></i><i class="fz" style="right:0;bottom:0;--x:100%;--y:100%;animation-delay:-6s"></i>`+scatter(6,i=>`<i class="tk" style="left:${[6,90,12,86,4,94][i]}%;top:${[8,10,80,76,40,46][i]}%;animation-delay:${(i*.45).toFixed(2)}s"></i>`)})],
+ ['drips','INK DRIPS','Glossy ink running down from the top of the picture in slow drips, then fading so new ones can start. (Ink)',
+   ()=>({front:`<i class="dtop"></i>`+scatter(7,i=>{ const x=[4,13,22,72,82,91,46][i]; return `<i class="dr" style="left:${x}%;--z:${rnd(.7,1.3).toFixed(2)};--hh:${rnd(18,58).toFixed(0)}%;animation-duration:${rnd(7,11).toFixed(1)}s;animation-delay:-${rnd(0,9).toFixed(1)}s"></i>`; })})],
+ ['splat','INK SPLATTER','Splats of ink smacking onto the corners one after another, with flecks flying off, then soaking away. (Ink)',
+   ()=>({front:scatter(6,i=>`<i class="sp" style="left:${[-4,72,-6,74,36,82][i]}%;top:${[-4,-6,62,58,-10,28][i]}%;--s:${[34,30,36,32,22,18][i]}cqw;--m:${blobURL(i*7+3)};--rot:${rnd(0,360).toFixed(0)}deg;animation-delay:-${(i*1.15).toFixed(2)}s"></i>`)})],
+ ['wisps','INK SMOKE','Wisps of ink curling up from the bottom like ink in water, drifting and fading. (Ink)',
+   ()=>({front:scatter(6,i=>`<i class="ws" style="left:${[-6,10,26,58,74,86][i]}%;--z:${rnd(.8,1.3).toFixed(2)};animation-duration:${rnd(7,10).toFixed(1)}s;animation-delay:-${rnd(0,9).toFixed(1)}s"></i>`)})],
+ ['rays','CATHEDRAL LIGHT','Shafts of coloured light falling through the glass at a slant, slowly brightening and fading, swinging as you tilt. (Mosaic)',
+   ()=>({front:scatter(4,i=>`<i class="ry" style="left:${[4,28,56,78][i]}%;--w:${[9,14,8,12][i]}cqw;animation-delay:-${(i*1.7).toFixed(1)}s;--c:${i%2?'var(--thB,#fff)':'var(--thA,#fff)'}"></i>`)})],
+ ['motes','DUST IN THE LIGHT','Tiny motes of dust floating up through the light and glinting as they turn. (Mosaic)',
+   ()=>({front:scatter(26,i=>`<i class="mt" style="left:${rnd(0,98).toFixed(1)}%;top:${rnd(10,100).toFixed(0)}%;--z:${rnd(.6,1.4).toFixed(2)};animation-duration:${rnd(6,11).toFixed(1)}s,${rnd(1.2,2.6).toFixed(1)}s;animation-delay:-${rnd(0,10).toFixed(1)}s,-${rnd(0,2).toFixed(1)}s"></i>`)})],
+ ['prism','PRISM','Rainbow spots of light, the way sun through glass throws colours on a wall. They slide across him as you tilt. (Mosaic)',
+   ()=>({front:scatter(5,i=>`<i class="pr" style="left:${[6,64,20,72,40][i]}%;top:${[12,6,58,52,30][i]}%;--z:${[1,.8,.9,1.1,.6][i]};--d:${[.6,1,.8,1.2,1.4][i]}"></i>`)})],
+ ['leaf','GOLD LEAF','Flakes of gold leaf tumbling down slowly, flashing as they flip. (Gold)',
+   ()=>({front:scatter(16,i=>`<i class="lf" style="left:${rnd(0,96).toFixed(1)}%;--z:${rnd(.7,1.3).toFixed(2)};--cp:${['polygon(0 20%,60% 0,100% 45%,70% 100%,10% 80%)','polygon(10% 0,100% 15%,80% 90%,0 70%)','polygon(30% 0,100% 40%,60% 100%,0 60%)'][i%3]};animation-duration:${rnd(7,11).toFixed(1)}s,${rnd(1.4,2.4).toFixed(1)}s;animation-delay:-${rnd(0,10).toFixed(1)}s,-${rnd(0,2).toFixed(1)}s"></i>`)})],
  ['hearts','FAN HEARTS','Pixel hearts floating up past him, like a live-stream reaction. For a fan-favourite card.',
    ()=>({front:scatter(8,i=>`<i class="ht" style="left:${i%2?rnd(4,22):rnd(76,92)}%;animation-duration:${rnd(3.2,4.6).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s;--z:${rnd(.7,1.2).toFixed(2)};--dx:${rnd(-5,5).toFixed(1)}cqw"></i>`)})],
 ];

@@ -278,6 +278,11 @@ const SPR={
 };
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const scatter=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+/* an ink splat as an SVG mask: a lumpy blob with spikes, plus flecks flung off it */
+const blobURL=seed=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%233280)/233280); let d='';
+  const n=26; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, k=i%n, R=(k%5===0?.92+r()*.08:.42+r()*.16), x=50+Math.cos(a)*R*48, y=50+Math.sin(a)*R*48; d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+  let dots=''; for(let i=0;i<9;i++){ const a=r()*Math.PI*2, R=30+r()*18; dots+=`<circle cx="${(50+Math.cos(a)*R).toFixed(1)}" cy="${(50+Math.sin(a)*R).toFixed(1)}" r="${(1+r()*3).toFixed(1)}"/>`; }
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${d}Z"/>${dots}</svg>`).replace(/'/g,'%27')}')`; };   // single quotes: it goes inside a style="" attribute
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -301,6 +306,29 @@ const OVL=[
    ()=>({card:`<i class="gl" style="left:3%;top:2%"></i><i class="gl" style="right:3%;top:2%;--d:.3"></i><i class="gl" style="left:3%;bottom:2%;--d:.6"></i><i class="gl" style="right:3%;bottom:2%;--d:.9"></i>`})],
  ['dust','GLITTER DUST','Fine pixel glitter over the whole picture that only catches the light where you tilt it.',
    ()=>({front:`<i class="gd"></i>`})],
+ /* ── Dec 17: three overlays per card type (all of them rewards; every card starts with none) ── */
+ ['confetti','CONFETTI','Pixel confetti in his team\'s colours fluttering down past him, like a championship parade. (Starter)',
+   ()=>({front:scatter(36,i=>{ const z=rnd(.7,1.3); return `<i class="cf" style="left:${rnd(0,96).toFixed(1)}%;--z:${z.toFixed(2)};--c:${['var(--tc)','var(--tc2,#fff)','#fff','#ffd93d'][i%4]};animation-duration:${(7/z).toFixed(1)}s,${rnd(.4,.7).toFixed(2)}s;animation-delay:-${rnd(0,7).toFixed(1)}s,0s;--r:${rnd(-1,1).toFixed(2)}"></i>`; })})],
+ ['rain','NEON RAIN','A rainy night: thin streaks of rain slanting down over him in two layers, catching the neon. (Neon)',
+   ()=>({front:scatter(46,i=>{ const z=i%3?.7:1.2; return `<i class="rn" style="left:${rnd(-10,100).toFixed(1)}%;--z:${z};animation-duration:${(.9/z).toFixed(2)}s;animation-delay:-${rnd(0,1).toFixed(2)}s"></i>`; })})],
+ ['glitch','VHS GLITCH','Faint scanlines, and every few seconds the picture tears: bars of colour jump sideways for a split second. (Neon)',
+   ()=>({front:`<i class="scn"></i><i class="gb"></i><i class="gb" style="animation-delay:-1.1s;--o:.6"></i><i class="gb" style="animation-delay:-2.3s;--o:.8"></i>`})],
+ ['frost','CREEPING FROST','Frost crystals growing in from the corners of the picture, breathing in and out, with a few glints. (Ice)',
+   ()=>({front:`<i class="fz" style="left:0;top:0;--x:0%;--y:0%"></i><i class="fz" style="right:0;top:0;--x:100%;--y:0%;animation-delay:-2s"></i><i class="fz" style="left:0;bottom:0;--x:0%;--y:100%;animation-delay:-4s"></i><i class="fz" style="right:0;bottom:0;--x:100%;--y:100%;animation-delay:-6s"></i>`+scatter(6,i=>`<i class="tk" style="left:${[6,90,12,86,4,94][i]}%;top:${[8,10,80,76,40,46][i]}%;animation-delay:${(i*.45).toFixed(2)}s"></i>`)})],
+ ['drips','INK DRIPS','Glossy ink running down from the top of the picture in slow drips, then fading so new ones can start. (Ink)',
+   ()=>({front:`<i class="dtop"></i>`+scatter(7,i=>{ const x=[4,13,22,72,82,91,46][i]; return `<i class="dr" style="left:${x}%;--z:${rnd(.7,1.3).toFixed(2)};--hh:${rnd(18,58).toFixed(0)}%;animation-duration:${rnd(7,11).toFixed(1)}s;animation-delay:-${rnd(0,9).toFixed(1)}s"></i>`; })})],
+ ['splat','INK SPLATTER','Splats of ink smacking onto the corners one after another, with flecks flying off, then soaking away. (Ink)',
+   ()=>({front:scatter(6,i=>`<i class="sp" style="left:${[-4,72,-6,74,36,82][i]}%;top:${[-4,-6,62,58,-10,28][i]}%;--s:${[34,30,36,32,22,18][i]}cqw;--m:${blobURL(i*7+3)};--rot:${rnd(0,360).toFixed(0)}deg;animation-delay:-${(i*1.15).toFixed(2)}s"></i>`)})],
+ ['wisps','INK SMOKE','Wisps of ink curling up from the bottom like ink in water, drifting and fading. (Ink)',
+   ()=>({front:scatter(6,i=>`<i class="ws" style="left:${[-6,10,26,58,74,86][i]}%;--z:${rnd(.8,1.3).toFixed(2)};animation-duration:${rnd(7,10).toFixed(1)}s;animation-delay:-${rnd(0,9).toFixed(1)}s"></i>`)})],
+ ['rays','CATHEDRAL LIGHT','Shafts of coloured light falling through the glass at a slant, slowly brightening and fading, swinging as you tilt. (Mosaic)',
+   ()=>({front:scatter(4,i=>`<i class="ry" style="left:${[4,28,56,78][i]}%;--w:${[9,14,8,12][i]}cqw;animation-delay:-${(i*1.7).toFixed(1)}s;--c:${i%2?'var(--thB,#fff)':'var(--thA,#fff)'}"></i>`)})],
+ ['motes','DUST IN THE LIGHT','Tiny motes of dust floating up through the light and glinting as they turn. (Mosaic)',
+   ()=>({front:scatter(26,i=>`<i class="mt" style="left:${rnd(0,98).toFixed(1)}%;top:${rnd(10,100).toFixed(0)}%;--z:${rnd(.6,1.4).toFixed(2)};animation-duration:${rnd(6,11).toFixed(1)}s,${rnd(1.2,2.6).toFixed(1)}s;animation-delay:-${rnd(0,10).toFixed(1)}s,-${rnd(0,2).toFixed(1)}s"></i>`)})],
+ ['prism','PRISM','Rainbow spots of light, the way sun through glass throws colours on a wall. They slide across him as you tilt. (Mosaic)',
+   ()=>({front:scatter(5,i=>`<i class="pr" style="left:${[6,64,20,72,40][i]}%;top:${[12,6,58,52,30][i]}%;--z:${[1,.8,.9,1.1,.6][i]};--d:${[.6,1,.8,1.2,1.4][i]}"></i>`)})],
+ ['leaf','GOLD LEAF','Flakes of gold leaf tumbling down slowly, flashing as they flip. (Gold)',
+   ()=>({front:scatter(16,i=>`<i class="lf" style="left:${rnd(0,96).toFixed(1)}%;--z:${rnd(.7,1.3).toFixed(2)};--cp:${['polygon(0 20%,60% 0,100% 45%,70% 100%,10% 80%)','polygon(10% 0,100% 15%,80% 90%,0 70%)','polygon(30% 0,100% 40%,60% 100%,0 60%)'][i%3]};animation-duration:${rnd(7,11).toFixed(1)}s,${rnd(1.4,2.4).toFixed(1)}s;animation-delay:-${rnd(0,10).toFixed(1)}s,-${rnd(0,2).toFixed(1)}s"></i>`)})],
  ['hearts','FAN HEARTS','Pixel hearts floating up past him, like a live-stream reaction. For a fan-favourite card.',
    ()=>({front:scatter(8,i=>`<i class="ht" style="left:${i%2?rnd(4,22):rnd(76,92)}%;animation-duration:${rnd(3.2,4.6).toFixed(2)}s;animation-delay:-${rnd(0,4).toFixed(2)}s;--z:${rnd(.7,1.2).toFixed(2)};--dx:${rnd(-5,5).toFixed(1)}cqw"></i>`)})],
 ];
@@ -1182,6 +1210,63 @@ const glassDes=(v,alt,look='std')=>{ const f=P=>{ const G=glassArt(P.t,v,alt,loo
     return {cls:'th th-glass'+(look==='b16'?' th-g16':''), vars:`--glFr:url(${F.img})`, art:L('glart',G.img)+g(G.masks[0],'gs0')+g(G.masks[1],'gs1')+g(G.masks[2],'gs2'),
       over:`<div class="gfr">${g(F.masks[0],'gs0')+g(F.masks[1],'gs1')+g(F.masks[2],'gs2')}</div>`}; }; if(alt) f._alt=false; return f; };
 const fireGlassDes=(v,alt)=>{ const f=P=>{ const Z=fireBack(P.t,P.p); return {cls:'th th-fire th-fb fb3 fbs th-fglass', art:L('fglass',fireGlass(P.t,v,alt)), top:L('eL',Z.eL)+L('eR',Z.eR)}; }; if(alt) f._alt=false; return f; };
+/* ══ INK (Dec 17, Dave): Blackout's replacement. No object behind his head: ink is a material that fills the whole
+   background, so it reads as ink from any corner (the lesson from Fire, and why Mosaic works). Regular = black ink on
+   cream paper; ✦ shiny = the same in a deep, dark version of his team colour. Clean glossy-ink frame and plate; wet ink
+   catches a light sweep as you tilt (the tilt effect, not an overlay).
+     brush  · SUMI-E BRUSH  big dry-brush strokes sweeping round the card, splatters, a wash, his team colour as a seal
+     bloom  · INK IN WATER  clouds of ink billowing up from the bottom and sides, fine tendrils curling off them
+     marble · MARBLED       suminagashi: rings of ink dropped on water at the corners, pushed into each other and combed */
+const IKW=240, IKH=256, PAPER=[238,232,218];
+const inkOf=(t,alt)=>{ const {A}=teamPal(t); return alt?glow(A,.11,.7):[14,13,16]; };
+const sstep=(a,b,x)=>{ const k=Math.max(0,Math.min(1,(x-a)/(b-a))); return k*k*(3-2*k); };
+function inkPaint(W,H,D,ink,paper,ss=1){ // D = density 0..1 per pixel → {img, mask}
+  const pc=document.createElement('canvas'); pc.width=W; pc.height=H; const g=pc.getContext('2d'), im=g.createImageData(W,H), d=im.data;
+  const mc=document.createElement('canvas'); mc.width=W; mc.height=H; const gm=mc.getContext('2d'), mm=gm.createImageData(W,H), m=mm.data;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x, o=i*4, v=D[i], fib=(hash(x>>1,y,7)-.5)*7+(vn(x*.06,y*.5,9)-.5)*9;
+    const c=mix(paper.map(q=>q+fib),ink,Math.min(1,v)); const gl=(vn(x*.05/ss,y*.05/ss,13)-.5)*14*v; // ink isn't flat: wetter and drier patches
+    d[o]=c[0]+gl; d[o+1]=c[1]+gl; d[o+2]=c[2]+gl; d[o+3]=255; m[o]=m[o+1]=m[o+2]=255; m[o+3]=Math.round(255*sstep(.55,.95,v)); }
+  g.putImageData(im,0,0); gm.putImageData(mm,0,0); return {img:pc.toDataURL(), mask:mc.toDataURL()}; }
+function inkBrush(t,alt){ const W=IKW, H=IKH, D=new Float32Array(W*H), {A}=teamPal(t); SEED=301+t.charCodeAt(0)+t.charCodeAt(1)*7;
+  const put=(x,y,v)=>{ x|=0; y|=0; if(x<0||y<0||x>=W||y>=H) return; const i=y*W+x; if(v>D[i]) D[i]=v; };
+  const bez=(P,t)=>{ const u=1-t; return [0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]); };
+  const ST=[[[-.16,.34],[.2,-.12],[.62,.06],[1.14,-.06],.19],[[-.12,1.06],[.32,.7],[.7,.92],[1.14,.5],.22],[[.16,-.1],[-.06,.3],[.24,.7],[-.02,1.1],.1],[[1.08,.24],[.84,.46],[1.02,.8],[.8,1.1],.12]];
+  ST.forEach((S,si)=>{ const P=S.slice(0,4).map(([u,v])=>[u*W,v*H]), w0=S[4]*W, n=900;
+    for(let j=0;j<=n;j++){ const tt=j/n, [x,y]=bez(P,tt), [x2,y2]=bez(P,Math.min(1,tt+.002)); let nx=-(y2-y), ny=x2-x; const L=Math.hypot(nx,ny)||1; nx/=L; ny/=L;
+      const r=w0*Math.pow(Math.sin(Math.PI*Math.min(.98,tt*.9+.06)),.35)*(1-.4*tt);
+      for(let o=-r;o<=r;o+=.5){ const e=Math.abs(o/r), b=Math.floor((o/r+1)*14), dry=vn(tt*18+b*2.9,b*1.7,si*11+5), gap=dry<(e>.7?.15+.75*tt*tt:.02+.55*Math.pow(tt,3))*(.6+e);
+        if(!gap) put(x+nx*o,y+ny*o, .92+.08*hash(b,j>>4,si)); else if(hash(b,j,si)<.15) put(x+nx*o,y+ny*o,.55); } } });
+  for(let k=0;k<70;k++){ const cx=rnd()<.5?rnd()*W*.3:W*(.7+rnd()*.3), cy=rnd()*H, rr=.6+Math.pow(rnd(),3)*5; for(let y=-6;y<=6;y++) for(let x=-6;x<=6;x++) if(x*x+y*y<=rr*rr) put(cx+x,cy+y,.95); }
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const w=fbm(x*.012,y*.012,77,4); const v=sstep(.55,.72,w)*.2+sstep(.62,.8,w)*.12; if(v>D[y*W+x]) D[y*W+x]=v; }
+  const R=inkPaint(W,H,D,inkOf(t,alt),PAPER);
+  // his team colour as a carved seal (hanko), bottom right
+  return {...R, seal:css(alt?glow(A,.55,.9):glow(A,.42,.9))}; }
+function inkBloom(t,alt){ const W=IKW, H=IKH, D=new Float32Array(W*H), s=401+t.charCodeAt(0);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const u=x/W, v=y/H;
+    const q=fbm(u*2.6,v*2.6,s,4), r=fbm(u*2.6+3.5*q+1.7,v*2.6+3.5*q+9.2,s+5,4), b=fbm(u*2.2+2.8*r,v*2.2-2.2*r,s+9,5);
+    const edge=Math.max(0,1-Math.min(u,1-u)*3), top=Math.max(0,1-v*5), bias=.75*Math.pow(v,1.6)+.5*edge+.25*top-.5;
+    const body=sstep(.56,.76,b+bias*.7), fil=Math.pow(1-Math.abs(2*fbm(u*5+r*2,v*5+q*2,s+13,3)-1),7)*sstep(.4,.62,b+bias*.6);
+    D[y*W+x]=Math.min(1,body*.95+fil*.6+sstep(.48,.58,b+bias*.6)*.14); }
+  return inkPaint(W,H,D,inkOf(t,alt),[232,233,234]); }
+function inkMarble(t,alt){ const ss=2, W=IKW*ss, H=IKH*ss, D=new Float32Array(W*H); SEED=501+t.charCodeAt(1);
+  const C=[[.06,.1],[.94,.18],[.1,.88],[.9,.86],[.5,1.06],[.5,-.08],[-.06,.5],[1.06,.52]], drops=[];
+  C.forEach(([cu,cv],ci)=>{ const n=26+(ci%3)*4; for(let k=0;k<n;k++) drops.push({x:(cu+(rnd()-.5)*.02)*W,y:(cv+(rnd()-.5)*.02)*H,r:(.06+rnd()*.045)*W*(ci>3?.85:1),c:k%4}); });
+  for(let i=drops.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); if((i^j)&1){ const tmp=drops[i]; drops[i]=drops[j]; drops[j]=tmp; } }   // centres interleave a little
+  const tone=[1,0,.42,0];
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    // comb (applied last, so undone first): a slow wave across, then a gentle swirl
+    let px=x+Math.sin(y/H*Math.PI*4.2)*W*.05+Math.sin(y/H*Math.PI*11)*W*.008, py=y+Math.sin(x/W*Math.PI*2.6+1)*H*.04, v=0;
+    for(let k=drops.length-1;k>=0;k--){ const d=drops[k], dx=px-d.x, dy=py-d.y, r2=dx*dx+dy*dy;
+      if(r2<d.r*d.r){ v=tone[d.c]; break; } const f=Math.sqrt(1-d.r*d.r/r2); px=d.x+dx*f; py=d.y+dy*f; }
+    D[y*W+x]=v; }
+  const R=inkPaint(W,H,D,inkOf(t,alt),PAPER,ss); return R; }
+const INK_VARS=[['brush','SUMI-E BRUSH','Huge dry-brush strokes sweeping round the card in one breath, ragged where the brush ran dry, with splatters and a faint wash on cream paper. His team colour appears once, as a carved seal in the corner.'],
+ ['bloom','INK IN WATER','Clouds of ink billowing up from the bottom and in from the sides like ink dropped in water, fine tendrils curling off them. Softest of the three.'],
+ ['marble','MARBLED','Suminagashi, the Japanese marbling: rings of ink dropped on water at the corners, pushed into each other and combed into waves. Crisp and graphic; a pattern, never a picture.']];
+function inkArt(t,v,alt){ return memo('ink'+v+(alt?'a':'')+t,()=>v==='bloom'?inkBloom(t,alt):v==='marble'?inkMarble(t,alt):inkBrush(t,alt)); }
+const inkDes=(v,alt)=>{ const f=P=>{ const G=inkArt(P.t,v,alt), ink=css(inkOf(P.t,alt));
+    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${ink};--inkM:url(${G.mask})`, art:L('inkart',G.img)+(G.seal?`<i class="iseal" style="--sc:${G.seal}"></i>`:''), over:'<i class="ish"></i>'}; };
+  if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;
 const DES=[
@@ -1236,7 +1321,7 @@ function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+
 const DEF_STK={base:['s-paper','s-lent'],nsb:['s-neon','s-neonnum'],fire4:['s-cream','s-holo'],icec:['s-frost','s-bubble'],voida:['s-outline','s-galaxy'],gold:['s-cd','s-holo']};
 for(const d of DES){ const [k0]=d, S=DEF_STK[k0]; if(!S) continue;
   for(const [i,j] of [[3,0],[6,1]]){ const f=d[i]; if(typeof f!=='function') continue; const g=P=>{ const D=f(P); D.o={...(D.o||{}),emb:(D.o&&D.o.emb)||S[j]}; return D; }; if(f._alt) g._alt=1; d[i]=g; } }
-window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK};
+window.SIX={DES,build,ready:READY,DEF_STK,FG_VARS,fireGlassDes,fireGlass,GL_VARS,glassDes,glassArt,GL_LOOK,INK_VARS,inkDes,inkArt};
 })();
 
 })();

@@ -37,9 +37,9 @@
 /* the player: head rises past the top of the card, shoulders cut at the window sides */
 .k .pl{position:absolute;inset:0;z-index:8;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
 /* Dec 18: hair that sticks out sideways (Carrington's ponytail) may cross the side frame too, above the shoulders. Add a player by his cut-out file name. */
-.k .pl:has(img[src*="Carrington.webp"],img[src*="Murray-Boyles.webp"]){--ly:34%;--ry:34%}
-.k .pl:has(img[src*="Shead.webp"]){--ly:27%;--lx:0%}   /* his hand is free above 27%; below it his arm may cover the frame up to the card edge */
-.k .pl:has(img[src*="Carrington.webp"],img[src*="Murray-Boyles.webp"],img[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly,5.5%))}
+.k .pl:has(img[src*="Carrington.webp"]){--ly:34%;--ry:34%}
+.k .pl:has(img[src*="Shead.webp"]){--ly:27%}   /* his hand is free above 27%; his forearm and elbow stay behind the frame */
+.k .pl:has(img[src*="Carrington.webp"],img[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly,5.5%))}
 .k .pl img,.k .pl .crt{position:absolute;left:calc(-6% + var(--hx,0%));width:112%;bottom:26.5%;aspect-ratio:1}
 /* Dec 9: a soft contact shadow for separation + a drop shadow that slides away from the light as the card tilts (--mx/--my) */
 .k .pl img{filter:drop-shadow(0 0 .45cqw rgba(0,0,0,.45)) drop-shadow(calc((.5 - var(--mx,.5))*3.2cqw) calc(1.4cqw + (.5 - var(--my,.4))*2.2cqw) 1.8cqw rgba(0,0,0,.5))}

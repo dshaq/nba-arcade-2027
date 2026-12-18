@@ -33,10 +33,10 @@
 :where(.k,.k *).k .fx2{z-index:3}
 :where(.k,.k *).k .pl{position:absolute;inset:0;z-index:8;pointer-events:none;clip-path:polygon(-20% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
 :where(.k,.k *).k .pl:has(img[src*="Carrington.webp"]){--ly:34%;--ry:34%}
-:where(.k,.k *).k .pl:has(img[src*="Castle.webp"],img:where(.k,.k *)[src*="Vassell.webp"]){clip-path:polygon(5.5% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%)}
+:where(.k,.k *).k .pl:has(img[src*="Castle.webp"],img:where(.k,.k *)[src*="Vassell.webp"]){--vy:6%}
 :where(.k,.k *).k .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}
 :where(.k,.k *).k .pl:has(img[src*="Carrington.webp"],img:where(.k,.k *)[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly2,var(--ly,5.5%)))}
-:where(.k,.k *).k .pl img,:where(.k,.k *).k .pl .crt{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:26.5%;aspect-ratio:1}
+:where(.k,.k *).k .pl img,:where(.k,.k *).k .pl .crt{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:calc(26.5% - var(--vy,0%));aspect-ratio:1}
 :where(.k,.k *).k .pl img{filter:drop-shadow(0 0 .45cqw rgba(0,0,0,.45)) drop-shadow(calc((.5 - var(--mx,.5))*3.2cqw) calc(1.4cqw + (.5 - var(--my,.4))*2.2cqw) 1.8cqw rgba(0,0,0,.5))}
 :where(.k,.k *).k .pl .crt{-webkit-mask:var(--cut) 0 0/100% 100%;mask:var(--cut) 0 0/100% 100%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
 :where(.k,.k *).k.nocut .pl{display:none}
@@ -218,7 +218,7 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).picks .ln{font-size:6px;line-height:2.2;color:var(--t2)}
 :where(.k,.k *).picks .ln b{font-weight:normal}
 :where(.k,.k *).picks textarea{width:100%;height:220px;font-family:ui-monospace,monospace;font-size:11px;background:#06101f;color:#dfe8ff;border:2px solid var(--edge);border-radius:10px;padding:10px;margin-top:14px}
-:where(.k,.k *).k .pl .pf{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:26.5%;aspect-ratio:1;-webkit-mask:var(--pm) 0 0/100% 100%;mask:var(--pm) 0 0/100% 100%;background-size:260% 260%;background-position:calc(var(--mx)*100%) calc(var(--my)*100%)}
+:where(.k,.k *).k .pl .pf{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:calc(26.5% - var(--vy,0%));aspect-ratio:1;-webkit-mask:var(--pm) 0 0/100% 100%;mask:var(--pm) 0 0/100% 100%;background-size:260% 260%;background-position:calc(var(--mx)*100%) calc(var(--my)*100%)}
 :where(.k,.k *).k.sm .pl .pf{bottom:0}
 :where(.k,.k *).pf.holo{background-image:repeating-linear-gradient(115deg,#ff5fbf 0%,#ffd93d 6%,#39ff6a 12%,#4adfff 18%,#b36bff 24%,#ff5fbf 30%);mix-blend-mode:hard-light;opacity:.9}
 :where(.k,.k *).pf.gold{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 2px,rgba(255,250,220,.35) 2px 3px),linear-gradient(125deg,#5a3a00,#c8901a 18%,#fff2b0 30%,#d9a520 42%,#7a5200 55%,#f5d061 68%,#fff8d6 76%,#b07a10 88%,#5a3a00);background-size:100% 100%,300% 300%;mix-blend-mode:hard-light;opacity:.95}

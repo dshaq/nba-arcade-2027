@@ -173,6 +173,7 @@ function syncDuel(ls, mid, nameOf, today){
     const p=W.getPlayer(duel['pid'+n]); if(!p) return {name:'?',short:'?',team:'',tc:'#333'};
     const q=P(p.name); return {name:p.name, short:q.s, team:p.team, tc:TC[p.team]||'#333', pid:p.id}; };
   LIVE.duel=duel||null;
+  LIVE.duelVoid = (()=>{ try{ return duel && duel.type!=='team' && (duel.result==null || duel.result==='void') ? (W.getDuelVoidNotice?.()||null) : null; }catch(e){ return null; } })();
   if(duel){
     const lbl=labels[duel.stat]||String(duel.stat||'').toUpperCase()||'FP';
     Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||'Daily Duel', a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':duel.stat==='fp'?'WHO EARNS MORE FANTASY POINTS?':`WHO HAS MORE ${({pra:'POINTS + REBOUNDS + ASSISTS',dd:'POINTS + REBOUNDS + ASSISTS','reb+ast':'REBOUNDS + ASSISTS','stl+blk':'STEALS + BLOCKS',pts:'POINTS',reb:'REBOUNDS',ast:'ASSISTS',fp:'FANTASY POINTS',tpm:'3-POINTERS',ftm:'FREE THROWS',parlay:'POINTS'})[duel.stat]||lbl} TODAY?`});
@@ -232,6 +233,7 @@ const _duelPick = duelPick;
 duelPick = async function(short, el){
   if(!LIVE.on) return _duelPick(short, el);
   if(S.done.duel) return;
+  if(duelVoid()){ say('No contest today · this Duel won\'t count'); return; }
   const side = short===DUEL.a.short ? 1 : 2;
   const fx=document.createElement('div'); fx.className='fightfx'; fx.innerHTML='<b>FIGHT!</b>'; document.getElementById('app').appendChild(fx); setTimeout(()=>fx.remove(),950);
   await LIVE.W.makeDuelPick(side); await afterAction();

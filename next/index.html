@@ -51,6 +51,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mis-ic{border-color:transparent;background:transparent}
 .dot.rd{min-width:12px;height:12px;padding:0}
 .recap b.bad{color:#ff3b5c}
+.todo.nc{color:#ff8a9c}
 .todo.st{color:var(--gold)}.todo.st::before{content:'★';margin-right:2px}
 .menu .mcap{font-size:6px;color:var(--gold);padding:14px 4px 6px;border-top:1px solid var(--edge);letter-spacing:.1em}
 .dot{position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--red);border:2px solid var(--bg);font-size:6px;display:grid;place-items:center;color:#fff}
@@ -235,11 +236,12 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .box.duel .vs .f.dc,.box.duel .vs .f.dc:has(.ksm){width:min(72px,calc(50% - 3px))!important;flex:none}
 .box.duel .vs>i{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:5;font-size:11px;background:#000;padding:4px 3px 2px;border-radius:3px;color:var(--pink)!important;-webkit-text-stroke:0;text-shadow:0 0 6px rgba(255,95,191,.6)}
 .box.duel .todo{margin-left:6px;white-space:nowrap}
+.box.duel .vs>.f.dc:first-child .itape{left:0;right:auto;transform:translate(-50%,-50%) rotate(-45deg) translateY(24cqw)}
 .vs{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 4px;flex:1}
 .vs .f{width:clamp(48px,17vw,66px);height:auto;aspect-ratio:5/6;border:2px solid #000;outline:2px solid var(--t1);border-radius:4px;overflow:hidden;position:relative;background:var(--tc,#333)}
 .vs .f img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .vs .f.pick{outline-color:var(--green)}
-.vs i{font-style:normal;color:var(--red);font-size:12px;text-shadow:0 2px 0 #000}
+.vs>i{font-style:normal;color:var(--red);font-size:12px;text-shadow:0 2px 0 #000}
 .tag{font-size:5.5px;color:var(--t2);text-align:center;line-height:1.6}
 .banner{margin:14px auto 4px;flex:1;display:grid;place-items:center}
 .allstar{font-size:12px;white-space:nowrap;color:var(--gold);background:var(--red);padding:9px 10px 7px;transform:rotate(-5deg);
@@ -531,7 +533,10 @@ const FULL_BONUS = 50;
 /* Today's checklist: the Futures pick only counts on days there is a Futures Duel open. */
 /* the Challenge item is only on Mondays, when the week's line-up is due */
 const noGamesToday = () => typeof GAMES!=='undefined' && !Object.keys(GAMES).length;
-const MIS = () => MISSIONS.filter(m=>(!noGamesToday() || !['lineup','duel'].includes(m.k)) && (m.k!=='futures' || S.done.futures || (typeof futuresToday==='function' && futuresToday())) && (m.k!=='wlc' || TODAY_I===0));
+/* Dec 19: a Duel player listed OUT cancels the Duel (same rule as NBA Arcade): no pick to make, streaks hold */
+const duelVoid = () => (typeof LIVE!=='undefined' && LIVE.on && LIVE.duelVoid) || null;
+const duelOutNames = () => [DUEL.a,DUEL.b].filter(s=>!s.img && P(s.name).inj==='OUT').map(s=>s.short);
+const MIS = () => MISSIONS.filter(m=>(!noGamesToday() || !['lineup','duel'].includes(m.k)) && (m.k!=='duel' || !duelVoid() || S.done.duel) && (m.k!=='futures' || S.done.futures || (typeof futuresToday==='function' && futuresToday())) && (m.k!=='wlc' || TODAY_I===0));
 
 /* Baller levels: each Baller keeps its own EXP; levels unlock looks for that Baller. */
 const need = lv => 60 + lv*40;                          // EXP from lv to lv+1
@@ -629,7 +634,7 @@ function cardsTile(){ const has=(S.packs||0)>0;
 function home(){
   const lead = MU.me>=MU.opp;
   MVP = topScorer();
-  const picksLeft = ['duel','futures'].filter(k=>!S.done[k] && (k==='duel' || futuresToday())).length;
+  const picksLeft = ['duel','futures'].filter(k=>!S.done[k] && (k==='duel' ? !duelVoid() : futuresToday())).length;
   const pickA = S.done.duel===DUEL.a.short, pickB = S.done.duel===DUEL.b.short;
   return topBar()+`<div class="screen"><div class="home">
     <div class="row2">
@@ -647,7 +652,7 @@ function home(){
       <div class="box duel" onclick="go('duel')">
         <h2>DUEL</h2>
         <div class="vs"><div class="f dc ${pickA?'pick':''}">${duelCard(DUEL.a,'','',true)}</div><i>VS</i><div class="f dc ${pickB?'pick':''}">${duelCard(DUEL.b,'','',true)}</div></div>
-        ${picksLeft ? `<div class="todo"><span class="w">!</span>MAKE PICK${picksLeft>1?' (x2)':''}</div>` : `<div class="todo ok"><span class="w">✓</span>PICKS IN</div>`}
+        ${picksLeft ? `<div class="todo"><span class="w">!</span>MAKE PICK${picksLeft>1?' (x2)':''}</div>` : duelVoid() && !S.done.duel ? `<div class="todo nc">NO CONTEST</div>` : `<div class="todo ok"><span class="w">✓</span>PICKS IN</div>`}
       </div>
       <div class="box chal" onclick="go('wlc')">
         <h2>CHALLENGE</h2>
@@ -1254,10 +1259,10 @@ setTimeout(async()=>{ if(start.done) return;
 </script>
 <script src="launch.js?v=1"></script>
 <script src="data.js?v=58" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=66" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="modes.js?v=67" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=71" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=76" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=70" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="live.js?v=71" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <link rel="stylesheet" href="kcard.css?v=73">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
 <link rel="stylesheet" href="six/six-bundle.css?v=39">
@@ -1269,7 +1274,7 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=78" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=79" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=26"/>
 <script src="packflow.js?v=18"></script>
 <script src="nba.js?v=68" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>

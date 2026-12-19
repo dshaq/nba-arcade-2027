@@ -378,6 +378,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .alert{display:flex;align-items:center;justify-content:center;gap:8px;font-size:7.5px;padding:10px;border-radius:8px;border:2px solid var(--red);background:rgba(233,69,96,.1);color:#fff}
 .alert .w{width:16px;height:16px;display:grid;place-items:center;background:var(--red);font-size:8px;clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:4px;animation:blink 1.2s steps(2) infinite}
 .alert.ok{border-color:var(--green);background:rgba(57,255,106,.08);color:var(--green)}
+.alert.nc{flex-direction:column;gap:7px;text-align:center;line-height:1.6;border-color:#ff3b5c;background:rgba(255,59,92,.1)}.alert.nc b{font-weight:normal;font-size:11px;color:#ff3b5c;text-shadow:2px 2px 0 #000}.alert.nc span{font-size:6.5px;color:#ffd0d8}
+.fighters.nc .ftr{filter:grayscale(.65) brightness(.8);pointer-events:none}
 .alert.live{border-color:#ff3b5c;color:#ff8fa0}.alert.live::before{content:'●';animation:blink 1s steps(2) infinite}
 .ydr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
 .yf{text-align:center;border:3px solid transparent;border-radius:10px;padding:10px 6px;position:relative}
@@ -547,15 +549,17 @@ function duelDaily(){
   const mid = DV==='B' ? `<div class="vsbig">VS</div>`
     : DV==='D' ? `<div class="vsbig dvD"><span>VS</span><i>${teamLive?'LIVE':live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</i></div>`
     : `<div class="vsbig">VS</div>`;
-  const alert = !pick ? `<div class="alert"><span class="w">!</span>PICK BY ${DUEL.lock} ET</div>`
+  const nc = typeof duelVoid==='function' && duelVoid();
+  const alert = nc ? `<div class="alert nc"><b>NO CONTEST</b><span>${(()=>{ const o=duelOutNames(); return o.length?o.join(' &amp; ')+' '+(o.length>1?'ARE':'IS')+' OUT · ':''; })()}TODAY'S DUEL WON'T COUNT · STREAKS HOLD</span></div>`
+    : !pick ? `<div class="alert"><span class="w">!</span>PICK BY ${DUEL.lock} ET</div>`
     : live ? '' : `<div class="alert ok">✓ DUEL BEGINS AT ${DUEL.lock} ET</div>`;
   const futs = pick && futuresToday();
   return `<div class="arena" id="arena" style="--ca:${A.tc};--cb:${B.tc}">
       <div class="stk" title="Current streak · best ${STREAK.best}">🔥<b>${STREAK.cur}</b></div>
       <div class="dtitle">${DUEL.title.toUpperCase()}</div><div class="dsub">${DUEL.q||'WHO MAKES MORE 3-POINTERS TODAY?'}</div>
-      <div class="fighters ${live?'on':''} ${DV?'dv dv'+DV:''}">${f(A,DUEL_STAT.a,DUEL_STAT.b,'fa')}${mid}${f(B,DUEL_STAT.b,DUEL_STAT.a,'fb')}</div>${DV==='B'?(()=>{ const x=live?DUEL_STAT.a:+avgOf(A)||0, y=live?DUEL_STAT.b:+avgOf(B)||0, pa=x+y>0?Math.round(100*x/(x+y)):50;
+      <div class="fighters ${live?'on':''} ${nc?'nc':''} ${DV?'dv dv'+DV:''}">${f(A,DUEL_STAT.a,DUEL_STAT.b,'fa')}${mid}${f(B,DUEL_STAT.b,DUEL_STAT.a,'fb')}</div>${DV==='B'?(()=>{ const x=live?DUEL_STAT.a:+avgOf(A)||0, y=live?DUEL_STAT.b:+avgOf(B)||0, pa=x+y>0?Math.round(100*x/(x+y)):50;
         return `<div class="tug"><b class="${x>=y?'lead':''}">${live?x:avgOf(A)}</b><div class="tb"><i style="width:${pa}%"></i></div><b class="${y>x?'lead':''}">${live?y:avgOf(B)}</b><small>${live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</small></div>`; })():''}
-      ${pick?'':`<div class="choose">CHOOSE YOUR FIGHTER</div>`}
+      ${pick||nc?'':`<div class="choose">CHOOSE YOUR FIGHTER</div>`}
     </div>
     ${alert}
     ${futs?`<button class="dnext" onclick="DZ.sec='futures';render()">🔮 FUTURES DUEL${S.done.futures?' · ✓ PICKED':'<span class="dot"></span>'} ▶</button>`:''}`;

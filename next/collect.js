@@ -284,10 +284,27 @@ function clList(){
 }
 function clGrid(){ const L=clList();
   return L.length ? L.map(p=>{ const m=met(p.n), L2=pxLv(p.n), have=new Set(rarities(p.n));
-    return `<button class="cli ${m?'':'unmet'}" data-cp="${escA(p.n)}"><div class="cw">${m?pcard(p.n,{noTap:1,noinj:1}):`<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`}</div><b>${p.s}</b>
+    return `<button class="cli ${m?'':'unmet'}" data-cp="${escA(p.n)}"><div class="cw lz"></div><b>${p.s}</b>
       <span class="rpips">${CR.map(r=>`<i style="${have.has(r.k)?`background:${r.c}`:''}" title="${r.n}"></i>`).join('')}</span>
       <small>${m?`LV ${L2.lv}${L2.max?' · MAX':''}`:'NOT YET'}</small></button>`; }).join('')
     : `<p class="clnone">No cards match. Try another filter.</p>`; }
+/* Dec 19: Dan's iPhone drew the Cards page as broken tiles and froze: up to 120 full cards (each ~20 blended,
+   filtered layers) were on the page at once and Safari ran out of graphics memory. Now a card is only drawn while
+   it's near the screen, and taken down again once it's far away, so a big collection costs the same as a small one. */
+const clCardHtml = n => met(n) ? pcard(n,{noTap:1,noinj:1}) : `<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`;
+let _clIO=null, _clOut=null;
+function clLazy(g){
+  if(!g) return;
+  _clIO && _clIO.disconnect(); _clOut && _clOut.disconnect();
+  const cws=[...g.querySelectorAll('.cli .cw.lz')];
+  if(!('IntersectionObserver' in window)){ cws.forEach(w=>{ w.innerHTML=clCardHtml(w.parentElement.dataset.cp); w.classList.remove('lz'); }); return; }
+  const root=g.closest('.screen')||null;   // the page scrolls inside .screen: watch that, or the 500px head start is lost
+  const mount=w=>{ if(!w.classList.contains('lz')) return; w.innerHTML=clCardHtml(w.parentElement.dataset.cp); w.classList.remove('lz'); w.style.height=''; };
+  const unmount=w=>{ if(w.classList.contains('lz')) return; const h=w.offsetHeight; w.innerHTML=''; w.classList.add('lz'); if(h) w.style.height=h+'px'; };
+  _clIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) mount(e.target); }), {root, rootMargin:'500px 0px'});
+  _clOut=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) unmount(e.target); }), {root, rootMargin:'1600px 0px'});
+  cws.forEach(w=>{ _clIO.observe(w); _clOut.observe(w); });
+}
 function collection(){
   const all=PL.filter(p=>p.n), metN=all.filter(p=>met(p.n)).length, tot=all.length*CR.length, have=all.reduce((a,p)=>a+(met(p.n)?rarities(p.n).length:0),0);
   const sets=all.filter(p=>met(p.n) && rarities(p.n).length>=CR.length).length;   // Dec 14: a complete set = all 6 evolutions of one player
@@ -315,7 +332,7 @@ function clFiltersHtml(){
 function clSearch(){
   const o=overlay(`<div class="sheet clsheet" style="--c:var(--gold)"><h3>⚙ FILTER CARDS</h3><div class="clf" id="clfp">${clFiltersHtml()}</div>
     <div class="acts"><button class="btn alt" id="clreset">CLEAR</button><button class="btn" id="cldone">SHOW <span id="cln"></span> CARDS</button></div></div>`);
-  const grid=()=>{ const g=document.getElementById('clg'); if(g){ g.innerHTML=clGrid(); g.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>openCardProfile(b.dataset.cp)); }
+  const grid=()=>{ const g=document.getElementById('clg'); if(g){ g.innerHTML=clGrid(); clLazy(g); g.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>openCardProfile(b.dataset.cp)); }
     const n=o.querySelector('#cln'); if(n) n.textContent=document.querySelectorAll('#clg [data-cp]').length;
     const sb=document.querySelector('.clsbtn'); if(sb) sb.innerHTML=`⚙ FILTER${clActive()?`<i>${clActive()}</i>`:''}`; };
   const wire=()=>{ const p=o.querySelector('#clfp');
@@ -352,7 +369,7 @@ function cardBackPick(){
 SCREENS.cards = collection;
 AFTER.cards = (prev => () => { prev && prev();
   const g=()=>document.getElementById('clg'), wire=()=>g()?.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>openCardProfile(b.dataset.cp));
-  wire(); })(AFTER.cards);
+  wire(); clLazy(g()); })(AFTER.cards);
 
 /* ── CARD PROFILE (Cards page only) · the WORKBENCH from Card Customize: his card on a lit pod, flip through
    his six rarities with the arrows, DISPLAY the one you want. Locked ones show how to unlock them. ── */
@@ -586,7 +603,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .clf select{flex:1;min-width:0;font-family:var(--px);font-size:6px;padding:8px;border-radius:6px;border:2px solid var(--edge);background:var(--card);color:#fff}
 .cl .clg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 .cl .cli{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.cl .cli .cw{width:100%}.cl .cli b{font-weight:normal;font-size:6px;margin-top:4px}.cl .cli small{font-size:4.5px;color:var(--t3)}
+.cl .cli .cw{width:100%}.cl .cli .cw.lz{aspect-ratio:188/282;border-radius:7%/4.7%;background:rgba(255,255,255,.05)}.cl .cli .cw.lz[style*=height]{aspect-ratio:auto}.cl .cli b{font-weight:normal;font-size:6px;margin-top:4px}.cl .cli small{font-size:4.5px;color:var(--t3)}
 .cl .cli.unmet .cw{opacity:.55}
 .rpips{display:flex;gap:2px}.rpips i{width:7px;height:4px;background:#1e3258;display:block}
 .clnone{grid-column:1/-1;text-align:center;font-size:6px;color:var(--t3);padding:20px 0}

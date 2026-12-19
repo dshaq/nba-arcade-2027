@@ -93,7 +93,7 @@ const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
 /* Dec 17: a traded player whose cut-out is still filed under his old team used to 404, and the card fell back to his
    full portrait (team-colour backdrop) on top of the rarity's background. CUTIDX (built from /cutouts) finds the file. */
 const cutTeam=(t,n)=>{ const I=window.CUTIDX&&CUTIDX[n]; return I&&!I.includes(t)?I[0]:t; };
-const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=26`;
+const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=27`;
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */
@@ -201,7 +201,7 @@ function baseCard({size='big',border='silver',fx='',p=0}){ const [f,l,t,tn,tc,tm
 /* centre each player's head in his card (same rule as the Base Card Lab) */
 const K_HX={};
 /* Dec 18: players the head rule gets wrong (a big ponytail or arm up top pulls it off his face): fixed shift, same units as --hx */
-const K_FIX=window.HX_FIX={'Carlton Carrington':-10,'Bub Carrington':-10,'Jamal Shead':-1,'Domantas Sabonis':-2,'Jayson Kent':1,'Deni Avdija':-6.5,'Damian Lillard':-1,'Joel Embiid':-10};
+const K_FIX=window.HX_FIX={'Carlton Carrington':-10,'Bub Carrington':-10,'Jamal Shead':-1,'Domantas Sabonis':-2,'Jayson Kent':1,'Deni Avdija':-6.5,'Damian Lillard':-1,'Joel Embiid':-10,'Pacome Dadiet':6};
 window.hxFix=src=>{ const n=decodeURIComponent((String(src).split('/').pop()||'').split('.webp')[0]); return K_FIX[n]; };   /* NEXT's own small cards ask this too */
 window.kHead=img=>{ const k=img.closest('.k'), put=v=>k&&k.style.setProperty('--hx',v.toFixed(1)+'%');
   if(hxFix(img.src)!=null) return put(hxFix(img.src));

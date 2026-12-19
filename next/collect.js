@@ -270,7 +270,7 @@ function cardHelpHtml(){
 function cardHelp(){ const o=overlay(`<div class="sheet chelp" style="--c:var(--gold)"><h3>ⓘ CARDS · HELP</h3><div class="rules">${cardHelpHtml()}</div><div class="acts"><button class="btn" id="hx">GOT IT</button></div></div>`); o.querySelector('#hx').onclick=()=>o.remove(); }
 
 /* ── CARDS (the collection page) · search, filter and sort ── */
-const CL_DEF = {q:'', col:'got', fan:'all', sort:'rar', dir:-1, team:''};   // Dec 15: Collected · All Players · Rarity, highest first
+const CL_DEF = {q:'', col:'got', fan:'mine', sort:'rar', dir:-1, team:''};   // Dec 15: Collected · Rarity, highest first · Dec 19 (Dan): opens on My Fantasy so a phone isn't loaded with every card
 const CL = {...CL_DEF};
 const clRank = n => met(n) ? Math.max(...rarities(n).map(r=>CRK[r]?CRK[r].i:0)) : -1;   // Dec 17: the RAREST card he has (Gold › Mosaic › Ink › Ice › Neon › Starter), not the latest one
 function clList(){
@@ -291,7 +291,10 @@ function clGrid(){ const L=clList();
 /* Dec 19: Dan's iPhone drew the Cards page as broken tiles and froze: up to 120 full cards (each ~20 blended,
    filtered layers) were on the page at once and Safari ran out of graphics memory. Now a card is only drawn while
    it's near the screen, and taken down again once it's far away, so a big collection costs the same as a small one. */
-const clCardHtml = n => met(n) ? pcard(n,{noTap:1,noinj:1}) : `<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`;
+/* card backs of players you haven't met: one picture shared by every tile, not a fresh copy of the drawing in each */
+let _cbUrl=null, _cbSrc=null;
+const cbImgUrl = () => { const svg=window.cbCur?cbCur():CARD_BACK; if(svg!==_cbSrc){ _cbSrc=svg; try{ _cbUrl && URL.revokeObjectURL(_cbUrl); _cbUrl=URL.createObjectURL(new Blob([svg.includes('xmlns=')?svg:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'})); }catch(e){ _cbUrl=null; } } return _cbUrl; };
+const clCardHtml = n => met(n) ? pcard(n,{noTap:1,noinj:1}) : (u=>u?`<div class="cbk"><img src="${u}" alt="" decoding="async"></div>`:`<div class="cbk">${window.cbCur?cbCur():CARD_BACK}</div>`)(cbImgUrl());
 let _clIO=null, _clOut=null;
 function clLazy(g){
   if(!g) return;
@@ -301,8 +304,8 @@ function clLazy(g){
   const root=g.closest('.screen')||null;   // the page scrolls inside .screen: watch that, or the 500px head start is lost
   const mount=w=>{ if(!w.classList.contains('lz')) return; w.innerHTML=clCardHtml(w.parentElement.dataset.cp); w.classList.remove('lz'); w.style.height=''; };
   const unmount=w=>{ if(w.classList.contains('lz')) return; const h=w.offsetHeight; w.innerHTML=''; w.classList.add('lz'); if(h) w.style.height=h+'px'; };
-  _clIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) mount(e.target); }), {root, rootMargin:'500px 0px'});
-  _clOut=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) unmount(e.target); }), {root, rootMargin:'1600px 0px'});
+  _clIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) mount(e.target); }), {root, rootMargin:'350px 0px'});
+  _clOut=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) unmount(e.target); }), {root, rootMargin:'1000px 0px'});
   cws.forEach(w=>{ _clIO.observe(w); _clOut.observe(w); });
 }
 function collection(){
@@ -603,7 +606,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .clf select{flex:1;min-width:0;font-family:var(--px);font-size:6px;padding:8px;border-radius:6px;border:2px solid var(--edge);background:var(--card);color:#fff}
 .cl .clg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 .cl .cli{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.cl .cli .cw{width:100%}.cl .cli .cw.lz{aspect-ratio:188/282;border-radius:7%/4.7%;background:rgba(255,255,255,.05)}.cl .cli .cw.lz[style*=height]{aspect-ratio:auto}.cl .cli b{font-weight:normal;font-size:6px;margin-top:4px}.cl .cli small{font-size:4.5px;color:var(--t3)}
+.cl .cli .cw{width:100%}.cl .cli .cbk img{width:100%;height:auto;display:block}.cl .cli .cw.lz{aspect-ratio:188/282;border-radius:7%/4.7%;background:rgba(255,255,255,.05)}.cl .cli .cw.lz[style*=height]{aspect-ratio:auto}.cl .cli b{font-weight:normal;font-size:6px;margin-top:4px}.cl .cli small{font-size:4.5px;color:var(--t3)}
 .cl .cli.unmet .cw{opacity:.55}
 .rpips{display:flex;gap:2px}.rpips i{width:7px;height:4px;background:#1e3258;display:block}
 .clnone{grid-column:1/-1;text-align:center;font-size:6px;color:var(--t3);padding:20px 0}

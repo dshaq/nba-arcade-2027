@@ -88,11 +88,6 @@
   },
   {
    "team": "NOP",
-   "name": "Herb Jones",
-   "has": false
-  },
-  {
-   "team": "NOP",
    "name": "Jeremiah Fears",
    "has": true
   },
@@ -103,17 +98,7 @@
   },
   {
    "team": "NOP",
-   "name": "Malik Dia",
-   "has": true
-  },
-  {
-   "team": "NOP",
    "name": "Trendon Watford",
-   "has": true
-  },
-  {
-   "team": "BKN",
-   "name": "Trey Murphy III",
    "has": true
   },
   {

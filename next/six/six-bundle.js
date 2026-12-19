@@ -93,7 +93,7 @@ const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
 /* Dec 17: a traded player whose cut-out is still filed under his old team used to 404, and the card fell back to his
    full portrait (team-colour backdrop) on top of the rarity's background. CUTIDX (built from /cutouts) finds the file. */
 const cutTeam=(t,n)=>{ const I=window.CUTIDX&&CUTIDX[n]; return I&&!I.includes(t)?I[0]:t; };
-const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=29`;
+const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=30`;
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */

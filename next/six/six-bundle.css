@@ -37,7 +37,6 @@
 :where(.k,.k *).k .pl:has(img[src*="Lillard.webp"]){--ks:1.06}
 :where(.k,.k *).k .pl:has(img[src*="Embiid.webp"]){--ks:1.06}
 :where(.k,.k *).k .pl:has(img[src*="Jayson%20Kent.webp"],img:where(.k,.k *)[src*="Jayson Kent.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,20% 5.5%,20% -40%,79% -40%,79% -4.9%,82.5% 5.5%,94.5% 5.5%,94.5% 73%)}
-:where(.k,.k *).k .pl:has(img[src*="Brayden%20Burries.webp"],img:where(.k,.k *)[src*="Brayden Burries.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,42% 5.5%,42% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%)}
 :where(.k,.k *).k .pl:has(img[src*="Castle.webp"]){--vy:.8%}
 :where(.k,.k *).k .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}
 :where(.k,.k *).k .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}

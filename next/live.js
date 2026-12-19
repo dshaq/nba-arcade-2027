@@ -64,14 +64,16 @@ function liveNotice(){
 }
 
 async function refresh(){
-  if(!LIVE.on || document.querySelector('#app>.ov,.greet,.vss,.rc16.ghost') || document.activeElement?.tagName==='INPUT') return;
+  if(!LIVE.on || document.hidden || document.querySelector('#app>.ov,.greet,.vss,.rc16.ghost') || document.activeElement?.tagName==='INPUT') return;
   const E=LIVE.E, live=E('livePlayerStats')||{};
   /* Dec 17 PM: the injury report loads on its own schedule (after the first sync on fast desktop loads, then every 15 min);
      it's part of the signature now, so new or changed tags show up without waiting for a score change. */
   const injSig = (()=>{ try{ const I=E('BDL_INJURIES')||{}; return Object.keys(I).length+':'+Object.values(I).map(x=>x&&x.status?x.status[0]:'').join(''); }catch(e){ return ''; } })();
   const sig = String(E('_leagueTs'))+'|'+Object.values(live).reduce((a,x)=>a+(x?.fp||0),0)+'|'+Object.values(E('todayGamesCache')||{}).map(g=>g.myScore).join(',')+'|'+injSig;
   if(sig===LIVE.sig) return;
-  try{ sync(); render(); }catch(e){ console.error('[live] refresh', e); }
+  /* Dec 19: sync() writes a signature without the injury part, so this never matched and the whole screen (every card)
+     was rebuilt every 20 seconds even when nothing had changed. Keep the full signature after syncing. */
+  try{ sync(); LIVE.sig=sig; render(); }catch(e){ console.error('[live] refresh', e); }
 }
 async function afterAction(){ for(let i=0;i<20;i++){ if(LIVE.E('_lastSaveOk')!==null) break; await new Promise(r=>setTimeout(r,150)); } sync(); render(); }
 

@@ -875,13 +875,12 @@ function futNode(id){
 AFTER.duel = ()=>{
   ydSplash();
   const cv=document.getElementById('stars'); if(!cv) return; const c=cv.getContext('2d');
-  const W=cv.width=cv.clientWidth*devicePixelRatio, H=cv.height=cv.clientHeight*devicePixelRatio;
+  const DPR=Math.min(1.5,devicePixelRatio), W=cv.width=cv.clientWidth*DPR, H=cv.height=cv.clientHeight*DPR; let last=0;   // Dec 19: 30 fps, ≤1.5x pixels (was 60 fps at full resolution)
   const st=[...Array(120)].map(()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
-  (function f(){ if(!cv.isConnected) return; c.fillStyle='rgba(2,2,12,.55)'; c.fillRect(0,0,W,H);
-    for(const s of st){ s.z-=.004; if(s.z<=.02){ s.x=Math.random()*2-1; s.y=Math.random()*2-1; s.z=1; }
-      const px=W/2+s.x/s.z*W*.25, py=H/2+s.y/s.z*H*.25, r=(1-s.z)*2.2*devicePixelRatio;
-      c.fillStyle=`rgba(200,210,255,${1-s.z})`; c.fillRect(px,py,r,r); }
-    requestAnimationFrame(f); })();
+  (function f(t=0){ if(!cv.isConnected) return; requestAnimationFrame(f); if(t-last<33 || document.hidden) return; last=t; c.fillStyle='rgba(2,2,12,.7)'; c.fillRect(0,0,W,H);
+    for(const s of st){ s.z-=.008; if(s.z<=.02){ s.x=Math.random()*2-1; s.y=Math.random()*2-1; s.z=1; }
+      const px=W/2+s.x/s.z*W*.25, py=H/2+s.y/s.z*H*.25, r=(1-s.z)*2.2*DPR;
+      c.fillStyle=`rgba(200,210,255,${1-s.z})`; c.fillRect(px,py,r,r); } })();
 };
 
 function futures(){ DZ.tab='cur'; DZ.sec='futures'; return duel(); }

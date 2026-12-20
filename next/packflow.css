@@ -233,6 +233,7 @@
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Embiid.webp"]){--ks:1.06}
 /* Kent: only his head pops out; his raised arm stays behind the top and right of the frame */
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Jayson%20Kent.webp"],img[src*="Jayson Kent.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,20% 5.5%,20% -40%,79% -40%,79% -4.9%,82.5% 5.5%,94.5% 5.5%,94.5% 73%)}
+:is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Kevon%20Looney.webp"],img[src*="Kevon Looney.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,10% 5.5%,10% -40%,72% -40%,72% 5.5%,94.5% 5.5%,94.5% 73%)}   /* Dec 19: raised arm tucks behind the frame, head pops out */
 /* hair the portrait cut off flat at the top: the tips are drawn back in on the cut-out, and he sits a little lower so they pop out over the top of the card */
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Castle.webp"]){--vy:.8%}
 :is(#pfx,.pfmini) .q-cd:not(.q-nx) .q-fc .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}

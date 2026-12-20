@@ -31,7 +31,8 @@ function applyTheme(){ const t=THEMES[_qth]||THEMES[S.theme]||THEMES.arcade, r=d
 applyTheme();
 // your saved names show everywhere in the preview
 const nb_render = render;
-render = function(){ if(S.profile.name) ME.name=S.profile.name; if(S.profile.team){ ME.team=S.profile.team; if(TEAMS[0]) TEAMS[0].team=S.profile.team; } if(S.profile.name && TEAMS[0]) TEAMS[0].m=S.profile.name; return nb_render.apply(this, arguments); };
+render = function(){ if(typeof LIVE!=='undefined' && LIVE.on) return nb_render.apply(this, arguments);   /* Dec 20: real league → real names only */
+  if(S.profile.name) ME.name=S.profile.name; if(S.profile.team){ ME.team=S.profile.team; if(TEAMS[0]) TEAMS[0].team=S.profile.team; } if(S.profile.name && TEAMS[0]) TEAMS[0].m=S.profile.name; return nb_render.apply(this, arguments); };
 
 /* ── TEXT SIZE ── Large (default) = every font 30% bigger than the original design; Small = original.
    Works by scaling each px font-size in the page's styles once (remembering the original), plus any
@@ -65,11 +66,11 @@ function settings(){
   const L=userLv();
   return topBar()+`<div class="screen prof"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>PROFILE</h1></div>
     <div class="phero"><button class="pav" onclick="openAvatarEditor()" aria-label="Change your Baller">${userRing(1)}<span id="pfav"></span><span class="pen" aria-hidden="true"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#000" d="M8 0h2v1h1v1h1v2h-1v1h-1v1H9v1H8v1H7v1H6v1H5v1H4v1H0V8h1V7h1V6h1V5h1V4h1V3h1V2h1V1h1z"/><path fill="#ffd93d" d="M8 1h2v1h1v2h-1v1H9V4H8V3H7V2h1z"/><path fill="#fff" d="M6 3h1v1h1v1h1v1H8v1H7v1H6v1H5v1H4V9H3V8H2V7h1V6h1V5h1V4h1z"/><path fill="#ff8fa0" d="M1 8h1v1h1v1h1v1H1z"/></svg></span></button>
-      <div class="pid"><b>${(ME.name||'').toUpperCase()}</b><small>${(ME.team||'').toUpperCase()}</small><span class="plv">LV ${L.lv}</span><div class="pxp"><i style="width:${100*L.into/L.next}%"></i></div><small>${L.into} / ${L.next} EXP · SAMPLE</small></div></div>
+      <div class="pid"><b>${(ME.name||'').toUpperCase()}</b><small>${(ME.team||'').toUpperCase()}</small><span class="plv">LV ${L.lv}</span><div class="pxp"><i style="width:${100*L.into/L.next}%"></i></div><small>${L.into} / ${L.next} EXP${typeof LIVE!=='undefined'&&LIVE.on?'':' · SAMPLE'}</small></div></div>
     <div class="panel">
       ${f('pfn','DISPLAY NAME',ME.name,'Your name')}${f('pft','FANTASY TEAM NAME',ME.team,'Your team')}
       <button class="go" style="width:100%;margin-top:12px" onclick="saveProfile()">SAVE</button>
-      <div class="reward" style="margin:12px 0 0">Preview: saved on this phone only, so the real league isn't touched.</div></div>
+      ${typeof LIVE!=='undefined'&&LIVE.on?'':'<div class="reward" style="margin:12px 0 0">Preview: saved on this phone only, so the real league isn\'t touched.</div>'}</div>
     <div class="psub">SETTINGS</div>
     <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).filter(([k,t])=>!t.rs||(S.themes||[]).includes(k)).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
     <div class="panel"><div class="sec">CARD BACK DESIGN</div><button class="cbprof" onclick="cardBackPick()" aria-label="Change card back"><span class="cbpi">${window.cbCur?cbCur():''}<i class="cbpen">✏️</i></span><span><b>${(S.cardBack&&S.cardBack!=='std'&&(S.backs||[]).includes(S.cardBack))?S.cardBack+' TEAM SERIES':'STANDARD'}</b><small>The back of every card you own, and what you see when you open a pack.</small></span></button></div>
@@ -92,8 +93,17 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .prof .pxp{height:8px;border-radius:4px;background:#16224a;border:2px solid #000;overflow:hidden}.prof .pxp i{display:block;height:100%;background:linear-gradient(90deg,#ffe98a,#f5a623)}
 .prof .psub{font-size:9px;color:var(--t1);margin:18px 4px 10px;letter-spacing:1px}
 </style>`);
-function saveProfile(){ const n=document.getElementById('pfn').value.trim(), t=document.getElementById('pft').value.trim();
-  if(n.length<2){ say('Name is too short'); return; } S.profile={name:n, team:t||ME.team}; save(); render(); say('Profile saved'); }
+async function saveProfile(){ const n=document.getElementById('pfn').value.trim(), t=document.getElementById('pft').value.trim();
+  if(n.length<2){ say('Name is too short'); return; }
+  if(typeof LIVE!=='undefined' && LIVE.on){   /* Dec 20 launch: saves to your real NBA Arcade profile (same as the old app's profile screen) */
+    try{ const E=LIVE.E, db=E('db'), id=E('getMyId()'); if(!db||!id) throw new Error('not connected');
+      const {error}=await db.from('managers').update({display_name:n, team_name:t||ME.team}).eq('id',id); if(error) throw error;
+      const me=E('myProfile'); if(me){ me.display_name=n; me.team_name=t||ME.team; }
+      const m=(E('leagueState').managers||[]).find(x=>String(x.id)===String(id)); if(m){ m.display_name=n; m.team_name=t||ME.team; await LIVE.W.saveLeagueState(); }
+      Object.assign(ME,{name:n, team:t||ME.team}); try{ sync(); }catch(e){} render(); say('Profile saved');
+    }catch(e){ console.error('[profile]',e); say('Didn\'t save. Try again'); }
+    return; }
+  S.profile={name:n, team:t||ME.team}; save(); render(); say('Profile saved'); }
 
 /* ── STATS: Baller select screen ── */
 const SU = {sel:0};

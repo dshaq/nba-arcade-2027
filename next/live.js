@@ -139,7 +139,8 @@ function sync(){
     TEAMS.push({m:(m.display_name||'').replace(' (CPU)',''), team:m.team_name||m.display_name, me, ch:me?undefined:chFor(m), mid:String(m.id), bot:!!m.bot});
     if(!me){ const act=(ls.active?.[m.id]||W.autoActiveFor(m.id)).map(nameOf).filter(Boolean);
       OTHER[i]=[...act, ...(ls.rosters?.[m.id]||[]).map(nameOf).filter(n=>n && !act.includes(n))]; } });
-  const meM=mgrs.find(m=>String(m.id)===mid)||{}, opM=mgrs.find(m=>String(m.id)===oppId)||{};
+  /* Dec 20: people who aren't in the Fall Run (new for Winter) aren't in runManagers, so look them up in the whole league / their own profile; never fall back to the sample 'Dave' */
+  const meM=mgrs.find(m=>String(m.id)===mid)||(ls.managers||[]).find(m=>String(m.id)===mid)||E('myProfile')||{}, opM=mgrs.find(m=>String(m.id)===oppId)||{};
   Object.assign(ME,{name:meM.display_name||ME.name, team:meM.team_name||ME.team});
   { const tok=ls.prefs?.[mid]?.avatar?.ball, pv=tok&&BB.parse?BB.parse(tok):null; if(pv?.ch && BB.CHARS[pv.ch]){ S.ballTok=tok; S.active=pv.ch; } }   // your saved Baller look (Dec 8)
   Object.assign(OPP,{name:(opM.display_name||'—').replace(' (CPU)',''), team:opM.team_name||'—'});

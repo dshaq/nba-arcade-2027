@@ -1251,7 +1251,10 @@ async function go(k){ if(k==='baller') k='settings';
   if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes(k)){ say(`${k==='cards'?'Cards':'Missions'} arrive with the Winter Run · Dec 28`); return; } if(busy||k===cur) return; busy=true; if(k==='baller') bi=null; await dissolve(()=>{ cur=k; render(); }); busy=false; }
 function say(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.getElementById('app').appendChild(d); setTimeout(()=>d.remove(),1800); }
 
-function start(){ if(start.done) return; start.done=true; dust(document.getElementById('dust')); render(); if(!S.greeted) greet(); }
+function start(){ if(start.done) return; start.done=true; dust(document.getElementById('dust')); render(); if(!S.greeted) greetWhenReady(); }
+/* Dec 20 launch: on the real league the greeting waits for your real data (it said "Dave" and showed sample numbers to everyone) */
+function greetWhenReady(){ if(!(window.LAUNCH && LAUNCH.league==='')) return greet();
+  const t=setInterval(()=>{ if(typeof LIVE==='undefined' || LIVE.state==='connecting') return; clearInterval(t); if(LIVE.on && !S.greeted) greet(); }, 500); }
 if(document.readyState==='loading') addEventListener('DOMContentLoaded', start); else setTimeout(start);
 // If a file is stuck loading (seen on one iPhone), fetch the missing ones again and start without waiting
 const LOADED=new Set(), PARTS=['data','modes','fantasy','roster','live','cards','collect','nba'];
@@ -1267,7 +1270,7 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="modes.js?v=68" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=73" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=76" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=75" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="live.js?v=76" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=2"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
@@ -1283,7 +1286,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="collect.js?v=80" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=18"></script>
-<script src="nba.js?v=68" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="nba.js?v=69" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="bselect.js?v=3"></script>
 <script src="trades.js?v=64"></script>
 <script src="gauntlet.js?v=57"></script>

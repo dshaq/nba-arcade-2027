@@ -35,6 +35,11 @@
    "team": "UTA",
    "name": "Jonas Aidoo",
    "has": false
+  },
+  {
+   "team": "ATL",
+   "name": "Rafael Castro",
+   "has": false
   }
  ]
 }

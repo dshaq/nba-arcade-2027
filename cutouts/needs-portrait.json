@@ -12,16 +12,6 @@
    "has": false
   },
   {
-   "team": "CLE",
-   "name": "Norchad Omier",
-   "has": false
-  },
-  {
-   "team": "CLE",
-   "name": "Zack Austin",
-   "has": false
-  },
-  {
    "team": "MIA",
    "name": "Bobby Portis",
    "has": true
@@ -49,11 +39,6 @@
   {
    "team": "UTA",
    "name": "Jonas Aidoo",
-   "has": false
-  },
-  {
-   "team": "CLE",
-   "name": "Ernest Udeh Jr.",
    "has": false
   }
  ]

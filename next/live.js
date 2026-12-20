@@ -78,7 +78,7 @@ async function refresh(){
      it's part of the signature now, so new or changed tags show up without waiting for a score change. */
   const injSig = (()=>{ try{ const I=E('BDL_INJURIES')||{}; return Object.keys(I).length+':'+Object.values(I).map(x=>x&&x.status?x.status[0]:'').join(''); }catch(e){ return ''; } })();
   /* Dec 20: season stats (BDL) can land after the first sync; their size is in the signature so the player list (draft pool, Duel) is rebuilt once they're in */
-  const bsN = (()=>{ try{ return Object.keys(E('BDL_STATS')||{}).length; }catch(e){ return 0; } })();
+  const bsN = (()=>{ try{ return Object.keys(E('BDL_STATS')||{}).length+':'+(E('PLAYERS')||[]).length; }catch(e){ return 0; } })();   // + the player list's size (it's rebuilt from the live feed)
   const sig = String(E('_leagueTs'))+'|'+bsN+'|'+Object.values(live).reduce((a,x)=>a+(x?.fp||0),0)+'|'+Object.values(E('todayGamesCache')||{}).map(g=>g.myScore).join(',')+'|'+injSig;
   if(sig===LIVE.sig) return;
   /* Dec 19: sync() writes a signature without the injury part, so this never matched and the whole screen (every card)

@@ -660,7 +660,7 @@ function home(){
         ${S.wphase==='live' ? `<div class="todo st">${wlcStatus()}</div>` : S.wsaved ? '<div class="todo ok"><span class="w">✓</span>ENTERED</div>' : '<div class="todo"><span class="w">!</span>MAKE ENTRY</div>'}
       </div>
     </div>
-  </div></div><div class="proto">${LIVE.on?'TEST LEAGUE · REAL GAMES':LIVE.state==='connecting'?'CONNECTING TO THE TEST LEAGUE…':'DESIGN PREVIEW · SAMPLE DATA'}</div>`;
+  </div></div><div class="proto">${LIVE.on?(LAUNCH.league===''?'NBA ARCADE · 2026–27':'TEST LEAGUE · REAL GAMES'):LIVE.state==='connecting'?'CONNECTING TO THE LEAGUE…':'DESIGN PREVIEW · SAMPLE DATA'}</div>`;
 }
 /* ── MISSIONS (Dec 8: was Daily Checklist) · Pokemon-Pocket-style list of mission sets; Daily stays the default ── */
 const MZ={tab:'list'};
@@ -1270,7 +1270,7 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="modes.js?v=68" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=73" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=76" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=76" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="live.js?v=77" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=2"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>

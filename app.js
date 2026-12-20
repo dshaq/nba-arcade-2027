@@ -2719,7 +2719,8 @@ async function bdlFetchAll(path, params={}){
   const all = [];
   while(true){
     const data = await bdlFetch(path, {...params, per_page:100, cursor});
-    if(!data?.data?.length) break;
+    if(!data){ if(path==='/players/active') return null; break; }   // Dec 20: a page failed (rate limit etc.) → no partial list (it wiped real players from PLAYERS for 24h)
+    if(!data.data?.length) break;
     all.push(...data.data);
     cursor = data.meta?.next_cursor;
     if(!cursor) break;
@@ -2743,7 +2744,7 @@ async function loadBdlPlayers(){
   // Check cache
   try{
     const cached = JSON.parse(localStorage.getItem(BDL_CACHE_KEY)||'null');
-    if(cached && (Date.now()-cached.ts) < BDL_CACHE_TTL){
+    if(cached && (Date.now()-cached.ts) < BDL_CACHE_TTL && (cached.players||[]).length >= BDL_MIN_PLAYERS){
       applyBdlPlayers(cached.players);
       loadBdlSeasonAverages(); // chain season stats load
       return;
@@ -2752,7 +2753,7 @@ async function loadBdlPlayers(){
 
   // Fetch fresh
   const raw = await bdlFetchAll('/players/active');
-  if(!raw?.length) return;
+  if(!raw?.length || raw.length < BDL_MIN_PLAYERS){ if(raw) console.warn('[BDL] only', raw.length, 'active players came back; keeping the built-in list'); loadBdlSeasonAverages(); return; }
 
   const players = raw.map(p=>({
     bdlId: p.id,
@@ -2800,7 +2801,11 @@ function playerShortName(fullName){
   return (parts[parts.length-1]||fullName).toUpperCase();
 }
 
+// Dec 20: the active-player feed is ~530 players. Anything much smaller is a partial download and must never
+// replace PLAYERS (it dropped Cade, Jabari Smith Jr. & co. from a phone, and ids fell back to the wrong "Jr.").
+const BDL_MIN_PLAYERS = 400;
 function applyBdlPlayers(bdlPlayers){
+  if(!Array.isArray(bdlPlayers) || bdlPlayers.length < BDL_MIN_PLAYERS){ console.warn('[BDL] partial player list ignored', bdlPlayers&&bdlPlayers.length); return; }
   // BDL is the single source of truth for the active player pool.
   // We rebuild PLAYERS from bdlPlayers, preserving existing numeric IDs where possible
   // so that leagueState.rosters (which store IDs) keep working.

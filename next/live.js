@@ -70,7 +70,9 @@ async function refresh(){
   /* Dec 17 PM: the injury report loads on its own schedule (after the first sync on fast desktop loads, then every 15 min);
      it's part of the signature now, so new or changed tags show up without waiting for a score change. */
   const injSig = (()=>{ try{ const I=E('BDL_INJURIES')||{}; return Object.keys(I).length+':'+Object.values(I).map(x=>x&&x.status?x.status[0]:'').join(''); }catch(e){ return ''; } })();
-  const sig = String(E('_leagueTs'))+'|'+Object.values(live).reduce((a,x)=>a+(x?.fp||0),0)+'|'+Object.values(E('todayGamesCache')||{}).map(g=>g.myScore).join(',')+'|'+injSig;
+  /* Dec 20: season stats (BDL) can land after the first sync; their size is in the signature so the player list (draft pool, Duel) is rebuilt once they're in */
+  const bsN = (()=>{ try{ return Object.keys(E('BDL_STATS')||{}).length; }catch(e){ return 0; } })();
+  const sig = String(E('_leagueTs'))+'|'+bsN+'|'+Object.values(live).reduce((a,x)=>a+(x?.fp||0),0)+'|'+Object.values(E('todayGamesCache')||{}).map(g=>g.myScore).join(',')+'|'+injSig;
   if(sig===LIVE.sig) return;
   /* Dec 19: sync() writes a signature without the injury part, so this never matched and the whole screen (every card)
      was rebuilt every 20 seconds even when nothing had changed. Keep the full signature after syncing. */
@@ -95,10 +97,11 @@ function sync(){
   const owned=new Set(Object.values(ls.rosters||{}).flat().map(String));
   // Players
   PL.length=0; const idx=new Map(), pid=new Map();
+  const _dl=(ls.duels||{})[W.todayKey()]||{}, duelIds=new Set([_dl.pid1,_dl.pid2].filter(x=>x!=null).map(String));
   const BS=E('BDL_STATS')||{}, haveBS=Object.keys(BS).length>50;   // season games from BDL, so players who haven't played this season stay out of the draft pool
   for(const p of players){ if(!p.team) continue;
     let f=0; try{ f=+W.seasonFpPG(p.name,0)||0; }catch(e){}
-    if(!f && !owned.has(String(p.id))) continue;
+    if(!f && !owned.has(String(p.id)) && !duelIds.has(String(p.id))) continue;   // Dec 20: today's Duel players always load (Dylan Harper showed as ?)
     const lines=(byPid.get(String(p.id))||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
     const lv=livePS[p.id], lvFp = lv && !W.liveAlreadySaved(p.id, lv) ? (lv.fp||0) : 0;
     const sum=(from,to)=>lines.filter(e=>String(e.date)>=from && String(e.date)<=to).reduce((a,e)=>a+(e.fp||0),0);

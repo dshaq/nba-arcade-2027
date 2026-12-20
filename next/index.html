@@ -967,15 +967,17 @@ function openSheet(k){
     <div class="acts">${done?'<span class="todo ok"><span class="w">✓</span>DONE FOR TODAY</span>':`<button class="btn" id="do">${copy[2]} · +${m.xp} EXP</button>`}</div></div>`);
   const d=o.querySelector('#do'); if(d) d.onclick=()=>{ o.remove(); complete(k, d); };
 }
+/* Dec 20 launch: studios and preview switches are for Dave (1) and Dan (2) only */
+const STAFF = () => !(window.LAUNCH && LAUNCH.league==='') || (typeof LIVE!=='undefined' && LIVE.on && ['1','2'].includes(String(LIVE.mid)));
 function openMenu(){
   const o=overlay(`<div class="sheet"><h3>MORE</h3><div class="menu">
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
-    <a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>
+    ${STAFF()?`<a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>`:''}
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>VIEW USER STATS</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>MODES · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
-    <div class="mcap">PREVIEW SWITCHES</div>
+    ${STAFF()?`<div class="mcap">PREVIEW SWITCHES</div>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
-    <a data-a="reset"><span>↺</span>Start the preview over<small>PREVIEW</small></a></div></div>`);
+    <a data-a="reset"><span>↺</span>Start the preview over<small>PREVIEW</small></a>`:''}</div></div>`);
   o.querySelectorAll('[data-a]').forEach(a=>a.onclick=()=>{ o.remove(); const v=a.dataset.a;
     if(v==='baller') go('settings'); else if(v==='missions') goMis('list'); else if(v==='cards') go(v); else if(v==='greet') greet(true);
     else if(v==='gs'){ S.gsO = gs()==='live'?'pre':'live'; save(); render(); say(gs()==='live'?'Games are on':'Before tip-off'); }
@@ -1259,12 +1261,13 @@ setTimeout(async()=>{ if(start.done) return;
   if(!start.done){ if(miss.length && PARTS.some(p=>!LOADED.has(p))) showErr('still missing: '+PARTS.filter(p=>!LOADED.has(p)).join(', ')); start(); }
 }, 5000);
 </script>
-<script src="launch.js?v=1"></script>
+<script src="launch.js?v=2"></script>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=68" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=71" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="fantasy.js?v=73" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=76" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=72" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="live.js?v=73" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="wdraft.js?v=2"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
 <link rel="stylesheet" href="six/six-bundle.css?v=54">

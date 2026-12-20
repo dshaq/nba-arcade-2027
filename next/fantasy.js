@@ -147,20 +147,20 @@ function fantasy(){
 
 /* Run picker beside the title: Fall Run now, Winter Run after the December draft.
    The little bar is the live site's run progress, one segment per week. */
-const RUNS_N = {fall:{name:'FALL RUN', weeks:10, dates:'OCT 20 – DEC 27'}, winter:{name:'WINTER RUN', weeks:10, dates:'DEC 29 – MAR 8'}};
+const RUNS_N = {fall:{name:'FALL RUN', weeks:10, dates:'OCT 20 – DEC 27'}, winter:{name:'WINTER RUN', weeks:8, dates:'DEC 28 – FEB 21'}};
 function runHead(){
   const R0=RUNS_N[S.run], tot=R0.weeks, wk=S.run==='fall'?MU.week:0;
   return `<div class="runh"><button class="rsel" onclick="FZ.rdrop=!FZ.rdrop;render()">${R0.name} ▾</button>
-    <div class="rprog"><div class="rtx"><span>${wk?`WEEK ${wk} OF ${tot}`:'STARTS DEC 29'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
+    <div class="rprog"><div class="rtx"><span>${wk?`WEEK ${wk} OF ${tot}`:'STARTS DEC 28'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
     ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'?' · DRAFT DEC 20':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
 }
 function winterBody(){
   const W=S.winter;
-  if(W && W.picks?.length) return `<div class="zbox wint"><b>WINTER RUN ROSTER</b><p class="dim">FROM YOUR DRAFT · ${W.picks.length} PLAYERS · DEC 29 – MAR 8</p>
+  if(W && W.picks?.length) return `<div class="zbox wint"><b>WINTER RUN ROSTER</b><p class="dim">FROM YOUR DRAFT · ${W.picks.length} PLAYERS · DEC 28 – FEB 21</p>
     <div class="tgrid wros">${W.picks.map(n=>`<div class="tt" data-pn="${String(n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><div class="ph cw">${scard(n,{noTap:1,fm:'AVG',gl:P(n).p})}</div></div>`).join('')}</div>
     <button class="btn alt" onclick="go('draft')" style="margin-top:12px">DRAFT RESULTS ▶</button></div>`;
   return `<div class="zbox wint"><div class="snow">❄</div><b>WINTER RUN</b><p>A brand-new team for everyone. The Winter draft is Saturday, Dec 20 at 8 PM ET, and your new roster shows up here once it's done.</p><button class="btn alt" onclick="go('draft')" style="margin-bottom:10px">GO TO THE DRAFT ROOM ▶</button>
-    <p class="dim">DEC 29 – MAR 8 · 10 WEEKS</p><button class="btn" onclick="S.run='fall';save();render()">◀ BACK TO THE FALL RUN</button></div>`;
+    <p class="dim">DEC 28 – FEB 21 · 8 WEEKS</p><button class="btn" onclick="S.run='fall';save();render()">◀ BACK TO THE FALL RUN</button></div>`;
 }
 /* The biggest threat on the other side today: their best FP/G player with a game, plus a boss nickname. */
 const NICKS = {C:['THE IRON TOWER','RIM REAPER','THE GLASS EATER','BIG BOSS'], F:['THE BULLDOZER','SKY STRIKER','THE JUGGERNAUT','STORM BRINGER'], G:['THE SNIPER','QUICKSILVER','SHADOW STEP','THE BLUR']};
@@ -475,7 +475,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    DRAFT · Winter Run. Real draft: Sat Dec 20, 8 PM ET; order drawn (snake) at 7 PM ET
    from the teams the Commissioner marks as in. Until then: a MOCK DRAFT against the CPU.
    ════════════════════════════════════════════════════════════════════════════ */
-const DRAFT_AT = new Date('2026-12-20T20:00:00-05:00'), ORDER_AT = new Date('2026-12-20T19:00:00-05:00');
+const DRAFT_AT = new Date('2026-12-20T20:00:00-05:00'), ORDER_AT = new Date('2026-12-20T19:30:00-05:00');   // Dec 20: order at 7:30 PM ET (Dave)
 const DRAFT_ROUNDS = 13, PICK_SECS = 120;   // Dec 8: 13 players a team
 const DR = {wpg:0, wf:null, mock:null};
 function drTaken(){ return new Set((DR.mock?.picks||[]).map(x=>x.n)); }
@@ -486,9 +486,9 @@ function drList(){
 }
 /* AUTO DRAFT (Dec 8): on = the app picks your best available player the moment you're on the clock;
    off = you pick, and only when the clock hits zero does the app pick for you. The Commissioner can flip it for anyone. */
-const drAuto = i => !!(S.autoDraft||{})[i];
+function drAuto(i){ return !!(S.autoDraft||{})[i]; }
 function drSetAuto(i,on){ S.autoDraft={...(S.autoDraft||{}),[i]:on}; save(); render(); say(`${i===0?'Your':(TEAMS[i]?.team||'Their')+'\'s'} Auto Draft is ${on?'ON':'OFF'}`); }
-const drIsComm = () => (typeof LIVE!=='undefined' && LIVE.on && typeof W!=='undefined' && W && W.bbIsComm) ? !!W.bbIsComm() : true;
+const drIsComm = () => (typeof LIVE!=='undefined' && LIVE.on) ? !!(LIVE.W && LIVE.W.bbIsComm && LIVE.W.bbIsComm()) : !(window.LAUNCH && LAUNCH.league==='');   // Dec 20: only the Commissioner (was: everyone, W was never defined here)
 const drBestAuto = () => PL.filter(p=>!drTaken().has(p.n) && !p.inj && p.gp!==0).sort((a,b)=>b.f-a.f)[0];
 function drStart(){
   const ids=TEAMS.map((_,i)=>i), order=ids.map(i=>[i,Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
@@ -552,8 +552,8 @@ function draft(){
   const fmt=d=>d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()+' ET';
   let banner;
   if(!m){
-    const dd=Math.max(0,Math.ceil((DRAFT_AT-now)/864e5));
-    banner=`<div class="drb pre"><div class="dk">WINTER RUN DRAFT</div><b>${fmt(DRAFT_AT)}</b><p>The draft order is drawn at random an hour before (${ORDER_AT.toLocaleString('en-US',{hour:'numeric',timeZone:'America/New_York'})} ET), snake format, from the teams the Commissioner has entered. Each pick gets 2:00. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.</p>
+    const etD=d=>d.toLocaleDateString('en-CA',{timeZone:'America/New_York'}), dd=Math.max(0,Math.round((Date.parse(etD(DRAFT_AT))-Date.parse(etD(now)))/864e5));   // Dec 20: calendar days in ET (was 1 DAY TO GO on draft day)
+    banner=`<div class="drb pre"><div class="dk">WINTER RUN DRAFT</div><b>${fmt(DRAFT_AT)}</b><p>The draft order is drawn at random half an hour before (${ORDER_AT.toLocaleString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})} ET), snake format, from the teams the Commissioner has entered. Each pick gets 2:00. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.</p>
       <div class="cd">${dd>0?`${dd} DAY${dd>1?'S':''} TO GO`:'TONIGHT'}</div><button class="btn" onclick="drStart()">TRY A MOCK DRAFT ▶</button></div>`;
   } else if(who==null){
     banner=`<div class="drb done"><b class="dcb">DRAFT COMPLETE!</b><p>Scroll down to view your team. The Winter Run starts on December 28. Good luck!</p><button class="btn alt" onclick="DR.mock=null;render()">MOCK DRAFT · START OVER</button></div>`;

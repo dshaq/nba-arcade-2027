@@ -36,8 +36,9 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
     if(core && !LIVE.coreAt) LIVE.coreAt=Date.now();
     // wait for today's games to load (or a few seconds, on days with no games)
     if(core && (Object.keys(E('todayGamesCache')||{}).length || Date.now()-LIVE.coreAt>6000)){
-      if(!HUMANS.includes(String(me.id))){ done('notmember'); return; }
-      if(!ls.test){ if(Date.now()-t0>45000) done('waiting'); return; }
+      const REAL = window.LAUNCH && LAUNCH.league==='';   // Dec 20 launch: the real league is open to every member
+      if(!REAL && !HUMANS.includes(String(me.id))){ done('notmember'); return; }
+      if(!REAL && !ls.test){ if(Date.now()-t0>45000) done('waiting'); return; }
       LIVE.on=true; LIVE.mid=String(me.id); done('on'); return;
     }
     if(Date.now()-t0>60000) done('timeout');
@@ -50,7 +51,7 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
 })();
 
 function liveNotice(){
-  const msg = {signedout:['SIGN IN TO PLAY','You\'re signed out. Sign in on the main NBA Arcade site in this same browser, then come back here.','../','SIGN IN'],
+  const msg = {signedout:['SIGN IN TO PLAY','You\'re signed out. Tap SIGN IN, sign in with your NBA Arcade account, and you\'ll come right back here.','../index.html?signin','SIGN IN'],
     notmember:['JUST DAVE & DAN FOR NOW','This test league is only for Dave and Dan. You\'re seeing sample data.'],
     missing:['TEST LEAGUE NOT SET UP','Dave needs to run the one-time setup in Supabase first. Showing sample data until then.'],
     waiting:['ALMOST READY','The test league switches on the first time Dave opens this page. Showing sample data for now.'],

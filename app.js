@@ -34,7 +34,7 @@ const WAIVER_WEEKLY = IS_TEST ? 7 : 3;   // NEXT (test league) rule: 7 acquisiti
 // Runs / mini-seasons
 const RUNS = [
   { id:1, name:'Fall',   start:'2026-10-20', end:'2026-12-27', color:'#ff6600' },
-  { id:2, name:'Winter', start:'2026-12-28', end:'2027-02-18', color:'#4a9eff' },
+  { id:2, name:'Winter', start:'2026-12-28', end:'2027-02-21', color:'#4a9eff' },   // Dec 20: Winter Run ends Feb 21 (Dave)
   { id:3, name:'Spring', start:'2027-02-25', end:'2027-04-11', color:'#00d4aa' },
   { id:4, name:'Summer', start:'2027-04-13', end:'2027-06-30', color:'#fec419' },
 ];
@@ -4528,7 +4528,8 @@ function renderDuelScreen(){
 // Draft windows per run (inclusive start/end, ET)
 const DRAFT_WINDOWS = [
   { run:1, label:'FALL DRAFT',   start:'2026-10-18T20:30:00-04:00', end:'2026-10-19T23:59:00-04:00' },
-  { run:2, label:'WINTER DRAFT', start:'2027-01-05T20:30:00-05:00', end:'2027-01-07T12:00:00-05:00' },
+  // Dec 20: the Winter draft runs in NEXT (drafts['2'], picks kept apart from the Fall rosters until Dec 28), so the old draft code must never act on run 2
+  { run:2, label:'WINTER DRAFT', start:'2026-12-01T00:00:00-05:00', end:'2026-12-01T00:01:00-05:00' },
   { run:3, label:'SPRING DRAFT', start:'2027-03-29T20:30:00-04:00', end:'2027-03-31T12:00:00-04:00' },
   { run:4, label:'SUMMER DRAFT', start:'2027-06-21T20:30:00-04:00', end:'2027-06-23T12:00:00-04:00' },
 ];
@@ -10189,6 +10190,9 @@ async function boot(){
 }
 
 function showApp(){
+  // Dec 20 launch: the main address now opens NEXT. Signing in still happens here; then you're sent on.
+  // (NEXT runs this app hidden inside it, so only the top-level page moves. ?classic keeps the old screens.)
+  if(window.top===window && !IS_TEST && !/[?&]classic/.test(location.search)){ location.replace('/next/'); return; }
   document.getElementById('login-screen').style.display='none';
   document.getElementById('app').style.display='block';
   document.getElementById('bottom-nav').style.display='flex';

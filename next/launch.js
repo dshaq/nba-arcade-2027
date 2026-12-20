@@ -6,7 +6,7 @@
                  are greyed out until the Winter Run (Dec 28).
    Preview the launch look without touching the real league: add ?launch to the address (stays on the test league). */
 window.LAUNCH = {
-  on: false,
+  on: true,                               // Dec 20: LAUNCHED (Dave)
   locked: ['missions','cards'],          // greyed out at launch
   unlockAt: '2026-12-28',                 // shown on the lock note
 };

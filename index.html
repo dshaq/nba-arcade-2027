@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* Dec 20 launch: signed in and opening the main address → go straight to NEXT (signing in still happens here; ?classic keeps the old app) */
+try{if(window.top===window&&!/[?&](classic|league|demo|signin)/.test(location.search)){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){location.replace('/next/');break;}}}}catch(e){}</script>
 <script>try{var t=localStorage.getItem('nba-theme');if(t&&t!=='arcade')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
@@ -2340,7 +2342,7 @@ html[data-theme="neon"]{
 </script>
 <script src="players-db.js"></script>
 <script src="balls.js"></script>
-<script src="app.js?v=1217"></script>
+<script src="app.js?v=1220"></script>
 <script src="test-league.js"></script>
 </body>
 </html>

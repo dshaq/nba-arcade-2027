@@ -1818,10 +1818,12 @@ function getPlayer(id){ return PLAYERS.find(p=>p.id===id) || _retiredIdPlayer(id
 const _BASE_BY_ID = {};
 function _retiredIdPlayer(id){
   const b = _BASE_BY_ID[id]; if(!b) return undefined;
-  const nb = normName(b.name), last = nb.split(' ').pop();
+  // Dec 20: last name skips Jr./Sr./II–V (it matched "Jabari Smith Jr." to "Jaren Jackson Jr.")
+  const lastOf = n => normName(n).split(' ').filter(w=>!/^(jr|sr|ii|iii|iv|v)\.?$/.test(w)).pop();
+  const nb = normName(b.name), last = lastOf(b.name);
   return PLAYERS.find(p=>normName(p.name)===nb)
-      || PLAYERS.find(p=>p.team===b.team && normName(p.name).split(' ').pop()===last)
-      || PLAYERS.find(p=>normName(p.name).split(' ').pop()===last && normName(p.name)[0]===nb[0]);
+      || PLAYERS.find(p=>p.team===b.team && lastOf(p.name)===last)
+      || PLAYERS.find(p=>lastOf(p.name)===last && normName(p.name)[0]===nb[0]);
 }
 function getPlayerByName(name){ return PLAYERS.find(p=>p.name.toLowerCase()===name.toLowerCase()); }
 function initials(n){ return n.split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }

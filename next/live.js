@@ -13,7 +13,11 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
   /* Dec 15: a loading screen until the league's real data is in, instead of flashing yesterday's (saved) numbers */
   const ld=document.createElement('div'); ld.id='bootld'; ld.innerHTML='<div><b>NBA <i>ARCADE</i></b><span>LOADING</span><em><u></u></em></div>';
   document.body.appendChild(ld); LIVE.unload=()=>{ const x=document.getElementById('bootld'); if(x){ x.classList.add('out'); setTimeout(()=>x.remove(),300); } };
-  setTimeout(()=>LIVE.unload(), 15000);   // never hold anyone up longer than this
+  const REAL0 = window.LAUNCH && LAUNCH.league==='';
+  /* Dec 20 launch: on the real league the loading screen stays until you're connected (or it fails, with a message),
+     so nobody sees the sample screens ("Dave") while the league loads. It says which step it's on after a few seconds. */
+  if(!REAL0) setTimeout(()=>LIVE.unload(), 15000);   // test league: never hold anyone up longer than this
+  LIVE.step=(t)=>{ const x=document.querySelector('#bootld span'); if(x && LIVE._stepT!==t){ LIVE._stepT=t; x.textContent=t; } };
   document.head.insertAdjacentHTML('beforeend',`<style>#bootld{position:fixed;inset:0;z-index:2000;background:#070b1c;display:grid;place-items:center;transition:opacity .3s;font-family:'Press Start 2P',monospace}
 #bootld.out{opacity:0}#bootld div{display:flex;flex-direction:column;align-items:center;gap:16px}#bootld b{font-weight:normal;font-size:18px;color:#3c8cff;text-shadow:0 0 10px #3c8cff88}#bootld b i{font-style:normal;color:#ffb020;text-shadow:0 0 10px #ffb02088}
 #bootld span{font-size:7px;color:#9ab;letter-spacing:.1em;animation:bootb 1s steps(2) infinite}@keyframes bootb{50%{opacity:.35}}
@@ -24,7 +28,8 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
   document.body.appendChild(fr);
   const t0=Date.now();
   const poll=setInterval(()=>{
-    let W; try{ W=fr.contentWindow; if(!W || !W.document) return; }catch(e){ return; }
+    const secs=Math.round((Date.now()-t0)/1000), st=t=>{ if(secs>=6) LIVE.step(`LOADING · ${t} · ${secs}s`); };
+    let W; try{ W=fr.contentWindow; if(!W || !W.document){ st('STARTING'); return; } }catch(e){ st('STARTING'); return; }
     const E = s => { try{ return W.eval(s); }catch(e){ return undefined; } };
     LIVE.W=W; LIVE.E=E;
     if(!W._errHooked){ W._errHooked=true; LIVE.engErrs=[]; W.addEventListener('error',e=>LIVE.engErrs.push(`${e.message} @ ${(e.filename||'').split('/').pop()}:${e.lineno}`)); W.addEventListener('unhandledrejection',e=>LIVE.engErrs.push('promise: '+(e.reason?.message||e.reason))); }
@@ -33,6 +38,7 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
     if(login && login.style.display==='flex'){ done('signedout'); return; }
     const ls=E('leagueState'), me=E('myProfile');
     const core = ls && me && ls.rosters && E('PLAYERS')?.length;
+    st(!E('db')?'APP':!me?'YOUR PROFILE':!ls?'THE LEAGUE':!ls.rosters?'ROSTERS':!E('PLAYERS')?.length?'PLAYERS':'TODAY\'S GAMES');
     if(core && !LIVE.coreAt) LIVE.coreAt=Date.now();
     // wait for today's games to load (or a few seconds, on days with no games)
     if(core && (Object.keys(E('todayGamesCache')||{}).length || Date.now()-LIVE.coreAt>6000)){
@@ -41,7 +47,7 @@ const LOGOJ = t => `../logos/jam/${t}.png`;
       if(!REAL && !ls.test){ if(Date.now()-t0>45000) done('waiting'); return; }
       LIVE.on=true; LIVE.mid=String(me.id); done('on'); return;
     }
-    if(Date.now()-t0>60000) done('timeout');
+    if(Date.now()-t0>(REAL0?150000:60000)) done('timeout');
   }, 700);
   function done(st){ clearInterval(poll); LIVE.state=st; if(st==='on'){ setTimeout(()=>{ try{ cardShowSeed(); }catch(e){} }, 5000); setTimeout(()=>{ try{ CLOUD.start(); }catch(e){} }, 1500); }
     if(LIVE.on){ try{ sync(); }catch(e){ console.error('[live] sync', e); LIVE.on=false; LIVE.state='error'; } }
@@ -58,6 +64,7 @@ function liveNotice(){
     timeout:['COULDN\'T REACH THE LEAGUE','Check your connection and reload. Showing sample data for now.'],
     error:['SOMETHING WENT WRONG','The test league didn\'t load properly. Showing sample data for now.']}[LIVE.state];
   if(!msg) return;
+  if(LIVE.state==='timeout' && LIVE._stepT) msg[1] += `<br><br><small style="color:#9ab">Stuck at: ${LIVE._stepT}</small>`;
   if(LIVE.engErrs?.length && LIVE.state!=='signedout') msg[1] += '<br><br><small style="color:#ff8fa0">Engine: '+LIVE.engErrs.slice(-4).join(' · ').replace(/</g,'&lt;')+'</small>';
   if(LIVE.state==='waiting' && LIVE.E && String(LIVE.E('myProfile')?.id)==='1') msg[1] = 'The test league is still switching on. Leave this page open for a minute, then reload.' + (LIVE.engErrs?.length?'<br><br><small style="color:#ff8fa0">Engine: '+LIVE.engErrs.slice(-4).join(' · ').replace(/</g,'&lt;')+'</small>':'');
   const o=overlay(`<div class="sheet" style="--c:var(--gold)"><h3>${msg[0]}</h3><p>${msg[1]}</p><div class="acts">${msg[2]?`<a class="btn" href="${msg[2]}" style="text-decoration:none">${msg[3]} ▶</a>`:''}<button class="btn alt" id="okx">OK</button></div></div>`);

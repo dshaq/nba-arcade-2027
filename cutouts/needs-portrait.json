@@ -27,11 +27,6 @@
    "has": false
   },
   {
-   "team": "MEM",
-   "name": "Richie Saunders",
-   "has": false
-  },
-  {
    "team": "MIA",
    "name": "Bobby Portis",
    "has": true
@@ -59,11 +54,6 @@
   {
    "team": "UTA",
    "name": "Jonas Aidoo",
-   "has": false
-  },
-  {
-   "team": "MEM",
-   "name": "Lawson Lovering",
    "has": false
   }
  ]

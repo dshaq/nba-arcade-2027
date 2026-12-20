@@ -212,7 +212,7 @@ function tradeCard(tr){
    haven't looked at yet, puts a "!" + REVIEW TRADE on Home's Fantasy tile and a red dot on the TRADES tab. */
 const trIncoming = () => (S.trades||[]).filter(t=>t.status==='pending' && t.teams.includes(0) && !(t.accepted||[]).includes(0));
 const trVetoable = () => (S.trades||[]).filter(t=>t.status==='review' && !t.teams.includes(0) && !(t.vetoes||[]).includes(ME.name) && !(S.trSeen||[]).includes(t.id));
-window.tradeAlert = () => trIncoming().length + trVetoable().length;
+window.tradeAlert = () => (window.LAUNCH && LAUNCH.league==='') ? 0 : trIncoming().length + trVetoable().length;   // Dec 20: no sample trade alerts on the real league
 function tmSeen(){ const ids=trVetoable().map(t=>t.id); if(ids.length){ S.trSeen=[...new Set([...(S.trSeen||[]),...ids])].slice(-60); save(); } }
 function tmAnswer(id, yes){ const tr=S.trades.find(t=>t.id===id); if(!tr) return;
   if(yes){ (tr.accepted ||= []).push(0); if(tr.teams.every(t=>tr.accepted.includes(t))){ tr.status='review'; tr.ends=addDays(ymdET(),REVIEW_DAYS); } say(`Accepted · ${REVIEW_DAYS}-day league review`); window.SFX?.('saved'); }

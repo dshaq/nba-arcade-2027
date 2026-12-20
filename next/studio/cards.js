@@ -6,7 +6,7 @@ const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
 /* Dec 17: a traded player whose cut-out is still filed under his old team used to 404, and the card fell back to his
    full portrait (team-colour backdrop) on top of the rarity's background. CUTIDX (built from /cutouts) finds the file. */
 const cutTeam=(t,n)=>{ const I=window.CUTIDX&&CUTIDX[n]; return I&&!I.includes(t)?I[0]:t; };
-const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=53`;
+const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=54`;
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */
@@ -102,13 +102,17 @@ function extras(fx,border){ let h='';
     for(let b=0;b<5;b++){ const side=b%4; let pts=[]; for(let s=0;s<=10;s++){ const t=s/10, j=(R()-.5)*5; pts.push(side===0?[t*100,2+Math.abs(j)]:side===1?[98-Math.abs(j),t*140]:side===2?[t*100,138-Math.abs(j)]:[2+Math.abs(j),t*140]); } P.push(`<path d="${bolt(pts)}" style="animation-delay:${-R()*1.8}s;animation-duration:${1.2+R()*1.4}s"/>`); }
     h+=`<svg viewBox="0 0 100 140" preserveAspectRatio="none">${P.join('')}</svg>`; }
   return h; }
+/* Dec 20: long two-part last names stack on two lines (as the NS style already did for SGA): "KONAN / NIEDERHAUSER" */
+const lnHtml=L=>{ const m=L.length>10&&L.match(/^(.+?)([- ])(.+)$/);
+  if(m){ const a=m[1]+(m[2]==='-'?'-':''), b=m[3]; return `<span class="ln two" style="font-size:${Math.min(10,78/Math.max(a.length,b.length)).toFixed(2)}cqw">${a}<br>${b}</span>`; }
+  return `<span class="ln" style="font-size:${Math.min(16,108/Math.max(4,L.length)).toFixed(2)}cqw">${L}</span>`; };
 function baseCard({size='big',border='silver',fx='',p=0}){ const [f,l,t,tn,tc,tm,fp]=PLAYERS[p], src=pimg(t,f+' '+l), fil=border==='filigree'?[0,90,180,270].map((r,i)=>`<span style="position:absolute;${['left:2%;top:1.5%','right:2%;top:1.5%','right:2%;bottom:1.5%','left:2%;bottom:1.5%'][i]};transform:rotate(${r}deg);width:22cqw;height:22cqw;color:#e3c272">${corner}</span>`).join(''):'';
   const cut=pcut(t,f+' '+l), L=l.toUpperCase();
   const art=`<div class="in"><div class="art"><img class="bgi" src="${src}" alt="">${size==='big'?`<div class="wm">${t}</div>`:''}<div class="fx1"></div><div class="fx2"></div></div></div>`;
   const pl=`<div class="pl"><img src="${cut}" alt="" onload="kHead(this)" onerror="this.closest('.k').classList.add('nocut')"><div class="crt"></div></div>`;
   const pos={G:'GUARD',F:'FORWARD',C:'CENTER'}[PLAYERS[p][7]]||'FORWARD';
   const body= size==='big'
-    ? `<div class="body"><div class="fr"></div>${art}<div class="plate"><div class="tw">${t}</div><div class="tx"><span class="fn">${f.toUpperCase()}</span><span class="ln" style="font-size:${Math.min(16,108/Math.max(4,L.length)).toFixed(2)}cqw">${L}</span><span class="tm">${tn.toUpperCase()} · ${pos}</span></div></div></div>`
+    ? `<div class="body"><div class="fr"></div>${art}<div class="plate"><div class="tw">${t}</div><div class="tx"><span class="fn">${f.toUpperCase()}</span>${lnHtml(L)}<span class="tm">${tn.toUpperCase()} · ${pos}</span></div></div></div>`
     : `<div class="body"><div class="fr"></div>${art}<div class="tb" style="font-size:${Math.min(10,76/L.length).toFixed(2)}cqw">${L}</div><div class="ft"><div><span class="r">TIP</span>${tm.replace(' PM','P')}</div><div><span class="b">FP</span>${fp}<small>/G</small></div></div></div>`;
   return `<div class="k ${size==='big'?'':'sm'} b-${border} ${fx?'e-'+fx:''}" style="--tc:${tc};--src:url('${src}');--cut:url('${cut}')">${body}${pl}<div class="ov">${fil}${extras(fx,border)}</div><div class="glare"></div></div>`; }
 /* centre each player's head in his card (same rule as the Base Card Lab) */

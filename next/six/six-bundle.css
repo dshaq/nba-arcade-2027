@@ -40,6 +40,7 @@
 :where(.k,.k *).k .pl:has(img[src*="Kevon%20Looney.webp"],img:where(.k,.k *)[src*="Kevon Looney.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,10% 5.5%,10% -40%,72% -40%,72% 5.5%,94.5% 5.5%,94.5% 73%)}
 :where(.k,.k *).k .pl:has(img[src*="Castle.webp"]){--vy:.8%}
 :where(.k,.k *).k .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}
+:where(.k,.k *).k .pl:has(img[src*="Aaron%20Gordon.webp"],img:where(.k,.k *)[src*="Aaron Gordon.webp"]){--ks:.9;--vy:-3.5%}
 :where(.k,.k *).k .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}
 :where(.k,.k *).k .pl:has(img[src*="Carrington.webp"],img:where(.k,.k *)[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly2,var(--ly,5.5%)))}
 :where(.k,.k *).k .pl img,:where(.k,.k *).k .pl .crt{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:calc(26.5% - var(--vy,0%));aspect-ratio:1}
@@ -52,6 +53,7 @@
 :where(.k,.k *).k .plate .fn{font-size:2.6cqw;color:#a8c0e8;letter-spacing:.12em}
 :where(.k,.k *).k .plate .ln{font-family:var(--tk,'Teko'),sans-serif;font-weight:700;line-height:.82;white-space:nowrap;margin:1.2cqw 0 .6cqw;
   background:linear-gradient(calc(100deg + (var(--mx) - .5)*90deg),#cfd6e4 0%,#fff 30%,#9aa5bb 42%,#fff 55%,#e8ecf3 70%,#8e98ab 100%) calc(var(--mx)*100%) 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .5cqw 0 #000)}
+:where(.k,.k *).k .plate .ln.two{line-height:.9;white-space:normal;margin:.6cqw 0 .4cqw}
 :where(.k,.k *).k .plate .tm{font-size:2.2cqw;color:color-mix(in srgb,var(--tc) 35%,#fff);letter-spacing:.14em;white-space:nowrap}
 :where(.k,.k *).k .ov{z-index:9;border-radius:inherit;overflow:hidden}
 :where(.k,.k *).k .glare{position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;background:radial-gradient(circle at calc(var(--mx)*100%) calc(var(--my)*100%),rgba(255,255,255,.55),transparent 45%)}

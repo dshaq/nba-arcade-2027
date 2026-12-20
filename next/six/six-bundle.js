@@ -93,7 +93,7 @@ const pimg=(t,n)=>`${PORTRAITS}/${t}/${encodeURIComponent(n)}.jpeg`;
 /* Dec 17: a traded player whose cut-out is still filed under his old team used to 404, and the card fell back to his
    full portrait (team-colour backdrop) on top of the rarity's background. CUTIDX (built from /cutouts) finds the file. */
 const cutTeam=(t,n)=>{ const I=window.CUTIDX&&CUTIDX[n]; return I&&!I.includes(t)?I[0]:t; };
-const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=72`;
+const pcut=(t,n)=>`/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=73`;
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */
@@ -190,7 +190,7 @@ function extras(fx,border){ let h='';
     h+=`<svg viewBox="0 0 100 140" preserveAspectRatio="none">${P.join('')}</svg>`; }
   return h; }
 /* Dec 20: long two-part last names stack on two lines (as the NS style already did for SGA): "KONAN / NIEDERHAUSER" */
-const lnHtml=L=>{ const m=L.length>10&&L.match(/^(.+?)([- ])(.+)$/);
+const lnHtml=L=>{ const m=L.length>10&&!/ (JR\.?|SR\.?|II|III|IV|V)$/i.test(L)&&L.match(/^(.+?)([- ])(.+)$/);
   if(m){ const a=m[1]+(m[2]==='-'?'-':''), b=m[3]; return `<span class="ln two" style="font-size:${Math.min(10,78/Math.max(a.length,b.length)).toFixed(2)}cqw">${a}<br>${b}</span>`; }
   return `<span class="ln" style="font-size:${Math.min(16,108/Math.max(4,L.length)).toFixed(2)}cqw">${L}</span>`; };
 function baseCard({size='big',border='silver',fx='',p=0}){ const [f,l,t,tn,tc,tm,fp]=PLAYERS[p], src=pimg(t,f+' '+l), fil=border==='filigree'?[0,90,180,270].map((r,i)=>`<span style="position:absolute;${['left:2%;top:1.5%','right:2%;top:1.5%','right:2%;bottom:1.5%','left:2%;bottom:1.5%'][i]};transform:rotate(${r}deg);width:22cqw;height:22cqw;color:#e3c272">${corner}</span>`).join(''):'';

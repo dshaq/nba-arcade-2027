@@ -141,6 +141,8 @@ function tmWant(n, i){
   window.SFX?.('tap'); render();
 }
 function tradesPage(){
+  /* Dec 20 launch: trades aren't in the real league yet (this page is a preview on this phone only), so the real league shows a note instead of sample trades */
+  if(window.LAUNCH && LAUNCH.league==='') return `<div class="zbox" style="text-align:center;padding:22px 14px"><b style="font-size:10px">TRADES ARE COMING SOON</b><p class="dim" style="margin-top:10px;line-height:1.9">Trading between teams isn't open in the league yet. When it is, you'll be able to propose trades right here.</p></div>`;
   tmSeen();   // Dec 17: seeing the Trades tab clears the red dot for trades in review
   const locked=rosterLocked(), dead=pastDeadline(), dl=Math.ceil((new Date(TRADE_DEADLINE+'T23:59:00') - new Date())/864e5);
   TZ.teams[2]=null; const pt=TZ.teams[1], parts=pt!=null?[0,pt]:[0];

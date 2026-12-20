@@ -406,7 +406,7 @@ window.mvpHead=img=>{ const k=img.closest('.mvp'); try{ const S=96, c=document.c
   k.style.setProperty('--hx',Math.max(-14,Math.min(14,(.5-(n?sx/n/S:.5))*90)).toFixed(1)+'%'); }catch(e){} };
 
 /* ── roster (players with cut-outs) ── */
-const ALL_EXTRA=['ORL/Kevin Porter Jr.','SAC/Gabe Vincent','UTA/Cam Thomas','MEM/Lawson Lovering'];
+const ALL_EXTRA=['ORL/Kevin Porter Jr.','SAC/Gabe Vincent','UTA/Cam Thomas'];
 let _R,_RR; function roster(){ return _R||(_R=fetch('../data.js?v=2').then(r=>r.text()).then(t=>(_RR=JSON.parse(t.match(/const RAW = (\[[\s\S]*?\]);/)[1]).filter(r=>r[0]))).catch(()=>[])); }
 roster();
 /* Dec 18: official positions (team rosters on nba.com / ESPN), filled in team by team as Dave reviews them. Beats the Nov 15 list. */

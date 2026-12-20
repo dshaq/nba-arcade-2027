@@ -16,7 +16,10 @@
 (function(){
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
   'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
-  'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus'];
+  'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch'];
+/* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
+   this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
+const EPOCH = 'launch-1220';
 const MAXNUM = (a,b) => Math.max(+a||0, +b||0);
 const union = (a,b) => [...new Set([...(a||[]), ...(b||[])])];
 const C = window.CLOUD = { on:false, row:null, mode:'row', pushing:false, lastJSON:'', lastPull:0, err:null };
@@ -55,8 +58,10 @@ async function readRemote(){
   const db = await client(); let row = null;
   try{ const {data, error} = await db.from('leagues').select('state').eq('id', rowId()).maybeSingle();
     if(error){ C.mode='ls'; C.err='read: '+error.message; } else { let st = data && data.state; if(typeof st==='string') st = JSON.parse(st); row = st || null; } }catch(e){ C.err='read: '+(e.message||e); }
-  const ls = LIVE.E('leagueState'), fb = ((ls && ls.nextProg) || {})[LIVE.mid] || null;
+  const ls = LIVE.E('leagueState'); let fb = ((ls && ls.nextProg) || {})[LIVE.mid] || null;
   C.seen = { row: !!(row&&row.p), ls: !!(fb&&fb.p) };
+  if(row && row.p && row.p.progEpoch!==EPOCH) row = null;   // saved before the launch reset
+  if(fb && fb.p && fb.p.progEpoch!==EPOCH) fb = null;
   if(row && row.p && fb && fb.p){ const rn = (row.at||0) >= (fb.at||0); return { at: Math.max(row.at||0, fb.at||0), p: merge(fb.p, row.p, rn) }; }
   return (row && row.p) ? row : fb;
 }
@@ -111,11 +116,11 @@ C.start = async function(){
   if(C.on || typeof LIVE==='undefined' || !LIVE.on || LIVE.mid==null) return;
   const lk = LIVE.E('LEAGUE_KEY');
   // a different league than this device's progress came from (e.g. launch day): start clean for this league
-  if(S.progLeague && S.progLeague !== lk){
+  if((S.progLeague && S.progLeague !== lk) || S.progEpoch !== EPOCH){
     Object.assign(S, { px:{}, own:{}, cards:{}, packs:0, pkq:[], pkSel:null, dailyHeld:0, dpOpened:null, dailyNew:null, dry:0, pxDay:null, pxSeed:null, pxStarters:null, pxWlc:null,
       msTier:{}, done:{}, bonus:null, gold:{}, ballers:{}, unlocked:[], unlocks:[], backs:[], cardBack:'std', themes:[], featured:null, ulv:null });
-    S._progAt = 0; }
-  S.progLeague = lk; _save();
+    S._progAt = Date.now(); S.progEpoch = EPOCH; }
+  S.progLeague = lk; S.progEpoch = EPOCH; _save();
   C.on = true;
   await pull();
   await push(false);   // first time: uploads what this device already has

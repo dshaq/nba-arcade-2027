@@ -618,7 +618,7 @@ function topBar(){
 }
 /* Segmented ring around the checklist icon: one arc per item, green when done. */
 /* User level (Dec 9): separate from card EXP. Dummy numbers until the EXP rules are set */
-const userLv = () => (S.ulv ||= {lv:7, into:340, next:500});
+const userLv = () => (S.ulv ||= {lv:1, into:0, next:100});   // Dec 20 launch: everyone starts at level 1 (was a sample level 7)
 function userRing(big){ const L=userLv(), r=16.5, C=2*Math.PI*r, f=Math.max(0,Math.min(1,L.into/L.next));
   return `<svg class="uring${big?' big':''}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2.6"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 18 18)"/></svg>`; }
 function misRing(){
@@ -1293,7 +1293,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="levelup.js?v=4"></script>
 <script src="rewards.js?v=4"></script>
 <script src="lvmulti.js?v=2"></script>
-<script src="cloud.js?v=5"></script>
+<script src="cloud.js?v=6"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 </body>
 </html>

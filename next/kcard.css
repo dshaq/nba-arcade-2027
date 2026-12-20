@@ -24,6 +24,7 @@
 /* Kent: only his head pops out; his raised arm stays behind the top and right of the frame */
 .tcard.kc .kpp:has(img[src*="Jayson%20Kent.webp"],img[src*="Jayson Kent.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,20% 5.5%,20% -40%,79% -40%,79% -4.9%,82.5% 5.5%,94.5% 5.5%,94.5% 73%)}
 .tcard.kc .kpp:has(img[src*="Kevon%20Looney.webp"],img[src*="Kevon Looney.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,10% 5.5%,10% -40%,72% -40%,72% 5.5%,94.5% 5.5%,94.5% 73%)}   /* Dec 19: raised arm tucks behind the frame, head pops out */
+.tcard.kc .kpp:has(img[src*="Moussa%20Diabate.webp"],img[src*="Moussa Diabate.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,57% 5.5%,57% -40%,120% -40%,120% 5.5%,94.5% 5.5%,94.5% 73%)}   /* Dec 20: raised right hand tucks behind the frame */
 /* hair the portrait cut off flat at the top: the tips are drawn back in on the cut-out, and he sits a little lower so they pop out over the top of the card */
 .tcard.kc .kpp:has(img[src*="Castle.webp"]){--vy:.8%}
 .tcard.kc .kpp:has(img[src*="Vassell.webp"]){--vy:2.9%}

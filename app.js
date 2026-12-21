@@ -2099,7 +2099,13 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026120901;
+const APP_BUILD = 2026122001;
+// Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
+// whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
+try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=7)){
+  const k='nx-autoreload', last=+sessionStorage.getItem(k)||0;
+  if(Date.now()-last>120000){ sessionStorage.setItem(k, String(Date.now())); window.top.location.reload(); }
+} }catch(e){}
 let _staleReloading = false;
 const PENDING_MERGE_KEY = 'nba-pending-merge' + (IS_TEST ? ':'+LEAGUE_KEY : '');
 // After an update reload: put back the changes the old tab couldn't save (merged over whatever

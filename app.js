@@ -10733,10 +10733,12 @@ function generateWlcProposal(forDate){
     {name:'Class of 2025',     filter: p => ['Cooper Flagg','Dylan Harper','Kon Knueppel','Matas Buzelis','Darryn Peterson','Darius Acuff Jr.','Derik Queen'].includes(p.n)},
     {name:'Veterans Club',     filter: p => VETERANS.includes(p.n)},
     {name:'Centers & Bigs',    filter: p => ['C','PF'].some(pos=>{ const dbP = PLAYERS.find(pl=>pl.name===p.n); return dbP && dbP.pos && dbP.pos.includes(pos); })},
+    // Dec 20: Christmas week — only players whose teams play on Dec 25 (SAS@NYK, MIA@BOS, PHI@LAL, OKC@MIN, DEN@GSW)
+    {name:'Merry Swishmas',    filter: p => ['SAS','NYK','MIA','BOS','PHI','LAL','OKC','MIN','DEN','GSW'].includes(p.t)},
     {name:'Point Guards',      filter: p => { const dbP = PLAYERS.find(pl=>pl.name===p.n); return dbP && dbP.pos && dbP.pos.includes('PG'); }},
   ];
   // Commissioner's pick for a week overrides the rotation
-  const WLC_THEME_PICKS = { '2026-11-23':'Southwest Division' };
+  const WLC_THEME_PICKS = { '2026-11-23':'Southwest Division', '2026-12-21':'Merry Swishmas' };
   const theme = themes.find(t=>t.name===WLC_THEME_PICKS[wk]) || themes[weekNum % themes.length];
   // Projections file teams can be stale; use each player's current team, and
   // skip anyone not on an active roster

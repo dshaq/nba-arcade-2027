@@ -16,7 +16,7 @@ window.WD_VER = 7;   // app.js reloads NEXT pages running older draft code
 const WD = {D:null, busy:false, tried:{}, lastPull:0, pulling:false, arm:0, seenPick:-1};
 const WD_START_DEFAULT = '2026-12-20T20:00:00-05:00';
 const wdLS = () => (typeof LIVE!=='undefined' && LIVE.on && LIVE.E('leagueState')) || {};
-const wdRaw = () => WD.row || (wdLS().drafts||{})['2'] || null;   // WD.row = the draft's own row, once read
+const wdRaw = () => ((WD.row&&(WD.row.order||[]).length) ? WD.row : null) || (wdLS().drafts||{})['2'] || WD.row || null;   // WD.row = the draft's own row, once read
 const wdStart = D => Date.parse((D&&D.startAt)||WD_START_DEFAULT);
 const wdMgr = id => (wdLS().managers||[]).find(m=>String(m.id)===String(id)) || {};
 const wdTeamName = id => { const m=wdMgr(id); return m.team_name||m.display_name||('Team '+id); };
@@ -84,6 +84,16 @@ async function wdFresh(){
   const ls=LIVE.E('leagueState'); ls.drafts=ls.drafts||{}; ls.schedule=ls.schedule||{};
   let r=await wdReadRow();
   if(!r && (wdRaw()?.order||[]).length){ await wdEnsureRow(); r=await wdReadRow(); }
+  if(r && !(r.state.order||[]).length){
+    // the small row was started empty: fill it from the main league's copy (first write wins per key)
+    let m=(ls.drafts||{})['2'];
+    if(!(m&&(m.order||[]).length)){ const mm=await wdTimeout(LIVE.W.fetchRemoteLeagueStateWithTs(),25000,'read'); m=mm&&mm.state&&(mm.state.drafts||{})['2']; if(mm&&mm.state&&mm.state.schedule&&mm.state.schedule['2']) ls.schedule['2']=mm.state.schedule['2']; if(m) ls.drafts['2']=m; }
+    if(m&&(m.order||[]).length){
+      const ops=['participants','order','rounds','secs','startAt'].filter(k=>m[k]!=null).map(k=>({op:'set', path:[k], value:m[k], ifMissing:true}));
+      ops.push({op:'set', path:['resumeAt'], value:new Date().toISOString(), ifMissing:true});
+      await wdApply(wdRow(), ops); r=await wdReadRow();
+    }
+  }
   if(r){ WD.row=r.state; WD.ts=r.ts; }
   else { const m=await wdTimeout(LIVE.W.fetchRemoteLeagueStateWithTs(),25000,'read'); const st=m&&m.state;
     if(st&&st.drafts&&st.drafts['2']) ls.drafts['2']=st.drafts['2']; if(st&&st.schedule&&st.schedule['2']) ls.schedule['2']=st.schedule['2']; }

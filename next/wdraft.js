@@ -1,4 +1,4 @@
-window.WD_VER = 12;   // app.js reloads NEXT pages running older draft code
+window.WD_VER = 13;   // app.js reloads NEXT pages running older draft code
 /* ════════════════════════════════════════════════════════════════════════════
    WINTER RUN DRAFT · the REAL draft (Dec 20 launch)
    Lives in the league at leagueState.drafts['2'] and is written ONLY through the database's atomic
@@ -184,7 +184,11 @@ setInterval(async ()=>{
   if(el){ const L=Math.max(0,left); el.textContent=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`; el.classList.toggle('low', who===0 && L<=20); }
   if(who===0 && DR.inIt && cur!=='draft' && DR.told!==m.at && !drAuto(0)){ DR.told=m.at; drClockPop(); }
   const autoOn=!!(WD.D.auto||{})[t.mid];
-  if((autoOn && now-m.t0>2500) || left<=-2){
+  // Dec 20: only phones on the database clock make picks for others, and an out-of-time pick is made only by
+  // that team's own phone or the commissioner's (a phone ~2 min fast was auto-picking people mid-turn).
+  const mine=t && String(t.mid)===String(LIVE.mid), comm=drIsComm();
+  if(!WD.clockOk && !mine) return;
+  if((autoOn && now-m.t0>2500) || (left<=-2 && (mine || comm))){
     if(WD.tried[m.at] && now-WD.tried[m.at]<6000) return; WD.tried[m.at]=now;
     const b=drBestAuto(); if(b) wdPick(b.n, true);
   }

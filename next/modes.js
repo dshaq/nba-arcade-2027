@@ -323,7 +323,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .lbox{border:3px solid var(--blue);border-radius:12px;background:#0b1430;padding:12px 10px;box-shadow:0 0 18px rgba(74,158,255,.18)}
 .lbox h3{margin:0;text-align:center;font-weight:normal;font-size:11px;color:var(--orange);text-shadow:0 2px 0 #000}
 .lbox .sub{text-align:center;font-size:5.5px;color:var(--t3);margin:6px 0 12px}
-.lbox .foot{text-align:center;font-size:5px;color:var(--t3);margin-top:12px}
+.pst.key{border:2px solid #ffd93d!important;box-shadow:0 0 0 1px #000,0 0 8px #ffd93d55}.pst.key .l{color:#ffd93d}
+.ftr .dsel{display:block;margin:8px auto 0;font:inherit;font-size:8px;letter-spacing:.08em;padding:9px 16px;border:2px solid #000;border-radius:6px;background:#ffd93d;color:#111;box-shadow:0 3px 0 #000;cursor:pointer}.ftr .dsel:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.lbox .foot{text-align:center;font-size:5px;line-height:1.9;color:var(--t3);margin-top:12px}
 .mrow{display:grid;grid-template-columns:1fr auto auto auto 1fr;gap:8px;align-items:center;padding:9px 6px;border-radius:8px;cursor:pointer;border:2px solid transparent}
 .mrow.me{border-color:var(--blue);background:rgba(74,158,255,.1)}
 .mrow .side{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
@@ -536,20 +538,22 @@ function duelDaily(){
   const teamLive = !!A.img && live;   // Dec 9: Team Duels use D (big score under each card) once the game is on, with just LIVE under the VS
   const DV = teamLive ? 'D' : (new URLSearchParams(location.search).get('dv')||S.dv||'A').toUpperCase();   // Dec 8: Dave picked A (one stat chip under each card) for both
   const avgOf = p => p.img ? sub(p) : duelAvg(p.name);
+  const nc = typeof duelVoid==='function' && duelVoid();
   const f = DV ? (p,v,o,k)=>{
-      const cls=`ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k} dv${DV}`, tap=`data-act="1" onclick="duelPick('${p.short}',this)"`;
+      /* Dec 21 (Dave): tapping a card opens the player's profile like everywhere else; SELECT under it makes the pick */
+      const cls=`ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k} dv${DV}`, tap = p.img ? '' : `data-pn="${String(p.name).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"`;
+      const selB = (pick||nc) ? '' : `<button class="dsel" data-act="1" onclick="event.stopPropagation();duelPick('${p.short}',this.closest('.ftr'))">SELECT</button>`;
       const num = live ? v : avgOf(p);
-      if(DV==='A') return `<div class="${cls}" ${tap}>${live?lifebar(v,o):''}${duelCard(p, live?`<b class="big">${v}</b> ${DUEL_STAT.short}`:`${num} ${DUEL_STAT.short}/G`)}<span class="p1tag">YOUR PICK</span></div>`;
-      if(DV==='B') return `<div class="${cls}" ${tap}>${duelCard(p,'')}<span class="p1tag">YOUR PICK</span></div>`;
-      if(DV==='C') return `<div class="${cls}" ${tap}><div class="dvc">${duelCard(p,'')}<span class="dbadge ${live?'live':''}">${num}<small>${live?DUEL_STAT.short:DUEL_STAT.short+'/G'}</small></span></div>${live?lifebar(v,o):''}<span class="p1tag">YOUR PICK</span></div>`;
-      return `<div class="${cls}" ${tap}>${duelCard(p,'')}<div class="dnum ${live&&v>=o?'lead':''}">${num}</div><span class="p1tag">YOUR PICK</span></div>`;
+      if(DV==='A') return `<div class="${cls}" ${tap}>${live?lifebar(v,o):''}${duelCard(p, live?`<b class="big">${v}</b> ${DUEL_STAT.short}`:`${num} ${DUEL_STAT.short}/G`)}<span class="p1tag">YOUR PICK</span>${selB}</div>`;
+      if(DV==='B') return `<div class="${cls}" ${tap}>${duelCard(p,'')}<span class="p1tag">YOUR PICK</span>${selB}</div>`;
+      if(DV==='C') return `<div class="${cls}" ${tap}><div class="dvc">${duelCard(p,'')}<span class="dbadge ${live?'live':''}">${num}<small>${live?DUEL_STAT.short:DUEL_STAT.short+'/G'}</small></span></div>${live?lifebar(v,o):''}<span class="p1tag">YOUR PICK</span>${selB}</div>`;
+      return `<div class="${cls}" ${tap}>${duelCard(p,'')}<div class="dnum ${live&&v>=o?'lead':''}">${num}</div><span class="p1tag">YOUR PICK</span>${selB}</div>`;
     }
     : (p,v,o,k)=>`<div class="ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k}" data-act="1" onclick="duelPick('${p.short}',this)">${live?lifebar(v,o):''}
       ${duelCard(p, live&&p.img?`${v} PTS`:sub(p))}<span class="p1tag">YOUR PICK</span><div class="fname">${p.img?(NICK[p.short]||cityOf(p.short)):p.short}</div>${live?'':`<div class="fsub">${sub(p)}</div>`}</div>`;
   const mid = DV==='B' ? `<div class="vsbig">VS</div>`
     : DV==='D' ? `<div class="vsbig dvD"><span>VS</span><i>${teamLive?'LIVE':live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</i></div>`
     : `<div class="vsbig">VS</div>`;
-  const nc = typeof duelVoid==='function' && duelVoid();
   const alert = nc ? `<div class="alert nc"><b>NO CONTEST</b><span>${(()=>{ const o=duelOutNames(); return o.length?o.join(' &amp; ')+' '+(o.length>1?'ARE':'IS')+' OUT · ':''; })()}TODAY'S DUEL WON'T COUNT · STREAKS HOLD</span></div>`
     : !pick ? `<div class="alert"><span class="w">!</span>PICK BY ${DUEL.lock} ET</div>`
     : live ? '' : `<div class="alert ok">✓ DUEL BEGINS AT ${DUEL.lock} ET</div>`;
@@ -673,7 +677,7 @@ function challenge(){
       pv = `<div class="wpv empty"><div class="pp"><span>?</span></div><div class="pi"><div class="pn blink">SELECT YOUR PLAYER</div><div class="psub">TAP ANY PORTRAIT BELOW</div></div></div>`;
     } else {
       const p=P(sel), c=WLC_COST(sel), inL=S.party.includes(sel), can=!inL && c<=left && S.party.length<5, st=cStats(sel), gm=cWeekGames(sel), q=sel.replace(/'/g,"\\'");
-      const box=(l,v)=>`<div class="pst"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+      const box=(l,v)=>`<div class="pst${l==='FP/G'?' key':''}"><div class="l">${l}</div><div class="v">${v}</div></div>`;
       pv = `<div class="wpv" style="--tcol:${TIER_C[c]}"><div class="pp cw">${scard(p.n,{fm:'AVG',gl:`<u class="cost" style="--tcol:${TIER_C[c]}">$${c}</u>`})}</div>
         <div class="pi"><div class="ph2"><div style="min-width:0"><div class="pn">${p.n}${p.inj?` <i class="inj ${p.inj==='OUT'?'o':''}">${p.inj}</i>`:''}</div><div class="psub">${p.p?p.p+' · ':''}${p.t} · 2026-27 SEASON</div></div>
           <div class="pgm"><div class="h">${gm.length} GAME${gm.length===1?'':'S'}</div>${gm.map(x=>`<div>${x}</div>`).join('')||'<div>—</div>'}</div></div>

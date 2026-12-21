@@ -385,7 +385,7 @@ function fzSched(){
       <b class="${sa>sb?'hi':''}">${sa}</b><i>VS</i><b class="${sb>sa?'hi':''}">${sb}</b>
       <div class="side r"><span class="wl">${rb.w}-${rb.l}</span><span class="av" data-ch="${chOf(b)}"></span><small>${b.team.toUpperCase()}</small></div></div>`; }).join('');
   return `<div class="wkn"><button class="warr" ${w<=1?'disabled':''} onclick="FZ.wk=Math.max(1,FZ.wk-1);render()">◀</button><div>${w===MU.week?'▸ THIS WEEK':w<MU.week?'FINAL':'UPCOMING'}<b>${fmtD(st)} – ${fmtD(new Date(+st+6*864e5))}</b></div><button class="warr" ${w>=8?'disabled':''} onclick="FZ.wk=Math.min(8,FZ.wk+1);render()">▶</button></div>
-    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(st).toUpperCase()} – ${fmtD(new Date(+st+6*864e5)).toUpperCase()}</div>${rows}<div class="foot">TAP A MATCH-UP FOR ITS BOX SCORE</div></div>`;
+    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(st).toUpperCase()} – ${fmtD(new Date(+st+6*864e5)).toUpperCase()}</div>${rows}<div class="foot">Tap a Match-up to view how many Fantasy Points each player has earned during the displayed week.</div></div>`;
 }
 /* STANDINGS */
 function fzStand(){
@@ -676,7 +676,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 .fpt{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.fpt button{min-width:0;width:100%;text-align:center;white-space:nowrap}
 /* schedule: long team names stay inside their box */
-.mrow{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr)!important}.mrow .side{min-width:0}.mrow .side small{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr)!important}.mrow .side{min-width:0}.mrow .side small{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.8;padding-top:1px}
 </style>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* draft clock: Baller tucked into the top-left corner, text beside it */

@@ -423,7 +423,7 @@ fzSched = function(){
       <b class="${sa>sb?'hi':''}">${sa}</b><i>VS</i><b class="${sb>sa?'hi':''}">${sb}</b>
       <div class="side r"><span class="wl">${rb.wins}-${rb.losses}</span><span class="av" data-ch="${chOf(b)}"></span><small>${b.team.toUpperCase()}</small></div></div>`; }).join('');
   return `<div class="wkn"><button class="warr" ${w<=1?'disabled':''} onclick="FZ.wk=Math.max(1,FZ.wk-1);render()">◀</button><div>${w-1===LIVE.widx?'▸ THIS WEEK':w-1<LIVE.widx?'FINAL':'UPCOMING'}<b>${fmtD(wr.mon)} – ${fmtD(wr.sun)}</b></div><button class="warr" ${w>=(n||8)?'disabled':''} onclick="FZ.wk=Math.min(${n||8},FZ.wk+1);render()">▶</button></div>
-    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(wr.mon).toUpperCase()} – ${fmtD(wr.sun).toUpperCase()}</div>${rows}<div class="foot">TAP A MATCH-UP FOR EACH TEAM'S PLAYERS · ${n} WEEKS IN THE FALL RUN</div></div>`;
+    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(wr.mon).toUpperCase()} – ${fmtD(wr.sun).toUpperCase()}</div>${rows}<div class="foot">Tap a Match-up to view how many Fantasy Points each player has earned during the displayed week.</div></div>`;
 };
 /* box score for one match-up: every player who scored for each team that week (only days he was in the line-up count) */
 function muBox(home, away, w){

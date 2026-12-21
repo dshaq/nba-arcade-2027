@@ -2184,7 +2184,12 @@ function pullLeagueState(){
 
 async function loadLeagueState(){
   await _leagueStateQueue; // let any in-flight save finish first
-  const rr = await fetchRemoteLeagueStateWithTs(), remote = rr?.state || null;
+  let rr = await fetchRemoteLeagueStateWithTs();
+  // Dec 20: a failed read (busy database) used to fall through to an EMPTY default league, whose first save
+  // wiped the real one. Retry; if it still fails, stop instead of ever starting from empty.
+  for(let i=0;i<4 && !rr && !IS_TEST;i++){ await new Promise(r=>setTimeout(r, 2000*(i+1))); rr = await fetchRemoteLeagueStateWithTs(); }
+  if(!rr && !IS_TEST){ window._leagueLoadFailed = true; throw new Error('could not load the league — reload'); }
+  const remote = rr?.state || null;
   if(remote && handleStaleClient(remote)) return;
   // Test league not created yet: stop here so nothing gets saved under its name by accident
   if(IS_TEST && !remote){ window._testMissing = true; throw new Error('test league not set up yet'); }
@@ -2434,6 +2439,7 @@ function _restoreOthersLineups(target, from){
 }
 function _saveOutbox(){ try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify({uid:currentUser?.id||null, items:_outbox})); }catch(e){ console.warn('[outbox] could not store', e); } }
 function commitLeague(){
+  if(_leagueLooksEmpty(leagueState)){ console.error('[commit] refused: league has no rosters'); return Promise.resolve(); }
   if(_staleReloading) return Promise.resolve();
   logActiveChanges();
   leagueState.minBuild = Math.max(+leagueState.minBuild||0, APP_BUILD);
@@ -2611,7 +2617,10 @@ window.addEventListener('beforeunload', e=>{ if(_outbox.length && !_restartingFo
 // What the current save is doing, for the "didn't save" message and the console
 let _saveStep = '', _saveStepAt = 0;
 const _setSaveStep = st => { _saveStep = st; _saveStepAt = Date.now(); };
+// Dec 20: never save a league that has lost its rosters (that is how the real league got wiped)
+function _leagueLooksEmpty(st){ return !IS_TEST && !!st && Object.keys(st.rosters||{}).length===0 && (st.managers||[]).length>2; }
 function saveLeagueState(){
+  if(_leagueLooksEmpty(leagueState)){ console.error('[save] refused: league has no rosters'); return Promise.resolve(); }
   if(_rpcMode !== false && _shadowJson) return commitLeague();
   return _saveLeagueBlob();
 }

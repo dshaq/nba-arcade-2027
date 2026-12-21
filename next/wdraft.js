@@ -45,8 +45,6 @@ async function wdBumpBuild(){
   if(wdBumped) return; wdBumped=true;
   try{ if(!LIVE.W.bbIsComm()) return; const b=LIVE.E('APP_BUILD'); await wdApply(LIVE.E('LEAGUE_KEY'), [{op:'set', path:['minBuild'], value:b}]); }catch(e){ console.warn('[wdraft] build bump', e); }
 }
-setTimeout(()=>{ try{ if(typeof LIVE!=='undefined'&&LIVE.on) wdBumpBuild(); }catch(e){} }, 8000);
-setInterval(()=>{ try{ if(!wdBumped && typeof LIVE!=='undefined'&&LIVE.on) wdBumpBuild(); }catch(e){} }, 15000);
 async function wdReadRow(){
   const db=LIVE.E('db');
   const {data,error}=await wdTimeout(db.from('leagues').select('state,updated_at').eq('id',wdRow()).maybeSingle(),15000,'read');

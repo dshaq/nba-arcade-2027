@@ -1308,6 +1308,17 @@ function openComm(){
     b.onclick=closeComm; document.body.appendChild(b); }
   try{ W.openAdminPanel(); }catch(e){ console.warn(e); }
 }
+/* Dec 21 (Dave): the Monday Results screen (last week's Match-up + Weekly Challenge superlatives). The old app already
+   builds it the first time each manager opens the site after a week ends; it was just hidden in the background frame.
+   Show the frame while it's up; its CONTINUE marks it seen for that manager, and the frame hides again. */
+setInterval(()=>{ try{
+  if(typeof LIVE==='undefined' || !LIVE.on || !LIVE.W) return;
+  const fr=document.getElementById('eng'), m=LIVE.W.document.getElementById('week-results-modal');
+  if(m && !fr._wr && !document.getElementById('commx') && !document.querySelector('.dsplash,.greet,.vss')){
+    fr._wr=true; fr._css=fr._css||fr.style.cssText;
+    fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;background:#000'; fr.removeAttribute('aria-hidden');
+  } else if(!m && fr._wr){ fr._wr=false; if(!document.getElementById('commx')){ fr.style.cssText=fr._css; fr.setAttribute('aria-hidden','true'); } }
+}catch(e){} }, 1500);
 function closeComm(){
   const fr=document.getElementById('eng'); try{ LIVE.W.closeAdminPanel(); }catch(e){}
   if(fr&&fr._css){ fr.style.cssText=fr._css; fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1; }

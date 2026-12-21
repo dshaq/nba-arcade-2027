@@ -32,8 +32,13 @@ async function wdOps(ops){
 }
 async function wdPull(){
   if(WD.pulling) return WD.pulling;
-  // capped at 15s so one stuck request can't freeze every later save/pull
-  WD.pulling=(async()=>{ try{ await wdTimeout(LIVE.W.pullLeagueState(),15000,'pull'); }catch(e){ console.warn('[wdraft] pull',e); } wdBuild(); })().finally(()=>{ WD.pulling=false; });
+  // Dec 20 8pm: read the draft straight from the database (the app's merged pull queues behind every
+  // other save and fell behind during the draft). Cheap check of updated_at first; full read only on change.
+  WD.pulling=(async()=>{ try{
+      const ts=await wdTimeout(LIVE.W.fetchRemoteLeagueTs(),10000,'check');
+      if(ts && ts===WD.ts) return;
+      await wdFresh(); WD.ts=ts;
+    }catch(e){ console.warn('[wdraft] pull',e); } wdBuild(); })().finally(()=>{ WD.pulling=false; });
   return WD.pulling;
 }
 
@@ -90,16 +95,15 @@ async function wdPick(n, auto){
   const t=DR.teams[who], pid=LIVE.pid.get(n);
   if(!pid) return say('Can\'t find that player');
   if(!auto && who!==0) return say('Not your pick');
-  WD.busy=true;
+  WD.busy=true; if(!auto) say(`Drafting ${n}…`);
   try{
-    await wdPull();
-    if(DR.mock.at!==at) return;                            // someone already made this pick
     if(drTaken().has(n)){ say(`${n} was just taken`); return; }
     await wdOps([{op:'set', path:['drafts','2','picks',String(at+1)], value:{mid:Number(t.mid)||t.mid, pid, ts:new Date().toISOString(), auto:!!auto, by:LIVE.mid}, ifMissing:true}]);
-    await wdPull();
+    await wdFresh(); WD.ts=null;
     const got=(WD.D.picks||{})[at+1];
     if(!auto && got && String(got.pid)!==String(pid)) say('Too late, that pick was already made');
-  }catch(e){ console.error('[wdraft] pick',e); if(!auto) say('Your pick didn\'t save. Tap DRAFT again'); }
+    else if(!auto && got) say(`You drafted ${n}`);
+  }catch(e){ console.error('[wdraft] pick',e); if(!auto) say('Your pick didn\'t save ('+(e.message||e)+'). Tap DRAFT again'); }
   finally{ WD.busy=false; if(cur==='draft') render(); }
 }
 drTick = function(){ if(!DR.real) return _drTick(); };   // the real draft keeps its own clock below

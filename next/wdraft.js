@@ -1,4 +1,4 @@
-window.WD_VER = 9;   // app.js reloads NEXT pages running older draft code
+window.WD_VER = 12;   // app.js reloads NEXT pages running older draft code
 /* ════════════════════════════════════════════════════════════════════════════
    WINTER RUN DRAFT · the REAL draft (Dec 20 launch)
    Lives in the league at leagueState.drafts['2'] and is written ONLY through the database's atomic
@@ -23,6 +23,16 @@ const wdTeamName = id => { const m=wdMgr(id); return m.team_name||m.display_name
 function wdName(pid){
   if(!WD.nm || WD.nmN!==(LIVE.pid?.size||0)){ WD.nm=new Map([...(LIVE.pid||new Map())].map(([n,p])=>[String(p),n])); WD.nmN=LIVE.pid?.size||0; }
   return WD.nm.get(String(pid)) || (LIVE.E && LIVE.E(`getPlayer(${Number(pid)})?.name`)) || ('#'+pid);
+}
+/* Dec 20: phones' clocks disagree (one ran ~40s fast), which stretched turns. Use the database's clock. */
+const wdNow = () => Date.now() + (WD.skew||0);
+const wdIso = () => new Date(wdNow()).toISOString();
+async function wdSyncClock(){
+  if(WD.clockBusy || WD.clockOk) return; WD.clockBusy=true;
+  try{ const db=LIVE.E('db'); if(!db || !DR.real) return; const t1=Date.now();
+    const {data,error}=await db.rpc('league_apply',{p_id:wdRow(), p_ops:[]}); const t2=Date.now();
+    if(!error && data){ const srv=Date.parse(data); if(srv){ WD.skew=srv-(t1+t2)/2; WD.clockOk=true; console.log('[wdraft] clock offset', Math.round(WD.skew),'ms'); } }
+  }catch(e){} finally{ WD.clockBusy=false; }
 }
 const wdTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(what+' timed out')),ms))]);
 /* Dec 20 8pm: the draft lives in its OWN small row (<league>:wdraft2). The main league row is ~600 KB and busy
@@ -57,7 +67,7 @@ async function wdEnsureRow(){
   if(WD.rowOk) return;
   const r=await wdReadRow(); if(r){ WD.rowOk=true; return; }
   // first time: copy what's in the main league (list, order, start) and give pick 1 a fresh clock
-  const base=JSON.parse(JSON.stringify(wdRaw()||{})); base.resumeAt=new Date().toISOString();
+  const base=JSON.parse(JSON.stringify(wdRaw()||{})); base.resumeAt=wdIso();
   const db=LIVE.E('db');
   const {error}=await wdTimeout(db.from('leagues').upsert({id:wdRow(), state:JSON.stringify(base)},{onConflict:'id', ignoreDuplicates:true}),15000,'create');
   if(error) throw new Error(error.message||String(error));
@@ -88,7 +98,7 @@ async function wdFresh(){
     if(!(m&&(m.order||[]).length)){ const mm=await wdTimeout(LIVE.W.fetchRemoteLeagueStateWithTs(),25000,'read'); m=mm&&mm.state&&(mm.state.drafts||{})['2']; if(mm&&mm.state&&mm.state.schedule&&mm.state.schedule['2']) ls.schedule['2']=mm.state.schedule['2']; if(m) ls.drafts['2']=m; }
     if(m&&(m.order||[]).length){
       const ops=['participants','order','rounds','secs','startAt'].filter(k=>m[k]!=null).map(k=>({op:'set', path:[k], value:m[k], ifMissing:true}));
-      ops.push({op:'set', path:['resumeAt'], value:new Date().toISOString(), ifMissing:true});
+      ops.push({op:'set', path:['resumeAt'], value:wdIso(), ifMissing:true});
       await wdApply(wdRow(), ops); r=await wdReadRow();
     }
   }
@@ -111,7 +121,9 @@ function wdBuild(){
   const P0=D.picks||{}, picks=[]; let at=0;
   while(at<seq.length && P0[at+1]){ const x=P0[at+1]; picks.push({n:wdName(x.pid), pid:x.pid, team:ix(x.mid), mid:String(x.mid), auto:!!x.auto, rd:Math.floor(at/n)+1, ts:x.ts}); at++; }
   const prev = at ? Date.parse(picks[at-1].ts)||0 : 0;
-  const t0 = Math.max(prev, wdStart(D), D.resumeAt?Date.parse(D.resumeAt)||0:0);
+  WD.seen=WD.seen||{}; if(WD.seen[at]==null) WD.seen[at]=wdNow();
+  // a pick stamped by a phone whose clock runs fast lands "in the future": never start the clock later than when we saw it
+  const t0 = Math.min(Math.max(prev, wdStart(D), D.resumeAt?Date.parse(D.resumeAt)||0:0), WD.seen[at]);
   if(!DR.real){ clearInterval(DR.iv); DR.iv=null; }   // stop any practice draft's CPU clock
   DR.real=true; DR.inIt=inIt; DR.mock={order, seq, picks, at, t0, real:true};
   if(at>=seq.length && inIt) S.winter={picks:picks.filter(x=>x.team===0).map(x=>x.n), at:Date.now(), real:true};
@@ -121,7 +133,7 @@ function wdBuild(){
   if(WD.seenPick>=0 && at>WD.seenPick){ const mineNew=picks.slice(WD.seenPick).filter(x=>x.team===0 && inIt); mineNew.forEach(x=>{ try{ drSplash(x.n, x.rd, x.auto); }catch(e){} }); }
   WD.seenPick=at;
 }
-const wdStarted = () => DR.real && Date.now()>=wdStart(WD.D);
+const wdStarted = () => DR.real && wdNow()>=wdStart(WD.D);
 const wdDone = () => DR.real && DR.mock.at>=DR.mock.seq.length;
 
 /* the practice draft's functions, switched to the real draft once the order is drawn */
@@ -145,7 +157,7 @@ async function wdPick(n, auto){
   WD.busy=true; if(!auto) say(`Drafting ${n}…`);
   try{
     if(drTaken().has(n)){ say(`${n} was just taken`); return; }
-    await wdOps([{op:'set', path:['drafts','2','picks',String(at+1)], value:{mid:Number(t.mid)||t.mid, pid, ts:new Date().toISOString(), auto:!!auto, by:LIVE.mid}, ifMissing:true}]);
+    await wdOps([{op:'set', path:['drafts','2','picks',String(at+1)], value:{mid:Number(t.mid)||t.mid, pid, ts:wdIso(), auto:!!auto, by:LIVE.mid}, ifMissing:true}]);
     await wdFresh();
     const got=(WD.D.picks||{})[at+1];
     if(!auto && got && String(got.pid)!==String(pid)) say('Too late, that pick was already made');
@@ -158,7 +170,8 @@ drTick = function(){ if(!DR.real) return _drTick(); };   // the real draft keeps
 /* one clock for everyone: pulls the league, runs the countdown, and makes Auto / out-of-time picks */
 setInterval(async ()=>{
   if(typeof LIVE==='undefined' || !LIVE.on) return;
-  const now=Date.now(), D=WD.D, near=now>=Date.parse('2026-12-20T19:20:00-05:00') && !(DR.real && wdDone());
+  if(!WD.clockOk) wdSyncClock();
+  const now=wdNow(), D=WD.D, near=now>=Date.parse('2026-12-20T19:20:00-05:00') && !(DR.real && wdDone());
   const every = (cur==='draft' || (DR.real && !wdDone() && now>=wdStart(D)-60e3)) ? 3000 : near ? 10000 : 60000;
   if(now-WD.lastPull>=every){ WD.lastPull=now; const before=JSON.stringify([DR.real, DR.mock?.at, D?.paused, D?.startAt, (D?.order||[]).length, D?.auto, (D?.participants||[]).length]);
     await wdPull(); const after=JSON.stringify([DR.real, DR.mock?.at, WD.D?.paused, WD.D?.startAt, (WD.D?.order||[]).length, WD.D?.auto, (WD.D?.participants||[]).length]);
@@ -231,8 +244,8 @@ async function wdComm(act){
     if(act==='undo'){ if(!m || !m.at) return; if(!wdArm('undo')) return;
       await wdOps([{op:'del', path:['drafts','2','picks',String(m.at)]}]); WD.tried={}; WD.seenPick=m.at-1; say(`Pick #${m.at} undone`); }
     if(act==='pause'){ await wdOps([{op:'set', path:['drafts','2','paused'], value:true}]); say('Draft paused'); }
-    if(act==='resume'){ await wdOps([{op:'set', path:['drafts','2','paused'], value:false},{op:'set', path:['drafts','2','resumeAt'], value:new Date().toISOString()}]); say('Draft resumed · fresh 2:00 clock'); }
-    if(act==='now'){ if(!wdArm('now')) return; await wdOps([{op:'set', path:['drafts','2','startAt'], value:new Date().toISOString()}]); say('Draft started'); }
+    if(act==='resume'){ await wdOps([{op:'set', path:['drafts','2','paused'], value:false},{op:'set', path:['drafts','2','resumeAt'], value:wdIso()}]); say('Draft resumed · fresh 2:00 clock'); }
+    if(act==='now'){ if(!wdArm('now')) return; await wdOps([{op:'set', path:['drafts','2','startAt'], value:wdIso()}]); say('Draft started'); }
     if(act==='later'){ await wdOps([{op:'set', path:['drafts','2','startAt'], value:new Date(wdStart(D)+5*60e3).toISOString()}]); say('Start moved 5 minutes later'); }
     await wdFresh().catch(()=>wdPull());
   }catch(e){ say('Didn\'t save ('+(e.message||e)+'). Try again'); console.error(e); }

@@ -1,4 +1,4 @@
-window.WD_VER = 7;   // app.js reloads NEXT pages running older draft code
+window.WD_VER = 9;   // app.js reloads NEXT pages running older draft code
 /* ════════════════════════════════════════════════════════════════════════════
    WINTER RUN DRAFT · the REAL draft (Dec 20 launch)
    Lives in the league at leagueState.drafts['2'] and is written ONLY through the database's atomic

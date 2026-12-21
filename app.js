@@ -3037,14 +3037,15 @@ async function loadBdlInjuries(){
   // Check cache
   try{
     const cached = JSON.parse(localStorage.getItem(BDL_INJURY_CACHE_KEY)||'null');
-    if(cached && (Date.now()-cached.ts) < BDL_INJURY_CACHE_TTL){
+    if(cached && (Date.now()-cached.ts) < BDL_INJURY_CACHE_TTL && Object.keys(cached.injuries||{}).length >= 15){
       applyBdlInjuries(cached.injuries);
       return;
     }
   }catch(e){}
   try{
     const raw = await bdlFetchAll('/player_injuries');
-    if(!raw?.length) return;
+    // Dec 20: a rate-limited/partial report (the feed is ~100 players) wiped everyone's injury tags; keep the old one, retry soon
+    if(!raw?.length || raw.length < 15){ console.warn('[injuries] partial report', raw&&raw.length); setTimeout(loadBdlInjuries, 90000); return; }
     const injuries = {};
     for(const item of raw){
       const name = item.player ? bdlName(item.player) : null;

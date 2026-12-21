@@ -104,8 +104,11 @@ const pxArt = n => '';
 
 /* ── earning EXP ── */
 const PXQ = [];   // level-ups waiting to be shown
+/* Dec 21 (Dave): no EXP anywhere until Cards unlock with the Winter Run. Using a player still collects his Starter. */
+const xpLocked = () => (window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'));
 function pxGain(n, xp, why, quiet){
   if(!n || !xp || !P(n).n) return;
+  if(xpLocked()){ if(why!=='Pack duplicate') collectStarter(n, true); return; }
   if(why!=='Pack duplicate') collectStarter(n, quiet);          // using him collects his STARTER card
   const before=pxLv(n).lv; if(before>=LV_MAX) return;
   const prevShown=shownR(n);

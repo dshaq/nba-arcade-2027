@@ -178,7 +178,7 @@ function rosterStage(){
       <button class="ar" onclick="FZ.view=(FZ.view+1)%TEAMS.length;render()">▶</button></div>
     <div class="dstrip dmini">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''}" onclick="FZ.day=${k};FZ.fpm=null;FZ.pick=null;render()">${d}${k===TODAY_I?'<small>TODAY</small>':''}</button>`).join('')}</div>
     ${mine?`<div class="autos"><button onclick="autoDay()">AUTO-SET TODAY</button><button onclick="autoWeek()">AUTO-SET WEEK</button></div>`:''}
-    <div class="sg-hint">${mine?(FZ.day<TODAY_I?'PAST DAY · LINE-UP LOCKED · TAP FOR PROFILE':'HOLD + DRAG TO SWAP · TAP FOR PROFILE'+(FZ.day>TODAY_I?' · CHANGES ONLY '+DAYN[FZ.day]:'')):'TAP A CARD FOR PROFILE'}</div>
+    <div class="sg-hint">${mine?(FZ.day<TODAY_I?'PAST DAY · LINE-UP LOCKED · TAP FOR PROFILE':'HOLD + DRAG TO SWAP · TAP FOR PROFILE'):'TAP A CARD FOR PROFILE'}</div>
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
     <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n, mid:mine?null:T.mid})).join('')}</div>
     <div class="sg-lbl"><span style="color:var(--red)">BENCH</span></div>

@@ -381,7 +381,7 @@ function txPage(){
   const body=rows.map(e=>{ let sep='';
     if(FZ.txt==='prev'){ const m=+mon(e.day); if(m!==last){ last=m; sep=`<div class="txwk">MATCH-UP WEEK OF ${fmtD(new Date(m)).toUpperCase()}</div>`; } }
     return sep+`<div class="txr" data-pn="${String(e.n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><span class="${e.type==='add'?'a':'d'}">${e.type==='add'?'ADDED':'DROPPED'}</span><b>${e.n}</b><small>${String(e.who).toUpperCase()} · ${e.when}</small></div>`; }).join('');
-  return `<div class="txpage"><button class="txback" onclick="FZ.tab='waivers';render()">◀ WAIVERS</button><h3>TRANSACTIONS</h3>
+  return `<div class="txpage"><h3>TRANSACTIONS</h3>
     <div class="txtabs"><button class="${FZ.txt==='cur'?'on':''}" onclick="FZ.txt='cur';render()">CURRENT MATCH-UP <i>${cur.length}</i></button><button class="${FZ.txt==='prev'?'on':''}" onclick="FZ.txt='prev';render()">PREVIOUS <i>${prev.length}</i></button></div>
     <div class="txlist">${body||`<div class="txnone">${FZ.txt==='cur'?'NO TRANSACTIONS THIS MATCH-UP YET':'NO EARLIER TRANSACTIONS'}</div>`}</div></div>`;
 }

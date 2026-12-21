@@ -42,7 +42,7 @@ window.lvSplash = lvSplash; window.LV_LOOKS = LOOKS;
 const _complete = complete;
 complete = function(k, fromEl, val){
   const had = !!S.done[k]; _complete(k, fromEl, val);
-  if(had || !S.done[k] || LV_DEMO) return;
+  if(had || !S.done[k] || LV_DEMO || (window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'))) return;
   const m = MISSIONS.find(x=>x.k===k); if(m && m.xp) { const ch=S.active, b=lvOf(B(ch).exp).lv; B(ch).exp += m.xp; save(); const a=lvOf(B(ch).exp).lv; if(a>b){ setTimeout(()=>window.lvRewards?lvRewards(ch,b,a):lvSplash(ch,b,a,'+1 STANDARD PACK'),900); } else say(`+${m.xp} EXP`); }
 };
 // Test build: claiming the Daily Missions Reward tops your Baller up to the next level → Level-Up splash + a pack

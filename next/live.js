@@ -396,8 +396,8 @@ txEntries = function(){
   const when = e => e.ts ? new Date(e.ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()
                          : (String(e.date||'').length===8 ? new Date(+String(e.date).slice(0,4), +String(e.date).slice(4,6)-1, +String(e.date).slice(6,8)).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase() : '');
   for(const [m,log] of Object.entries(ls.waiverLog||{})){ const t=TEAMS.find(x=>x.mid===String(m)); const mm=(ls.managers||[]).find(x=>String(x.id)===String(m));
-    for(const e of log||[]){ if(!e) continue; const p=W.getPlayer(e.pid)||W.getPlayer(Number(e.pid)); all.push({type:e.type, n:p?p.name:('Player #'+e.pid), who:(t?t.team:(mm?.team_name||mm?.display_name||'?'))+(e.comm?' (COMM)':''), day:dayOf(e), when:when(e), k:e.ts||dayOf(e)+'T16'}); } }
-  return all.sort((a,b)=>String(b.k).localeCompare(String(a.k)));
+    for(const e of log||[]){ if(!e) continue; const p=W.getPlayer(e.pid)||W.getPlayer(Number(e.pid)); all.push({type:e.type, n:p?p.name:('Player #'+e.pid), who:(t?t.team:(mm?.team_name||mm?.display_name||'?'))+(e.comm?' (COMM)':''), day:dayOf(e), when:when(e), k:e.ts ? Date.parse(e.ts) : Date.parse(dayOf(e).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+'T16:00:00Z')||0}); } }
+  return all.sort((a,b)=>b.k-a.k);   // newest first, so PREVIOUS runs from last week back to October
 };
 const _fpFor = fpFor;
 fpFor = function(p){

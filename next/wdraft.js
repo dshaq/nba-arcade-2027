@@ -318,8 +318,13 @@ SCREENS.draft = draft;
 /* ── Fantasy › Winter Run: your drafted roster + the Winter schedule ── */
 const _winterBody = typeof winterBody==='function' ? winterBody : null;
 winterBody = function(){
-  const D=WD.D, ls=wdLS(), sch=(ls.schedule||{})['2']||[];
+  const D=WD.D, ls=wdLS();
   if(!DR.real || !D) return _winterBody ? _winterBody() : '';
+  /* Dec 21: the saved Winter schedule came back with the 4 AM restore and was made before tonight's order. Use it only
+     if it has exactly the drafted teams; otherwise show the schedule the order makes (the Dec 28 handover saves this one). */
+  let sch=(ls.schedule||{})['2']||[];
+  const ids=new Set((D.order||[]).map(String)), sIds=new Set(sch.flat().flatMap(x=>[String(x.home),String(x.away)]));
+  if((D.order||[]).length && (sIds.size!==ids.size || [...ids].some(x=>!sIds.has(x)))){ try{ sch=LIVE.W.buildRoundRobinSchedule(D.order.map(Number), 2); }catch(e){} }
   const m=DR.mock, done=wdDone(), mine=m.picks.filter(x=>x.team===0&&DR.inIt).map(x=>x.n);
   const w0=Date.parse('2026-12-28T12:00:00-05:00'), wk=i=>{ const a=new Date(w0+i*7*864e5), b=new Date(w0+(i*7+6)*864e5), f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'}).toUpperCase(); return `${f(a)} – ${f(b)}`; };
   const nm=id=>String(id)===String(LIVE.mid)?'YOU':wdTeamName(id).toUpperCase();

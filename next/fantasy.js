@@ -140,7 +140,7 @@ function leagueSwitcher(){
 const qfToggle = key => `<div class="qf">${['quick','full'].map(v=>`<button class="${S[key]===v?'on':''}" onclick="S.${key}='${v}';FZ.sel=null;FZ.wsel=null;save();render()">${v.toUpperCase()}</button>`).join('')}</div>`;
 function fantasy(){
   const tabs = [['battle','MATCH-UP'],['roster','ROSTER'],['waivers','WAIVERS'],['trades','TRADES'],['sched','SCHEDULE'],['stand','STANDINGS']];
-  const body = {battle:fzBattle, roster:rosterStage, waivers:wvPage, trades:()=>typeof tradesPage==='function'?tradesPage():'', sched:fzSched, stand:fzStand}[FZ.tab]();
+  const body = {battle:fzBattle, roster:rosterStage, waivers:wvPage, trades:()=>typeof tradesPage==='function'?tradesPage():'', sched:fzSched, stand:fzStand, tx:txPage}[FZ.tab]();
   const head = runHead();
   if(S.run==='winter') return mframe('fz run-winter','FANTASY', winterBody(), head);
   return mframe('fz run-'+S.run+(FZ.tab==='roster'&&S.rq==='quick'||FZ.tab==='waivers'?' quick':''),'FANTASY', `<div class="mtabs t5 t6">${tabs.map(([k,l])=>`<button class="${FZ.tab===k?'on':''}" onclick="FZ.tab='${k}';FZ.sel=null;FZ.wsel=null;FZ.drop=false;render()">${l}${k==='trades'&&window.tradeAlert&&tradeAlert()?'<i class="tdot"></i>':''}</button>`).join('')}</div>${body}`, head);
@@ -369,8 +369,22 @@ function scoutReport(){
     <div class="dlist">${s.length?s.map(p=>`<button data-n="${p.n.replace(/"/g,'&quot;')}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G · LAST 5: ${p.l5}</small></span><b style="color:var(--green);border-color:var(--green)">ADD</b></button>`).join(''):'<p>Nobody yet. Tap 🔭 SCOUT on any player.</p>'}</div></div>`);
   o.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ o.remove(); wvAdd(b.dataset.n); });
 }
-function txLog(){ overlay(`<div class="sheet" style="--c:var(--blue)"><h3>📜 TRANSACTIONS</h3><div class="tx">${S.wv.log.map(l=>`<div><span class="${l.t==='ADD'?'a':'d'}">${l.t}</span>${l.n}<small>${ME.name.toUpperCase()} · ${l.d}</small></div>`).join('')}
-  <div><span class="a">ADD</span>Saddiq Bey<small>RILEY · NOV 2</small></div><div><span class="d">DROP</span>Josh Hart<small>RILEY · NOV 2</small></div></div></div>`); }
+/* Dec 21 (Dave): Transactions is its own page again, like the original: CURRENT MATCH-UP (this Mon–Sun) and PREVIOUS
+   (grouped by match-up week). txEntries() gives {type:'add'|'drop', n, who, day:'YYYYMMDD', when}; live.js reads the league log. */
+function txEntries(){ return S.wv.log.map(l=>({type:l.t==='ADD'?'add':'drop', n:l.n, who:ME.name, day:'', when:l.d})); }
+function txLog(){ FZ.tab='tx'; FZ.txt=FZ.txt||'cur'; FZ.sel=null; FZ.wsel=null; render(); window.scrollTo?.(0,0); }
+function txPage(){
+  const all=txEntries(), ws=WEEK_START(MU.week), wsk=`${ws.getFullYear()}${String(ws.getMonth()+1).padStart(2,'0')}${String(ws.getDate()).padStart(2,'0')}`;
+  const cur=all.filter(e=>!e.day||e.day>=wsk), prev=all.filter(e=>e.day&&e.day<wsk), rows=FZ.txt==='cur'?cur:prev;
+  const mon=d=>{ const t=new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)); t.setDate(t.getDate()-((t.getDay()+6)%7)); return t; };
+  let last=null;
+  const body=rows.map(e=>{ let sep='';
+    if(FZ.txt==='prev'){ const m=+mon(e.day); if(m!==last){ last=m; sep=`<div class="txwk">MATCH-UP WEEK OF ${fmtD(new Date(m)).toUpperCase()}</div>`; } }
+    return sep+`<div class="txr" data-pn="${String(e.n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><span class="${e.type==='add'?'a':'d'}">${e.type==='add'?'ADDED':'DROPPED'}</span><b>${e.n}</b><small>${String(e.who).toUpperCase()} · ${e.when}</small></div>`; }).join('');
+  return `<div class="txpage"><button class="txback" onclick="FZ.tab='waivers';render()">◀ WAIVERS</button><h3>TRANSACTIONS</h3>
+    <div class="txtabs"><button class="${FZ.txt==='cur'?'on':''}" onclick="FZ.txt='cur';render()">CURRENT MATCH-UP <i>${cur.length}</i></button><button class="${FZ.txt==='prev'?'on':''}" onclick="FZ.txt='prev';render()">PREVIOUS <i>${prev.length}</i></button></div>
+    <div class="txlist">${body||`<div class="txnone">${FZ.txt==='cur'?'NO TRANSACTIONS THIS MATCH-UP YET':'NO EARLIER TRANSACTIONS'}</div>`}</div></div>`;
+}
 
 /* Dec 16: tap the add/drop meter to see which moves count this week */
 function wvUsed(){ const L=S.wv.log.filter(e=>e.t==='ADD'); overlay(`<div class="sheet" style="--c:var(--blue)"><h3>ADD/DROPS THIS WEEK</h3><p>${addsLeft()} left. Only adds count; drops are free.</p><div class="dlist">${L.length?L.map(e=>`<div class="wu">${e.d} · ADDED ${e.n}</div>`).join(''):'<div class="wu">No adds yet this week</div>'}</div></div>`); }
@@ -676,6 +690,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 .fpt{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.fpt button{min-width:0;width:100%;text-align:center;white-space:nowrap}
 /* schedule: long team names stay inside their box */
+.txpage{padding:4px 2px 16px}.txpage h3{text-align:center;font-size:11px;margin:10px 0 12px;color:var(--blue,#3c8cff)}
+.txback{font:inherit;font-size:6px;padding:7px 10px;border:2px solid var(--t3);border-radius:6px;background:transparent;color:var(--t2);cursor:pointer}
+.txtabs{display:flex;border-bottom:2px solid #ffffff22;margin-bottom:8px}.txtabs button{flex:1;font:inherit;font-size:6px;padding:10px 0;background:none;border:0;border-bottom:3px solid transparent;color:var(--t3);cursor:pointer}
+.txtabs button.on{color:#fff;border-bottom-color:var(--blue,#3c8cff)}.txtabs i{font-style:normal;color:var(--t3);margin-left:4px}
+.txr{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:10px 6px;border-bottom:1px solid #ffffff12;cursor:pointer}
+.txr span{grid-row:span 2;font-size:5.5px;padding:5px 0;width:58px;text-align:center;border-radius:4px;border:2px solid #000}.txr span.a{background:#38c172;color:#041}.txr span.d{background:#ffd93d;color:#320}
+.txr b{font-weight:normal;font-size:8px;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}.txr small{font-size:5px;color:var(--t3);line-height:1.6}
+.txwk{font-size:5.5px;color:var(--blue,#3c8cff);letter-spacing:.08em;padding:14px 4px 6px;border-top:2px solid #ffffff18;margin-top:4px}.txwk:first-child{border-top:0;margin-top:0}
+.txnone{text-align:center;font-size:6px;color:var(--t3);padding:32px 0}
 .mrow{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr)!important}.mrow .side{min-width:0}.mrow .side small{display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.8;padding-top:1px}
 </style>`);
 document.head.insertAdjacentHTML('beforeend',`<style>

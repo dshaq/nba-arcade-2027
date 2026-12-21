@@ -388,13 +388,16 @@ function cardShowSeed(){ if(!LIVE.on || LIVE._csSeed || typeof cardR!=='function
   const ls=LIVE.E('leagueState'); if(!ls) return; const m=((ls.cardShow||{})[LIVE.mid])||{}; let ch=0;
   for(const n of myNames()){ const pid=LIVE.pid.get(n), r=cardR(n); if(pid!=null && r!=='starter' && m[pid]!==r){ ((ls.cardShow ||= {})[LIVE.mid] ||= {})[pid]=r; ch=1; } }
   if(ch) LIVE.W.saveLeagueState(); }
-const _txLog = txLog;
-txLog = function(){
-  if(!LIVE.on) return _txLog();
+const _txEntries = txEntries;
+txEntries = function(){
+  if(!LIVE.on) return _txEntries();
   const ls=LIVE.E('leagueState'), W=LIVE.W, all=[];
-  for(const [m,log] of Object.entries(ls.waiverLog||{})){ const mm=(ls.managers||[]).find(x=>String(x.id)===String(m)); for(const e of log||[]) all.push({...e, who:(mm?.display_name||'?').replace(' (CPU)','')}); }
-  all.sort((a,b)=>String(b.ts||b.date).localeCompare(String(a.ts||a.date)));
-  overlay(`<div class="sheet" style="--c:var(--blue)"><h3>📜 TRANSACTIONS</h3><div class="tx dlist">${all.slice(0,40).map(l=>`<div><span class="${l.type==='add'?'a':'d'}">${l.type.toUpperCase()}</span>${W.getPlayer(l.pid)?.name||'?'}<small>${l.who.toUpperCase()} · ${l.date}</small></div>`).join('')}</div></div>`);
+  const dayOf = e => e.ts ? new Date(e.ts).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'') : String(e.date||'');
+  const when = e => e.ts ? new Date(e.ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()
+                         : (String(e.date||'').length===8 ? new Date(+String(e.date).slice(0,4), +String(e.date).slice(4,6)-1, +String(e.date).slice(6,8)).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase() : '');
+  for(const [m,log] of Object.entries(ls.waiverLog||{})){ const t=TEAMS.find(x=>x.mid===String(m)); const mm=(ls.managers||[]).find(x=>String(x.id)===String(m));
+    for(const e of log||[]){ if(!e) continue; const p=W.getPlayer(e.pid)||W.getPlayer(Number(e.pid)); all.push({type:e.type, n:p?p.name:('Player #'+e.pid), who:(t?t.team:(mm?.team_name||mm?.display_name||'?'))+(e.comm?' (COMM)':''), day:dayOf(e), when:when(e), k:e.ts||dayOf(e)+'T16'}); } }
+  return all.sort((a,b)=>String(b.k).localeCompare(String(a.k)));
 };
 const _fpFor = fpFor;
 fpFor = function(p){

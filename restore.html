@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>League restore</title>
+<style>body{background:#0b1020;color:#e8ecf8;font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px}
+h1{font-size:20px}button{font:600 16px system-ui;padding:12px 18px;border-radius:8px;border:0;background:#ffd93d;color:#111;cursor:pointer}
+button:disabled{opacity:.4}button.warn{background:#e94560;color:#fff}pre{background:#111833;padding:12px;border-radius:8px;white-space:pre-wrap;font-size:13px}
+.ok{color:#4ade80}.bad{color:#f87171}</style></head><body>
+<h1>NBA Arcade · restore the league from a backup file</h1>
+<p>Commissioner only. Pick the file you downloaded from the restored Supabase copy (CSV or JSON of the <b>leagues</b> row <code>nba-arcade-2027</code>). Nothing is written until you tap RESTORE twice.</p>
+<p id="who">Checking sign-in…</p>
+<input type="file" id="f" accept=".csv,.json,.txt">
+<pre id="out">No file yet.</pre>
+<button id="go" disabled>RESTORE THE LEAGUE</button>
+<pre id="res"></pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script>
+const KEY='nba-arcade-2027', MIN_BUILD=2026122003;
+const db=supabase.createClient('https://ipsngddnavymcmfbbcxu.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlwc25nZGRuYXZ5bWNtZmJiY3h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyMDk3NDMsImV4cCI6MjA5MTc4NTc0M30.0MmQn49Y0FCn3r8GFI5XspZR12YwGWTcTbv765VoJEQ');
+const $=id=>document.getElementById(id); let BK=null, armed=0;
+(async()=>{ const {data}=await db.auth.getSession(); $('who').innerHTML=data.session?'<span class="ok">Signed in.</span>':'<span class="bad">Not signed in on this browser — sign in at nba-arcade.vercel.app first, then reload this page.</span>'; })();
+function csvRows(t){ const rows=[]; let row=[], f='', q=false; for(let i=0;i<t.length;i++){ const c=t[i];
+  if(q){ if(c==='"'){ if(t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+  else if(c==='"') q=true; else if(c===','){ row.push(f); f=''; } else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c; }
+  if(f||row.length){ row.push(f); rows.push(row); } return rows; }
+function toState(v){ let s=v; for(let k=0;k<3 && typeof s==='string';k++){ try{ s=JSON.parse(s); }catch(e){ break; } } return (s&&typeof s==='object'&&!Array.isArray(s))?s:null; }
+function findState(text){
+  text=text.replace(/^\uFEFF/,'');
+  try{ const j=JSON.parse(text); const cands=Array.isArray(j)?j:[j];
+    for(const c of cands){ if(c&&c.rosters) return c; if(c&&c.state){ const s=toState(c.state); if(s&&s.rosters&&(!c.id||c.id===KEY)) return s; } } }catch(e){}
+  const rows=csvRows(text); if(rows.length>1){ const h=rows[0].map(x=>x.trim().toLowerCase()), si=h.indexOf('state'), ii=h.indexOf('id');
+    for(const r of rows.slice(1)){ if(ii>=0 && r[ii]!==KEY) continue; const s=toState(si>=0?r[si]:r[0]); if(s&&s.rosters) return s; } }
+  return null; }
+$('f').onchange=async e=>{ const file=e.target.files[0]; if(!file) return; const text=await file.text(); BK=findState(text);
+  if(!BK){ $('out').innerHTML='<span class="bad">Could not find the nba-arcade-2027 league in that file.</span>'; $('go').disabled=true; return; }
+  const ro=BK.rosters||{}, n=Object.keys(ro).length, mg=(BK.managers||[]);
+  const lines=[`Size: ${(JSON.stringify(BK).length/1024).toFixed(0)} KB`, `Teams with rosters: ${n}`, `Managers: ${mg.length}`, `Fall draft: ${(BK.drafts||{})['1']?'yes':'no'}`, `Schedule runs: ${Object.keys(BK.schedule||{}).join(', ')}`, ''];
+  for(const [mid,ids] of Object.entries(ro)){ const m=mg.find(x=>String(x.id)===String(mid)); lines.push(`  ${(m&&(m.display_name||m.team_name))||('#'+mid)}: ${(ids||[]).length} players`); }
+  const live=await db.from('leagues').select('state,updated_at').eq('id',KEY).maybeSingle(); const L=live.data?toState(live.data.state):null;
+  lines.push('', `LIVE right now: ${L?Object.keys(L.rosters||{}).length:'?'} teams with rosters, ${L?(JSON.stringify(L).length/1024).toFixed(0):'?'} KB`);
+  $('out').textContent=lines.join('\n'); $('go').disabled=!(n>=5);
+};
+$('go').onclick=async()=>{ if(!BK) return; const now=Date.now();
+  if(!armed||now-armed>6000){ armed=now; $('go').textContent='TAP AGAIN TO OVERWRITE THE LIVE LEAGUE'; $('go').className='warn'; return; }
+  armed=0; $('go').disabled=true; $('go').textContent='RESTORING…';
+  const st=JSON.parse(JSON.stringify(BK)); st.minBuild=Math.max(+st.minBuild||0, MIN_BUILD);
+  if(st.drafts) delete st.drafts['2'];   // tonight's Winter draft is redone from scratch
+  const {error}=await db.from('leagues').update({state:JSON.stringify(st)}).eq('id',KEY);
+  if(error){ $('res').innerHTML='<span class="bad">Failed: '+error.message+'</span>'; $('go').disabled=false; $('go').textContent='RESTORE THE LEAGUE'; $('go').className=''; return; }
+  const back=await db.from('leagues').select('state,updated_at').eq('id',KEY).maybeSingle(); const B=back.data?toState(back.data.state):null;
+  $('res').innerHTML=B&&Object.keys(B.rosters||{}).length===Object.keys(BK.rosters).length?'<span class="ok">Restored. Live league now has '+Object.keys(B.rosters).length+' teams with rosters. Everyone\'s app reloads itself within a minute.</span>':'<span class="bad">Write went through but the read-back looks wrong — tell Claude.</span>';
+  $('go').textContent='DONE'; };
+</script></body></html>

@@ -23,14 +23,17 @@ function wdName(pid){
   if(!WD.nm || WD.nmN!==(LIVE.pid?.size||0)){ WD.nm=new Map([...(LIVE.pid||new Map())].map(([n,p])=>[String(p),n])); WD.nmN=LIVE.pid?.size||0; }
   return WD.nm.get(String(pid)) || (LIVE.E && LIVE.E(`getPlayer(${Number(pid)})?.name`)) || ('#'+pid);
 }
+const wdTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(what+' timed out')),ms))]);
 async function wdOps(ops){
   const db=LIVE.E('db'); if(!db) throw new Error('not connected');
-  const {error}=await db.rpc('league_apply',{p_id:LIVE.E('LEAGUE_KEY'), p_ops:ops});
+  // Dec 20: never hang silently (a stuck auth refresh left SAVE LIST doing nothing)
+  const {error}=await wdTimeout(db.rpc('league_apply',{p_id:LIVE.E('LEAGUE_KEY'), p_ops:ops}),12000,'save');
   if(error) throw new Error(error.message||String(error));
 }
 async function wdPull(){
   if(WD.pulling) return WD.pulling;
-  WD.pulling=(async()=>{ try{ await LIVE.W.pullLeagueState(); }catch(e){ console.warn('[wdraft] pull',e); } wdBuild(); })().finally(()=>{ WD.pulling=false; });
+  // capped at 15s so one stuck request can't freeze every later save/pull
+  WD.pulling=(async()=>{ try{ await wdTimeout(LIVE.W.pullLeagueState(),15000,'pull'); }catch(e){ console.warn('[wdraft] pull',e); } wdBuild(); })().finally(()=>{ WD.pulling=false; });
   return WD.pulling;
 }
 
@@ -122,9 +125,15 @@ const wdArmed = k => WDC.arm[k] && Date.now()-WDC.arm[k]<5000;
 function wdToggle(id){ const s=WDC.sel||new Set((WD.D?.participants||[]).map(String)); WDC.sel=s; s.has(String(id))?s.delete(String(id)):s.add(String(id)); render(); }
 async function wdSaveList(){
   const ids=[...(WDC.sel||[])].map(Number).filter(x=>!isNaN(x));
-  try{ await wdOps([{op:'set', path:['drafts','2','participants'], value:ids}]); await wdPull(); WDC.sel=null; say(`Saved · ${ids.length} teams in the Winter Run`); }
-  catch(e){ say('Didn\'t save. Try again'); console.error(e); }
-  render();
+  if(WDC.saving) return; WDC.saving=true; say('Saving…'); render();
+  try{
+    await wdOps([{op:'set', path:['drafts','2','participants'], value:ids}]);
+    // show it right away; the background pull catches up (it used to wait on a pull that could hang)
+    try{ const ls=LIVE.E('leagueState'); ls.drafts=ls.drafts||{}; ls.drafts['2']=ls.drafts['2']||{}; ls.drafts['2'].participants=ids; }catch(e){}
+    WDC.sel=null; wdBuild(); say(`Saved · ${ids.length} teams in the Winter Run`);
+    wdTimeout(wdPull(),15000,'pull').catch(()=>{});
+  }catch(e){ say('Didn\'t save ('+(e.message||e)+'). Try again'); console.error(e); }
+  finally{ WDC.saving=false; render(); }
 }
 async function wdDraw(){
   const D=WD.D||{}, ids=(D.participants||[]).map(Number);
@@ -136,7 +145,7 @@ async function wdDraw(){
                  {op:'set', path:['drafts','2','rounds'], value:DRAFT_ROUNDS, ifMissing:true},
                  {op:'set', path:['drafts','2','secs'], value:PICK_SECS, ifMissing:true},
                  {op:'set', path:['drafts','2','startAt'], value:WD_START_DEFAULT, ifMissing:true}]);
-    await wdPull();
+    await wdTimeout(wdPull(),15000,'refresh');
     const got=(WD.D?.order||[]).map(Number);
     /* the Winter schedule, from the order that actually landed (round robin over the Winter weeks) */
     const sched=LIVE.W.buildRoundRobinSchedule(got, 2);
@@ -169,7 +178,7 @@ function wdCommPanel(){
   if(!DR.real){
     body=`<p class="wdc-p">1 · Tick every team that's in the Winter Run, then SAVE. Anyone missing hasn't created a profile yet.</p>
       <div class="wdc-list">${mg.map(m=>`<label class="${sel.has(String(m.id))?'on':''}" onclick="event.preventDefault();wdToggle('${m.id}')"><i>${sel.has(String(m.id))?'✓':''}</i><span>${(m.display_name||'?')}</span><small>${(m.team_name||'')}</small></label>`).join('')}</div>
-      <button class="btn ${dirty?'':'alt'}" onclick="wdSaveList()">SAVE LIST · ${sel.size} TEAMS${dirty?' (NOT SAVED)':''}</button>
+      <button class="btn ${dirty?'':'alt'}" onclick="wdSaveList()">${WDC.saving?'SAVING…':`SAVE LIST · ${sel.size} TEAMS${dirty?' (NOT SAVED)':''}`}</button>
       <p class="wdc-p">2 · At 7:30 PM ET: draw the random order. This also makes the Winter schedule.</p>
       <button class="btn ${wdArmed('draw')?'warn':''}" ${(D.participants||[]).length>=2&&!dirty?'':'disabled'} onclick="wdDraw()">${wdArmed('draw')?'TAP AGAIN TO DRAW':'🎲 DRAW ORDER · '+(D.participants||[]).length+' TEAMS'}</button>`;
   } else {

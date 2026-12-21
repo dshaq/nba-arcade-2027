@@ -15,7 +15,7 @@
 const WD = {D:null, busy:false, tried:{}, lastPull:0, pulling:false, arm:0, seenPick:-1};
 const WD_START_DEFAULT = '2026-12-20T20:00:00-05:00';
 const wdLS = () => (typeof LIVE!=='undefined' && LIVE.on && LIVE.E('leagueState')) || {};
-const wdRaw = () => (wdLS().drafts||{})['2'] || null;
+const wdRaw = () => WD.row || (wdLS().drafts||{})['2'] || null;   // WD.row = the draft's own row, once read
 const wdStart = D => Date.parse((D&&D.startAt)||WD_START_DEFAULT);
 const wdMgr = id => (wdLS().managers||[]).find(m=>String(m.id)===String(id)) || {};
 const wdTeamName = id => { const m=wdMgr(id); return m.team_name||m.display_name||('Team '+id); };
@@ -24,31 +24,62 @@ function wdName(pid){
   return WD.nm.get(String(pid)) || (LIVE.E && LIVE.E(`getPlayer(${Number(pid)})?.name`)) || ('#'+pid);
 }
 const wdTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(what+' timed out')),ms))]);
-async function wdOps(ops){
+/* Dec 20 8pm: the draft lives in its OWN small row (<league>:wdraft2). The main league row is ~600 KB and busy
+   with everyone's stat saves, so picks there timed out. drafts.2.* ops go to the small row; anything else (the
+   Winter schedule) still goes to the main row. The Dec 28 handover reads the picks from this row. */
+const wdRow = () => LIVE.E('LEAGUE_KEY')+':wdraft2';
+async function wdApply(id, ops){
   const db=LIVE.E('db'); if(!db) throw new Error('not connected');
-  // Dec 20: never hang silently (a stuck auth refresh left SAVE LIST doing nothing)
-  const {error}=await wdTimeout(db.rpc('league_apply',{p_id:LIVE.E('LEAGUE_KEY'), p_ops:ops}),40000,'save');
+  const {error}=await wdTimeout(db.rpc('league_apply',{p_id:id, p_ops:ops}),25000,'save');
   if(error) throw new Error(error.message||String(error));
+}
+async function wdOps(ops){
+  const dr=ops.filter(o=>o.path[0]==='drafts'&&String(o.path[1])==='2').map(o=>({...o, path:o.path.slice(2)}));
+  const main=ops.filter(o=>!(o.path[0]==='drafts'&&String(o.path[1])==='2'));
+  if(dr.length){ await wdEnsureRow(); await wdApply(wdRow(), dr); }
+  if(main.length) await wdApply(LIVE.E('LEAGUE_KEY'), main);
+}
+async function wdReadRow(){
+  const db=LIVE.E('db');
+  const {data,error}=await wdTimeout(db.from('leagues').select('state,updated_at').eq('id',wdRow()).maybeSingle(),15000,'read');
+  if(error) throw new Error(error.message||String(error));
+  if(!data) return null;
+  let st=data.state; try{ if(typeof st==='string') st=JSON.parse(st); if(typeof st==='string') st=JSON.parse(st); }catch(e){ st={}; }
+  return {state:st||{}, ts:data.updated_at};
+}
+async function wdEnsureRow(){
+  if(WD.rowOk) return;
+  const r=await wdReadRow(); if(r){ WD.rowOk=true; return; }
+  // first time: copy what's in the main league (list, order, start) and give pick 1 a fresh clock
+  const base=JSON.parse(JSON.stringify(wdRaw()||{})); base.resumeAt=new Date().toISOString();
+  const db=LIVE.E('db');
+  const {error}=await wdTimeout(db.from('leagues').upsert({id:wdRow(), state:JSON.stringify(base)},{onConflict:'id', ignoreDuplicates:true}),15000,'create');
+  if(error) throw new Error(error.message||String(error));
+  WD.rowOk=true;
 }
 async function wdPull(){
   if(WD.pulling) return WD.pulling;
   // Dec 20 8pm: read the draft straight from the database (the app's merged pull queues behind every
   // other save and fell behind during the draft). Cheap check of updated_at first; full read only on change.
   WD.pulling=(async()=>{ try{
-      const ts=await wdTimeout(LIVE.W.fetchRemoteLeagueTs(),10000,'check');
-      if(ts && ts===WD.ts) return;
-      await wdFresh(); WD.ts=ts;
+      if(WD.rowOk || (wdRaw()?.order||[]).length){
+        const {data}=await wdTimeout(LIVE.E('db').from('leagues').select('updated_at').eq('id',wdRow()).maybeSingle(),10000,'check');
+        if(data && data.updated_at===WD.ts) return;
+      }
+      await wdFresh();
     }catch(e){ console.warn('[wdraft] pull',e); } wdBuild(); })().finally(()=>{ WD.pulling=false; });
   return WD.pulling;
 }
 
 /* Dec 20: read the Winter draft straight from the database (a merged pull could miss it) */
 async function wdFresh(){
-  const r=await wdTimeout(LIVE.W.fetchRemoteLeagueStateWithTs(),25000,'read'); const st=r&&r.state; if(!st) throw new Error('could not read the league');
   const ls=LIVE.E('leagueState'); ls.drafts=ls.drafts||{}; ls.schedule=ls.schedule||{};
-  if(st.drafts&&st.drafts['2']) ls.drafts['2']=st.drafts['2'];
-  if(st.schedule&&st.schedule['2']) ls.schedule['2']=st.schedule['2'];
-  wdBuild(); return (st.drafts||{})['2']||{};
+  let r=await wdReadRow();
+  if(!r && (wdRaw()?.order||[]).length){ await wdEnsureRow(); r=await wdReadRow(); }
+  if(r){ WD.row=r.state; WD.ts=r.ts; }
+  else { const m=await wdTimeout(LIVE.W.fetchRemoteLeagueStateWithTs(),25000,'read'); const st=m&&m.state;
+    if(st&&st.drafts&&st.drafts['2']) ls.drafts['2']=st.drafts['2']; if(st&&st.schedule&&st.schedule['2']) ls.schedule['2']=st.schedule['2']; }
+  wdBuild(); return ls.drafts['2']||{};
 }
 /* league state → the shape the Draft page already draws (DR.mock), with you as team 0 */
 function wdBuild(){
@@ -99,7 +130,7 @@ async function wdPick(n, auto){
   try{
     if(drTaken().has(n)){ say(`${n} was just taken`); return; }
     await wdOps([{op:'set', path:['drafts','2','picks',String(at+1)], value:{mid:Number(t.mid)||t.mid, pid, ts:new Date().toISOString(), auto:!!auto, by:LIVE.mid}, ifMissing:true}]);
-    await wdFresh(); WD.ts=null;
+    await wdFresh();
     const got=(WD.D.picks||{})[at+1];
     if(!auto && got && String(got.pid)!==String(pid)) say('Too late, that pick was already made');
     else if(!auto && got) say(`You drafted ${n}`);

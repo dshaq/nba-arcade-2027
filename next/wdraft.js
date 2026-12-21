@@ -37,6 +37,14 @@ async function wdPull(){
   return WD.pulling;
 }
 
+/* Dec 20: read the Winter draft straight from the database (a merged pull could miss it) */
+async function wdFresh(){
+  const r=await wdTimeout(LIVE.W.fetchRemoteLeagueStateWithTs(),12000,'read'); const st=r&&r.state; if(!st) throw new Error('could not read the league');
+  const ls=LIVE.E('leagueState'); ls.drafts=ls.drafts||{}; ls.schedule=ls.schedule||{};
+  if(st.drafts&&st.drafts['2']) ls.drafts['2']=st.drafts['2'];
+  if(st.schedule&&st.schedule['2']) ls.schedule['2']=st.schedule['2'];
+  wdBuild(); return (st.drafts||{})['2']||{};
+}
 /* league state → the shape the Draft page already draws (DR.mock), with you as team 0 */
 function wdBuild(){
   const D=wdRaw(); WD.D=D;
@@ -131,7 +139,7 @@ async function wdSaveList(){
     // show it right away; the background pull catches up (it used to wait on a pull that could hang)
     try{ const ls=LIVE.E('leagueState'); ls.drafts=ls.drafts||{}; ls.drafts['2']=ls.drafts['2']||{}; ls.drafts['2'].participants=ids; }catch(e){}
     WDC.sel=null; wdBuild(); say(`Saved · ${ids.length} teams in the Winter Run`);
-    wdTimeout(wdPull(),15000,'pull').catch(()=>{});
+    wdFresh().catch(()=>{});
   }catch(e){ say('Didn\'t save ('+(e.message||e)+'). Try again'); console.error(e); }
   finally{ WDC.saving=false; render(); }
 }
@@ -145,13 +153,13 @@ async function wdDraw(){
                  {op:'set', path:['drafts','2','rounds'], value:DRAFT_ROUNDS, ifMissing:true},
                  {op:'set', path:['drafts','2','secs'], value:PICK_SECS, ifMissing:true},
                  {op:'set', path:['drafts','2','startAt'], value:WD_START_DEFAULT, ifMissing:true}]);
-    await wdTimeout(wdPull(),15000,'refresh');
-    const got=(WD.D?.order||[]).map(Number);
+    const d2=await wdFresh();
+    const got=(d2.order||order).map(Number);
     /* the Winter schedule, from the order that actually landed (round robin over the Winter weeks) */
     const sched=LIVE.W.buildRoundRobinSchedule(got, 2);
-    await wdOps([{op:'set', path:['schedule','2'], value:sched}]); await wdPull();
+    await wdOps([{op:'set', path:['schedule','2'], value:sched}]); await wdFresh();
     say(`Order drawn · ${got.length} teams · ${sched.length}-week Winter schedule made`);
-  }catch(e){ say('Didn\'t save. Try again'); console.error(e); }
+  }catch(e){ say('Didn\'t save ('+(e.message||e)+'). Try again'); console.error(e); }
   render();
 }
 async function wdComm(act){
@@ -165,8 +173,8 @@ async function wdComm(act){
     if(act==='resume'){ await wdOps([{op:'set', path:['drafts','2','paused'], value:false},{op:'set', path:['drafts','2','resumeAt'], value:new Date().toISOString()}]); say('Draft resumed · fresh 2:00 clock'); }
     if(act==='now'){ if(!wdArm('now')) return; await wdOps([{op:'set', path:['drafts','2','startAt'], value:new Date().toISOString()}]); say('Draft started'); }
     if(act==='later'){ await wdOps([{op:'set', path:['drafts','2','startAt'], value:new Date(wdStart(D)+5*60e3).toISOString()}]); say('Start moved 5 minutes later'); }
-    await wdPull();
-  }catch(e){ say('Didn\'t save. Try again'); console.error(e); }
+    await wdFresh().catch(()=>wdPull());
+  }catch(e){ say('Didn\'t save ('+(e.message||e)+'). Try again'); console.error(e); }
   render();
 }
 function wdCommPanel(){

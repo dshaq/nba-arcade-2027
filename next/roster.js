@@ -566,6 +566,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .itape{position:absolute;left:auto;right:0;top:0;bottom:auto;width:100%;z-index:90;transform:translate(50%,-50%) rotate(45deg) translateY(24cqw);display:flex;justify-content:center;padding:.4em 0 .32em;font-size:max(5px,7.5cqw);border-top:1px solid #000;border-bottom:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.55);pointer-events:none;font-family:'Press Start 2P',monospace;line-height:1}
 .itape i{font-style:normal;letter-spacing:.04em}.itape.lng i{font-size:.8em;letter-spacing:0}
 .itape.t-out{background:#ff3b5c;color:#fff;text-shadow:1px 1px 0 #7a0a1c}.itape.t-dbt{background:#ff8a1f;color:#1a0a00}.itape.t-q{background:#ffd93d;color:#1a1400}.itape.t-prb{background:#39d98a;color:#00210f}
+/* Dec 21 (Dave): the injury tag is a tab on the card's top-left edge, above the border, tucked BEHIND the portrait
+   (z 1 < the cut-out's 8), so it never covers a face. Replaces the corner ribbon. */
+.k .iribw{inset:auto;left:7%;top:0;overflow:visible;z-index:1;transform:translateY(-100%);container-type:normal;border-radius:0}
+.k .iribw .itape{position:static;transform:none;width:auto;display:inline-block;padding:.55em .8em .4em;font-size:max(5px,5.6cqw);border:2px solid #000;border-bottom:0;border-radius:.5em .5em 0 0;box-shadow:none;line-height:1}
+.k .iribw .itape.lng i{font-size:1em}
 .kc6 .itape{border-width:2px}.kduel .kc6 .itape,.evc .kc6 .itape{border-width:1px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}

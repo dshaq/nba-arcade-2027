@@ -973,7 +973,7 @@ function openMenu(){
   const o=overlay(`<div class="sheet"><h3>MORE</h3><div class="menu">
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
-    ${STAFF()?`<a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>`:''}
+    ${(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.W&&LIVE.W.bbIsComm&&LIVE.W.bbIsComm())?`<a href="#" onclick="event.preventDefault();openComm()" style="text-decoration:none"><span>🛠</span>Commissioner Panel<small>WEEK PREVIEW · CHALLENGES · DUELS · ROSTERS</small></a>`:''}${STAFF()?`<a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>`:''}
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>VIEW USER STATS</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>MODES · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
     ${STAFF()?`<div class="mcap">PREVIEW SWITCHES</div>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
@@ -1295,5 +1295,24 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="lvmulti.js?v=2"></script>
 <script src="cloud.js?v=6"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
+<script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden
+   frame (#eng); this just shows that frame full-screen with its panel open, and hides it again. No second copy loads. */
+function openComm(){
+  const fr=document.getElementById('eng'), W=LIVE&&LIVE.W; if(!fr||!W) return say&&say('Still connecting… try again in a moment');
+  document.querySelectorAll('.ov').forEach(o=>o.remove());
+  fr._css=fr._css||fr.style.cssText;
+  fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;background:#000';
+  fr.removeAttribute('aria-hidden'); fr.tabIndex=0;
+  let b=document.getElementById('commx'); if(!b){ b=document.createElement('button'); b.id='commx'; b.textContent='✕ BACK TO NBA ARCADE';
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:100001;font:12px "Press Start 2P",monospace;padding:12px 16px;border:2px solid #fff;border-radius:8px;background:#e94560;color:#fff;box-shadow:0 4px 0 #000';
+    b.onclick=closeComm; document.body.appendChild(b); }
+  try{ W.openAdminPanel(); }catch(e){ console.warn(e); }
+}
+function closeComm(){
+  const fr=document.getElementById('eng'); try{ LIVE.W.closeAdminPanel(); }catch(e){}
+  if(fr&&fr._css){ fr.style.cssText=fr._css; fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1; }
+  document.getElementById('commx')?.remove(); try{ render(); }catch(e){}
+}
+</script>
 </body>
 </html>

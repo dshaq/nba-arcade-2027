@@ -91,8 +91,8 @@ function mondayText(pick){
 function nextLine(){ clearTimeout(FZ._tw); FZ._typed=1; typewrite(document.getElementById('dlg'), battleText(), 45); }   // tap = type it out again
 
 /* ── Roster moves ─────────────────────────────────────────────────────────── */
-const getSlot = pos => ({a:S.fl.act, b:S.fl.bench, i:S.fl.ir})[pos[0]][+pos.slice(1)];
-const setSlot = (pos,n) => { ({a:S.fl.act, b:S.fl.bench, i:S.fl.ir})[pos[0]][+pos.slice(1)] = n; };
+const getSlot = pos => { const F=FL(); return ({a:F.act, b:F.bench, i:F.ir})[pos[0]][+pos.slice(1)]; };
+const setSlot = (pos,n) => { const F=FL(); ({a:F.act, b:F.bench, i:F.ir})[pos[0]][+pos.slice(1)] = n; };
 const nm = n => { const p=P(n); return p.s.charAt(0)+p.s.slice(1).toLowerCase(); };
 function recs(){
   const A=S.fl.act, out=[], used=new Set(), lk=n=>typeof lockedN==='function'&&lockedN(n);
@@ -108,10 +108,11 @@ function recs(){
   return out.filter(r=>free(r.a) && free(r.b));
 }
 function swapPos(a,b){
-  const na=getSlot(a), nb=getSlot(b);
+  if(!dayEditable(a,b)) return false;
+  const na=getSlot(a), nb=getSlot(b), prev=S.fl.act.filter(Boolean);
   if(b[0]==='i' && na && !isOut(na)){ say('Only OUT players can go on IR'); return false; }
   if(a[0]==='i' && nb && !isOut(nb)){ say('Only OUT players can go on IR'); return false; }
-  setSlot(a,nb); setSlot(b,na); save(); return true;
+  setSlot(a,nb); setSlot(b,na); dayCommit(prev); return true;
 }
 function doRec(k){ const r=recs()[k]; if(!r) return; if(swapPos(r.from,r.to)){ render(); say(r.to==='i0'?`${nm(r.a)} moved to IR`:`${nm(r.a)} is in`); lineupCheck(); } }
 function lineupCheck(){ if(!recs().length && !S.done.lineup) setTimeout(()=>complete('lineup', document.querySelector('.qgrid')||document.querySelector('.rlist')), 250); }

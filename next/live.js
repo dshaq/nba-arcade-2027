@@ -318,12 +318,13 @@ const _days = days; days = () => LIVE.on ? LIVE.days.map(d=>({...d})) : _days();
 const _swapPos = swapPos;
 swapPos = function(a,b){
   if(!LIVE.on) return _swapPos(a,b);
-  const W=LIVE.W, na=getSlot(a), nb=getSlot(b);
-  for(const n of [na,nb]) if(n && W.isPlayerLocked(W.getPlayer(LIVE.pid.get(n)))){ say(`🔒 ${nm(n)}'s game has started`); return false; }
+  if(!dayEditable(a,b)) return false;
+  const W=LIVE.W, na=getSlot(a), nb=getSlot(b), prev=S.fl.act.filter(Boolean);
+  if(FZ.day===TODAY_I) for(const n of [na,nb]) if(n && W.isPlayerLocked(W.getPlayer(LIVE.pid.get(n)))){ say(`🔒 ${nm(n)}'s game has started`); return false; }
   if(b[0]==='i' && na && !isOut(na)){ say('Only OUT players can go on IR'); return false; }
   if(a[0]==='i' && nb && !isOut(nb)){ say('Only OUT players can go on IR'); return false; }
   setSlot(a,nb); setSlot(b,na);
-  commitLineup();
+  dayCommit(prev);
   return true;
 };
 const _commitLineup = commitLineup, _commitPlan = commitPlan;
@@ -339,6 +340,15 @@ commitPlan = function(di, names){
   const W=LIVE.W, ls=LIVE.E('leagueState'), mid=LIVE.mid, ymd=W.ymd(new Date(+WEEK_START(MU.week)+di*864e5+432e5));
   ((ls.lineupPlans ||= {})[mid] ||= {})[ymd] = W.planEligible(mid, names.map(n=>LIVE.pid.get(n)));
   clearTimeout(LIVE._planT); LIVE._planT=setTimeout(()=>W.saveLeagueState().then(afterAction), 300);
+};
+/* Dec 21: a later day's line-up comes from the league's saved plan for that date */
+const _planExact = planExact;
+planExact = function(di){
+  if(!LIVE.on) return _planExact(di);
+  const W=LIVE.W, ls=LIVE.E('leagueState'), ymd=W.ymd(new Date(+WEEK_START(MU.week)+di*864e5+432e5));
+  const ids=((ls.lineupPlans||{})[LIVE.mid]||{})[ymd]; if(!ids) return null;
+  const byId=new Map([...LIVE.pid].map(([n,id])=>[String(id),n]));
+  return ids.map(id=>byId.get(String(id))).filter(Boolean);
 };
 lockedN = n => LIVE.on ? !!LIVE.W.isPlayerLocked(LIVE.W.getPlayer(LIVE.pid.get(n))) : false;
 wvMax = () => LIVE.on ? (LIVE.E('WAIVER_WEEKLY')||7) : 7;

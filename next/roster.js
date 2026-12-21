@@ -77,6 +77,36 @@ const scard = (n, o={}) => card16(n, null, o);
 var commitLineup = () => { save(); };            // write S.fl back
 var commitPlan = (di, names) => { (S.plans ||= {})[di] = names; save(); };
 var lockedN = n => false;                         // has this player's game started?
+/* Dec 21 · EACH DAY HAS ITS OWN LINE-UP (Dave). Today's line-up is S.fl; a later day shows its saved plan (or, if it
+   has none, today's line-up as the starting point). Editing a later day saves only that day's plan. Editing TODAY
+   first pins every later day that has no plan yet to the line-up it was showing, so today's change stays on today.
+   Past days are read-only. IR is shared (it's a roster spot, not a daily choice), so it's only changed on TODAY. */
+var planExact = di => (S.plans||{})[di] || null;    // live.js reads the league's plans
+/* like the league: a day without its own plan uses the latest plan before it (after today), else today's line-up */
+function planFor(di){ for(let k=di;k>TODAY_I;k--){ const p=planExact(k); if(p) return p; } return null; }
+function dayView(di){
+  const pool=[...S.fl.act, ...S.fl.bench].filter(Boolean), plan=(planFor(di)||[]).filter(n=>pool.includes(n));
+  const key=di+'|'+pool.join(',')+'|'+plan.join(',');
+  if(FZ._dv && FZ._dv.key===key) return FZ._dv;
+  const act = plan.length ? plan.slice(0,ACT_N) : S.fl.act.filter(Boolean);
+  const A=[...act]; while(A.length<ACT_N) A.push(null);
+  const B=pool.filter(n=>!act.includes(n)); while(B.length<BENCH_N) B.push(null);
+  return FZ._dv={key, di, act:A, bench:B, ir:S.fl.ir};
+}
+function FL(){ return (typeof FZ!=='undefined' && FZ.view===0 && FZ.day>TODAY_I) ? dayView(FZ.day) : S.fl; }
+function dayEditable(a,b){
+  if(FZ.day<TODAY_I){ say('That day is over · its line-up is locked'); return false; }
+  if(FZ.day>TODAY_I && (a[0]==='i'||b[0]==='i')){ say('IR moves happen on TODAY'); return false; }
+  return true;
+}
+function dayAct(di){ const p=planFor(di); const pool=[...S.fl.act, ...S.fl.bench].filter(Boolean); return p ? p.filter(n=>pool.includes(n)) : S.fl.act.filter(Boolean); }
+/* pin days after `from` that have no plan of their own to what they show now, so an edit stays on its own day */
+function freezeLater(prev, from=TODAY_I){ const keep={}; for(let di=from+1; di<7; di++) if(!planExact(di)) keep[di]= from===TODAY_I ? (planFor(di)||prev) : dayAct(di);
+  for(const di in keep) commitPlan(+di, keep[di]); }
+function dayCommit(prevToday){
+  if(FZ.day>TODAY_I){ const F=FL(), act=F.act.filter(Boolean); freezeLater(null, FZ.day); commitPlan(FZ.day, act); FZ._dv=null; return; }
+  freezeLater(prevToday); commitLineup();
+}
 /* Dec 15 · injury tape (Dave & Dan picked "Caution Tape", solid colour): every status gets a band across the card,
    red OUT · orange DOUBTFUL · yellow QUESTIONABLE / DAY-TO-DAY · green PROBABLE. Used on small and large cards. */
 function injCls(l){ l=String(l||'').toUpperCase(); return /OUT|INJ|SUSP/.test(l)?'t-out':/DOUBT/.test(l)?'t-dbt':/PROB/.test(l)?'t-prb':'t-q'; }
@@ -106,6 +136,7 @@ function lineupIssues(di=TODAY_I, pool){
 }
 function autoDay(silent){
   const ch=[], before=new Set(S.fl.act.filter(Boolean));
+  freezeLater(S.fl.act.filter(Boolean));
   if(!S.fl.ir[0]){ for(const k of ['act','bench']) S.fl[k].forEach((n,i)=>{ if(n && isOut(n) && !S.fl.ir[0] && !lockedN(n)){ S.fl.ir[0]=n; S.fl[k][i]=null; ch.push(`${nm(n)} → IR`); } }); }
   const pool=[...S.fl.act, ...S.fl.bench].filter(Boolean), b=bestFor(TODAY_I, pool);
   S.fl.act=[...b.act]; while(S.fl.act.length<ACT_N) S.fl.act.push(null);
@@ -139,17 +170,18 @@ function lineupSheet(when, ch, issues, locked=[]){
 function rosterStage(){
   const i=FZ.view, mine=i===0, T=TEAMS[i];
   const names = mine ? null : OTHER[i]||[];
-  const act = mine ? S.fl.act : names.slice(0,ACT_N), bench = mine ? S.fl.bench : names.slice(ACT_N);
+  const act = mine ? FL().act : names.slice(0,ACT_N), bench = mine ? FL().bench : names.slice(ACT_N);
   const selN = mine && FZ.pick ? getSlot(FZ.pick) : null;
   return `<div class="stage ${mine?'':'ro'}">
     <div class="sg-head"><button class="ar" onclick="FZ.view=(FZ.view+TEAMS.length-1)%TEAMS.length;render()">◀</button>
       <div class="sg-t"><small>${mine?'SELECT YOUR STARTERS':T.m.toUpperCase()+"'S ROSTER"}</small><b>${T.team.toUpperCase()}</b></div>
       <button class="ar" onclick="FZ.view=(FZ.view+1)%TEAMS.length;render()">▶</button></div>
     <div class="dstrip dmini">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''}" onclick="FZ.day=${k};FZ.fpm=null;FZ.pick=null;render()">${d}${k===TODAY_I?'<small>TODAY</small>':''}</button>`).join('')}</div>
-    ${mine?`<div class="autos"><button onclick="autoDay()">⚡ AUTO-SET TODAY</button><button onclick="autoWeek()">📅 AUTO-SET WEEK</button></div>`:''}
+    ${mine?`<div class="autos"><button onclick="autoDay()">AUTO-SET TODAY</button><button onclick="autoWeek()">AUTO-SET WEEK</button></div>`:''}
+    <div class="sg-hint">${mine?(FZ.day<TODAY_I?'PAST DAY · LINE-UP LOCKED · TAP FOR PROFILE':'HOLD + DRAG TO SWAP · TAP FOR PROFILE'+(FZ.day>TODAY_I?' · CHANGES ONLY '+DAYN[FZ.day]:'')):'TAP A CARD FOR PROFILE'}</div>
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
     <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n, mid:mine?null:T.mid})).join('')}</div>
-    <div class="sg-lbl"><span style="color:var(--red)">BENCH</span>${mine?`<span>HOLD + DRAG TO SWAP · TAP FOR PROFILE</span>`:'<span>TAP A CARD FOR PROFILE</span>'}<button class="injq" aria-label="Injuries and IR" onclick="event.stopPropagation();injHelp()"><i></i></button></div>
+    <div class="sg-lbl"><span style="color:var(--red)">BENCH</span></div>
     <div class="cgrid fan bn">${bench.slice(0,BENCH_N).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n, mid:mine?null:T.mid})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
   </div>`;
 }
@@ -210,10 +242,10 @@ function rosterActions(pos){
   const n=getSlot(pos); if(!n) return [];
   const a=[];
   if(isOut(n) && pos[0]!=='i' && !S.fl.ir[0]) a.push(['MOVE TO IR', ()=>{ if(swapPos(pos,'i0')){ render(); say(`${nm(n)} moved to IR`); lineupCheck(); } }]);
-  if(pos[0]==='a') a.push(['MOVE TO BENCH', ()=>{ const b=S.fl.bench.findIndex(x=>x==null); if(b>=0){ if(swapPos(pos,'b'+b)){ render(); say('Benched'); } } else say('Bench is full · hold and drag him onto a bench card to swap'); }]);
-  if(pos[0]==='b'){ const open=S.fl.act.findIndex(x=>x==null); a.push(['MOVE TO ACTIVE', ()=>{ const k=open>=0?open:S.fl.act.map((x,i)=>[x,i]).filter(([x])=>x).sort((p,q)=>lineupScore(p[0],TODAY_I)-lineupScore(q[0],TODAY_I))[0][1]; if(swapPos(pos,'a'+k)){ render(); say(`${nm(n)} is in`); lineupCheck(); } }]); }
-  if(pos==='i0'){ a.push(['REMOVE FROM IR', ()=>{ const b=S.fl.bench.findIndex(x=>x==null); if(b>=0){ if(swapPos('i0','b'+b)){ render(); say(`${nm(n)} is back on the bench`); lineupCheck(); } return; }
-    const ai=S.fl.act.findIndex(x=>x==null); if(ai>=0){ if(swapPos('i0','a'+ai)){ render(); say(`${nm(n)} is back in the lineup`); lineupCheck(); } return; }
+  if(pos[0]==='a') a.push(['MOVE TO BENCH', ()=>{ const b=FL().bench.findIndex(x=>x==null); if(b>=0){ if(swapPos(pos,'b'+b)){ render(); say('Benched'); } } else say('Bench is full · hold and drag him onto a bench card to swap'); }]);
+  if(pos[0]==='b'){ const open=FL().act.findIndex(x=>x==null); a.push(['MOVE TO ACTIVE', ()=>{ const k=open>=0?open:FL().act.map((x,i)=>[x,i]).filter(([x])=>x).sort((p,q)=>lineupScore(p[0],TODAY_I)-lineupScore(q[0],TODAY_I))[0][1]; if(swapPos(pos,'a'+k)){ render(); say(`${nm(n)} is in`); lineupCheck(); } }]); }
+  if(pos==='i0'){ a.push(['REMOVE FROM IR', ()=>{ const b=FL().bench.findIndex(x=>x==null); if(b>=0){ if(swapPos('i0','b'+b)){ render(); say(`${nm(n)} is back on the bench`); lineupCheck(); } return; }
+    const ai=FL().act.findIndex(x=>x==null); if(ai>=0){ if(swapPos('i0','a'+ai)){ render(); say(`${nm(n)} is back in the lineup`); lineupCheck(); } return; }
     irDropPick(n); }]); }
   a.push(['DROP PLAYER', ()=>dropAsk(n,pos)]);
   return a;
@@ -231,7 +263,7 @@ async function dropNow(n,pos){ setSlot(pos,null); S.wv.log.unshift({t:'DROP',n,d
 /* Roster is 13 (10 active + 3 bench): bringing someone back from IR means dropping one */
 function irDropPick(n){
   if(typeof rosterLocked==='function' && rosterLocked()){ lockSay(); return; }
-  const slots=[...S.fl.act.map((x,i)=>['a'+i,x]), ...S.fl.bench.map((x,i)=>['b'+i,x])].filter(x=>x[1]);
+  const slots=[...FL().act.map((x,i)=>['a'+i,x]), ...FL().bench.map((x,i)=>['b'+i,x])].filter(x=>x[1]);
   const o=overlay(`<div class="sheet" style="--c:var(--red)"><h3>ROSTER FULL · DROP SOMEONE</h3><p>Your roster is at 13. To bring <b style="color:var(--green);font-weight:normal">${n}</b> back from IR, pick an Active or Bench player to drop.</p>
     <div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G${p.inj?' · '+p.inj:''}</small></span><b>DROP</b></button>`; }).join('')}</div></div>`);
   o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ o.remove(); const pos=b.dataset.p, dropped=getSlot(pos);
@@ -394,6 +426,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .issues{display:flex;flex-direction:column;gap:5px}
 .iss{font-size:6px;line-height:1.7;color:#ffd0d8;background:rgba(233,69,96,.14);border:1px solid #e94560;border-radius:6px;padding:6px 8px}
 .okline.sm{padding:7px;font-size:6px}
+.sg-hint{font-size:5.5px;color:var(--t3);text-align:center;letter-spacing:.06em;margin:2px 0 6px}
 .sg-lbl{display:flex;justify-content:space-between;align-items:center;font-size:6px;color:var(--green)}.sg-lbl>span:last-child:not(:first-child):not(.fpt),.sg-lbl>span+span:not(.fpt){color:var(--t3);font-size:5px}.sg-lbl>span+span:has(+.injq){margin-left:auto}
 .cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 8px}
 .stage.ro .rc16{cursor:pointer}

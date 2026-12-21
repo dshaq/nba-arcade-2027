@@ -436,7 +436,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .packs2 .minipack2{flex:none;position:relative;width:52px;height:74px;margin:0 6px}.packs2 .minipack2 .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.34) rotate(-6deg);transform-origin:0 0}.packs2 .minipack2 .q-pk{animation:none!important}.packs2 .minipack2 .pkn{position:absolute;right:-8px;top:-6px;background:var(--red);color:#fff;font:normal 9px var(--px,monospace);border-radius:10px;padding:4px 6px;box-shadow:0 2px 0 #0006;z-index:3}
 .packs2 .pk2t{flex:1;min-width:0}.packs2 .pk2t b{display:block;font-weight:normal;font-size:7px;margin-bottom:6px}.packs2 .pk2t small{display:block;font-size:5px;line-height:1.8;color:var(--t2)}
 .packs2 .btn{flex:none;width:auto;font-size:7px;padding:9px 10px}.packs2 .go.pv{flex:none;width:auto;max-width:30%;white-space:normal;line-height:1.6;font-size:5px;padding:7px 8px;background:var(--card);color:var(--t2);border-color:var(--edge)}
-.chelp{max-height:84vh;overflow:auto}.chelp .rules{text-align:left;margin-top:6px}.chelp .ladder{margin:4px 0 10px}
+.chelp{max-height:min(84vh,calc(100% - 24px));overflow:auto}.chelp .rules{text-align:left;margin-top:6px}.chelp .ladder{margin:4px 0 10px}
 /* the card at small sizes */
 .tcard.pc{box-shadow:0 0 0 2px #000,0 4px 10px rgba(0,0,0,.45)}
 .tcard.mini{padding:6%;border-radius:7%/5%}

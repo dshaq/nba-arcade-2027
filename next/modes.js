@@ -1022,7 +1022,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
    STATS · every leaderboard in one place, so each mode page stays bare
    ════════════════════════════════════════════════════════════════════════════ */
 const STZ = {tab:'users'};
-document.head.insertAdjacentHTML('beforeend','<style>.st{--mc:var(--blue)}.hbtns{display:flex;gap:6px;margin-left:auto}.rules.stb{margin-left:auto}.hbtns .rules.stb{margin-left:0;flex:none;white-space:nowrap;max-width:none;overflow:visible}.hbtns{flex:none}.hbtns .qhelp{width:26px;height:26px;font-size:9px}.stpop{max-height:80vh;overflow:auto}.stpop .spseg{display:flex;gap:6px;margin:6px 0 10px}.stpop .spseg button{flex:1}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.st{--mc:var(--blue)}.hbtns{display:flex;gap:6px;margin-left:auto}.rules.stb{margin-left:auto}.hbtns .rules.stb{margin-left:0;flex:none;white-space:nowrap;max-width:none;overflow:visible}.hbtns{flex:none}.hbtns .qhelp{width:26px;height:26px;font-size:9px}.stpop{max-height:min(80vh,calc(100% - 24px));overflow:auto}.stpop .spseg{display:flex;gap:6px;margin:6px 0 10px}.stpop .spseg button{flex:1}</style>');
 /* standings tables (Dec 8: shown in pop-ups from the Duel and Challenge pages) */
 function standBody(tab){
   if(tab==='duel'||tab==='fut'){

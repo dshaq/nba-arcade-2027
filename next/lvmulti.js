@@ -59,7 +59,7 @@ if(DEMO) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.tip,.dsplash').
   pxMulti(items, MZ_STYLES.includes(DEMO) ? DEMO : 'list'); }, 2200);
 
 document.head.insertAdjacentHTML('beforeend', `<style>
-.lmx{width:min(94%,380px);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#141a3a,#090b1c);border:3px solid #ffd93d;border-radius:14px;padding:16px 12px 14px;box-shadow:0 0 0 3px #000,0 18px 40px #000c;color:#fff;font-family:'Press Start 2P',monospace}
+.lmx{width:min(94%,380px);max-height:min(88vh,calc(100% - 24px));overflow:auto;background:linear-gradient(180deg,#141a3a,#090b1c);border:3px solid #ffd93d;border-radius:14px;padding:16px 12px 14px;box-shadow:0 0 0 3px #000,0 18px 40px #000c;color:#fff;font-family:'Press Start 2P',monospace}
 .lmx .acts{display:flex;justify-content:center;margin-top:14px}
 .lmh{text-align:center;margin-bottom:12px}.lmh b{display:block;font-weight:normal;font-size:12px;color:#ffd93d;text-shadow:2px 2px 0 #000}.lmh small{display:block;margin-top:7px;font-size:6.5px;color:#9ad8ff}
 .lmt{flex:none;container-type:inline-size;pointer-events:none}.lmt .kc6{width:100%}.lmt .itape,.lmt .iribw{display:none}

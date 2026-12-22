@@ -584,7 +584,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .injrep.t-dbt{border-color:#ff8a1f;background:#ff8a1f14}.injrep.t-q{border-color:#ffd93d;background:#ffd93d12}.injrep.t-prb{border-color:#39d98a;background:#39d98a12}
 .injrep .ir-h,.injrep .ir-r{display:flex;justify-content:space-between;align-items:center;font-size:6.5px;letter-spacing:.06em;line-height:1.7}
 .injrep .ir-h span{color:var(--t2)}.injrep .ir-h b{font-weight:normal;font-size:8px;color:#fff}.injrep .ir-r{margin-top:6px}.injrep .ir-r span{color:var(--t3)}.injrep .ir-r b{font-weight:normal;color:#fff}
-.injrep p{font-family:system-ui,-apple-system,sans-serif;font-size:12px;line-height:1.45;color:var(--t1,#dfe6ff);margin:8px 0 0;letter-spacing:0;text-transform:none}
+.injrep p{font-size:6.5px;line-height:2;color:var(--t1,#dfe6ff);margin:8px 0 0;letter-spacing:0;text-transform:none}
 .kc6 .itape{border-width:2px}.kduel .kc6 .itape,.evc .kc6 .itape{border-width:1px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}

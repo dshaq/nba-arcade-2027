@@ -200,7 +200,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
   background:radial-gradient(circle,rgba(255,255,255,.12) 0 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(180deg,#1d4fd8,#0b2a7a);text-shadow:2px 2px 0 #071a4d;border-color:#9fd2ff;white-space:normal;box-shadow:inset 0 0 0 2px #071a4d,0 0 18px rgba(74,158,255,.35)}
 .allstar.dr .dk{font-size:6px;color:#ffd93d;letter-spacing:.12em;text-shadow:none}
 .allstar.dr small{color:#cfe6ff}
-.fan .eyebrow{font-size:6px;color:var(--t3);margin-top:6px}
+.fan .eyebrow{font-size:6px;color:var(--t3);margin-top:6px;line-height:1.8}
 .mu{display:grid;grid-template-columns:auto minmax(14px,46px) auto;align-items:center;justify-content:start;column-gap:10px;row-gap:7px;margin:18px 0 6px}
 .mu b{font-weight:normal;font-size:clamp(18px,6vw,26px);text-shadow:0 3px 0 #000;text-align:center}
 .mu b.lead{color:var(--green)}
@@ -666,7 +666,7 @@ function home(){
 const MZ={tab:'list'};
 /* Dec 22: the run the league is on (Winter after the switch) for labels; before Dec 28 Winter shows its start date */
 const isWinterLive = () => typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;
-const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN · STARTS DEC 28' : `WINTER RUN · WEEK ${MU.week}`) : `FALL RUN · WEEK ${MU.week}`;
+const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN<br>STARTS DEC 28' : `WINTER RUN · WEEK ${MU.week}`) : `FALL RUN · WEEK ${MU.week}`;
 function goMis(tab){ MZ.tab=tab||'list'; go('missions'); }
 const msLeft=(d)=>{ const ms=d-Date.now(); if(ms<=0) return 'ENDED'; const h=Math.floor(ms/36e5); return h<24?`${String(h).padStart(2,'0')} HR ${String(Math.floor(ms%36e5/6e4)).padStart(2,'0')} MIN`:`${Math.ceil(h/24)} DAYS`; };
 const endOfDay=()=>{ const d=new Date(); d.setHours(24,0,0,0); return d; }, inDays=n=>new Date(Date.now()+n*864e5);

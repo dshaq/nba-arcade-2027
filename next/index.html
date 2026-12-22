@@ -639,7 +639,7 @@ function home(){
   return topBar()+`<div class="screen"><div class="home">
     <div class="row2">
       <div class="box fan" onclick="openFantasy()">
-        <h2>FANTASY</h2><div class="eyebrow">FALL RUN · WEEK ${MU.week}</div>
+        <h2>FANTASY</h2><div class="eyebrow">${runTag()}</div>
         <div class="fsc"><b class="${lead?'lead':''}">${MU.me}</b><span class="dash"></span><b class="${lead?'':'lead'}">${MU.opp}</b></div>
         <div class="wl ${MU.me===MU.opp?'tie':lead?'win':'lose'}">${MU.me===MU.opp?'TIED':lead?'WINNING':'LOSING'}</div>
         ${window.tradeAlert&&tradeAlert()?`<div class="todo" onclick="event.stopPropagation();FZ.tab='trades';go('fantasy')"><span class="w">!</span>REVIEW TRADE</div>`:todoLine('lineup',{need:'SET LINE-UP!',done:'LINE-UP SET'})}
@@ -664,6 +664,9 @@ function home(){
 }
 /* ── MISSIONS (Dec 8: was Daily Checklist) · Pokemon-Pocket-style list of mission sets; Daily stays the default ── */
 const MZ={tab:'list'};
+/* Dec 22: the run the league is on (Winter after the switch) for labels; before Dec 28 Winter shows its start date */
+const isWinterLive = () => typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;
+const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN · STARTS DEC 28' : `WINTER RUN · WEEK ${MU.week}`) : `FALL RUN · WEEK ${MU.week}`;
 function goMis(tab){ MZ.tab=tab||'list'; go('missions'); }
 const msLeft=(d)=>{ const ms=d-Date.now(); if(ms<=0) return 'ENDED'; const h=Math.floor(ms/36e5); return h<24?`${String(h).padStart(2,'0')} HR ${String(Math.floor(ms%36e5/6e4)).padStart(2,'0')} MIN`:`${Math.ceil(h/24)} DAYS`; };
 const endOfDay=()=>{ const d=new Date(); d.setHours(24,0,0,0); return d; }, inDays=n=>new Date(Date.now()+n*864e5);
@@ -1283,7 +1286,7 @@ setTimeout(async()=>{ if(start.done) return;
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=78" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=80" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="fantasy.js?v=81" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=88" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=86" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=16"></script>
@@ -1301,11 +1304,11 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="collect.js?v=88" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=18"></script>
-<script src="nba.js?v=74" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="nba.js?v=75" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="rivals.js?v=6"></script>
 <script src="winter.js?v=6"></script>
 <script src="bselect.js?v=3"></script>
-<script src="trades.js?v=67"></script>
+<script src="trades.js?v=68"></script>
 <script src="gauntlet.js?v=57"></script>
 <script src="levelup.js?v=5"></script>
 <script src="rewards.js?v=6"></script>

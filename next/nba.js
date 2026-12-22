@@ -140,7 +140,7 @@ function statsUsers(){
       <div class="ubio"><div class="uname" style="font-size:${nsz}px">${nm}</div><div class="uteam">${u.team.toUpperCase()}</div><div class="urank">FANTASY: ${ordinal(rank).toUpperCase()} OF ${users.length}</div></div></div>
     <div class="ufold">
       <div class="ucol">
-        ${stat('FANTASY', `${row.w}-${row.l}`, 'FALL RUN', 'var(--orange)')}
+        ${stat('FANTASY', `${row.w}-${row.l}`, isWinterLive()?'WINTER RUN':'FALL RUN', 'var(--orange)')}
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>

@@ -72,7 +72,7 @@ const _rosterStage = rosterStage;
 rosterStage = function(){ return lockBanner() + _rosterStage(); };
 
 /* ── TRADES ── */
-const RUN = {start:'2026-10-20', end:'2026-12-27', name:'FALL RUN'};
+const RUN = {start:'2026-12-28', end:'2027-02-21', name:'WINTER RUN'};   // Dec 22: Winter Run
 const TRADE_DEADLINE = (()=>{ const a=new Date(RUN.start+'T12:00:00'), b=new Date(RUN.end+'T12:00:00'); return ymdET(new Date(+a + (b-a)*3/5)); })();
 const VETO_N = 3, REVIEW_DAYS = 2;   // Dec 17: 3 vetoes (was 5)
 const fmtYmd = ymd => new Date(ymd+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();

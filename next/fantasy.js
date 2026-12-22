@@ -438,7 +438,7 @@ function fzSched(){
 /* STANDINGS */
 function fzStand(){
   const s=[...standings()]; if(FZ.ssort==='fp') s.sort((a,b)=>b.pf-a.pf);
-  return `<div class="lbox"><h3>FALL RUN STANDINGS</h3><div class="sub">OCT 20 – DEC 27 · WEEK ${MU.week} OF 10</div>
+  return `<div class="lbox"><h3>${isWinterLive()?'WINTER':'FALL'} RUN STANDINGS</h3><div class="sub">${isWinterLive()?`DEC 28 – FEB 21 · ${LIVE.pre?'STARTS DEC 28 · BY WIN %':`WEEK ${MU.week} OF 8 · BY WIN %`}`:`OCT 20 – DEC 20 · WEEK ${MU.week} OF 9`}</div>
     <div class="shead"><span>#</span><span>TEAM</span><span class="sk ${FZ.ssort==='wl'?'on':''}" onclick="FZ.ssort='wl';render()">W-L${FZ.ssort==='wl'?' ▼':''}</span><span class="sk ${FZ.ssort==='fp'?'on':''}" onclick="FZ.ssort='fp';render()">FP${FZ.ssort==='fp'?' ▼':''}</span></div>
     ${s.map((t,k)=>`<div class="srow ${t.me?'me':''} ${k===0?'first':''}" style="cursor:pointer" onclick="FZ.tab='roster';S.rq='full';FZ.view=${t.i};FZ.sel=null;render()"><span>${k+1}</span><span class="av" data-ch="${chOf(t)}"></span><span class="tn"><em>${t.team.toUpperCase()}</em></span><span class="${FZ.ssort==='wl'?'hl':''}">${t.w}-${t.l}</span><b class="${FZ.ssort==='fp'?'hl':''}" data-v="${t.pf}" title="${t.pf.toLocaleString()} FP">${kFmt(t.pf)}</b></div>`).join('')}
     <div class="foot">TAP A TEAM FOR ITS ROSTER</div></div>`;
@@ -450,7 +450,7 @@ function vsSplash(){
   const g=document.createElement('div'); g.className='vss';
   g.innerHTML=`<div class="half a"><span id="vsa"></span><div><b>${ME.team.toUpperCase()}</b><small>${ME.name.toUpperCase()} · ${me.w}-${me.l}</small></div></div>
     <div class="half b"><div><b>${OPP.team.toUpperCase()}</b><small>${OPP.name.toUpperCase()} · ${op.w}-${op.l}</small></div><span id="vsb"></span></div>
-    <div class="vsx">VS</div><div class="vwk">WEEK ${MU.week} · FALL RUN</div>`;
+    <div class="vsx">VS</div><div class="vwk">WEEK ${MU.week} · ${isWinterLive()?'WINTER':'FALL'} RUN</div>`;
   g.querySelector('#vsa').appendChild(ballerCv(S.active,4)); g.querySelector('#vsb').appendChild(ballerCv(OPP.ch||'bee',4));
   const bye=()=>{ if(g._gone) return; g._gone=1; g.classList.add('out'); setTimeout(()=>g.remove(),600); };
   g.onclick=bye; setTimeout(bye,3000);   // shows for 3 seconds, then dissolves (tap skips)

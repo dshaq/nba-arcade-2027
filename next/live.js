@@ -212,6 +212,10 @@ function syncDuel(ls, mid, nameOf, today){
       mine: (y.picks?.[mid]??y.picks?.[Number(mid)]) ? ((y.picks?.[mid]??y.picks?.[Number(mid)])===y.result ? wS.name : lS.name) : null,
       right: picks.filter(([m,s])=>s===y.result && String(m)!==mid).map(([m])=>{ const t=TEAMS.find(x=>x.mid===String(m)); const mm=(ls.managers||[]).find(x=>String(x.id)===String(m)); return [(mm?.display_name||'?').replace(' (CPU)',''), t?.ch||BB.ORDER[Number(m)%BB.ORDER.length]]; })});
     YDUEL.picked = (y.picks?.[mid]??y.picks?.[Number(mid)])!=null;
+    /* Dec 22: everyone (you included) split into called-it / missed-it, for the Yesterday pop-up */
+    const who = m => { const t=TEAMS.find(x=>x.mid===String(m)); const mm=(ls.managers||[]).find(x=>String(x.id)===String(m)); return [String(m)===mid?'You':(mm?.display_name||'?').replace(' (CPU)',''), String(m)===mid?S.active:(t?.ch||BB.ORDER[Number(m)%BB.ORDER.length])]; };
+    YDUEL.rightAll = picks.filter(([,s])=>s===y.result).map(([m])=>who(m));
+    YDUEL.wrongAll = picks.filter(([,s])=>s!==y.result).map(([m])=>who(m));
   }
   STREAK.cur=W.getMyDuelStreak()||0; STREAK.best=Math.max(STREAK.cur, ls.duelStreaks?.[mid]?.longest||0);
   // Standings (same order as the live leaderboard)

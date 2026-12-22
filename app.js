@@ -2736,7 +2736,7 @@ async function bdlFetchAll(path, params={}){
   const all = [];
   while(true){
     const data = await bdlFetch(path, {...params, per_page:100, cursor});
-    if(!data){ if(path==='/players/active') return null; break; }   // Dec 20: a page failed (rate limit etc.) → no partial list (it wiped real players from PLAYERS for 24h)
+    if(!data){ if(path==='/players/active' || path==='/player_injuries') return null; break; }   // Dec 22: a failed page = no partial injury report either   // Dec 20: a page failed (rate limit etc.) → no partial list (it wiped real players from PLAYERS for 24h)
     if(!data.data?.length) break;
     all.push(...data.data);
     cursor = data.meta?.next_cursor;
@@ -3033,7 +3033,7 @@ let bdlInjuriesReady = null; // promise for the first injury load (Duel generati
 const BDL_INJURY_CACHE_TTL = 15 * 60 * 1000; // 15 min — game-day OUT calls come late
 
 async function loadBdlInjuries(){
-  if(!bdlKey) return;
+  if(!bdlKey){ clearTimeout(loadBdlInjuries._t); loadBdlInjuries._t=setTimeout(loadBdlInjuries, 5000); return; }   // Dec 22: key not loaded yet → try again shortly (it used to wait 15 min)
   // Check cache
   try{
     const cached = JSON.parse(localStorage.getItem(BDL_INJURY_CACHE_KEY)||'null');
@@ -3063,6 +3063,7 @@ async function loadBdlInjuries(){
 }
 
 function applyBdlInjuries(injuries){
+  window._injAt = Date.now(); window._injN = Object.keys(injuries||{}).length;   // Dec 22: shown to Dave/Dan in Profile
   // Write into module-level BDL_INJURIES (no leagueState dependency — fires before auth)
   Object.keys(BDL_INJURIES).forEach(k => delete BDL_INJURIES[k]);
   Object.assign(BDL_INJURIES, injuries);

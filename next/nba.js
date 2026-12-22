@@ -72,6 +72,7 @@ function settings(){
       <button class="go" style="width:100%;margin-top:12px" onclick="saveProfile()">SAVE</button>
       ${typeof LIVE!=='undefined'&&LIVE.on?'':'<div class="reward" style="margin:12px 0 0">Preview: saved on this phone only, so the real league isn\'t touched.</div>'}</div>
     <div class="psub">SETTINGS</div>
+    ${typeof STAFF==='function'&&STAFF()&&typeof LIVE!=='undefined'&&LIVE.on?`<div class="panel"><div class="sec">INJURY REPORT (STAFF)</div><p style="font-size:6px;line-height:1.9;color:var(--t2);margin:0 0 10px">${(()=>{ try{ const n=LIVE.W._injN, at=LIVE.W._injAt; return n?`${n} PLAYERS · UPDATED ${new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`:'NOT LOADED ON THIS DEVICE'; }catch(e){ return 'NOT LOADED'; } })()}</p><button class="go" style="width:100%" onclick="refreshInjuries()">REFRESH INJURIES</button></div>`:''}
     <div class="panel"><div class="sec nsec"><span>NOTIFICATIONS</span><button class="qhelp nq" aria-label="About notifications" onclick="notifHelp()">?</button></div>
       ${[['cards','CARDS'],['user','USER LEVEL']].map(([k,l])=>`<div class="nrow"><span>${l}</span><div class="nyn"><button class="${notifOn(k)?'on':''}" onclick="setNotif('${k}',true)">YES</button><button class="${notifOn(k)?'':'on'}" onclick="setNotif('${k}',false)">NO</button></div></div>`).join('')}</div>
     <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).filter(([k,t])=>!t.rs||(S.themes||[]).includes(k)).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
@@ -100,6 +101,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .nhelp b{display:block;font-weight:normal;font-size:7px;color:var(--gold);margin-top:12px}.nhelp p{font-size:6px;line-height:2;color:var(--t2);margin:6px 0 0}
 .prof .psub{font-size:9px;color:var(--t1);margin:18px 4px 10px;letter-spacing:1px}
 </style>`);
+async function refreshInjuries(){ try{ const W=LIVE.W; W.localStorage.removeItem(LIVE.E('BDL_INJURY_CACHE_KEY')); say('Refreshing injuries…'); await W.loadBdlInjuries(); try{ sync(); LIVE.sig=null; }catch(e){} render(); say(W._injN?`Injury report: ${W._injN} players`:'Still no injury report. Tell Claude'); }catch(e){ say('Refresh failed'); } }
 function setNotif(k,v){ S.notif={...(S.notif||{}), [k]:v}; save(); render(); }
 function notifHelp(){ overlay(`<div class="sheet"><h3>NOTIFICATIONS</h3><div class="nhelp">
   <b>CARDS · YES</b><p>You'll see a pop-up when you earn a new card, when a card gains EXP, when a card levels up, and when a card evolves.</p>

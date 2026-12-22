@@ -94,9 +94,14 @@ async function wsRun(o){
     const W=LIVE.W, db=LIVE.E('db'), key=LIVE.E('LEAGUE_KEY');
     msg('1/3 · Saving a backup copy of the league…');
     const ls=LIVE.E('leagueState'), snap=JSON.stringify(ls);
-    const {error:be}=await db.from('leagues').upsert({id:key+':backup-prewinter', state:snap},{onConflict:'id'});
-    if(be) throw new Error('Backup failed, nothing changed: '+(be.message||be));
-    const {data:chk}=await db.from('leagues').select('updated_at').eq('id',key+':backup-prewinter').maybeSingle();
+    /* Dec 22: the whole league (2.5 MB, mostly saved box scores) was too big to send in one go and the backup hung.
+       Back up everything the switch touches; the box scores (playerStats) aren't changed by it. */
+    const part={}; for(const k of Object.keys(ls)) if(k!=='playerStats') part[k]=ls[k];
+    part._backupOf=key; part._at=new Date().toISOString(); part._note='Everything except playerStats (unchanged by the Winter switch)';
+    const to=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timed out')),ms))]);
+    let be; try{ ({error:be}=await to(db.from('leagues').upsert({id:key+':backup-prewinter', state:JSON.stringify(part)},{onConflict:'id'}),45000)); }catch(e){ be=e; }
+    if(be) throw new Error('Backup failed, nothing changed: '+(be.message||be)+'. Reload and try again.');
+    const {data:chk}=await to(db.from('leagues').select('updated_at').eq('id',key+':backup-prewinter').maybeSingle(),20000).catch(()=>({data:null}));
     if(!chk) throw new Error('Backup not found after saving, nothing changed');
     msg('2/3 · Switching…');
     const P=wsPlan();   // fresh, in case anything moved since the dry run

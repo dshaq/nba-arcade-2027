@@ -122,7 +122,7 @@ async function saveProfile(){ const n=document.getElementById('pfn').value.trim(
 /* ── STATS: Baller select screen ── */
 const SU = {sel:0};
 function statsUsers(){
-  const st=standings(), sorted=[...st].sort((a,b)=>b.w-a.w||b.pf-a.pf);
+  const st=standings(), sorted=[...st];
   const users=TEAMS.map((t,i)=>({i, m:i===0?ME.name:t.m, team:i===0?ME.team:t.team, ch:i===0?S.active:chOf(t), me:i===0}));
   SU.sel=Math.min(SU.sel,users.length-1);
   const u=users[SU.sel], row=st.find(x=>x.i===u.i)||{w:0,l:0,pf:0}, rank=sorted.findIndex(x=>x.i===u.i)+1;

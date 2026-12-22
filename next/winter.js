@@ -13,6 +13,10 @@
    Cards, Rewards and EXP stay locked until Dec 28 (launch.js), as Dave asked.
    ════════════════════════════════════════════════════════════════════════════ */
 const WS = {plan:null, busy:false};
+/* Dec 22 (Dave): every team gets a bye. 15 teams can't each have exactly one bye in 8 weeks (each week has an odd
+   number of byes, and 8 odd numbers never add up to 15), so 14 teams get one bye (7 games) and the team with the
+   last pick (58) gets two (6 games). 1 or 3 byes a week, nobody plays the same team twice. Standings go by win %. */
+const WINTER_SCHED = [[{"home": 24, "away": 23}, {"home": 60, "away": 1}, {"home": 4, "away": 14}, {"home": 7, "away": 2}, {"home": 9, "away": 59}, {"home": 15, "away": 17}, {"home": 58, "away": 3}], [{"home": 14, "away": 24}, {"home": 17, "away": 4}, {"home": 59, "away": 2}, {"home": 9, "away": 7}, {"home": 5, "away": 23}, {"home": 3, "away": 15}], [{"home": 23, "away": 60}, {"home": 14, "away": 17}, {"home": 4, "away": 15}, {"home": 24, "away": 9}, {"home": 5, "away": 58}, {"home": 7, "away": 59}, {"home": 1, "away": 3}], [{"home": 7, "away": 5}, {"home": 58, "away": 14}, {"home": 60, "away": 9}, {"home": 2, "away": 1}, {"home": 23, "away": 17}, {"home": 15, "away": 24}], [{"home": 60, "away": 7}, {"home": 23, "away": 58}, {"home": 1, "away": 24}, {"home": 3, "away": 59}, {"home": 2, "away": 17}, {"home": 14, "away": 9}, {"home": 5, "away": 4}], [{"home": 5, "away": 60}, {"home": 4, "away": 24}, {"home": 2, "away": 9}, {"home": 59, "away": 15}, {"home": 3, "away": 23}, {"home": 17, "away": 1}], [{"home": 2, "away": 60}, {"home": 58, "away": 15}, {"home": 24, "away": 17}, {"home": 3, "away": 14}, {"home": 9, "away": 4}, {"home": 1, "away": 7}, {"home": 59, "away": 5}], [{"home": 58, "away": 7}, {"home": 4, "away": 1}, {"home": 14, "away": 23}, {"home": 3, "away": 2}, {"home": 60, "away": 59}, {"home": 15, "away": 5}]];
 const wsIsComm = () => { try{ return LIVE.on && LIVE.W.bbIsComm && LIVE.W.bbIsComm(); }catch(e){ return false; } };
 const wsSwitched = () => { try{ return Number(LIVE.E('leagueState').currentRun)>=2; }catch(e){ return false; } };
 
@@ -29,7 +33,9 @@ function wsPlan(){
     const byF=[...pids].sort((a,b)=>fpg(b)-fpg(a)), act=byF.slice(0,10), ina=pids.filter(p=>!act.includes(p));
     teams[id]={pids, act, ina}; }
   const fallIds=Object.keys(ls.rosters||{}).map(Number), gone=fallIds.filter(id=>!order.includes(id));
-  const sched2=W.buildRoundRobinSchedule(order, 2), sched1=((ls.schedule||{})['1']||[]);
+  const ids=new Set(WINTER_SCHED.flat().flatMap(x=>[x.home,x.away]));
+  if(ids.size!==order.length || order.some(id=>!ids.has(id))) throw new Error('The Winter schedule doesn\'t match the drafted teams. Tell Claude');
+  const sched2=JSON.parse(JSON.stringify(WINTER_SCHED)), sched1=((ls.schedule||{})['1']||[]);
   let fallDraft=[]; try{ fallDraft=W.draftPicksFor('1').picks; }catch(e){}
   const dupes=(()=>{ const all=picks.map(p=>p.pid); return all.filter((p,i)=>all.indexOf(p)!==i); })();
   return {now, today, order, picks, ROUNDS, teams, gone, sched2, sched1, fallDraft, dupes};
@@ -69,7 +75,7 @@ function winterSwitchPop(){
       <li>Fall Run ends after Week 9. Week 10 is removed (kept in the archive). Fall rosters, line-ups, IR and the Fall draft board are saved.</li>
       <li><b>${P.order.length} Winter teams</b> get their ${P.ROUNDS} drafted players: 10 active (highest FP/G), 3 inactive, IR empty, saved line-up plans cleared.${short?` <span class="bad">${short} team(s) don't have ${P.ROUNDS} players.</span>`:''}</li>
       <li>${P.gone.length?`Not in the Winter Run, rosters emptied (they keep Duels and the Challenge): <b>${P.gone.map(nm).join(', ')}</b>.`:'Everyone from the Fall Run is in the Winter Run.'}</li>
-      <li>Winter schedule saved: ${P.sched2.length} weeks from Dec 28, one bye a week (the one on the Winter page).</li>
+      <li>Winter schedule saved: ${P.sched2.length} weeks from Dec 28. Every team gets a bye: 14 teams play 7 games, ${nm(58)} gets two byes (6 games). Standings by win %. It's the schedule on the Winter page.</li>
       <li>Winter rules: 10 active + 3 inactive, 7 adds a week. Adds made before the switch don't count, so everyone has 7 this week, then 7 again from Dec 28.</li>
       <li>Cards, Rewards and EXP stay locked until Dec 28.</li>
     </ol>${bad}

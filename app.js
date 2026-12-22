@@ -1021,9 +1021,11 @@ function fantasyStandings(runId){
       if(!mu.winner || (mu.home!==m.id && mu.away!==m.id)) return;
       if(mu.winner===m.id) wins++; else if(mu.winner==='tie') ties++; else losses++;
     }));
-    // Same order as the Standings tab: wins, then fewest losses, then run FP
-    return {id:m.id, wins, losses, ties, fp:seasonFP(m.id, runId), weekFp:managerFP(m.id)};
-  }).sort((a,b)=> (b.wins-a.wins) || (a.losses-b.losses) || (b.fp-a.fp));
+    // Dec 22: Winter has byes (most teams play 7, one plays 6), so the order is win %, then wins, then run FP.
+    // With equal games played (the Fall Run) this is the same order as wins, then fewest losses.
+    const g=wins+losses+ties, pct=g?(wins+ties/2)/g:0;
+    return {id:m.id, wins, losses, ties, pct, fp:seasonFP(m.id, runId), weekFp:managerFP(m.id)};
+  }).sort((a,b)=> (b.pct-a.pct) || (b.wins-a.wins) || (a.losses-b.losses) || (b.fp-a.fp));
 }
 
 // Every player relevant to a team this week, with the FP he's contributed to it.
@@ -2111,7 +2113,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122203;
+const APP_BUILD = 2026122204;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){

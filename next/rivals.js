@@ -72,7 +72,7 @@ statsUsers = function(){
   const {inn, out}=rvPeople(), list=[...inn, ...out];
   if(RV.sel==null || !list.some(u=>u.key===RV.sel)) RV.sel=(inn.find(u=>u.me)||inn[0]||{}).key;
   const u=list.find(x=>x.key===RV.sel)||inn[0]; if(!u) return '<div class="note">No players yet.</div>';
-  const st=standings(), sorted=[...st].sort((a,b)=>b.w-a.w||b.pf-a.pf), row=u.i>=0?st.find(x=>x.i===u.i):null, rank=row?sorted.findIndex(x=>x.i===u.i)+1:0;
+  const st=standings(), sorted=[...st], row=u.i>=0?st.find(x=>x.i===u.i):null, rank=row?sorted.findIndex(x=>x.i===u.i)+1:0;
   const byName=rows=>rows.find(r=>u.me?r[1]==null:r[0]===u.m), d=byName(DSTAND), c=byName(CSTAND);
   const stat=(l,v,sub,col)=>`<div class="ust" style="--sc:${col}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
   const per=5;   /* Dec 22: three rows of five; the "?" sits off to the side */

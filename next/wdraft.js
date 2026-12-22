@@ -369,14 +369,14 @@ winterBody = function(){
      if it has exactly the drafted teams; otherwise show the schedule the order makes (the Dec 28 handover saves this one). */
   let sch=(ls.schedule||{})['2']||[];
   const ids=new Set((D.order||[]).map(String)), sIds=new Set(sch.flat().flatMap(x=>[String(x.home),String(x.away)]));
-  if((D.order||[]).length && (sIds.size!==ids.size || [...ids].some(x=>!sIds.has(x)))){ try{ sch=LIVE.W.buildRoundRobinSchedule(D.order.map(Number), 2); }catch(e){} }
+  if((D.order||[]).length && (sIds.size!==ids.size || [...ids].some(x=>!sIds.has(x)))){ try{ sch=typeof WINTER_SCHED!=='undefined'?WINTER_SCHED:LIVE.W.buildRoundRobinSchedule(D.order.map(Number), 2); }catch(e){} }
   const m=DR.mock, done=wdDone(), mine=m.picks.filter(x=>x.team===0&&DR.inIt).map(x=>x.n);
   const w0=Date.parse('2026-12-28T12:00:00-05:00'), wk=i=>{ const a=new Date(w0+i*7*864e5), b=new Date(w0+(i*7+6)*864e5), f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'}).toUpperCase(); return `${f(a)} – ${f(b)}`; };
   const nm=id=>String(id)===String(LIVE.mid)?'YOU':wdTeamName(id).toUpperCase();
   return `<div class="zbox wint"><b>WINTER RUN ROSTER</b><p class="dim">${done?'FROM YOUR DRAFT':'DRAFT IN PROGRESS'} · ${mine.length} PLAYERS · DEC 28 – FEB 21</p>
     ${DR.inIt?(mine.length?`<div class="tgrid wros">${mine.map(n=>`<div class="tt" data-pn="${String(n).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"><div class="ph cw">${scard(n,{noTap:1,fm:'AVG',gl:P(n)?.p})}</div></div>`).join('')}</div>`:'<p class="dim">No picks yet</p>'):'<p class="dim">You\'re not in the Winter Run.</p>'}
     <button class="btn alt" onclick="go('draft')" style="margin-top:12px">${done?'DRAFT RESULTS · ALL ROSTERS':'GO TO THE DRAFT ROOM'} ▶</button></div>
-    ${sch.length?`<div class="zbox wint"><b>WINTER RUN SCHEDULE</b><p class="dim">${sch.length} WEEKS · ${D.order.length} TEAMS${D.order.length%2?' · ONE TEAM HAS A BYE EACH WEEK':''}</p>
+    ${sch.length?`<div class="zbox wint"><b>WINTER RUN SCHEDULE</b><p class="dim">${sch.length} WEEKS · ${D.order.length} TEAMS${D.order.length%2?' · EVERY TEAM GETS A BYE · STANDINGS BY WIN %':''}</p>
       <div class="wsch">${sch.map((w,i)=>{ const inW=new Set(w.flatMap(x=>[String(x.home),String(x.away)])), bye=D.order.map(String).filter(id=>!inW.has(id));
         return `<div class="wsw"><div class="wsw-h">WEEK ${i+1} <small>${wk(i)}</small></div>${w.map(x=>`<div class="wsm ${[String(x.home),String(x.away)].includes(String(LIVE.mid))?'me':''}"><span>${nm(x.away)}</span><i>@</i><span>${nm(x.home)}</span></div>`).join('')}${bye.length?`<div class="wsm bye">BYE · ${bye.map(nm).join(', ')}</div>`:''}</div>`; }).join('')}</div></div>`:''}
     <button class="btn" onclick="S.run='fall';save();render()" style="margin-top:4px">◀ BACK TO THE FALL RUN</button>`;

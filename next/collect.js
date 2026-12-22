@@ -229,7 +229,7 @@ ydSplash = function(){
 /* Challenge: everyone in a saved line-up */
 const cx_lockedSplash = lockedSplash;
 lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU.week){ S.pxWlc=WLC.pool+MU.week; picks.forEach(n=>pxGain(n,20,'Challenge line-up',true)); save();
-  document.querySelector('.lgl')?.insertAdjacentHTML('beforebegin',`<div class="lxp">+20 EXP TO EACH PLAYER</div>`); } };
+  if(!xpLocked()) document.querySelector('.lgl')?.insertAdjacentHTML('beforebegin',`<div class="lxp">+20 EXP TO EACH PLAYER</div>`); } };
 
 /* (Dec 8: the 'who gets the EXP' daily reward is gone; the reward is just +1 card pack, see claim() in index.html) */
 

@@ -940,7 +940,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cstick{position:sticky;top:0;z-index:5;margin:-4px -4px 0;padding:4px;background:linear-gradient(180deg,#020c18 85%,rgba(2,12,24,0))}
 .wpv{display:flex;gap:10px;border:3px solid var(--tcol,var(--edge));border-radius:12px;background:var(--card);padding:9px;min-height:108px;box-sizing:border-box}
 .wpv .pp{position:relative;width:92px;height:92px;flex:none;border:2px solid var(--tcol,#3b4a66);border-radius:6px;overflow:hidden;background:var(--tc,#0f1830);display:grid;place-items:center;cursor:pointer}
-.wpv .pp img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.wpv .pp>img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
 .wpv .pp>span:not(.pr){font-size:30px;color:#3b4a66}
 .wpv .pr{position:absolute;bottom:2px;left:2px;font-size:7px;color:#000;background:var(--tcol);padding:2px 4px;border-radius:2px}
 .wpv .pi{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:center}
@@ -963,9 +963,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .srow5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .srow5 .sp{position:relative;border:2px solid var(--tcol,#2a3858);border-radius:5px;overflow:hidden;background:#0a1226;cursor:pointer}
 .srow5 .ph{aspect-ratio:1/1;background:var(--tc,#0a1226);display:grid;place-items:center;color:#3b4a66;font-size:14px}
-.srow5 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
-.srow5 span{position:absolute;top:2px;left:2px;font-size:5px;background:var(--tcol);color:#000;padding:1px 3px;border-radius:2px}
-.srow5 i{display:block;font-style:normal;font-size:4.5px;text-align:center;padding:3px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow5 .ph>img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.srow5>.sp>span{position:absolute;top:2px;left:2px;font-size:5px;background:var(--tcol);color:#000;padding:1px 3px;border-radius:2px}
+.srow5>.sp>i{display:block;font-style:normal;font-size:4.5px;text-align:center;padding:3px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srow5 .empty{border-style:dashed;cursor:default}
 .cbar.c5{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto auto minmax(0,1fr);gap:6px;padding:9px 8px}.cbar.c5 button{padding:8px 6px}.cbar .proj{text-align:right}.cbar .proj .v{color:var(--green)}
 .ruins{width:140px!important;height:58px!important}.khill{width:140px!important}
@@ -984,9 +984,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @keyframes lisPop{from{transform:scale(.4);opacity:0}}
 .lcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:20px 0 16px}
 .lc5{border:2px solid var(--tcol);border-radius:6px;background:var(--card);overflow:hidden;animation:lisPop .4s steps(4) both}
-.lc5 .ph{position:relative;aspect-ratio:1/1;background:var(--tc)}.lc5 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
-.lc5 .ph span{position:absolute;left:2px;bottom:2px;font-size:6px;color:#000;background:var(--tcol);padding:2px 3px;border-radius:2px}
-.lc5 b{display:block;font-weight:normal;font-size:5.5px;padding:5px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc5 small{display:block;font-size:4.5px;color:#7fc8ff;padding-bottom:5px}
+.lc5 .ph{position:relative;aspect-ratio:1/1;background:var(--tc)}.lc5 .ph>img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.lc5>.ph>span{position:absolute;left:2px;bottom:2px;font-size:6px;color:#000;background:var(--tcol);padding:2px 3px;border-radius:2px}
+.lc5>b{display:block;font-weight:normal;font-size:5.5px;padding:5px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc5>small{display:block;font-size:4.5px;color:#7fc8ff;padding-bottom:5px}
 .lst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
 .lst div{border:2px solid #3fa9f5;border-radius:6px;background:#0a1226;padding:8px 0}.lst span{display:block;font-size:4.5px;color:#7fc8ff}.lst b{display:block;font-weight:normal;font-size:11px;margin-top:6px}
 .lgl{font-size:9px;color:var(--green);margin-bottom:16px;animation:blink 1s steps(2) infinite}

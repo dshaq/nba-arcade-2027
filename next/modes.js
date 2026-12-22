@@ -774,7 +774,7 @@ function hiScores(){
     <div class="rows">${t.map((e,i)=>{ const was=prev?prev.indexOf(e.m):i, up=prev&&(was<0||was>i);
       return `<div class="r c${i+1} ${e.me?'me':''}" data-v="${e.tot}" data-ini="${ini(e.m)}">${up?'<span class="nw">NEW!</span>':''}<span>${ordinal(i+1).toUpperCase()}</span><span class="sp" data-ch="${e.me?S.active:e.ch}"></span><span class="nm">${ini(e.m)}</span><span class="dots">${'.'.repeat(30)}</span><span class="sc">${e.tot}</span><span class="pz">${box(i+1)}</span></div>`; }).join('')}</div>
     <div class="coin" id="hsc"></div>
-    ${me?`<div class="you"><span>YOU · <b>${ordinal(me.rank).toUpperCase()}</b> · ${me.tot} FP/G</span><span>${me.rank<=3?'<b>IN THE MONEY</b>':third?`${(third.tot-me.tot).toFixed(1)} FP/G BEHIND 3RD`:''}</span></div>`:''}</div>`;
+    ${me?`<div class="you"><span>YOU · <b>${ordinal(me.rank).toUpperCase()}</b> · ${me.tot} FP/G</span><span>${me.rank>3&&third?`${(third.tot-me.tot).toFixed(1)} FP/G BEHIND 3RD`:''}</span></div>`:''}</div>`;
 }
 const HS_WORDS = ['YOU GOT THIS!','EVERY BUCKET COUNTS','KEEP CLIMBING!','NOBODY IS SAFE','THE PODIUM AWAITS','HEAT CHECK!','STAY HUNGRY','ONE GOOD NIGHT CHANGES EVERYTHING','BALL DON\'T LIE','IT AIN\'T OVER!'];
 /* The line under the scores: the player whose game yesterday moved his weekly average the most.

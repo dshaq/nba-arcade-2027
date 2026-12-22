@@ -524,7 +524,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cgrid.fan.bn{justify-content:flex-start}
 .cgrid.fan>.irtray{flex:0 0 24%;max-width:24%;margin-left:auto;position:relative;padding:8px 5px 6px;border:2px dashed #7a3cff;border-radius:8px;background:rgba(122,60,255,.1);align-self:center}
 .cgrid.fan>.irtray>span{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;font-size:6px;color:#fff;background:#7a3cff;padding:2px 6px;border:1px solid #000}
-.cgrid.fan>.irtray>.rc16{width:100%;max-width:none;margin:0;transform:rotate(-8deg)}
+.cgrid.fan>.irtray>.rc16{width:100%;max-width:none;margin:0;transform:none}
 /* Dec 8: empty slots (active, bench, IR) sit straight, no slant; their text too */
 .cgrid.fan>.rc16.empty,.cgrid.fan>.irtray>.rc16.empty{animation:none!important}
 /* Dec 17 PM: an open slot is exactly the size, position and tilt of the card that would sit there (same box as a small SIX card) */

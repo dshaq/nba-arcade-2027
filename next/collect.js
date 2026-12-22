@@ -387,7 +387,7 @@ AFTER.cards = (prev => () => { prev && prev();
 function openCardProfile(n, start){
   const p=P(n); if(!p||!p.n) return;
   let i=CRK[start||shownR(n)].i;
-  const o=overlay(`<div class="sheet cprof" style="--c:#3cc4ff"><div class="bench"><div class="bt">CARD WORKBENCH<span>${p.n.toUpperCase()}</span></div><div id="cpb"></div></div></div>`);
+  const o=overlay(`<div class="sheet cprof" style="--c:#3cc4ff"><div class="bench"><div class="bt">CARD STUDIO<span>${p.n.toUpperCase()}</span></div><div id="cpb"></div></div></div>`);
   const host=o.querySelector('#cpb');
   const draw=()=>{ const r=CR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
     const why = ok ? (on?'<span class="pk">★ CURRENTLY ON DISPLAY</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;

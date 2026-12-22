@@ -74,13 +74,12 @@ function settings(){
     <div class="psub">SETTINGS</div>
     ${typeof STAFF==='function'&&STAFF()&&typeof LIVE!=='undefined'&&LIVE.on?`<div class="panel"><div class="sec">INJURY REPORT (STAFF)</div><p style="font-size:6px;line-height:1.9;color:var(--t2);margin:0 0 10px">${(()=>{ try{ const n=LIVE.W._injN, at=LIVE.W._injAt; return n?`${n} PLAYERS · UPDATED ${new Date(at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`:'NOT LOADED ON THIS DEVICE'; }catch(e){ return 'NOT LOADED'; } })()}</p><button class="go" style="width:100%" onclick="refreshInjuries()">REFRESH INJURIES</button></div>`:''}
     <div class="panel"><div class="sec nsec"><span>NOTIFICATIONS</span><button class="qhelp nq" aria-label="About notifications" onclick="notifHelp()">?</button></div>
-      ${[['cards','CARDS'],['user','USER LEVEL']].map(([k,l])=>`<div class="nrow"><span>${l}</span><div class="nyn"><button class="${notifOn(k)?'on':''}" onclick="setNotif('${k}',true)">YES</button><button class="${notifOn(k)?'':'on'}" onclick="setNotif('${k}',false)">NO</button></div></div>`).join('')}</div>
+      ${[['cards','CARDS'],['user','USER LEVEL']].map(([k,l])=>`<div class="nrow"><span>${l}</span><div class="nyn"><button class="${notifOn(k)?'on':''}" onclick="setNotif('${k}',true)">YES</button><button class="${notifOn(k)?'':'on'}" onclick="setNotif('${k}',false)">NO</button></div></div>`).join('')}
+      <div class="nrow"><span>PAGE TIPS</span><button class="nreset" onclick="resetTips()">RESET</button></div></div>
     <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).filter(([k,t])=>!t.rs||(S.themes||[]).includes(k)).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
     <div class="panel"><div class="sec">CARD BACK DESIGN</div><button class="cbprof" onclick="cardBackPick()" aria-label="Change card back"><span class="cbpi">${window.cbCur?cbCur():''}<i class="cbpen">✏️</i></span><span><b>${(S.cardBack&&S.cardBack!=='std'&&(S.backs||[]).includes(S.cardBack))?S.cardBack+' TEAM SERIES':'STANDARD'}</b><small>The back of every card you own, and what you see when you open a pack.</small></span></button></div>
     ${/[?&]sync/.test(location.search)?`<div class="panel"><div class="sec">CLOUD SAVE</div><p style="font-size:6px;line-height:1.8;color:var(--t3);margin:0">${window.CLOUD?CLOUD.status():''}</p></div>`:''}
     <div class="panel"><div class="sec">TEXT SIZE</div><div class="tsz">${[['large','LARGE','Aa'],['small','SMALL','Aa']].map(([k,l,a])=>`<button class="${S.text===k?'on':''}" onclick="S.text='${k}';save();scaleFonts();render()"><b style="font-size:${k==='large'?18:13}px">${a}</b>${l}${k==='large'?'<small>DEFAULT</small>':''}</button>`).join('')}</div></div>
-    <div class="panel"><div class="sec">PAGE TIPS</div><button class="go" style="width:100%" onclick="resetTips()">RESET PAGE "TIPS"</button>
-      <div class="reward" style="margin:10px 0 0">Shows each page's first-visit tip again.</div></div>
   </div>`;
 }
 SCREENS.settings = settings;
@@ -90,13 +89,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .prof .pav{position:relative;flex:none;width:104px;height:104px;border-radius:50%;border:3px solid #000;background:radial-gradient(circle at 50% 40%,#24366a,#0a1530);display:grid;place-items:center;cursor:pointer;padding:0}
 .prof .pav canvas{width:76px;height:76px;image-rendering:pixelated}
 .prof .uring.big{inset:-10px;width:calc(100% + 20px)!important;height:calc(100% + 20px)!important}
-.prof .pen{position:absolute;right:16px;bottom:16px;width:30px;height:30px;border-radius:50%;background:var(--gold);border:3px solid #000;display:grid;place-items:center;box-shadow:0 3px 0 #000}.prof .pen svg{width:18px;height:18px}
+.prof .pav{overflow:visible!important}.prof .pen{position:absolute;right:-2px;bottom:4px;z-index:3;width:34px;height:34px;border-radius:50%;background:var(--gold);border:3px solid #000;display:grid;place-items:center;box-shadow:0 3px 0 #000}.prof .pen svg{width:18px;height:18px}
 .prof .pid{display:flex;flex-direction:column;gap:6px;min-width:0}.prof .pid b{font-weight:normal;font-size:12px}.prof .pid small{font-size:5.5px;color:var(--t2)}
 .prof .plv{align-self:flex-start;font-size:7px;color:#000;background:var(--gold);border:2px solid #000;border-radius:6px;padding:4px 7px}
 .prof .pxp{height:8px;border-radius:4px;background:#16224a;border:2px solid #000;overflow:hidden}.prof .pxp i{display:block;height:100%;background:linear-gradient(90deg,#ffe98a,#f5a623)}
 .prof .nsec{display:flex;align-items:center;justify-content:space-between}.prof .nq{flex:none}
 .prof .nrow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:7px}.prof .nrow+.nrow{border-top:1px solid #ffffff14}
 .prof .nyn{display:flex;border:2px solid #000;border-radius:6px;overflow:hidden}.prof .nyn button{font:inherit;font-size:7px;padding:8px 12px;background:#16224a;color:var(--t3);border:0;cursor:pointer}
+.prof .nreset{font:inherit;font-size:7px;width:96px;padding:8px 0;border:2px solid #000;border-radius:6px;background:var(--gold);color:#000;cursor:pointer;box-shadow:0 2px 0 #000}
 .prof .nyn button.on{background:var(--gold);color:#000}.prof .nyn button+button{border-left:2px solid #000}
 .nhelp b{display:block;font-weight:normal;font-size:7px;color:var(--gold);margin-top:12px}.nhelp p{font-size:6px;line-height:2;color:var(--t2);margin:6px 0 0}
 .prof .psub{font-size:9px;color:var(--t1);margin:18px 4px 10px;letter-spacing:1px}
@@ -104,10 +104,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 async function refreshInjuries(){ try{ const W=LIVE.W; W.localStorage.removeItem(LIVE.E('BDL_INJURY_CACHE_KEY')); say('Refreshing injuries…'); await W.loadBdlInjuries(); try{ sync(); LIVE.sig=null; }catch(e){} render(); say(W._injN?`Injury report: ${W._injN} players`:'Still no injury report. Tell Claude'); }catch(e){ say('Refresh failed'); } }
 function setNotif(k,v){ S.notif={...(S.notif||{}), [k]:v}; save(); render(); }
 function notifHelp(){ overlay(`<div class="sheet"><h3>NOTIFICATIONS</h3><div class="nhelp">
-  <b>CARDS · YES</b><p>You'll see a pop-up when you earn a new card, when a card gains EXP, when a card levels up, and when a card evolves.</p>
-  <b>CARDS · NO</b><p>None of those pop up. Your cards still earn, level up and evolve. Check them any time on the Cards page.</p>
-  <b>USER LEVEL · YES</b><p>You'll see your EXP go up and the Level-Up screen when your user level rises.</p>
-  <b>USER LEVEL · NO</b><p>No user EXP or Level-Up pop-ups. You still earn EXP and levels; they show on this page.</p></div></div>`); }
+  <b>CARDS</b><p>Choose to be notified when you earn a new Card or your Cards gain EXP, level-up, or evolve.</p>
+  <b>USER LEVEL</b><p>Choose to be notified when your User Profile gains EXP or a Level.</p>
+  <b>PAGE TIPS</b><p>Reset to display each page's "first-visit tip" again.</p></div></div>`); }
 async function saveProfile(){ const n=document.getElementById('pfn').value.trim(), t=document.getElementById('pft').value.trim();
   if(n.length<2){ say('Name is too short'); return; }
   if(typeof LIVE!=='undefined' && LIVE.on){   /* Dec 20 launch: saves to your real NBA Arcade profile (same as the old app's profile screen) */

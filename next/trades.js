@@ -162,7 +162,7 @@ function tradesPage(){
   const list=S.trades.slice().reverse().map(tr=>tradeCard(tr)).join('');
   return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
     ${machine}${send}
-    <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH</button></div></div>
+    <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH/FILTER</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div>
     ${L.length?(()=>{ const pages=Math.max(1,Math.ceil(L.length/6)); TZ.wpg=Math.min(TZ.wpg||0,pages-1);
       return `<div class="wcar"><button class="warr" ${TZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>

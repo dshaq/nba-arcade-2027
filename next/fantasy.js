@@ -156,7 +156,7 @@ function runHead(){
   const R0=RUNS_N[S.run], tot=R0.weeks, wk=S.run==='fall'?MU.week:0;
   return `<div class="runh"><button class="rsel" onclick="FZ.rdrop=!FZ.rdrop;render()">${R0.name} ▾</button>
     <div class="rprog"><div class="rtx"><span>${wk?`WEEK ${wk} OF ${tot}`:'STARTS DEC 28'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
-    ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'?' · DRAFT DEC 20':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
+    ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'?'':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
 }
 function winterBody(){
   const W=S.winter;
@@ -287,18 +287,30 @@ function wvQuick(){
       <div class="nm">${p.n[0]}. ${p.s}</div><div class="l5"><b>${p.l5}</b> FP/G</div><div class="u">${gameTxt(p.n)}</div></div>`).join('')}</div>`;
 }
 /* WAIVERS · one page: trending carousel (or search results) six at a time, arrows to page. */
+/* Dec 22 (Dave): sort by FP/G over the last week, 2 weeks, month or the season */
+const SPAN_D={week:7,'2wk':14,month:30};
+function fpgOver(p, span){
+  if(!span || span==='season' || !SPAN_D[span]) return p.f;
+  if(typeof LIVE!=='undefined' && LIVE.on){
+    const from=new Date(Date.now()-SPAN_D[span]*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
+    const g=(LIVE.byPid.get(String(p.id))||[]).filter(e=>String(e.date)>=from);
+    return g.length ? +(g.reduce((a,e)=>a+(e.fp||0),0)/g.length).toFixed(1) : 0;
+  }
+  return span==='week'?p.l5:span==='2wk'?+((p.l5+p.f)/2).toFixed(1):p.f;
+}
 function wvList(){
-  const f=FZ.wf; if(!f) return pool().filter(p=>!isOut(p.n)).sort((a,b)=>b.l5-a.l5).slice(0,48);
+  const f=FZ.wf, sp=(f&&f.span)||'week';
+  if(!f) return pool().filter(p=>!isOut(p.n)).map(p=>(p._sp=fpgOver(p,sp),p)).sort((a,b)=>b._sp-a._sp||b.f-a.f).slice(0,48);
   const q=(f.q||'').toLowerCase();
-  return (f.avail?pool():PL).filter(p=>(!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj) && (!f.today||!!GAMES[p.t])).sort((a,b)=>b.l5-a.l5||b.f-a.f);
+  return (f.avail?pool():PL).filter(p=>(!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj) && (!f.today||!!GAMES[p.t])).map(p=>(p._sp=fpgOver(p,sp),p)).sort((a,b)=>b._sp-a._sp||b.f-a.f);
 }
 function wvPage(){
   const L=wvList(), pages=Math.max(1,Math.ceil(L.length/6)), r=rostered();
   FZ.wpg=Math.min(FZ.wpg,pages-1);
   const card=(p,k)=>{ const own=r.has(p.n); return `<div class="tt ${own?'own':''}" data-act="1" onclick="wvOpen('${p.n.replace(/'/g,"\\'")}')">
-      <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.ceil(p.l5)} FP`})}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
-  const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.today&&'PLAYING TODAY', f.team].filter(Boolean).join(' · '):'';
-  return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH</button></div></div>
+      <div class="ph cw">${scard(p.n,{fm:'AVG',fpv:`${Math.round(p._sp!=null?p._sp:p.l5)} FP`})}${own?'<span class="owt">ROSTERED</span>':(typeof onWaivers==='function'&&onWaivers(p.n))?'<span class="owt wvt">WAIVERS</span>':''}</div></div>`; };
+  const f=FZ.wf, chips=f?[f.q&&`“${f.q}”`, f.avail?'AVAILABLE':'ALL PLAYERS', f.hide&&'NO OUT/INJ', f.today&&'PLAYING TODAY', f.team, ({week:'FP/G · LAST WEEK','2wk':'FP/G · LAST 2 WEEKS',month:'FP/G · LAST MONTH',season:'FP/G · SEASON'})[f.span||'week']].filter(Boolean).join(' · '):'';
+  return `<div class="wtop">${addBar()}<div class="wbtn2"><button class="srep sm" onclick="scoutReport()">SCOUTING <b>${S.wv.scouted.length}</b></button><button class="srep sm blu" onclick="wvSearch()">🔍 SEARCH/FILTER</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="FZ.wf=null;FZ.wpg=0;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:'<b>TRENDING</b> · BEST FP/G OVER THE LAST 5 GAMES'}</div>
     ${L.length?`<div class="wcar"><button class="warr" ${FZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
       <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage">${L.slice(g*6,g*6+6).map((p,k)=>card(p,g*6+k)).join('')}</div>`).join('')}</div>
@@ -314,16 +326,17 @@ function wvSync(){ const t=document.getElementById('wtrack'); if(!t) return; con
   const [a,b]=document.querySelectorAll('.warr'); if(a){ a.disabled=st.wpg===0; b.disabled=st.wpg>=n-1; } }
 function wvTrackHook(){ const st=wvSt(), wt=document.getElementById('wtrack'); if(!wt) return; wt.scrollLeft=st.wpg*wt.clientWidth; let to; wt.onscroll=()=>{ clearTimeout(to); to=setTimeout(()=>{ st.wpg=Math.round(wt.scrollLeft/wt.clientWidth); wvSync(); },80); }; }
 function wvSearch(st=FZ, defHide=false){
-  const f=Object.assign({q:'',avail:true,hide:defHide,team:'',today:false}, st.wf||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
+  const f=Object.assign({q:'',avail:true,hide:defHide,team:'',today:false,span:'week'}, st.wf||{}), teams=[...new Set(PL.map(p=>p.t))].sort();
   const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(f[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const o=overlay(`<div class="sheet wsrch" style="--c:var(--blue)"><h3>🔍 SEARCH PLAYERS</h3>
     <label>NAME</label><input id="sq" placeholder="Search by name..." value="${f.q.replace(/"/g,'&quot;')}">
     <label>AVAILABLE TO ADD</label>${seg('avail',[[false,'ALL PLAYERS'],[true,'AVAILABLE ONLY']])}
     <label>INJURY STATUS</label>${seg('hide',[[false,'ALL'],[true,'HIDE OUT/INJ']])}
     <label>PLAYING STATUS</label>${seg('today',[[false,'ALL'],[true,'PLAYING TODAY']])}
+    ${st===FZ?`<label>FP/G OVER LAST…</label>${seg('span',[['week','WEEK'],['2wk','2 WEEKS'],['month','MONTH'],['season','SEASON']])}`:''}
     <label>NBA TEAM</label><select id="st"><option value="">All Teams</option>${teams.map(t=>`<option ${f.team===t?'selected':''}>${t}</option>`).join('')}</select>
     <div class="acts"><button class="btn alt" id="sc">CLEAR</button><button class="btn" id="sg">SHOW PLAYERS</button></div></div>`);
-  o.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ f[g.dataset.k]=b.dataset.v==='true'; g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  o.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ f[g.dataset.k]=g.dataset.k==='span'?b.dataset.v:b.dataset.v==='true'; g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
   const go=()=>{ f.q=o.querySelector('#sq').value.trim(); f.team=o.querySelector('#st').value; st.wf=f; st.wpg=0; o.remove(); render(); };
   o.querySelector('#sg').onclick=go; o.querySelector('#sq').onkeydown=e=>{ if(e.key==='Enter') go(); };
   o.querySelector('#sc').onclick=()=>{ st.wf=null; st.wpg=0; o.remove(); render(); };
@@ -432,7 +445,7 @@ AFTER.fantasy = ()=>{
   const d=document.getElementById('dlg');
   if(d){ d.dataset.rep=1; const arrive = window.FRESH || FZ._lastTab!==FZ.tab; FZ._lastTab=FZ.tab;
     clearTimeout(FZ._tw);
-    if(arrive || !FZ._typed){ FZ._typed=0; FZ._tw=setTimeout(()=>{ const e=document.getElementById('dlg'); if(e){ typewrite(e, battleText(), 45); FZ._typed=1; } }, 4000); }   // 4s: the VS splash (3s) has fully cleared first
+    if(arrive || !FZ._typed){ FZ._typed=0; const go=()=>{ if(document.querySelector('.vss')){ FZ._tw=setTimeout(go,250); return; } const e=document.getElementById('dlg'); if(e){ typewrite(e, battleText(), 45); FZ._typed=1; } }; FZ._tw=setTimeout(go,150); }   // Dec 22: start right away; if the weekly VS splash is up, start the moment it closes   // 4s: the VS splash (3s) has fully cleared first
     else { d.textContent=battleText(); d.insertAdjacentHTML('beforeend','<span class="more rep">↻</span>'); } }
   standUp();
 };

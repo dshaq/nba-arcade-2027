@@ -23,7 +23,8 @@ if(S.cards && !S.ownMigrated){ for(const [id,r] of Object.entries(S.cards)){ con
 // one card per player now: fold any old version pulls (neon/holo/gold…) into his copy count
 if(!S.ownV2){ for(const r of Object.values(S.own)){ const t=Object.entries(r).reduce((a,[k,v])=>a+(+v||0),0); for(const k in r) delete r[k]; r.base=t; } for(const v of Object.values(S.px)) delete v.show; S.ownV2=1; }
 // starting EXP so the preview has something to look at (made up)
-if(!S.pxSeed){
+// Dec 21: never on the real site (this is what kept refilling everyone's EXP after each reset)
+if(!S.pxSeed && !(window.LAUNCH && LAUNCH.look)){
   try{ myNames().forEach(n=>{ (S.px[n] ||= {}).xp = Math.round(25 + hsh(n+'xp')*560); }); }catch(e){}
   PL.slice().sort((a,b)=>b.f-a.f).slice(0,40).forEach(p=>{ if(!S.px[p.n] && hsh(p.n+'met')>.55) S.px[p.n]={xp:Math.round(hsh(p.n+'x2')*120)}; });
   S.pxSeed=1; save();

@@ -19,7 +19,7 @@ const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dai
   'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch'];
 /* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
    this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
-const EPOCH = 'launch-1221';   // Dec 21: second reset (EXP had been trickling in before it was switched off)
+const EPOCH = 'launch-1222';   // Dec 21: second reset (EXP had been trickling in before it was switched off)
 const MAXNUM = (a,b) => Math.max(+a||0, +b||0);
 const union = (a,b) => [...new Set([...(a||[]), ...(b||[])])];
 const C = window.CLOUD = { on:false, row:null, mode:'row', pushing:false, lastJSON:'', lastPull:0, err:null };
@@ -117,7 +117,7 @@ C.start = async function(){
   const lk = LIVE.E('LEAGUE_KEY');
   // a different league than this device's progress came from (e.g. launch day): start clean for this league
   if((S.progLeague && S.progLeague !== lk) || S.progEpoch !== EPOCH){
-    Object.assign(S, { px:{}, own:{}, cards:{}, packs:0, pkq:[], pkSel:null, dailyHeld:0, dpOpened:null, dailyNew:null, dry:0, pxDay:null, pxSeed:null, pxStarters:null, pxWlc:null,
+    Object.assign(S, { px:{}, own:{}, cards:{}, packs:0, pkq:[], pkSel:null, dailyHeld:0, dpOpened:null, dailyNew:null, dry:0, pxDay:null, pxSeed:1, pxStarters:null, pxWlc:null,
       msTier:{}, done:{}, bonus:null, gold:{}, ballers:{}, unlocked:[], unlocks:[], backs:[], cardBack:'std', themes:[], featured:null, ulv:null });
     S._progAt = Date.now(); S.progEpoch = EPOCH; }
   S.progLeague = lk; S.progEpoch = EPOCH; _save();

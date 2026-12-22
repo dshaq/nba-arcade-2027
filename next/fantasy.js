@@ -145,18 +145,36 @@ function fantasy(){
   const tabs = [['battle','MATCH-UP'],['roster','ROSTER'],['waivers','WAIVERS'],['trades','TRADES'],['sched','SCHEDULE'],['stand','STANDINGS']];
   const body = {battle:fzBattle, roster:rosterStage, waivers:wvPage, trades:()=>typeof tradesPage==='function'?tradesPage():'', sched:fzSched, stand:fzStand, tx:txPage}[FZ.tab]();
   const head = runHead();
-  if(S.run==='winter') return mframe('fz run-winter','FANTASY', winterBody(), head);
+  const wl = typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;   // Dec 22: the league is on the Winter Run
+  if(S.run==='winter' && !wl) return mframe('fz run-winter','FANTASY', winterBody(), head);
+  if(S.run==='fall' && wl) return mframe('fz run-fall','FANTASY', fallBody(), head);
   return mframe('fz run-'+S.run+(FZ.tab==='roster'&&S.rq==='quick'||FZ.tab==='waivers'?' quick':''),'FANTASY', `<div class="mtabs t5 t6">${tabs.map(([k,l])=>`<button class="${FZ.tab===k?'on':''}" onclick="FZ.tab='${k}';FZ.sel=null;FZ.wsel=null;FZ.drop=false;if('${k}'==='roster')rosterHome();render()">${l}${k==='trades'&&window.tradeAlert&&tradeAlert()?'<i class="tdot"></i>':''}</button>`).join('')}</div>${body}`, head);
 }
 
 /* Run picker beside the title: Fall Run now, Winter Run after the December draft.
    The little bar is the live site's run progress, one segment per week. */
-const RUNS_N = {fall:{name:'FALL RUN', weeks:10, dates:'OCT 20 – DEC 27'}, winter:{name:'WINTER RUN', weeks:8, dates:'DEC 28 – FEB 21'}};
+const RUNS_N = {fall:{name:'FALL RUN', weeks:9, dates:'OCT 20 – DEC 20'}, winter:{name:'WINTER RUN', weeks:8, dates:'DEC 28 – FEB 21'}};
 function runHead(){
-  const R0=RUNS_N[S.run], tot=R0.weeks, wk=S.run==='fall'?MU.week:0;
+  const wl = typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;
+  const R0=RUNS_N[S.run], tot=R0.weeks, fin=S.run==='fall'&&wl, wk=fin?tot+1:(S.run==='fall'||wl)&&!LIVE.pre?MU.week:0;
   return `<div class="runh"><button class="rsel" onclick="FZ.rdrop=!FZ.rdrop;render()">${R0.name} ▾</button>
-    <div class="rprog"><div class="rtx"><span>${wk?`WEEK ${wk} OF ${tot}`:'STARTS DEC 28'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
-    ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'?'':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
+    <div class="rprog"><div class="rtx"><span>${fin?'FINAL · 9 WEEKS':wk?`WEEK ${wk} OF ${tot}`:'STARTS DEC 28'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
+    ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'||(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.run>=2)?'':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
+}
+/* After the Winter switch: the Fall Run, final (standings + every result, read only) */
+function fallBody(){
+  const W=LIVE.W, ls=LIVE.E('leagueState')||{}, mid=String(LIVE.mid), mg=ls.managers||[], nm=id=>{ const m=mg.find(x=>String(x.id)===String(id)); return m?(m.team_name||m.display_name||'?'):'?'; };
+  let st=[]; try{ st=W.fantasyStandings(1); }catch(e){}
+  const sch=(ls.schedule||{})['1']||[];
+  return `<div class="zbox fallf"><b>FALL RUN · FINAL</b><p class="dim">OCT 20 – DEC 20 · 9 WEEKS · ${st.length} TEAMS</p>
+    <div class="fst"><div class="fsh"><span>#</span><span>TEAM</span><span>W-L</span><span>FP</span></div>${st.map((r,k)=>`<div class="fsr ${String(r.id)===mid?'me':''}"><span>${k+1}</span><span>${String(nm(r.id)).toUpperCase()}</span><span>${r.wins}-${r.losses}${r.ties?'-'+r.ties:''}</span><span>${Math.round(r.fp)}</span></div>`).join('')}</div></div>
+    <div class="zbox fallf"><b>RESULTS</b>${sch.map((w,i)=>`<div class="fwk"><div class="fwh">WEEK ${i+1}</div>${w.map(x=>{ const hw=String(x.winner)===String(x.home), aw=String(x.winner)===String(x.away);
+      return `<div class="fwm ${[String(x.home),String(x.away)].includes(mid)?'me':''}"><span class="${aw?'w':''}">${String(nm(x.away)).toUpperCase()}</span><b>${x.awayFP!=null?Math.round(x.awayFP):'–'}</b><i>@</i><b>${x.homeFP!=null?Math.round(x.homeFP):'–'}</b><span class="${hw?'w':''}">${String(nm(x.home)).toUpperCase()}</span></div>`; }).join('')}</div>`).join('')}</div>
+    <button class="btn" onclick="S.run='winter';save();render()">WINTER RUN ▶</button>
+    <style>.fallf .fst{margin-top:10px}.fsh,.fsr{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 44px;gap:6px;padding:6px 2px;font-size:6px}.fsh{color:var(--t3)}
+    .fsr{border-top:1px solid #ffffff10}.fsr span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsr.me{color:var(--green)}
+    .fwk{margin-top:10px}.fwh{font-size:6.5px;color:var(--mc);margin-bottom:4px}.fwm{display:grid;grid-template-columns:minmax(0,1fr) 30px 10px 30px minmax(0,1fr);gap:4px;font-size:5.5px;padding:4px 0;border-top:1px solid #ffffff0d;color:var(--t2)}
+    .fwm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fwm span:last-child{text-align:right}.fwm span.w{color:#fff}.fwm b{font-weight:normal;color:var(--t1);text-align:center}.fwm i{font-style:normal;color:var(--t3);text-align:center}.fwm.me{background:#39ff6a0d}</style>`;
 }
 function winterBody(){
   const W=S.winter;

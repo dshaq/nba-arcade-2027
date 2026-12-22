@@ -161,12 +161,14 @@ function sync(){
     S.fl.bench=bn.slice(0,BENCH_N); while(S.fl.bench.length<BENCH_N) S.fl.bench.push(null);
     if(fixed) setTimeout(()=>{ try{ commitLineup(); }catch(e){} },0); }
   // Score this week
-  MU.week=widx+1; LIVE.mu={me:Math.round(W.managerFP(mid)), opp:oppId?Math.round(W.managerFP(oppId)):0}; LIVE.oppId=oppId;
+  LIVE.pre = today < wr.from;   // Dec 22: Winter switched before its first week (Dec 22–27): nothing counts yet
+  MU.week=widx+1; LIVE.mu=LIVE.pre?{me:0,opp:0}:{me:Math.round(W.managerFP(mid)), opp:oppId?Math.round(W.managerFP(oppId)):0}; LIVE.oppId=oppId;
   TODAY_I = Math.floor((W.etWallNow()-new Date(wr.mon.getFullYear(),wr.mon.getMonth(),wr.mon.getDate()))/864e5);
   TODAY_I = Math.max(0,Math.min(6,Math.floor(TODAY_I)));
   WEEK_START = w => W.runWeekRange(run, w-1).mon;
   const dayFp = (m,d) => W.teamFPForDates(m, d, d, byDate);
   let pm=0, po=0; LIVE.days = DAYN.map((dn,i)=>{ const d=W.ymd(new Date(wr.mon.getFullYear(),wr.mon.getMonth(),wr.mon.getDate()+i,12)), o={d:dn};
+    if(LIVE.pre) return o;
     if(i<TODAY_I){ o.me=Math.round(dayFp(mid,d)); o.op=oppId?Math.round(dayFp(oppId,d)):0; pm+=o.me; po+=o.op; o.r=o.me>o.op?'W':o.me<o.op?'L':'T'; }
     if(i===TODAY_I){ o.today=true; o.me=Math.max(0,LIVE.mu.me-pm); o.op=Math.max(0,LIVE.mu.opp-po); if(S.gsO==='live') o.live=true; else if(!o.me&&!o.op){ delete o.me; delete o.op; } }
     return o; });

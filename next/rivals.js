@@ -87,7 +87,7 @@ statsUsers = function(){
       <div class="ubio"><div class="uname" style="font-size:${nsz}px">${nm}</div><div class="uteam">${String(u.team||'').toUpperCase()}</div><div class="urank">${rank?`FANTASY: ${ordinal(rank).toUpperCase()} OF ${st.length}`:(out.includes(u)?'NOT IN THE WINTER RUN':'WINTER RUN')}</div></div></div>
     <div class="ufold rv">
       <div class="ucol">
-        ${stat('FANTASY', row?`${row.w}-${row.l}`:'—', 'FALL RUN', 'var(--orange)')}
+        ${stat('FANTASY', row?`${row.w}-${row.l}`:'—', rvWinterOn()?'WINTER RUN':'FALL RUN', 'var(--orange)')}
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>
@@ -97,9 +97,23 @@ statsUsers = function(){
 };
 
 /* ── STANDINGS hub ── */
+const rvWinterOn = () => isLive() && LIVE.run>=2;
+/* fantasy standings for one run, straight from the league (works for teams that aren't in the current run) */
+function rvFantasy(runId){
+  if(!isLive()){ const st=standings(); return [...st].sort((a,b)=>b.w-a.w||b.pf-a.pf).map(r=>({n:r.i===0?ME.name:(TEAMS[r.i]||{}).m, me:r.i===0, a:`${r.w}-${r.l}`, b:Math.round(r.pf), ch:r.i===0?S.active:chOf(TEAMS[r.i]||{})})); }
+  const W=LIVE.W, ls=LIVE.E('leagueState')||{}, mid=String(LIVE.mid), P0=rvPeople(), all=[...P0.inn,...P0.out];
+  let st=[]; try{ st=W.fantasyStandings(runId); }catch(e){}
+  return st.map(r=>{ const u=all.find(x=>x.mid===String(r.id))||{}; const m=(ls.managers||[]).find(x=>String(x.id)===String(r.id))||{};
+    return {n:u.m||(m.display_name||'?'), me:String(r.id)===mid, a:`${r.wins}-${r.losses}`, b:Math.round(r.fp), ch:u.ch}; });
+}
 function sdData(mode, run){
-  if(run!=='fall' && run!=='season') return null;   // only the Fall Run has results so far
-  if(mode==='fantasy'){ const st=standings(); return [...st].sort((a,b)=>b.w-a.w||b.pf-a.pf).map(r=>({n:r.i===0?ME.name:(TEAMS[r.i]||{}).m, me:r.i===0, a:`${r.w}-${r.l}`, b:Math.round(r.pf), ch:r.i===0?S.active:chOf(TEAMS[r.i]||{})})); }
+  if(run==='winter' && !rvWinterOn()) return null;
+  if(run!=='fall' && run!=='season' && run!=='winter') return null;   // Spring and Summer later
+  if(mode==='fantasy'){
+    if(run!=='season') return rvFantasy(run==='winter'?2:1);
+    const tot={}; for(const L of [rvFantasy(1), rvWinterOn()?rvFantasy(2):[]]) for(const r of L){ const [w,l]=r.a.split('-').map(Number), t=tot[r.n]||(tot[r.n]={...r,w:0,l:0,b:0}); t.w+=w; t.l+=l; t.b+=r.b; }
+    return Object.values(tot).sort((x,y)=>y.w-x.w||y.b-x.b).map(t=>({...t, a:`${t.w}-${t.l}`})); }
+  if(run==='winter') return null;   // Duel/Challenge by run: next
   if(mode==='duel') return DSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:r[2]==='—'?'—':r[2]+'%', b:r[3], ch:r[1]==null?S.active:r[1]}));
   return CSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:r[3], b:r[4], ch:r[1]==null?S.active:r[1]}));
 }

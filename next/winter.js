@@ -1,0 +1,126 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   WINTER SWITCH (Dec 22, Dave: "Please move forward with the switch-over to Winter Run!")
+   Commissioner-only. DRY RUN shows what will change and writes nothing. SWITCH:
+     1. saves a full backup copy of the league to its own row (<league>:backup-prewinter)
+     2. keeps the Fall Run: its rosters, line-ups, IR and Week 10 go into leagueState.fallArchive,
+        the Fall draft board is saved pick by pick (drafts['1'].picks) so it no longer depends on rosters
+     3. Fall ends after Week 9 (Week 10 leaves the schedule)
+     4. every Winter team gets its 13 drafted players: 10 active (highest FP/G), 3 inactive, IR empty,
+        saved daily line-up plans cleared, a fresh line-up entry from now on
+     5. saves the Winter schedule from the draft order and the Winter draft board (drafts['2'])
+     6. currentRun = 2 and runSwitchAt = now: Winter rules (10 + 3, 7 adds a week); adds made before
+        the switch don't count, so everyone has 7 this week and 7 again from Monday Dec 28
+   Cards, Rewards and EXP stay locked until Dec 28 (launch.js), as Dave asked.
+   ════════════════════════════════════════════════════════════════════════════ */
+const WS = {plan:null, busy:false};
+const wsIsComm = () => { try{ return LIVE.on && LIVE.W.bbIsComm && LIVE.W.bbIsComm(); }catch(e){ return false; } };
+const wsSwitched = () => { try{ return Number(LIVE.E('leagueState').currentRun)>=2; }catch(e){ return false; } };
+
+function wsPlan(){
+  const W=LIVE.W, ls=LIVE.E('leagueState'), D=WD.D, m=DR.mock;
+  if(!ls) throw new Error('The league is still loading');
+  if(Number(ls.currentRun)>=2) throw new Error('The league is already on the Winter Run');
+  if(!D || !DR.real || !m || !wdDone()) throw new Error('The Winter draft results haven\'t loaded yet. Open the Draft page once, then try again');
+  const order=D.order.map(Number), now=new Date().toISOString(), today=W.ymd(W.etWallNow());
+  const fpg=pid=>{ const p=W.getPlayer(Number(pid)); let f=0; try{ f=+W.seasonFpPG(p&&p.name,0)||0; }catch(e){} return f; };
+  const picks=m.picks.map((x,i)=>({pick:i+1, mid:Number(x.mid), pid:Number(x.pid)}));
+  const ROUNDS=m.seq.length/order.length;
+  const teams={}; for(const id of order){ const pids=picks.filter(p=>p.mid===id).map(p=>p.pid);
+    const byF=[...pids].sort((a,b)=>fpg(b)-fpg(a)), act=byF.slice(0,10), ina=pids.filter(p=>!act.includes(p));
+    teams[id]={pids, act, ina}; }
+  const fallIds=Object.keys(ls.rosters||{}).map(Number), gone=fallIds.filter(id=>!order.includes(id));
+  const sched2=W.buildRoundRobinSchedule(order, 2), sched1=((ls.schedule||{})['1']||[]);
+  let fallDraft=[]; try{ fallDraft=W.draftPicksFor('1').picks; }catch(e){}
+  const dupes=(()=>{ const all=picks.map(p=>p.pid); return all.filter((p,i)=>all.indexOf(p)!==i); })();
+  return {now, today, order, picks, ROUNDS, teams, gone, sched2, sched1, fallDraft, dupes};
+}
+
+/* apply the plan to a league state object (the live one, after the backup) */
+function wsApply(ls, P){
+  const keepPast = obj => { const o={}; for(const [d,v] of Object.entries(obj||{})) if(String(d)<P.today) o[d]=v; return o; };
+  ls.fallArchive = {at:P.now, rosters:ls.rosters||{}, active:ls.active||{}, inactive:ls.inactive||{}, ir:ls.ir||{}, lineupPlans:ls.lineupPlans||{}, week10:(ls.schedule||{})['1']?.[9]||null};
+  ls.drafts = ls.drafts||{};
+  ls.drafts['1'] = {...(ls.drafts['1']||{}), picks:P.fallDraft.map(p=>({pick:p.pick, mid:Number(p.mid), pid:Number(p.pid), ...(p.est?{est:true}:{})}))};
+  ls.drafts['2'] = {order:P.order, status:'complete', currentPick:P.picks.length, picks:P.picks};
+  ls.schedule = {...(ls.schedule||{}), '1':P.sched1.slice(0,9), '2':P.sched2};
+  const R={}, A={}, I={};
+  for(const id of P.order){ const t=P.teams[id]; R[id]=t.pids; A[id]=t.act; I[id]=t.ina; }
+  for(const id of P.gone){ R[id]=[]; A[id]=[]; I[id]=[]; }
+  ls.rosters=R; ls.active=A; ls.inactive=I; ls.ir={}; ls.lineupPlans={};
+  ls.lineupOverrides=keepPast(ls.lineupOverrides); ls.activeSnapshots=keepPast(ls.activeSnapshots);
+  ls.activeLog=ls.activeLog||{};
+  for(const id of [...P.order, ...P.gone]) (ls.activeLog[id] ||= []).push({ts:P.now, active:A[id]||[], run:2});
+  ls.currentRun=2; ls.runSwitchAt=P.now;
+  return ls;
+}
+
+function winterSwitchPop(){
+  if(!wsIsComm()) return say('Commissioner only');
+  if(wsSwitched()){ overlay(`<div class="sheet wsw"><h3>WINTER RUN</h3><p>The league is on the Winter Run. The Fall Run is saved, and a backup from just before the switch is kept in the database.</p></div>`); return; }
+  let P; try{ P=wsPlan(); }catch(e){ overlay(`<div class="sheet wsw"><h3>SWITCH TO WINTER RUN</h3><p class="bad">${e.message}</p></div>`); return; }
+  WS.plan=P;
+  const nm=id=>wdTeamName(id).toUpperCase(), pn=pid=>{ const p=LIVE.W.getPlayer(Number(pid)); return p?p.name:'#'+pid; };
+  const bad = P.dupes.length ? `<p class="bad">⚠ A player was drafted twice: ${P.dupes.map(pn).join(', ')}. Tell Claude before switching.</p>` : '';
+  const short = Object.values(P.teams).filter(t=>t.pids.length!==P.ROUNDS).length;
+  const o=overlay(`<div class="sheet wsw"><h3>SWITCH TO WINTER RUN</h3>
+    <p>DRY RUN. Nothing has changed yet. This is exactly what SWITCH will do:</p>
+    <ol>
+      <li>Saves a full backup copy of the league first.</li>
+      <li>Fall Run ends after Week 9. Week 10 is removed (kept in the archive). Fall rosters, line-ups, IR and the Fall draft board are saved.</li>
+      <li><b>${P.order.length} Winter teams</b> get their ${P.ROUNDS} drafted players: 10 active (highest FP/G), 3 inactive, IR empty, saved line-up plans cleared.${short?` <span class="bad">${short} team(s) don't have ${P.ROUNDS} players.</span>`:''}</li>
+      <li>${P.gone.length?`Not in the Winter Run, rosters emptied (they keep Duels and the Challenge): <b>${P.gone.map(nm).join(', ')}</b>.`:'Everyone from the Fall Run is in the Winter Run.'}</li>
+      <li>Winter schedule saved: ${P.sched2.length} weeks from Dec 28, one bye a week (the one on the Winter page).</li>
+      <li>Winter rules: 10 active + 3 inactive, 7 adds a week. Adds made before the switch don't count, so everyone has 7 this week, then 7 again from Dec 28.</li>
+      <li>Cards, Rewards and EXP stay locked until Dec 28.</li>
+    </ol>${bad}
+    <details><summary>EVERY WINTER ROSTER ▾</summary>${P.order.map(id=>{ const t=P.teams[id]; return `<div class="wsr"><b>${nm(id)}</b><span>ACTIVE: ${t.act.map(pn).join(', ')}</span><span>INACTIVE: ${t.ina.map(pn).join(', ')}</span></div>`; }).join('')}</details>
+    <div class="wsb"><button class="btn alt" onclick="this.closest('.ov').remove()">NOT YET</button><button class="btn" id="wsgo" ${P.dupes.length?'disabled':''}>SWITCH ▶</button></div>
+    <p class="wsst" id="wsst"></p></div>`);
+  const go=o.querySelector('#wsgo'); let armed=false;
+  go.onclick=async()=>{ if(!armed){ armed=true; go.textContent='TAP AGAIN TO SWITCH'; go.style.background='#ff3b5c'; return; } await wsRun(o); };
+}
+
+async function wsRun(o){
+  if(WS.busy) return; WS.busy=true;
+  const st=o.querySelector('#wsst'), btn=o.querySelector('#wsgo'), msg=t=>{ st.textContent=t; };
+  btn.disabled=true;
+  try{
+    const W=LIVE.W, db=LIVE.E('db'), key=LIVE.E('LEAGUE_KEY');
+    msg('1/3 · Saving a backup copy of the league…');
+    const ls=LIVE.E('leagueState'), snap=JSON.stringify(ls);
+    const {error:be}=await db.from('leagues').upsert({id:key+':backup-prewinter', state:snap},{onConflict:'id'});
+    if(be) throw new Error('Backup failed, nothing changed: '+(be.message||be));
+    const {data:chk}=await db.from('leagues').select('updated_at').eq('id',key+':backup-prewinter').maybeSingle();
+    if(!chk) throw new Error('Backup not found after saving, nothing changed');
+    msg('2/3 · Switching…');
+    const P=wsPlan();   // fresh, in case anything moved since the dry run
+    const fallSig=()=>JSON.stringify(W.fantasyStandings(1).map(r=>[String(r.id),r.wins,r.losses,Math.round(r.fp)]));
+    const before=fallSig();
+    wsApply(ls, P);
+    LIVE.W.applyRunRules();
+    const after=fallSig();
+    if(before!==after){ W._replaceLeagueState(JSON.parse(snap)); W.applyRunRules(); console.warn('[winter switch] fall changed',before,after);
+      throw new Error('Safety check: the Fall standings would change, so nothing was saved. Tell Claude.'); }
+    const ok=await W.saveLeagueState();
+    msg('3/3 · Checking the save…');
+    await new Promise(r=>setTimeout(r,1500));
+    const {data}=await db.from('leagues').select('state').eq('id',key).maybeSingle();
+    let s=data&&data.state; for(let i=0;i<3&&typeof s==='string';i++) s=JSON.parse(s);
+    if(!s || Number(s.currentRun)!==2) throw new Error('The save didn\'t go through ('+(ok===false?'save refused':'not found')+'). Reload and check. The backup is safe.');
+    S.run='winter'; S.runSw2=1; save();
+    msg('✓ Done. The league is on the Winter Run.');
+    say('Winter Run is live ❄');
+    setTimeout(()=>{ o.remove(); try{ sync(); }catch(e){} LIVE.sig=null; go('fantasy'); render(); }, 1200);
+  }catch(e){ console.error('[winter switch]',e); msg('✕ '+e.message); btn.disabled=false; }
+  WS.busy=false;
+}
+
+/* After the switch, everyone's Fantasy page opens on the Winter Run once. */
+(function(){ const t=setInterval(()=>{ try{ if(typeof LIVE==='undefined'||!LIVE.on||!LIVE.W) return; if(wsSwitched() && !S.runSw2){ S.run='winter'; S.runSw2=1; save(); render(); } if(wsSwitched()) clearInterval(t); }catch(e){} }, 2000); })();
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.wsw p,.wsw li{font-size:6.5px;line-height:2;color:var(--t2)}.wsw b{font-weight:normal;color:#fff}.wsw ol{padding-left:16px;margin:8px 0}
+.wsw .bad{color:#ff5f7a}.wsw details{margin:10px 0;font-size:6.5px}.wsw summary{color:#7fd4ff;cursor:pointer;padding:6px 0}
+.wsr{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-top:1px solid #ffffff12;font-size:5.5px;line-height:1.7;color:var(--t2)}.wsr b{font-size:6.5px}
+.wsb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}.wsst{min-height:12px;color:var(--gold)!important;margin-top:8px}
+</style>`);

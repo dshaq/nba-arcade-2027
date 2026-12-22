@@ -27,13 +27,15 @@ const COMMISSIONER_EMAIL = 'daveschachter@gmail.com';
 // Roster rules
 // The TEST league (NEXT) already plays the Winter Run format: 13 players, 10 active + 3 bench (Dec 14)
 const ROSTER_SIZE   = IS_TEST ? 13 : 10;
-const ACTIVE_SIZE   = IS_TEST ? 10 : 8;
-const INACTIVE_SIZE = IS_TEST ? 3 : 2;
-const WAIVER_WEEKLY = IS_TEST ? 7 : 3;   // NEXT (test league) rule: 7 acquisitions per matchup; the live league stays at 3 until NEXT launches
+/* Dec 22: the Winter Run (run 2+) plays the NEXT rules in the real league too: 10 active, 3 inactive, 7 adds a week.
+   applyRunRules() sets these from leagueState.currentRun every time the league loads. */
+let ACTIVE_SIZE   = IS_TEST ? 10 : 8;
+let INACTIVE_SIZE = IS_TEST ? 3 : 2;
+let WAIVER_WEEKLY = IS_TEST ? 7 : 3;   // NEXT (test league) rule: 7 acquisitions per matchup; the live league stays at 3 until NEXT launches
 
 // Runs / mini-seasons
 const RUNS = [
-  { id:1, name:'Fall',   start:'2026-10-20', end:'2026-12-27', color:'#ff6600' },
+  { id:1, name:'Fall',   start:'2026-10-20', end:'2026-12-20', color:'#ff6600' },   // Dec 22: Fall ended after Week 9 (Dave); Week 10 dropped
   { id:2, name:'Winter', start:'2026-12-28', end:'2027-02-21', color:'#4a9eff' },   // Dec 20: Winter Run ends Feb 21 (Dave)
   { id:3, name:'Spring', start:'2027-02-25', end:'2027-04-11', color:'#00d4aa' },
   { id:4, name:'Summer', start:'2027-04-13', end:'2027-06-30', color:'#fec419' },
@@ -2092,14 +2094,24 @@ function merge3(base, local, remote, key){
 }
 function _replaceLeagueState(next){
   _statsIdx = null;
-  if(!leagueState){ leagueState = next; return; }
+  if(!leagueState){ leagueState = next; applyRunRules(); return; }
   for(const k of Object.keys(leagueState)) if(!(k in next)) delete leagueState[k];
   Object.assign(leagueState, next);
+  applyRunRules();
+}
+/* Dec 22: which run the league is playing comes from the league itself (leagueState.currentRun), so the
+   Winter switch flips every phone at once. Someone viewing another run in the old run picker keeps it until the league's run changes. */
+let _runSeen = null;
+function applyRunRules(){
+  const r = Number(leagueState?.currentRun) || 1;
+  if(r !== _runSeen){ _runSeen = r; currentRun = r; }
+  const nx = IS_TEST || r >= 2;
+  ACTIVE_SIZE = nx ? 10 : 8; INACTIVE_SIZE = nx ? 3 : 2; WAIVER_WEEKLY = nx ? 7 : 3;
 }
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122201;
+const APP_BUILD = 2026122202;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -2195,6 +2207,7 @@ async function loadLeagueState(){
   if(IS_TEST && !remote){ window._testMissing = true; throw new Error('test league not set up yet'); }
   if(remote) leagueState = remote;
   if(!leagueState){ leagueState = defaultLeagueState(); }
+  applyRunRules();
   _leagueBaseJson = JSON.stringify(leagueState);
   _leagueTs = rr?.ts || null;
   dedupePlayerStats();
@@ -3718,7 +3731,8 @@ function startPolling(){
 function waiverUsedThisWeek(mid){
   const ws=currentWeekStart(), we=new Date(ws); we.setDate(ws.getDate()+6);
   const from=ymd(ws), to=ymd(we);
-  return ((leagueState.waiverLog||{})[mid]||[]).filter(e=>e.type==='add' && !e.comm && String(e.date)>=from && String(e.date)<=to).length;
+  const since = leagueState.runSwitchAt || '';   // Dec 22: adds made on the Fall roster before the Winter switch don't count
+  return ((leagueState.waiverLog||{})[mid]||[]).filter(e=>e.type==='add' && !e.comm && String(e.date)>=from && String(e.date)<=to && !(since && String(e.ts||'')<since)).length;
 }
 
 function canWaiver(mid){

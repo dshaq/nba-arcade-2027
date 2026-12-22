@@ -978,7 +978,7 @@ function openMenu(){
   const o=overlay(`<div class="sheet"><h3>MORE</h3><div class="menu">
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
-    ${(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.W&&LIVE.W.bbIsComm&&LIVE.W.bbIsComm())?`<a href="#" onclick="event.preventDefault();openComm()" style="text-decoration:none"><span>🛠</span>Commissioner Panel<small>WEEK PREVIEW · CHALLENGES · DUELS · ROSTERS</small></a>`:''}${STAFF()?`<a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>`:''}
+    ${(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.W&&LIVE.W.bbIsComm&&LIVE.W.bbIsComm())?`<a href="#" onclick="event.preventDefault();openComm()" style="text-decoration:none"><span>🛠</span>Commissioner Panel<small>WEEK PREVIEW · CHALLENGES · DUELS · ROSTERS</small></a><a href="#" onclick="event.preventDefault();document.querySelectorAll('.ov').forEach(o=>{ if(!o.closest('.k')) o.remove(); });winterSwitchPop()" style="text-decoration:none"><span>❄</span>Winter Switch<small>${typeof wsSwitched==='function'&&wsSwitched()?'DONE · ON THE WINTER RUN':'DRY RUN, THEN SWITCH'}</small></a>`:''}${STAFF()?`<a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>`:''}
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>VIEW USER STATS</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>MODES · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
     ${STAFF()?`<div class="mcap">PREVIEW SWITCHES</div>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
@@ -1283,9 +1283,9 @@ setTimeout(async()=>{ if(start.done) return;
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=77" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=79" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="fantasy.js?v=80" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=87" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=85" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="live.js?v=86" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=15"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
@@ -1302,7 +1302,8 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=18"></script>
 <script src="nba.js?v=73" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=3"></script>
+<script src="rivals.js?v=4"></script>
+<script src="winter.js?v=1"></script>
 <script src="bselect.js?v=3"></script>
 <script src="trades.js?v=67"></script>
 <script src="gauntlet.js?v=57"></script>

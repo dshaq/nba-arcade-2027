@@ -389,6 +389,16 @@ function cardShowSeed(){ if(!LIVE.on || LIVE._csSeed || typeof cardR!=='function
   const ls=LIVE.E('leagueState'); if(!ls) return; const m=((ls.cardShow||{})[LIVE.mid])||{}; let ch=0;
   for(const n of myNames()){ const pid=LIVE.pid.get(n), r=cardR(n); if(pid!=null && r!=='starter' && m[pid]!==r){ ((ls.cardShow ||= {})[LIVE.mid] ||= {})[pid]=r; ch=1; } }
   if(ch) LIVE.W.saveLeagueState(); }
+/* Dec 22: last week's Weekly Challenge finish, for Monday's greeting */
+wlcLastWeek = function(){
+  if(!LIVE.on) return null;
+  try{ const W=LIVE.W, ls=LIVE.E('leagueState'), wk=W.wlcWeekKey(new Date(Date.now()-7*864e5));
+    const lu=Object.entries(((ls.wlc||{}).lineups||{})[wk]||{}).filter(([,l])=>l&&l.picks&&l.picks.length); if(!lu.length) return null;
+    const sc=lu.map(([id,l])=>({id:String(id), fp:W.computeWlcFP(l.picks,l.swaps,wk)})).sort((a,b)=>b.fp-a.fp);
+    const i=sc.findIndex(x=>x.id===String(LIVE.mid)); if(i<0) return null;
+    return {rank: 1+sc.filter(x=>x.fp>sc[i].fp).length, of:sc.length};
+  }catch(e){ return null; }
+};
 const _txEntries = txEntries;
 txEntries = function(){
   if(!LIVE.on) return _txEntries();

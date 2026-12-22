@@ -112,7 +112,7 @@ function dayCommit(prevToday){
 function injCls(l){ l=String(l||'').toUpperCase(); return /OUT|INJ|SUSP/.test(l)?'t-out':/DOUBT/.test(l)?'t-dbt':/PROB/.test(l)?'t-prb':'t-q'; }
 /* Dec 17: Dave picked the CORNER RIBBON: a diagonal band across the card's top-right corner, clipped to the card.
    It goes INSIDE the card (.k) so it tilts with it and sits on the card itself, not the box around it. */
-const injShort = l => { const t=String(l||'').toUpperCase(); return /OUT|INJ/.test(t)?'OUT':/SUSP/.test(t)?'SUSP':/DOUBT/.test(t)?'DOUBT':/PROB/.test(t)?'PROB':/DAY/.test(t)?'DTD':/QUEST/.test(t)?'QUEST':/GTD/.test(t)?'GTD':t.slice(0,5); };
+const injShort = l => { const t=String(l||'').toUpperCase(); return /OUT|INJ/.test(t)?'OUT':/SUSP/.test(t)?'SUSP':/DOUBT/.test(t)?'DOUBT':/PROB/.test(t)?'PROB':/DAY/.test(t)?'DTD':(/QUEST/.test(t)||t==='Q')?'QUE':/GTD/.test(t)?'GTD':t.slice(0,5); };
 function injTape(l){ const t=injShort(l); return `<span class="iribw"><span class="itape ${injCls(l)} ${t.length>4?'lng':''}"><i>${t}</i></span></span>`; }
 function injIn(html, l){ if(!l) return html; const r=injTape(l); return /<\/div>\s*$/.test(html) ? html.replace(/<\/div>\s*$/, r+'</div>') : html+r; }
 const playsOn = (n, di) => !!n && !isOut(n) && (di===TODAY_I ? plays(n) : dayGame(n, di)!=='NO GAME');
@@ -282,9 +282,9 @@ function openPlayer(n, actions=[]){
   const log = gameLog(p).length;
   const o=overlay(`<div class="sheet pbox" style="--c:${({legend:'#ff5fbf',gold:'#ffd93d',silver:'#c8d0e0',bronze:'#d98a4e'})[rarity(p.f)]}">
     <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
-      <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p></div></div>
+      <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p>${p.inj?injReport(p):''}</div></div>
+    ${p.inj&&(p.injd||{}).note?`<div class="ir-note" hidden>${String(p.injd.note).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</div>`:''}
     ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''}" data-k="${k}">${a[0]}</button>`).join('')}</div>`:''}
-    ${p.inj?injReport(p):''}
     <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
     <div class="cap">BOX SCORES · WEEK ${MU.week}</div>${boxTable(weekBox(p))}
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
@@ -295,12 +295,13 @@ function openPlayer(n, actions=[]){
 }
 const retTxt = r => /^\d{4}-\d\d-\d\d$/.test(r) ? new Date(r+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) : r;
 /* Dec 21 (Dave): the injury report in the player profile — status, estimated return and the latest note */
+/* Dec 22 (Dave): the injury report sits beside the card, under the name. Left: EST. RETURN over the date.
+   Right: the status over "+ DETAILS", which opens the latest note under the card. */
 function injReport(p){
   const d=p.injd||{}, full=d.status||({OUT:'Out',DTD:'Day-To-Day',Q:'Questionable',DOUBT:'Doubtful',GTD:'Game-Time Decision',PROB:'Probable'})[p.inj]||p.inj;
   const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-  return `<div class="injrep ${injCls(p.inj)}"><div class="ir-h"><span>INJURY REPORT</span><b>${esc(full).toUpperCase()}</b></div>
-    <div class="ir-r"><span>EST. RETURN</span><b>${d.ret?esc(retTxt(d.ret)).toUpperCase():'NOT GIVEN'}</b></div>
-    ${d.note?`<details class="ir-d"><summary></summary><p>${esc(d.note)}</p></details>`:''}</div>`;
+  return `<div class="injrep ${injCls(p.inj)}"><div class="ir-l"><span>EST. RETURN</span><b>${d.ret?esc(retTxt(d.ret)).toUpperCase():'NOT GIVEN'}</b></div>
+    <div class="ir-rt"><b>${esc(full).toUpperCase()}</b>${d.note?`<button class="ir-db" onclick="event.stopPropagation();const n=this.closest('.pbox').querySelector('.ir-note');n.hidden=!n.hidden;this.textContent=n.hidden?'+ DETAILS':'- DETAILS'">+ DETAILS</button>`:''}</div></div>`;
 }
 /* A stat line with every number that moves Fantasy Points (same columns as the live NBA Arcade). */
 const BOX_COLS=[['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['mfg','MFG',1],['mft','MFT',1],['to','TO',1],['flg','FLG',1],['tech','TECH',1]];
@@ -581,13 +582,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .k .iribw{inset:auto;left:7%;top:0;overflow:visible;z-index:1;transform:translateY(-100%);container-type:normal;border-radius:0}
 .k .iribw .itape{position:static;transform:none;width:auto;display:inline-block;padding:.55em .8em .4em;font-size:max(5px,5.6cqw);border:2px solid #000;border-bottom:0;border-radius:.5em .5em 0 0;box-shadow:none;line-height:1}
 .k .iribw .itape.lng i{font-size:1em}
-.injrep{margin:10px 0 4px;padding:10px 12px;border:2px solid #ff3b5c;border-radius:8px;background:#ff3b5c14}
+.injrep{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:10px 0 0;padding:8px 10px;border:2px solid #ff3b5c;border-radius:8px;background:#ff3b5c14}
 .injrep.t-dbt{border-color:#ff8a1f;background:#ff8a1f14}.injrep.t-q{border-color:#ffd93d;background:#ffd93d12}.injrep.t-prb{border-color:#39d98a;background:#39d98a12}
-.injrep .ir-h,.injrep .ir-r{display:flex;justify-content:space-between;align-items:center;font-size:6.5px;letter-spacing:.06em;line-height:1.7}
-.injrep .ir-h span{color:var(--t2)}.injrep .ir-h b{font-weight:normal;font-size:8px;color:#fff}.injrep .ir-r{margin-top:6px}.injrep .ir-r span{color:var(--t3)}.injrep .ir-r b{font-weight:normal;color:#fff}
-.injrep .ir-d{margin-top:8px}.injrep .ir-d summary{list-style:none;cursor:pointer;font-size:6px;color:var(--t3);letter-spacing:.06em}.injrep .ir-d summary::-webkit-details-marker{display:none}
-.injrep .ir-d summary::after{content:'+ SHOW LATEST NOTE';color:#7fd4ff}.injrep .ir-d[open] summary::after{content:'- HIDE NOTE'}
-.injrep p{font-size:6.5px;line-height:2;color:var(--t1,#dfe6ff);margin:8px 0 0;letter-spacing:0;text-transform:none}
+.injrep .ir-l,.injrep .ir-rt{display:flex;flex-direction:column;gap:6px;font-size:6px;line-height:1.5;letter-spacing:.04em;min-width:0}
+.injrep .ir-l span{color:var(--t3)}.injrep b{font-weight:normal;color:#fff;font-size:7px}.injrep .ir-rt{align-items:flex-end;text-align:right}
+.injrep .ir-db{font:inherit;font-size:6px;color:#7fd4ff;background:none;border:0;padding:0;cursor:pointer;letter-spacing:.04em}
+.pbox .ir-note{margin:10px 0 2px;padding:9px 11px;border-radius:8px;background:#ffffff0a;font-size:6.5px;line-height:2;color:var(--t1,#dfe6ff)}
+.pbox .pb-top{align-items:flex-start!important}.pbox .pb-id{padding-top:6px}
 .kc6 .itape{border-width:2px}.kduel .kc6 .itape,.evc .kc6 .itape{border-width:1px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}

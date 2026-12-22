@@ -842,7 +842,7 @@ function wlcStatus(){
   const d=daysLeft(), left=d>1?d+' DAYS REMAIN':d===1?'1 DAY LEFT':'LAST DAY';
   const k=E.findIndex(e=>e.me); if(k<0) return `NO ENTRY<br>${left}`;   // you didn't enter (or the standings haven't loaded yet)
   const rank=E[k].rank || ([...E].sort((a,b)=>(b.tot||0)-(a.tot||0)).indexOf(E[k])+1);
-  return `${ordinal(rank)} PLACE · ${left}`;
+  return `${ordinal(rank)} PLACE<br>${left}`;
 }
 
 /* ════════════════════════════════════════════════════════════════════════════

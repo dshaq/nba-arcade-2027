@@ -114,7 +114,11 @@ async function wsRun(o){
     if(!chk) throw new Error('Backup not found after saving, nothing changed');
     msg('2/3 · Switching…');
     const P=wsPlan();   // fresh, in case anything moved since the dry run
-    const fallSig=()=>JSON.stringify(W.fantasyStandings(1).map(r=>[String(r.id),r.wins,r.losses,Math.round(r.fp)]));
+    /* Safety check: every finished Fall result (Weeks 1-9: both scores and the winner) and every W-L must be the same
+       after the switch. (Total FP isn't compared: it included the unfinished Week 10, which the switch removes on purpose.) */
+    const fallSig=()=>{ const st=W.fantasyStandings(1).map(r=>[String(r.id),r.wins,r.losses,r.ties]).sort();
+      const wk=(LIVE.E('leagueState').schedule['1']||[]).slice(0,9).map(w=>w.map(m=>[m.home,m.away,Math.round(m.homeFP||0),Math.round(m.awayFP||0),String(m.winner)]));
+      return JSON.stringify([st,wk]); };
     const before=fallSig();
     wsApply(ls, P);
     LIVE.W.applyRunRules();

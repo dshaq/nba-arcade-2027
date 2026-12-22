@@ -293,13 +293,14 @@ function openPlayer(n, actions=[]){
   paintPix(o);
   o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ o.remove(); actions[+b.dataset.k][1](); });
 }
+const retTxt = r => /^\d{4}-\d\d-\d\d$/.test(r) ? new Date(r+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) : r;
 /* Dec 21 (Dave): the injury report in the player profile — status, estimated return and the latest note */
 function injReport(p){
   const d=p.injd||{}, full=d.status||({OUT:'Out',DTD:'Day-To-Day',Q:'Questionable',DOUBT:'Doubtful',GTD:'Game-Time Decision',PROB:'Probable'})[p.inj]||p.inj;
   const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
   return `<div class="injrep ${injCls(p.inj)}"><div class="ir-h"><span>INJURY REPORT</span><b>${esc(full).toUpperCase()}</b></div>
-    <div class="ir-r"><span>EST. RETURN</span><b>${d.ret?esc(d.ret).toUpperCase():'NOT GIVEN'}</b></div>
-    ${d.note?`<p>${esc(d.note)}</p>`:''}</div>`;
+    <div class="ir-r"><span>EST. RETURN</span><b>${d.ret?esc(retTxt(d.ret)).toUpperCase():'NOT GIVEN'}</b></div>
+    ${d.note?`<details class="ir-d"><summary></summary><p>${esc(d.note)}</p></details>`:''}</div>`;
 }
 /* A stat line with every number that moves Fantasy Points (same columns as the live NBA Arcade). */
 const BOX_COLS=[['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['mfg','MFG',1],['mft','MFT',1],['to','TO',1],['flg','FLG',1],['tech','TECH',1]];
@@ -584,6 +585,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .injrep.t-dbt{border-color:#ff8a1f;background:#ff8a1f14}.injrep.t-q{border-color:#ffd93d;background:#ffd93d12}.injrep.t-prb{border-color:#39d98a;background:#39d98a12}
 .injrep .ir-h,.injrep .ir-r{display:flex;justify-content:space-between;align-items:center;font-size:6.5px;letter-spacing:.06em;line-height:1.7}
 .injrep .ir-h span{color:var(--t2)}.injrep .ir-h b{font-weight:normal;font-size:8px;color:#fff}.injrep .ir-r{margin-top:6px}.injrep .ir-r span{color:var(--t3)}.injrep .ir-r b{font-weight:normal;color:#fff}
+.injrep .ir-d{margin-top:8px}.injrep .ir-d summary{list-style:none;cursor:pointer;font-size:6px;color:var(--t3);letter-spacing:.06em}.injrep .ir-d summary::-webkit-details-marker{display:none}
+.injrep .ir-d summary::after{content:'+ SHOW LATEST NOTE';color:#7fd4ff}.injrep .ir-d[open] summary::after{content:'- HIDE NOTE'}
 .injrep p{font-size:6.5px;line-height:2;color:var(--t1,#dfe6ff);margin:8px 0 0;letter-spacing:0;text-transform:none}
 .kc6 .itape{border-width:2px}.kduel .kc6 .itape,.evc .kc6 .itape{border-width:1px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */

@@ -844,7 +844,7 @@ function yDuelPop(){
   const wp=y.win.p||P(y.win.n), lp=y.lose.p||P(y.lose.n), sc=y.win.v!==''&&y.win.v!=null;
   const o=overlay(`<div class="sheet ydp"><h3>YESTERDAY'S DUEL</h3><div class="ydt">${y.title}<small>${y.stat}</small></div>
     <div class="ydw"><div class="ph cw">${y.win.p&&y.win.p.img?duelCard(y.win.p,''):scard(y.win.n,{noTap:1})}</div><span class="ydwin">WINNER</span></div>
-    <div class="yds">${(wp.s||wp.n||'').toUpperCase()}${sc?` <b>${y.win.v}</b>`:''} <i>BEAT</i> ${(lp.s||lp.n||'').toUpperCase()}${sc?` <b>${y.lose.v}</b>`:''}</div>
+    <div class="yds">${(wp.s||wp.short||wp.n||'').toUpperCase()}${sc?` <b>${y.win.v}</b>`:''} <i>BEAT</i> ${(lp.s||lp.short||lp.n||'').toUpperCase()}${sc?` <b>${y.lose.v}</b>`:''}</div>
     <div class="ydh ok">CORRECT · ${right.length}</div>${row(right,'ok')}
     <div class="ydh no">INCORRECT · ${wrong.length}</div>${row(wrong,'no')}</div>`);
   o.querySelectorAll('.av[data-ch]').forEach(el=>{ if(el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); });

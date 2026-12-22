@@ -395,9 +395,11 @@ function openCardProfile(n, start){
       <div class="cplv"><span>LV ${L.lv}</span><div class="xb"><i style="width:${L.pct}%"></i></div><small>${!met(n)?'NOT COLLECTED YET':L.max?'MAX LEVEL':`${L.need} EXP TO LV ${L.lv+1}${L.evo?` · ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div>
       <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${CR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
       <div class="dots">${CR.map((x,j)=>`<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
-      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENTLY ON DISPLAY':'DISPLAY THIS CARD'}</button></div>`;
+      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENTLY ON DISPLAY':'DISPLAY THIS CARD'}</button></div>
+      ${ok&&typeof dcToggle==='function'?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'★ IN YOUR DISPLAY CASE (RIVALS)':'☆ ADD TO DISPLAY CASE (RIVALS)'}</button>`:''}`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });
+    host.querySelector('#cpx')&&(host.querySelector('#cpx').onclick=()=>{ if(dcHas(n)){ dcToggle(n); } else dcToggle(n, r.k); draw(); });
     host.querySelector('#cpd').onclick=()=>{ if(!ok||on) return; (S.px[n] ||= {}).show=r.k; save(); cardShowSet(n,r.k); say(`${p.s||n} · ${r.n} card on display`); draw(); const gg=document.getElementById('clg'); if(gg){ gg.innerHTML=clGrid(); AFTER.cards(); } };
     /* Dec 14: CUSTOMIZE replaces PLAYER. Later it opens Overlay · Border · Name Plate · Sticker · Sleeve for this card */
     host.querySelector('#cpp').onclick=()=>{ const c=overlay(`<div class="sheet" style="--c:#3cc4ff"><h3>🎨 CUSTOMIZE · COMING SOON</h3><p>Soon you'll dress up each card you own: pick its <b>Overlay</b>, <b>Border</b>, <b>Name Plate</b>, <b>Sticker</b> and <b>Sleeve</b>.</p><div class="custl">${['OVERLAY','BORDER','NAME PLATE','STICKER','SLEEVE'].map(x=>`<span>🔒 ${x}</span>`).join('')}</div><div class="acts"><button class="btn" id="cok">GOT IT</button></div></div>`); c.querySelector('#cok').onclick=()=>c.remove(); };
@@ -634,6 +636,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cprof .plate2 small{display:block;font-size:4.5px;color:#3cc4ff}.cprof .plate2 b{display:block;font-weight:normal;font-size:11px;margin:7px 0}
 .cprof .plate2 p{margin:0;font-size:4.8px;line-height:1.9;color:var(--t2)}.cprof .lkt{color:#ff8fa0}.cprof .pk{color:#7dffa0}
 .cprof .dots{display:flex;justify-content:center;gap:5px;padding:2px 12px 12px}.cprof .dots i{width:16px;height:6px;background:#1e3258;display:block}.cprof .dots i.on{background:#fff;box-shadow:0 0 6px #fff}.cprof .dots i.lk{background:#3a1520}
+.cprof .dcbtn{display:block;width:100%;margin-top:8px;font:inherit;font-size:7px;padding:10px 0;border:2px solid var(--gold);border-radius:8px;background:transparent;color:var(--gold);cursor:pointer}.cprof .dcbtn.on{background:var(--gold);color:#000}
 .cprof .bacts{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:0 10px 16px}
 .cprof .bacts button{font-family:var(--px);font-size:6px;padding:12px 4px;border-radius:8px;border:2px solid #1e3258;background:#06101f;color:var(--t2);cursor:pointer}
 .cprof .bacts button.go{background:#2fd06a;color:#04240f;border-color:#000;box-shadow:0 3px 0 #000}.cprof .bacts button.go.lk{background:#2a2f3d;color:#8a93a8;box-shadow:none;border-color:#1e3258}

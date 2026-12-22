@@ -1,0 +1,158 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   RIVALS + STANDINGS (Dec 22, Dave's notes)
+   · RIVALS: everyone in the Winter Run as a Baller tile (icons centred), plus a "?" tile listing the members
+     who aren't in it. Stats column is narrower; the DISPLAY CASE shows three big cards (your picks from
+     Card Studio, or by default your highest-rarity cards).
+   · STANDINGS: a hub for every mode, season and run. Three layouts to choose from (staff see a STUDIO switch;
+     everyone else sees the one picked). Built so more seasons (2027-28…) and runs just add rows/chips.
+   ════════════════════════════════════════════════════════════════════════════ */
+const RV = {tab:'rivals', sel:null, opt:(()=>{ try{ return localStorage.getItem('nx-stand-opt')||'A'; }catch(e){ return 'A'; } })(), mode:'fantasy', run:'fall', season:'2026-27', open:null};
+const RUNS_ALL = [['fall','FALL'],['winter','WINTER'],['spring','SPRING'],['summer','SUMMER']];
+const isLive = () => typeof LIVE!=='undefined' && LIVE.on;
+
+/* everyone who plays this Winter (live: the Winter draft list), and everyone else */
+function rvPeople(){
+  if(!isLive()){
+    const u=TEAMS.map((t,i)=>({key:'t'+i, i, m:i===0?ME.name:t.m, team:i===0?ME.team:t.team, ch:i===0?S.active:chOf(t), me:i===0}));
+    return {inn:u, out:[]};
+  }
+  const ls=LIVE.E('leagueState')||{}, W=LIVE.W, mid=String(LIVE.mid), mg=(ls.managers||[]).filter(m=>!m.bot);
+  const chFor = m => { if(String(m.id)===mid) return S.active; const t=TEAMS.find(x=>x.mid===String(m.id)); if(t&&t.ch) return t.ch;
+    const b=ls.prefs?.[m.id]?.avatar?.ball; try{ const r=b&&W.BB.parse(b); if(r?.ch) return r.ch; }catch(e){} return BB.ORDER[Number(m.id)%BB.ORDER.length]; };
+  const part=new Set(((typeof WD!=='undefined'&&WD.D&&WD.D.participants)||[]).map(String));
+  const mk = m => ({key:'m'+m.id, mid:String(m.id), i:TEAMS.findIndex(t=>t.mid===String(m.id)), m:(m.display_name||'?').replace(' (CPU)',''), team:m.team_name||'', ch:chFor(m), me:String(m.id)===mid});
+  const all=mg.map(mk);
+  if(!part.size) return {inn:all, out:[]};
+  const inn=all.filter(u=>part.has(u.mid)).sort((a,b)=>(b.me-a.me)), out=all.filter(u=>!part.has(u.mid));
+  return {inn, out};
+}
+
+/* Display case: three [name, rarity] */
+function rvCase(u){
+  const rk=r=>(CRK[r]||{i:0}).i, best=n=>{ const g=Object.keys((S.px[n]||{}).got||{}); return g.sort((a,b)=>rk(b)-rk(a))[0]||'starter'; };
+  if(u.me){
+    if(S.dcase&&S.dcase.length) return S.dcase.filter(x=>P(x[0])&&P(x[0]).n).slice(0,3);
+    const mine=Object.keys(S.px).filter(n=>P(n)&&P(n).n&&((S.px[n].got)||{}).starter);
+    return mine.sort((a,b)=>rk(best(b))-rk(best(a))||(+P(b).fall||0)-(+P(a).fall||0)).slice(0,3).map(n=>[n,best(n)]);
+  }
+  if(isLive()){
+    const ls=LIVE.E('leagueState')||{}, dc=ls.prefs?.[u.mid]?.dcase, W=LIVE.W;
+    if(dc&&dc.length) return dc.map(x=>{ const p=W.getPlayer(x.pid); return p?[p.name, x.r||'starter']:null; }).filter(x=>x&&P(x[0])&&P(x[0]).n).slice(0,3);
+    const fall=u.i>0?(OTHER[u.i]||[]):[], wpk=Object.values(((typeof WD!=='undefined'&&WD.D)||{}).picks||{}).filter(p=>String(p.mid)===u.mid).map(p=>{ const q=W.getPlayer(p.pid); return q&&q.name; });
+    return [...new Set([...wpk,...fall])].filter(n=>n&&P(n)&&P(n).n).sort((a,b)=>(+P(b).fall||0)-(+P(a).fall||0)).slice(0,3).map(n=>[n,'starter']);
+  }
+  return (u.i===0?myNames():(OTHER[u.i]||[])).filter(Boolean).sort((a,b)=>(+P(b).fall||0)-(+P(a).fall||0)).slice(0,3).map(n=>[n,'starter']);
+}
+/* Card Studio → "Display Case" flag (up to three) */
+function dcHas(n){ return (S.dcase||[]).some(x=>x[0]===n); }
+function dcToggle(n, r){
+  S.dcase=(S.dcase||[]).filter(x=>P(x[0])&&P(x[0]).n);
+  if(dcHas(n)) S.dcase=S.dcase.filter(x=>x[0]!==n);
+  else { if(S.dcase.length>=3){ say('Your Display Case holds 3 cards. Remove one first'); return false; } S.dcase.push([n, r||'starter']); }
+  save();
+  if(isLive()){ try{ const ls=LIVE.E('leagueState'), mid=LIVE.mid; ls.prefs=ls.prefs||{};
+    ls.prefs[mid]={...(ls.prefs[mid]||{}), dcase:S.dcase.map(([nm,r])=>({pid:LIVE.pid.get(nm), r})).filter(x=>x.pid!=null)}; LIVE.W.saveLeagueState(); }catch(e){ console.warn('[dcase]',e); } }
+  say(dcHas(n)?`${P(n).s} is in your Display Case`:`${P(n).s} left your Display Case`); return true;
+}
+function dcHelp(){ overlay(`<div class="sheet"><h3>DISPLAY CASE</h3><p style="font-size:7px;line-height:2;color:var(--t2)">On your Cards page, tap a card and choose to display it here.</p></div>`); }
+
+statsUsers = function(){
+  const {inn, out}=rvPeople(), list=[...inn, ...out];
+  if(RV.sel==null || !list.some(u=>u.key===RV.sel)) RV.sel=(inn.find(u=>u.me)||inn[0]||{}).key;
+  const u=list.find(x=>x.key===RV.sel)||inn[0]; if(!u) return '<div class="note">No players yet.</div>';
+  const st=standings(), sorted=[...st].sort((a,b)=>b.w-a.w||b.pf-a.pf), row=u.i>=0?st.find(x=>x.i===u.i):null, rank=row?sorted.findIndex(x=>x.i===u.i)+1:0;
+  const byName=rows=>rows.find(r=>u.me?r[1]==null:r[0]===u.m), d=byName(DSTAND), c=byName(CSTAND);
+  const stat=(l,v,sub,col)=>`<div class="ust" style="--sc:${col}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
+  const per=Math.min(5,Math.ceil((inn.length+(out.length?1:0))/Math.ceil((inn.length+(out.length?1:0))/5)));
+  const tiles=[...inn.map(x=>`<button class="ut ${x.key===RV.sel?'on':''} ${x.me?'me':''}" onclick="RV.sel='${x.key}';render()"><span class="in"><span class="av" data-ch="${x.ch}"></span></span>${x.key===RV.sel?'<i class="p1">1P</i>':''}</button>`),
+    ...(out.length?[`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="RV.qopen=!RV.qopen;render()"><span class="in"><b>?</b></span></button>`]:[])];
+  const rows=[]; for(let k=0;k<tiles.length;k+=per) rows.push(tiles.slice(k,k+per));
+  const nm=String(u.m||''), nsz=Math.max(12,Math.min(26,Math.floor(170/Math.max(4,nm.length)))), dc=rvCase(u);
+  return `<div class="usel"><div class="ugrid2">${rows.map((r,ri)=>`<div class="urow ${ri%2?'off':''}" style="--per:${per}">${r.join('')}</div>`).join('')}</div>
+    ${RV.qopen&&out.length?`<div class="uqlist"><small>NOT IN THE WINTER RUN</small>${out.map(x=>`<button class="${x.key===RV.sel?'on':''}" onclick="RV.sel='${x.key}';RV.qopen=false;render()">${x.m.toUpperCase()}</button>`).join('')}</div>`:''}
+    <div class="ustage" id="ustage"><span class="u1p">${u.me?'1P':'CPU'}</span>
+      <div class="uhero"><span class="av" data-ch="${u.ch}"></span></div>
+      <div class="ubio"><div class="uname" style="font-size:${nsz}px">${nm}</div><div class="uteam">${String(u.team||'').toUpperCase()}</div><div class="urank">${rank?`FANTASY: ${ordinal(rank).toUpperCase()} OF ${st.length}`:(out.includes(u)?'NOT IN THE WINTER RUN':'WINTER RUN')}</div></div></div>
+    <div class="ufold rv">
+      <div class="ucol">
+        ${stat('FANTASY', row?`${row.w}-${row.l}`:'—', 'FALL RUN', 'var(--orange)')}
+        ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
+        ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
+      </div>
+      <div class="udc"><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
+        <div class="udcl">DISPLAY CASE<button class="qhelp dcq" aria-label="About the Display Case" onclick="dcHelp()">?</button></div></div>
+    </div></div>`;
+};
+
+/* ── STANDINGS hub ── */
+function sdData(mode, run){
+  if(run!=='fall' && run!=='season') return null;   // only the Fall Run has results so far
+  if(mode==='fantasy'){ const st=standings(); return [...st].sort((a,b)=>b.w-a.w||b.pf-a.pf).map(r=>({n:r.i===0?ME.name:(TEAMS[r.i]||{}).m, me:r.i===0, a:`${r.w}-${r.l}`, b:Math.round(r.pf), ch:r.i===0?S.active:chOf(TEAMS[r.i]||{})})); }
+  if(mode==='duel') return DSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:r[2]==='—'?'—':r[2]+'%', b:r[3], ch:r[1]==null?S.active:r[1]}));
+  return CSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:r[3], b:r[4], ch:r[1]==null?S.active:r[1]}));
+}
+const SD_COLS = {fantasy:['W-L','FP'], duel:['CORRECT','BEST STREAK'], challenge:['PTS','WIN %']};
+const SD_MODES = [['fantasy','FANTASY','var(--orange)'],['duel','DUEL','var(--pink)'],['challenge','CHALLENGE','var(--gold)']];
+function sdTable(mode, run){
+  const L=sdData(mode, run), C=SD_COLS[mode];
+  if(!L) return `<div class="sdnone">${run==='winter'?'THE WINTER RUN STARTS DEC 28':'THIS RUN HASN\'T STARTED YET'}</div>`;
+  return `<div class="sdt"><div class="sdh"><span>#</span><span></span><span>NAME</span><span>${C[0]}</span><span>${C[1]}</span></div>${L.map((r,k)=>`<div class="sdr ${r.me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${r.ch||''}"></span><span class="nm">${String(r.n||'').toUpperCase()}</span><span>${r.a}</span><span>${r.b}</span></div>`).join('')}</div>`;
+}
+const chip=(on,lbl,fn)=>`<button class="${on?'on':''}" onclick="${fn};render()">${lbl}</button>`;
+function standingsHub(){
+  const studio = (typeof STAFF==='function'&&STAFF()) ? `<div class="sdstudio"><span>STANDINGS STUDIO</span>${['A','B','C'].map(o=>`<button class="${RV.opt===o?'on':''}" onclick="RV.opt='${o}';try{localStorage.setItem('nx-stand-opt','${o}')}catch(e){};render()">${o}</button>`).join('')}<small>${({A:'SEASON ▸ RUN ▸ MODE',B:'MODE ▸ RUNS SIDE BY SIDE',C:'TROPHY ROOM'})[RV.opt]}</small></div>` : '';
+  const season=`<div class="sdseason"><label>SEASON</label><select onchange="RV.season=this.value;render()"><option>2026-27</option></select></div>`;
+  const modes=`<div class="sdmodes">${SD_MODES.map(([k,l,c])=>`<button style="--mc:${c}" class="${RV.mode===k?'on':''}" onclick="RV.mode='${k}';render()">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(RV.opt==='A'){
+    body = season + `<div class="sdruns">${chip(RV.run==='season','SEASON',"RV.run='season'")}${RUNS_ALL.map(([k,l])=>chip(RV.run===k,l,`RV.run='${k}'`)).join('')}</div>` + modes + sdTable(RV.mode, RV.run);
+  } else if(RV.opt==='B'){
+    const L=sdData(RV.mode,'fall')||[];
+    body = season + modes + `<div class="sdt wide"><div class="sdh m"><span>#</span><span></span><span>NAME</span>${RUNS_ALL.map(([,l])=>`<span>${l}</span>`).join('')}<span>SEASON</span></div>${L.map((r,k)=>`<div class="sdr m ${r.me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${r.ch||''}"></span><span class="nm">${String(r.n||'').toUpperCase()}</span><span>${r.a}</span><span>—</span><span>—</span><span>—</span><span>${r.a}</span></div>`).join('')}</div>
+      <div class="sdnote">Each run's column fills in as the run is played. SEASON adds them up.</div>`;
+  } else {
+    const champ=(mode)=>{ const L=sdData(mode,'fall'); return L&&L[0]?L[0].n:'—'; };
+    body = season + `<div class="sdtro">${RUNS_ALL.map(([k,l])=>{ const done=k==='fall'; return `<button class="trc ${RV.open===k?'on':''} ${done?'':'dim'}" onclick="RV.open=RV.open==='${k}'?null:'${k}';RV.run='${k}';render()">
+        <div class="trh">${l} RUN<small>${done?'IN PROGRESS':k==='winter'?'STARTS DEC 28':'LATER THIS SEASON'}</small></div>
+        ${SD_MODES.map(([m,ml,c])=>`<div class="trm" style="--mc:${c}"><span>${ml}</span><b>${done?String(champ(m)).toUpperCase():'—'}</b></div>`).join('')}</button>`; }).join('')}</div>
+      ${RV.open?modes+sdTable(RV.mode, RV.open):'<div class="sdnote">Tap a run for its full standings.</div>'}`;
+  }
+  return studio + `<div class="sdbox">${body}</div>`;
+}
+
+stats = function(){
+  const head=`<span class="ptabs"><button class="${RV.tab==='rivals'?'on':''}" onclick="RV.tab='rivals';render()">RIVALS</button><button class="${RV.tab==='stand'?'on':''}" onclick="RV.tab='stand';render()">STANDINGS</button></span>`;
+  return topBar()+`<div class="screen"><div class="mode st"><div class="mhead">${head}</div>${RV.tab==='rivals'?statsUsers():standingsHub()}</div></div>`;
+};
+SCREENS.stats = stats;
+AFTER.stats = (prev=>()=>{ prev&&prev(); document.querySelectorAll('.sdr .av[data-ch],.sdt .av[data-ch]').forEach(el=>{ if(!el.firstChild && el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); }); })(AFTER.stats);
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+.st .ptabs{display:flex;gap:18px;align-items:baseline}
+.st .ptabs button{font:inherit;font-size:inherit;background:none;border:0;padding:0;color:var(--t3);cursor:pointer;letter-spacing:inherit}
+.st .mhead .ptabs button{font-size:16px}.st .ptabs button.on{color:var(--pink,#ff5fbf);text-shadow:2px 2px 0 #000}
+.st .ut .in{display:grid!important;place-items:center!important}.st .ut .in .av{display:grid;place-items:center;margin:0!important;transform:none!important}
+.st .ut.uq .in b{font-size:22px;color:var(--gold)}
+.uqlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 12px}.uqlist small{width:100%;text-align:center;font-size:5.5px;color:var(--t3)}
+.uqlist button{font:inherit;font-size:6.5px;padding:8px 10px;border:2px solid var(--edge);border-radius:6px;background:var(--card);color:var(--t1);cursor:pointer}.uqlist button.on{border-color:var(--gold);color:var(--gold)}
+.ufold.rv{display:grid;grid-template-columns:34% 1fr;gap:10px;align-items:start}
+.ufold.rv .ucol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ufold.rv .ust{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:8px 10px!important;min-width:0}
+.ufold.rv .ust b{font-size:14px!important;white-space:nowrap}.ufold.rv .ust span,.ufold.rv .ust small{font-size:5px!important;margin:0!important}
+.udc{min-width:0}.udcc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.udcc .dcs.empty{aspect-ratio:5/7;border:2px dashed var(--edge);border-radius:6px}
+.udcl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:7px;color:var(--t2);letter-spacing:.06em}.udcl .dcq{width:22px;height:22px;font-size:9px}
+.sdstudio{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 12px;padding:8px 10px;border:2px dashed var(--gold);border-radius:8px;font-size:6px;color:var(--gold)}
+.sdstudio button{font:inherit;font-size:7px;width:28px;padding:6px 0;border:2px solid #000;border-radius:5px;background:#16224a;color:var(--t2);cursor:pointer}.sdstudio button.on{background:var(--gold);color:#000}.sdstudio small{font-size:5.5px;color:var(--t2);margin-left:4px}
+.sdbox{display:flex;flex-direction:column;gap:10px}
+.sdseason{display:flex;align-items:center;gap:8px;font-size:6px;color:var(--t3)}.sdseason select{font:inherit;font-size:7px;padding:6px 8px;background:#0a1226;color:#fff;border:2px solid var(--edge);border-radius:6px}
+.sdruns,.sdmodes{display:flex;gap:5px;flex-wrap:wrap}.sdruns button,.sdmodes button{flex:1;font:inherit;font-size:6px;padding:8px 4px;border:2px solid var(--edge);border-radius:6px;background:#0a1226;color:var(--t2);cursor:pointer}
+.sdruns button.on{border-color:#fff;color:#fff}.sdmodes button.on{border-color:var(--mc);color:var(--mc);background:#000}
+.sdt{border:2px solid var(--edge);border-radius:8px;overflow:hidden}.sdh,.sdr{display:grid;grid-template-columns:22px 26px 1fr 64px 64px;align-items:center;gap:4px;padding:6px 8px;font-size:6px}
+.sdt.wide{overflow-x:auto}.sdh.m,.sdr.m{grid-template-columns:22px 26px minmax(70px,1fr) repeat(5,46px);min-width:420px}
+.sdh{color:var(--t3);background:#0a1226}.sdr{border-top:1px solid #ffffff10;color:var(--t1)}.sdr.me{color:var(--green);background:rgba(57,255,106,.06)}
+.sdr .av{width:22px;height:22px;display:grid;place-items:center}.sdr .av canvas{width:20px;height:20px;image-rendering:pixelated}.sdr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdnone,.sdnote{text-align:center;font-size:6px;color:var(--t3);padding:20px 0;line-height:1.9}.sdnote{padding:4px 0}
+.sdtro{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trc{font:inherit;text-align:left;padding:10px;border:2px solid var(--edge);border-radius:10px;background:var(--card);color:var(--t1);cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.trc.on{border-color:var(--gold)}.trc.dim{opacity:.55}.trh{font-size:8px}.trh small{display:block;font-size:5px;color:var(--t3);margin-top:4px}
+.trm{display:flex;justify-content:space-between;gap:6px;font-size:5px}.trm span{color:var(--mc)}.trm b{font-weight:normal;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>`);

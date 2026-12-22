@@ -281,7 +281,7 @@ const VIEW={
   pane.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{ const o=document.createElement('div'); o.className='trymod'; o.innerHTML=`<div><button class="trx">✕ CLOSE</button><iframe src="../?sample&autopack&pk=${b.dataset.try}" title="Pack opening"></iframe></div>`; o.onclick=e=>{ if(e.target===o||e.target.classList.contains('trx')) o.remove(); }; document.body.appendChild(o); }); },
  shx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.shp??0, DE=k=>SIX.DES.find(d=>d[0]===k);
   const tile=(html,h,d,key)=>`<div class="six tile ${key?tcls(key):''}"><div class="cardbox">${html}</div><h3>${h}</h3><p>${d}</p>${key?kc(key):''}</div>`;
-  pane.innerHTML=`<p class="intro"><b>SHINY IDEAS.</b> Shinies keep their own names: <b>Arcade</b> (Starter), <b>Nightclub</b> (Neon), <b>Black Ice</b>, <b>Marble</b> (Ink), Mosaic's (still to name) and <b>Platinum</b>. Two of them looked too close to their regular card, so here are three ideas each. Every one keeps the card's frame and name plate; what changes is the room behind him. <b>Tilt them:</b> the dance floor pulses, the spotlights and lasers swing.</p>
+  pane.innerHTML=`<p class="intro"><b>SHINY IDEAS.</b> Shinies keep their own names: <b>Arcade</b> (Starter), <b>Nightclub</b> (Neon), <b>Black Ice</b>, <b>Marble</b> (Ink), <b>Tapestry</b> (Mosaic) and <b>Platinum</b>. Two of them looked too close to their regular card, so here are three ideas each. Every one keeps the card's frame and name plate; what changes is the room behind him. <b>Tilt them:</b> the dance floor pulses, the spotlights and lasers swing.</p>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-shp="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    <h2 class="sec">NIGHTCLUB <span style="color:var(--t3)">· the Neon shiny</span></h2><div class="sixrow">
      ${tile(SIX.build(DE('nsb')[3],p),'<span class="rk">REGULAR ·</span> NEON','For comparison.','')}
@@ -289,7 +289,7 @@ const VIEW={
      ${SIX.CLUB_IDEAS.map(([k,n,d])=>tile(SIX.build(SIX.clubDes(k),p),'<span class="rk">IDEA ·</span> '+n,d,'shx:club:'+k)).join('')}</div>
    <h2 class="sec">MOSAIC SHINY <span style="color:var(--t3)">· name to come</span></h2><div class="sixrow">
      ${tile(SIX.build(DE('mosaic')[3],p),'<span class="rk">REGULAR ·</span> MOSAIC','For comparison.','')}
-     ${tile(SIX.build(DE('mosaic')[6],p),'<span class="rk">NOW ·</span> ALT GLASS','Today: his two colours swapped.','')}
+     ${tile(SIX.build(DE('mosaic')[6],p),'<span class="rk">NOW ·</span> TAPESTRY','Today: his two colours swapped.','')}
      ${SIX.MOSAIC_IDEAS.map(([k,n,d])=>tile(SIX.build(SIX.mosaicIdea(k),p),'<span class="rk">IDEA ·</span> '+n,d,'shx:mosaic:'+k)).join('')}</div>`;
   pane.querySelectorAll('[data-shp]').forEach(b=>b.onclick=()=>{ MIX.shp=+b.dataset.shp; const y=scrollY; draw(); scrollTo(0,y); }); },
  ovx(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.oxp??3, DE=k=>SIX.DES.find(d=>d[0]===k), O=k=>(OVL.find(o=>o[0]===k)||[k,k.toUpperCase(),'']);

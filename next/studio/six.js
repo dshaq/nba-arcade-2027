@@ -749,7 +749,7 @@ const DES=[
    P=>inkDes('inverse',true)(P)],
  ['mosaic','MOSAIC','The whole card is stained glass in his team colours: a leaded glass border, a glass name plate, and a huge basketball cut in big panes of glass behind his head. As you tilt, different pieces of glass catch the light.',
    P=>glassDes('ball',false,'big')(P),
-  '✦ ALT GLASS','The same window with his team\'s two colours swapped.',
+  '✦ TAPESTRY','The same window with his team\'s two colours swapped.',
    shiny(P=>glassDes('ball',false,'big')(P))],   // Dec 18 fix: shiny() already gives his alt colours; swapping again here undid it
  ['gold','GOLD','All gold: gold frame, etched-gold backdrop, the argyle pattern under it, gold name plate and lettering. Diamond glints twinkle on the gold as you tilt (never over him).',
    P=>({o:{border:'gold',fx:'gold',bg:'argyle'},cls:'v-gold np-gold g7'}),   // Dec 17: glints are the GOLD GLINTS overlay now

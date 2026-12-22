@@ -206,7 +206,7 @@ function syncDuel(ls, mid, nameOf, today){
     const v = s => y.type==='team' ? '' : (W.getDuelStatValue(W.findSavedStat(s.pid, dstr), y.stat) ?? '—');
     const wS=y.result===1?A:B, lS=y.result===1?B:A, picks=Object.entries(y.picks||{});
     const pp = s => s.img ? {n:s.name, s:s.short, t:s.team, c:s.tc, img:s.img} : P(s.name);
-    Object.assign(YDUEL,{title:(y.theme||'DUEL').toUpperCase(), stat:labels[y.stat]||String(y.stat||'').toUpperCase(),
+    Object.assign(YDUEL,{sk:y.type==='team'?'team':y.stat, title:(y.theme||'DUEL').toUpperCase(), stat:labels[y.stat]||String(y.stat||'').toUpperCase(),
       win:{n:wS.name, v:v(wS), p:pp(wS)}, lose:{n:lS.name, v:v(lS), p:pp(lS)},
       pct: picks.length ? Math.round(100*picks.filter(([,s])=>s===1).length/picks.length) : 50,
       mine: (y.picks?.[mid]??y.picks?.[Number(mid)]) ? ((y.picks?.[mid]??y.picks?.[Number(mid)])===y.result ? wS.name : lS.name) : null,

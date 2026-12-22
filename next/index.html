@@ -36,8 +36,8 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .logo b,.logo i{font-weight:normal;font-style:normal}
 /* arcade chrome: blue sky → white horizon, hard break → red (stepped like the Press Start logo) */
 .logo{text-shadow:none!important;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 1px #000)}
-.logo b,.logo i{background:linear-gradient(180deg,#1d4fd8 0%,#2f7bff 14%,#6fb4ff 30%,#cfe6ff 44%,#ffffff 52%,#ffffff 56%,#ff9aa5 56%,#ff4a5a 66%,#e01a2e 80%,#8e0a1a 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.logo b,.logo i{background:none;-webkit-text-fill-color:currentColor}
+.logo b{color:#3c8cff}.logo i{color:#ffb020}   /* Dec 22: same colours as the loading screen */
 .sp{flex:1}
 .ibtn{position:relative;width:42px;height:42px;border-radius:50%;border:2px solid var(--edge);background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0}
 .ibtn svg{width:20px;height:20px}
@@ -456,7 +456,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .allstar.x8{background:#111;padding:9px 12px!important;color:transparent!important;background-image:linear-gradient(100deg,#ff5f6d,#ffc371,#c6ff3d,#3cf,#b36bff,#ff5f6d);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:xh 3s linear infinite!important;-webkit-text-stroke:.5px #fff}.allstar.x8 small{-webkit-text-fill-color:#fff;color:#fff}
 @keyframes xh{to{background-position:200% 0}}
 /* Dec 16 · launch: Missions + Cards greyed out until Dec 28 */
-html.launch [onclick*="go('missions')"],html.launch [onclick*="goMis("],html.launch [onclick*="go('cards')"]{filter:grayscale(1) brightness(.55);opacity:.6}
+html.lockpg [onclick*="go('missions')"],html.lockpg [onclick*="goMis("],html.lockpg [onclick*="go('cards')"]{filter:grayscale(1) brightness(.55);opacity:.6}
 </style>
 </head>
 <body>
@@ -604,7 +604,7 @@ const pClass = id => { const v=S.portraits[id]||'base'; return v==='base'?'':'v-
 
 function topBar(){
   const a=S.active, L=lvOf(B(a).exp);
-  const reward = MSETS().some(x=>!x.locked && msUnclaimed(x));
+  const reward = !misOff() && MSETS().some(x=>!x.locked && msUnclaimed(x));
   return `<div class="top ${cur==='home'?'':'nos'}"><div class="logo"><b>NBA</b> <i>ARCADE</i></div><div class="sp"></div>
     ${`<button class="ibtn mis-ic" onclick="goMis('list')" aria-label="Missions">${misRing()}${I.target}${reward?'<span class="dot rd"></span>':''}</button>`}
     <button class="ibtn" onclick="openChat()" aria-label="Chat">${I.chat}${chatNew()?'<span class="dot"></span>':''}</button>
@@ -921,7 +921,8 @@ function renderInner(){
   autoLineup();
 }
 function nav(){
-  const need = a => MIS().some(m=>m.area===a && !S.done[m.k]);
+  const need = a => !misOff() && MIS().some(m=>m.area===a && !S.done[m.k]);   // Dec 22: no mission dots until Missions launch
+  document.documentElement.classList.toggle('lockpg', pgLocked('cards')||pgLocked('missions'));
   const items=[['home',I.home,()=>go('home')],['fantasy',I.ball,()=>openFantasy('battle'),need('fantasy')],['wlc',I.orb,()=>go('wlc'),need('wlc')],['duel',I.bolt,()=>go('duel'),need('duel')],['menu',I.menu,openMenu]];
   const el=document.getElementById('nav'); el.innerHTML='';
   items.forEach(([k,ic,fn,dot])=>{ const b=document.createElement('button'); b.className=(k===cur||(k==='duel'&&cur==='futures'))?'on':''; b.innerHTML=ic+(dot?'<span class="dot"></span>':''); b.setAttribute('aria-label',k); b.onclick=fn; el.appendChild(b); });
@@ -1048,7 +1049,7 @@ const TIPS={
 /* RESET TIPS (Settings and Rules/Help): every page's first-visit note shows again */
 function resetTips(){ S.tips={}; save(); say('Tips reset · each page shows its tip again'); }
 function showTip(){
-  if(document.querySelector('.tip,.ov,.greet,.vss,.drsp')) return;
+  if(document.querySelector('.tip,.greet,.vss,.drsp') || [...document.querySelectorAll('.ov')].some(o=>!o.closest('.k'))) return;   // Dec 22: big cards have their own .ov layer, which blocked the Roster tips
   const key = cur==='fantasy' ? 'fantasy:'+FZ.tab : cur, L=TIPS[key]; if(!L) return;
   S.tips=S.tips||{}; const i=S.tips[key]||0; if(i>=L.length) return;
   const t=document.createElement('div'); t.className='tip'; t.dataset.k=key; t.innerHTML=`<span class="nw">NEW</span><p>${L[i]}</p><button aria-label="Close tip">GOT IT</button>`;
@@ -1226,8 +1227,8 @@ function wlcGreet(){
   const dow=new Date().toLocaleDateString('en-US',{weekday:'short',timeZone:'America/New_York'});
   if(dow!=='Mon') return '';
   const lw=wlcLastWeek();
-  if(lw && lw.rank) return `Weekly Challenge:<br>You finished <b>${ordinal(lw.rank).toLowerCase()}</b> last week.`;
-  return `Weekly Challenge:<br><b>${WLC.pool}</b> is open. Picks lock at the first tip.`;
+  if(lw && lw.rank) return `Weekly Challenge:<br>You finished <b>${ordinal(lw.rank).toLowerCase()}</b> last week. New Challenge is open.`;
+  return `Weekly Challenge:<br>New Challenge is open. Picks lock at the first tip.`;
 }
 
 /* ── Fairy dust (kept from the last preview, retuned for the navy) ───────── */
@@ -1258,8 +1259,11 @@ function dissolve(swap, color='#020c18'){
           for(let i=k2;i<N;i++){ const v=cells[i]; c.fillRect(v%cols,(v/cols)|0,1,1); }
           if(k2<N) requestAnimationFrame(rev); else { cv.hidden=true; done(); } })(t1); } })(t0); });
 }
+/* Dec 22: Cards and Missions stay greyed out for everyone except Dave and Dan (they check the edits) */
+const misOff = () => !!(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('missions'));
+const pgLocked = k => !!(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes(k)) && !(typeof STAFF==='function' && STAFF());
 async function go(k){ if(k==='baller') k='settings';
-  if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes(k)){ say(`${k==='cards'?'Cards':'Missions'} arrive with the Winter Run · Dec 28`); return; } if(busy||k===cur) return; busy=true; if(k==='baller') bi=null; await dissolve(()=>{ cur=k; render(); }); busy=false; }
+  if(pgLocked(k)){ say(`${k==='cards'?'Cards':'Missions'} arrive with the Winter Run · Dec 28`); return; } if(busy||k===cur) return; busy=true; if(k==='baller') bi=null; await dissolve(()=>{ cur=k; render(); }); busy=false; }
 function say(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.getElementById('app').appendChild(d); setTimeout(()=>d.remove(),1800); }
 
 function start(){ if(start.done) return; start.done=true; dust(document.getElementById('dust')); render(); if(!S.greeted) greetWhenReady(); }
@@ -1278,16 +1282,16 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="launch.js?v=2"></script>
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=76" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="modes.js?v=77" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=79" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=86" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=84" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="roster.js?v=87" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=85" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=15"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=63" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
 <link rel="stylesheet" href="six/six-bundle.css?v=59">
 <script src="six/cutidx.js?v=69"></script>
-<script src="six/six-bundle.js?v=116"></script>
+<script src="six/six-bundle.js?v=117"></script>
 <script src="teamcolors.js?v=1"></script>
 <script>/* Dec 10: team colours chosen in Card Studio are shared through the studio row; read them once the engine is up */
 (function tcSync(n=0){ try{ const db=(typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null;
@@ -1297,8 +1301,8 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="collect.js?v=87" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=18"></script>
-<script src="nba.js?v=72" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=2"></script>
+<script src="nba.js?v=73" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="rivals.js?v=3"></script>
 <script src="bselect.js?v=3"></script>
 <script src="trades.js?v=67"></script>
 <script src="gauntlet.js?v=57"></script>

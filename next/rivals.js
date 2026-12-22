@@ -54,6 +54,18 @@ function dcToggle(n, r){
     ls.prefs[mid]={...(ls.prefs[mid]||{}), dcase:S.dcase.map(([nm,r])=>({pid:LIVE.pid.get(nm), r})).filter(x=>x.pid!=null)}; LIVE.W.saveLeagueState(); }catch(e){ console.warn('[dcase]',e); } }
   say(dcHas(n)?`${P(n).s} is in your Display Case`:`${P(n).s} left your Display Case`); return true;
 }
+function rvQPop(){ const {out}=rvPeople();
+  const o=overlay(`<div class="sheet rvq"><h3>NOT IN THE WINTER RUN</h3><p>Tap someone to see their stats and Display Case.</p><div class="uqlist">${out.map(x=>`<button class="${x.key===RV.sel?'on':''}" data-k="${x.key}"><span class="av" data-ch="${x.ch}"></span>${x.m.toUpperCase()}</button>`).join('')}</div></div>`);
+  o.querySelectorAll('.av[data-ch]').forEach(el=>{ if(el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); });
+  o.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ RV.sel=b.dataset.k; o.remove(); render(); }); }
+/* Display Case cards tilt under a finger or the mouse (same feel as the Cards page) */
+function rvTilt(){ document.querySelectorAll('.udcc .dcs').forEach(h=>{ if(h._t) return; h._t=1; const el=()=>h.querySelector('.kc6'), k=()=>h.querySelector('.k'); let down=false;
+  const set=(px,py,live)=>{ const c=el(); if(!c) return; c.style.transition=live?'none':'transform .35s'; c.style.transform=`rotateY(${(px-.5)*26}deg) rotateX(${(.5-py)*20}deg)`;
+    const q=k(); if(q){ q.style.setProperty('--mx',px); q.style.setProperty('--my',py); q.style.setProperty('--pd',live?Math.min(1,Math.hypot(px-.5,py-.5)*2.4):0); } };
+  const rel=e=>{ const r=h.getBoundingClientRect(); return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]; };
+  h.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'||down) set(...rel(e),true); });
+  h.addEventListener('pointerdown',e=>{ down=true; set(...rel(e),true); });
+  const up=()=>{ down=false; set(.5,.4,false); }; ['pointerup','pointerleave','pointercancel'].forEach(t=>h.addEventListener(t,up)); }); }
 function dcHelp(){ overlay(`<div class="sheet"><h3>DISPLAY CASE</h3><p style="font-size:7px;line-height:2;color:var(--t2)">On your Cards page, tap a card and choose to display it here.</p></div>`); }
 
 statsUsers = function(){
@@ -63,13 +75,13 @@ statsUsers = function(){
   const st=standings(), sorted=[...st].sort((a,b)=>b.w-a.w||b.pf-a.pf), row=u.i>=0?st.find(x=>x.i===u.i):null, rank=row?sorted.findIndex(x=>x.i===u.i)+1:0;
   const byName=rows=>rows.find(r=>u.me?r[1]==null:r[0]===u.m), d=byName(DSTAND), c=byName(CSTAND);
   const stat=(l,v,sub,col)=>`<div class="ust" style="--sc:${col}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
-  const per=Math.min(5,Math.ceil((inn.length+(out.length?1:0))/Math.ceil((inn.length+(out.length?1:0))/5)));
+  const per=5;   /* Dec 22: three rows of five; the "?" sits off to the side */
   const tiles=[...inn.map(x=>`<button class="ut ${x.key===RV.sel?'on':''} ${x.me?'me':''}" onclick="RV.sel='${x.key}';render()"><span class="in"><span class="av" data-ch="${x.ch}"></span></span>${x.key===RV.sel?'<i class="p1">1P</i>':''}</button>`),
-    ...(out.length?[`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="RV.qopen=!RV.qopen;render()"><span class="in"><b>?</b></span></button>`]:[])];
+];
+  const qt=out.length?`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="rvQPop()" aria-label="Members not in the Winter Run"><span class="in"><b>?</b></span></button>`:'';
   const rows=[]; for(let k=0;k<tiles.length;k+=per) rows.push(tiles.slice(k,k+per));
   const nm=String(u.m||''), nsz=Math.max(12,Math.min(26,Math.floor(170/Math.max(4,nm.length)))), dc=rvCase(u);
-  return `<div class="usel"><div class="ugrid2">${rows.map((r,ri)=>`<div class="urow ${ri%2?'off':''}" style="--per:${per}">${r.join('')}</div>`).join('')}</div>
-    ${RV.qopen&&out.length?`<div class="uqlist"><small>NOT IN THE WINTER RUN</small>${out.map(x=>`<button class="${x.key===RV.sel?'on':''}" onclick="RV.sel='${x.key}';RV.qopen=false;render()">${x.m.toUpperCase()}</button>`).join('')}</div>`:''}
+  return `<div class="usel"><div class="ugw"><div class="ugrid2">${rows.map((r,ri)=>`<div class="urow ${ri%2?'off':''}" style="--per:${per}">${r.join('')}</div>`).join('')}</div>${qt?`<div class="ugq">${qt}</div>`:''}</div>
     <div class="ustage" id="ustage"><span class="u1p">${u.me?'1P':'CPU'}</span>
       <div class="uhero"><span class="av" data-ch="${u.ch}"></span></div>
       <div class="ubio"><div class="uname" style="font-size:${nsz}px">${nm}</div><div class="uteam">${String(u.team||'').toUpperCase()}</div><div class="urank">${rank?`FANTASY: ${ordinal(rank).toUpperCase()} OF ${st.length}`:(out.includes(u)?'NOT IN THE WINTER RUN':'WINTER RUN')}</div></div></div>
@@ -100,7 +112,8 @@ function sdTable(mode, run){
 }
 const chip=(on,lbl,fn)=>`<button class="${on?'on':''}" onclick="${fn};render()">${lbl}</button>`;
 function standingsHub(){
-  const studio = (typeof STAFF==='function'&&STAFF()) ? `<div class="sdstudio"><span>STANDINGS STUDIO</span>${['A','B','C'].map(o=>`<button class="${RV.opt===o?'on':''}" onclick="RV.opt='${o}';try{localStorage.setItem('nx-stand-opt','${o}')}catch(e){};render()">${o}</button>`).join('')}<small>${({A:'SEASON ▸ RUN ▸ MODE',B:'MODE ▸ RUNS SIDE BY SIDE',C:'TROPHY ROOM'})[RV.opt]}</small></div>` : '';
+  RV.opt='A';   /* Dec 22: Dave picked Option A */
+  const studio = false && (typeof STAFF==='function'&&STAFF()) ? `<div class="sdstudio"><span>STANDINGS STUDIO</span>${['A','B','C'].map(o=>`<button class="${RV.opt===o?'on':''}" onclick="RV.opt='${o}';try{localStorage.setItem('nx-stand-opt','${o}')}catch(e){};render()">${o}</button>`).join('')}<small>${({A:'SEASON ▸ RUN ▸ MODE',B:'MODE ▸ RUNS SIDE BY SIDE',C:'TROPHY ROOM'})[RV.opt]}</small></div>` : '';
   const season=`<div class="sdseason"><label>SEASON</label><select onchange="RV.season=this.value;render()"><option>2026-27</option></select></div>`;
   const modes=`<div class="sdmodes">${SD_MODES.map(([k,l,c])=>`<button style="--mc:${c}" class="${RV.mode===k?'on':''}" onclick="RV.mode='${k}';render()">${l}</button>`).join('')}</div>`;
   let body='';
@@ -121,11 +134,11 @@ function standingsHub(){
 }
 
 stats = function(){
-  const head=`<span class="ptabs"><button class="${RV.tab==='rivals'?'on':''}" onclick="RV.tab='rivals';render()">RIVALS</button><button class="${RV.tab==='stand'?'on':''}" onclick="RV.tab='stand';render()">STANDINGS</button></span>`;
-  return topBar()+`<div class="screen"><div class="mode st"><div class="mhead">${head}</div>${RV.tab==='rivals'?statsUsers():standingsHub()}</div></div>`;
+  const head=`<div class="mtabs rvtabs" style="--mc:var(--pink,#ff5fbf)"><button class="${RV.tab==='rivals'?'on':''}" onclick="RV.tab='rivals';render()">RIVALS</button><button class="${RV.tab==='stand'?'on':''}" onclick="RV.tab='stand';render()">STANDINGS</button></div>`;
+  return topBar()+`<div class="screen"><div class="mode st">${head}${RV.tab==='rivals'?statsUsers():standingsHub()}</div></div>`;
 };
 SCREENS.stats = stats;
-AFTER.stats = (prev=>()=>{ prev&&prev(); document.querySelectorAll('.sdr .av[data-ch],.sdt .av[data-ch]').forEach(el=>{ if(!el.firstChild && el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); }); })(AFTER.stats);
+AFTER.stats = (prev=>()=>{ prev&&prev(); rvTilt(); document.querySelectorAll('.sdr .av[data-ch],.sdt .av[data-ch]').forEach(el=>{ if(!el.firstChild && el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); }); })(AFTER.stats);
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .st .ptabs{display:flex;gap:18px;align-items:baseline}
@@ -135,7 +148,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .st .ut.uq .in b{font-size:22px;color:var(--gold)}
 .uqlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 12px}.uqlist small{width:100%;text-align:center;font-size:5.5px;color:var(--t3)}
 .uqlist button{font:inherit;font-size:6.5px;padding:8px 10px;border:2px solid var(--edge);border-radius:6px;background:var(--card);color:var(--t1);cursor:pointer}.uqlist button.on{border-color:var(--gold);color:var(--gold)}
-.ufold.rv{display:grid;grid-template-columns:34% 1fr;gap:10px;align-items:start}
+.ufold.rv{display:grid;grid-template-columns:34% 1fr;gap:10px;align-items:center;padding-bottom:30px}
+.rvtabs{margin:2px 0 14px}.rvtabs button{font-size:10px!important;padding:14px 4px!important;font-family:inherit;letter-spacing:.04em}.rvtabs button.on{background:var(--mc);border-color:#000;color:#000}
+.ugw{display:flex;align-items:center;gap:8px}.ugw .ugrid2{flex:1;min-width:0}.ugrid2 .urow{--tw:min(46px,calc((100% - 7px * 4) / 5.5))!important}.ugrid2 .ut .av canvas{width:32px!important;height:32px!important}
+.ugq{flex:none;width:48px;padding:8px 4px;background:#000;border:3px solid #000;box-shadow:0 0 0 2px var(--blue);border-radius:8px;display:grid;place-items:center}
+.ugq .ut{position:relative;width:38px;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;transform:skewX(-10deg);display:block}.ugq .ut .in{position:absolute;inset:0;border:2px solid #000;box-shadow:0 0 0 1px #2d2668;background:linear-gradient(160deg,#2a2370,#120d3a 70%)}
+.ugq .ut.on .in{box-shadow:0 0 0 2px #ffd23d,0 0 12px #ffd23d}.ugq .ut b{transform:skewX(10deg);display:block}
+.udc{position:relative}.udcl{position:absolute;left:0;right:0;top:100%}.udcc .dcs{touch-action:pan-y;perspective:700px}.udcc .kc6{transition:transform .35s}
+.rvq p{font-size:6.5px;color:var(--t2);line-height:1.9;margin:0 0 12px}.rvq .uqlist{justify-content:flex-start}.rvq .uqlist button{display:flex;align-items:center;gap:6px}
+.rvq .uqlist .av{width:22px;height:22px;display:grid;place-items:center}.rvq .uqlist canvas{width:20px;height:20px;image-rendering:pixelated}
 .ufold.rv .ucol{display:flex;flex-direction:column;gap:8px;min-width:0}
 .ufold.rv .ust{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:8px 10px!important;min-width:0}
 .ufold.rv .ust b{font-size:14px!important;white-space:nowrap}.ufold.rv .ust span,.ufold.rv .ust small{font-size:5px!important;margin:0!important}

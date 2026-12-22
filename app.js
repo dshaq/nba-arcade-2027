@@ -2099,7 +2099,7 @@ function _replaceLeagueState(next){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122003;
+const APP_BUILD = 2026122201;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -3033,7 +3033,7 @@ let bdlInjuriesReady = null; // promise for the first injury load (Duel generati
 const BDL_INJURY_CACHE_TTL = 15 * 60 * 1000; // 15 min — game-day OUT calls come late
 
 async function loadBdlInjuries(){
-  if(!bdlKey){ clearTimeout(loadBdlInjuries._t); loadBdlInjuries._t=setTimeout(loadBdlInjuries, 5000); return; }   // Dec 22: key not loaded yet → try again shortly (it used to wait 15 min)
+  if(!bdlKey){ window._injErr='no feed key yet'; clearTimeout(loadBdlInjuries._t); loadBdlInjuries._t=setTimeout(loadBdlInjuries, 5000); }   // Dec 22: key not loaded yet → try again shortly (it used to wait 15 min)
   // Check cache
   try{
     const cached = JSON.parse(localStorage.getItem(BDL_INJURY_CACHE_KEY)||'null');
@@ -3042,8 +3042,22 @@ async function loadBdlInjuries(){
       return;
     }
   }catch(e){}
+  // Dec 22: shared copy in the league database. Desktop browsers that can't reach the feed (blocked or rate-limited)
+  // read the copy any phone saved in the last 30 min; whoever fetches a fresh report saves it for everyone.
+  const SHARED_ID = (typeof LEAGUE_KEY!=='undefined'?LEAGUE_KEY:'nba-arcade-2027')+':injuries';
+  let shared = null;
+  try{
+    const {data} = await db.from('leagues').select('state').eq('id',SHARED_ID).maybeSingle();
+    shared = data?.state ? (typeof data.state==='string' ? JSON.parse(data.state) : data.state) : null;
+    if(shared && Date.now()-shared.ts < 30*60*1000 && Object.keys(shared.injuries||{}).length >= 15){
+      window._injSrc='shared'; applyBdlInjuries(shared.injuries);
+      try{ localStorage.setItem(BDL_INJURY_CACHE_KEY, JSON.stringify({ts:shared.ts, injuries:shared.injuries})); }catch(e){}
+      return;
+    }
+  }catch(e){ window._injErr='shared: '+(e.message||e); }
   try{
     const raw = await bdlFetchAll('/player_injuries');
+    if(!raw?.length || raw.length < 15){ window._injErr='feed: '+(raw?`only ${raw.length} players`:'no answer'); if(shared?.injuries && Object.keys(shared.injuries).length>=15){ window._injSrc='shared (old)'; applyBdlInjuries(shared.injuries); } }
     // Dec 20: a rate-limited/partial report (the feed is ~100 players) wiped everyone's injury tags; keep the old one, retry soon
     if(!raw?.length || raw.length < 15){ console.warn('[injuries] partial report', raw&&raw.length); setTimeout(loadBdlInjuries, 90000); return; }
     const injuries = {};
@@ -3058,8 +3072,10 @@ async function loadBdlInjuries(){
       };
     }
     try{ localStorage.setItem(BDL_INJURY_CACHE_KEY, JSON.stringify({ts:Date.now(), injuries})); }catch(e){}
-    applyBdlInjuries(injuries);
-  }catch(e){ console.warn('[loadBdlInjuries] failed:', e); }
+    window._injSrc='feed'; window._injErr=''; applyBdlInjuries(injuries);
+    try{ if(currentUser) db.from('leagues').upsert({id:SHARED_ID, state:JSON.stringify({ts:Date.now(), injuries})},{onConflict:'id'}).then(()=>{},()=>{}); }catch(e){}
+  }catch(e){ window._injErr='feed: '+(e.message||e); console.warn('[loadBdlInjuries] failed:', e);
+    if(shared?.injuries && Object.keys(shared.injuries).length>=15){ window._injSrc='shared (old)'; applyBdlInjuries(shared.injuries); } }
 }
 
 function applyBdlInjuries(injuries){

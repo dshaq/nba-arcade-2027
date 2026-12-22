@@ -570,7 +570,7 @@ function duelDaily(){
 }
 function duel(){
   const body = DZ.sec==='futures' ? `<button class="dnext back" onclick="DZ.sec='daily';render()">◀ DAILY DUEL</button>${futuresBody()}` : duelDaily();
-  return mframe('dz','DUEL', body, `<span class="hbtns">${YDUEL.none?'':`<button class="rules stb ydb" style="background:#2fd06a;color:#000;border-color:#000" onclick="yDuelPop()">YESTERDAY</button>`}<button class="rules stb" onclick="standPop('duel')">STANDINGS</button></span>`);
+  return mframe('dz','DUEL', body, `<span class="hbtns">${YDUEL.none?'':`<button class="rules stb ydb" style="border-color:#2fd06a;color:#2fd06a" onclick="yDuelPop()">YESTERDAY</button>`}<button class="rules stb" onclick="standPop('duel')">STANDINGS</button></span>`);
 }
 /* First visit of the day: yesterday's result as a VS screen. The loser's bar drains and
    his portrait shakes and fades; then CONTINUE dissolves into today's Duel. */
@@ -850,7 +850,7 @@ function yDuelPop(){
   o.querySelectorAll('.av[data-ch]').forEach(el=>{ if(el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); });
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
-.ydp h3{text-align:center;width:100%;margin-left:auto;margin-right:auto}.ydp .ydt{font-size:8px!important;line-height:1.7}.ydp .ydt{text-align:center;font-size:10px;color:var(--gold);margin:4px 0 12px}.ydp .ydt small{display:block;font-size:6px;color:var(--t2);margin-top:6px}
+.ov>.sheet.ydp>h3{text-align:center;padding-left:38px;padding-right:38px}.ydp .ydt{font-size:8px!important;line-height:1.7}.ydp .ydt{text-align:center;font-size:10px;color:var(--gold);margin:4px 0 12px}.ydp .ydt small{display:block;font-size:6px;color:var(--t2);margin-top:6px}
 .ydp .ydw{position:relative;width:46%;margin:0 auto}.ydp .ydwin{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:6px;background:var(--green,#39d98a);color:#000;border:2px solid #000;border-radius:4px;padding:3px 6px;z-index:20}
 .ydp .yds{text-align:center;font-size:7px;margin:16px 0 14px;line-height:1.8}.ydp .yds b{font-weight:normal;color:var(--gold)}.ydp .yds i{font-style:normal;color:var(--t3);margin:0 4px}
 .ydp .ydh{font-size:6.5px;letter-spacing:.06em;margin:10px 0 6px}.ydp .ydh.ok{color:var(--green,#39d98a)}.ydp .ydh.no{color:#ff5f7a}

@@ -2111,7 +2111,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122202;
+const APP_BUILD = 2026122203;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -3045,6 +3045,10 @@ const BDL_INJURY_CACHE_KEY = 'bdl-injuries-2027-v3'; // bumped to force fresh fe
 let bdlInjuriesReady = null; // promise for the first injury load (Duel generation waits on it)
 const BDL_INJURY_CACHE_TTL = 15 * 60 * 1000; // 15 min — game-day OUT calls come late
 
+/* Dec 22: share a freshly fetched report once someone is signed in (the first fetch happens before sign-in) */
+function shareInjuries(){ const f=window._injFresh; if(!f || f.shared || !currentUser) return;
+  f.shared=true; db.from('leagues').upsert({id:f.id, state:JSON.stringify({ts:f.ts, injuries:f.injuries})},{onConflict:'id'}).then(r=>{ if(r&&r.error){ f.shared=false; window._injShareErr=r.error.message; } },e=>{ f.shared=false; window._injShareErr=String(e); }); }
+setInterval(shareInjuries, 20000);
 async function loadBdlInjuries(){
   if(!bdlKey){ window._injErr='no feed key yet'; clearTimeout(loadBdlInjuries._t); loadBdlInjuries._t=setTimeout(loadBdlInjuries, 5000); }   // Dec 22: key not loaded yet → try again shortly (it used to wait 15 min)
   // Check cache
@@ -3086,7 +3090,7 @@ async function loadBdlInjuries(){
     }
     try{ localStorage.setItem(BDL_INJURY_CACHE_KEY, JSON.stringify({ts:Date.now(), injuries})); }catch(e){}
     window._injSrc='feed'; window._injErr=''; applyBdlInjuries(injuries);
-    try{ if(currentUser) db.from('leagues').upsert({id:SHARED_ID, state:JSON.stringify({ts:Date.now(), injuries})},{onConflict:'id'}).then(()=>{},()=>{}); }catch(e){}
+    window._injFresh={id:SHARED_ID, ts:Date.now(), injuries, shared:false}; shareInjuries();
   }catch(e){ window._injErr='feed: '+(e.message||e); console.warn('[loadBdlInjuries] failed:', e);
     if(shared?.injuries && Object.keys(shared.injuries).length>=15){ window._injSrc='shared (old)'; applyBdlInjuries(shared.injuries); } }
 }

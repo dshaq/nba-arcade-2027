@@ -1033,7 +1033,7 @@ function levelUp(ch, lv){
 const TIPS={
   'home':['<span class="tl">View all your pending actions here on the Home Page.</span><span class="tl">Less frequently used pages live in the <b class="hb">☰</b> Menu.</span>'],
   'fantasy:battle':['Tap the black text box to replay it.'],
-  'fantasy:roster':['Hold + drag a player to swap. Tap a player for his profile.','For players with injury tags, tap their card to view details and return date.'],
+  'fantasy:roster':['Hold + drag a player to swap. Tap a player for his profile.<br><br>For players with injury tags, tap their card to view details and return date.'],
   'fantasy:waivers':['Tap SEARCH/FILTER to search, filter and sort.'],
   'fantasy:trades':['Search for any player in the league, then build your trade.'],
   'fantasy:sched':['Tap a match-up to see every player\'s Fantasy Points for that week.'],
@@ -1044,7 +1044,7 @@ const TIPS={
   'cards':['Tap HELP above to learn how you get and use Cards.'],
   'missions':['A fun add-on. Rewards have no effect on your Fantasy team.'],
   'baller':['There are secret Ballers you can unlock through Rewards!'],
-  'stats':['Use SELECT to jump to any rival\'s numbers.'],
+  'stats':['Tap a Baller icon to view that User\'s statistics and displayed cards.'],
 };
 /* RESET TIPS (Settings and Rules/Help): every page's first-visit note shows again */
 function resetTips(){ S.tips={}; save(); say('Tips reset · each page shows its tip again'); }
@@ -1282,9 +1282,9 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="launch.js?v=2"></script>
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=77" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="modes.js?v=78" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=80" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=87" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="roster.js?v=88" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=86" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=15"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
@@ -1298,11 +1298,11 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=87" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=88" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=18"></script>
 <script src="nba.js?v=73" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=4"></script>
+<script src="rivals.js?v=5"></script>
 <script src="winter.js?v=1"></script>
 <script src="bselect.js?v=3"></script>
 <script src="trades.js?v=67"></script>

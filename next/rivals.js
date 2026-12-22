@@ -66,7 +66,7 @@ function rvTilt(){ document.querySelectorAll('.udcc .dcs').forEach(h=>{ if(h._t)
   h.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'||down) set(...rel(e),true); });
   h.addEventListener('pointerdown',e=>{ down=true; set(...rel(e),true); });
   const up=()=>{ down=false; set(.5,.4,false); }; ['pointerup','pointerleave','pointercancel'].forEach(t=>h.addEventListener(t,up)); }); }
-function dcHelp(){ overlay(`<div class="sheet"><h3>DISPLAY CASE</h3><p style="font-size:7px;line-height:2;color:var(--t2)">On your Cards page, tap a card and choose to display it here.</p></div>`); }
+function dcHelp(){ overlay(`<div class="sheet"><h3>DISPLAY CASE</h3><p style="font-size:7px;line-height:2;color:var(--t2)">On your Cards page, tap your most precious cards and choose to display them here for others to see. You can display three.</p></div>`); }
 
 statsUsers = function(){
   const {inn, out}=rvPeople(), list=[...inn, ...out];
@@ -80,8 +80,10 @@ statsUsers = function(){
 ];
   const qt=out.length?`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="rvQPop()" aria-label="Members not in the Winter Run"><span class="in"><b>?</b></span></button>`:'';
   const rows=[]; for(let k=0;k<tiles.length;k+=per) rows.push(tiles.slice(k,k+per));
+  /* Dec 22 (Dave): rows stacked evenly (no offset); the "?" sits in the bottom row, far right */
+  if(qt){ const last=rows[rows.length-1]; if(last && last.length<per) last.push(`<span class="uqsp"></span>`.repeat(per-1-last.length)+qt); else rows.push([`<span class="uqsp"></span>`.repeat(per-1)+qt]); }
   const nm=String(u.m||''), nsz=Math.max(12,Math.min(26,Math.floor(170/Math.max(4,nm.length)))), dc=rvCase(u);
-  return `<div class="usel"><div class="ugw"><div class="ugrid2">${rows.map((r,ri)=>`<div class="urow ${ri%2?'off':''}" style="--per:${per}">${r.join('')}</div>`).join('')}</div>${qt?`<div class="ugq">${qt}</div>`:''}</div>
+  return `<div class="usel"><div class="ugw"><div class="ugrid2 even">${rows.map(r=>`<div class="urow" style="--per:${per}">${r.join('')}</div>`).join('')}</div></div>
     <div class="ustage" id="ustage"><span class="u1p">${u.me?'1P':'CPU'}</span>
       <div class="uhero"><span class="av" data-ch="${u.ch}"></span></div>
       <div class="ubio"><div class="uname" style="font-size:${nsz}px">${nm}</div><div class="uteam">${String(u.team||'').toUpperCase()}</div><div class="urank">${rank?`FANTASY: ${ordinal(rank).toUpperCase()} OF ${st.length}`:(out.includes(u)?'NOT IN THE WINTER RUN':'WINTER RUN')}</div></div></div>
@@ -91,7 +93,7 @@ statsUsers = function(){
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>
-      <div class="udc"><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
+      <div class="udc"><div class="udct">Cards can be tilted</div><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
         <div class="udcl">DISPLAY CASE<button class="qhelp dcq" aria-label="About the Display Case" onclick="dcHelp()">?</button></div></div>
     </div></div>`;
 };
@@ -164,7 +166,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .uqlist button{font:inherit;font-size:6.5px;padding:8px 10px;border:2px solid var(--edge);border-radius:6px;background:var(--card);color:var(--t1);cursor:pointer}.uqlist button.on{border-color:var(--gold);color:var(--gold)}
 .ufold.rv{display:grid;grid-template-columns:34% 1fr;gap:10px;align-items:center;padding-bottom:30px}
 .rvtabs{margin:2px 0 14px}.rvtabs button{font-size:10px!important;padding:14px 4px!important;font-family:inherit;letter-spacing:.04em}.rvtabs button.on{background:var(--mc);border-color:#000;color:#000}
-.ugw{display:flex;align-items:center;gap:8px}.ugw .ugrid2{flex:1;min-width:0}.ugrid2 .urow{--tw:min(46px,calc((100% - 7px * 4) / 5.5))!important}.ugrid2 .ut .av canvas{width:32px!important;height:32px!important}
+.ugw{display:block}.ugrid2.even .urow{justify-content:flex-start;padding:0!important;gap:7px}.ugrid2.even{align-items:center}
+.ugrid2.even .urow{--tw:min(48px,calc((100% - 7px * 4) / 5))!important;width:calc(var(--tw) * 5 + 28px)}.uqsp{width:var(--tw);flex:none}.ugrid2.even .urow{margin:0 auto}
+.ugrid2 .ut.uq .in{display:grid;place-items:center}.ugrid2 .ut.uq b{transform:skewX(10deg);display:block;font-size:20px;color:var(--gold)}
+.udct{position:absolute;left:0;right:0;bottom:calc(100% + 4px);font-size:5px;color:var(--t3);text-align:center;letter-spacing:.06em;margin-bottom:6px;opacity:.8}.ugw .ugrid2{flex:1;min-width:0}.ugrid2 .urow{--tw:min(46px,calc((100% - 7px * 4) / 5.5))!important}.ugrid2 .ut .av canvas{width:32px!important;height:32px!important}
 .ugq{flex:none;width:48px;padding:8px 4px;background:#000;border:3px solid #000;box-shadow:0 0 0 2px var(--blue);border-radius:8px;display:grid;place-items:center}
 .ugq .ut{position:relative;width:38px;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;transform:skewX(-10deg);display:block}.ugq .ut .in{position:absolute;inset:0;border:2px solid #000;box-shadow:0 0 0 1px #2d2668;background:linear-gradient(160deg,#2a2370,#120d3a 70%)}
 .ugq .ut.on .in{box-shadow:0 0 0 2px #ffd23d,0 0 12px #ffd23d}.ugq .ut b{transform:skewX(10deg);display:block}

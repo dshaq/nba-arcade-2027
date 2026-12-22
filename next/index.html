@@ -930,7 +930,11 @@ function nav(){
 /* ── Sheets: stand-ins for each area so the to-do → bar → EXP loop can be tried ── */
 function overlay(html, center){ const o=document.createElement('div'); o.className='ov'+(center?' center':''); o.innerHTML=html;
   o.addEventListener('click',e=>{ if(e.target===o) o.remove(); });
-  document.getElementById('app').appendChild(o);
+  const app=document.getElementById('app'); app.appendChild(o);
+  /* Dec 21: when the app frame is taller than the window (desktop), pin the pop-up to the part you can see,
+     so a long sheet (standings) never starts below the screen with its top cut off */
+  try{ const r=app.getBoundingClientRect(), top=Math.max(0,-r.top), bot=Math.min(r.height, innerHeight-r.top);
+    if(bot-top < r.height-1){ o.style.bottom='auto'; o.style.top=top+'px'; o.style.height=(bot-top)+'px'; } }catch(e){}
   const box=o.firstElementChild; if(box && !box.querySelector(':scope>.ovx')){ const cs=getComputedStyle(box); if(cs.position==='static') box.style.position='relative';
     const x=document.createElement('button'); x.className='ovx'; x.setAttribute('aria-label','Close'); x.textContent='✕'; x.onclick=e=>{ e.stopPropagation(); o.remove(); }; box.prepend(x);
     if(!/flex|grid/.test(cs.display) && /auto|scroll/.test(cs.overflowY)) x.classList.add('ovstk'); }   // scrolling pop-ups: the X stays pinned top-right

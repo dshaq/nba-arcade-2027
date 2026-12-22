@@ -288,7 +288,7 @@ draft = function(){
       <div class="wdo">${D.order.map((id,k)=>`<span class="${String(id)===String(LIVE.mid)?'me':''}"><b>${k+1}</b>${String(id)===String(LIVE.mid)?'YOU':wdTeamName(id).toUpperCase()}</span>`).join('')}</div>
       <p>Snake format · ${m.seq.length/D.order.length} rounds · 2:00 a pick. If time runs out, the app takes the highest FP/G player who isn't INJ or OUT.${DR.inIt?'':' You\'re not in this draft, but you can watch it here.'}</p></div>`;
   } else if(done){
-    banner=`<div class="drb done"><b class="dcb">DRAFT COMPLETE!</b><p>Every team's Winter roster is below. The Winter Run starts on December 28. Good luck!</p></div>`;
+    return mframe('fz dr','DRAFT', `${wdCommPanel()}${drResults()}`);
   } else if(D.paused){
     banner=`<div class="drb pre"><div class="dk">WINTER RUN DRAFT</div><b>PAUSED</b><p>The Commissioner paused the draft at pick #${m.at+1}. It picks up right where it left off, with a fresh 2:00.</p></div>`;
   } else {
@@ -314,6 +314,51 @@ draft = function(){
     ${rosters}`, autoHead);
 };
 SCREENS.draft = draft;
+/* Dec 22: succinct results for finished drafts, Fall and Winter. */
+DR.rr = DR.rr || 'winter'; DR.rv = DR.rv || 'team';
+function drResPicks(run){
+  if(run==='winter') return WD.D ? DR.mock.picks.map((x,i)=>({pick:i+1, mid:String(x.mid), n:x.n, rd:x.rd, au:x.auto})) : [];
+  try{
+    const W=LIVE.W, r=W.draftPicksFor('1'), n=(LIVE.E('leagueState.drafts["1"].order')||[]).length||1;
+    return r.picks.map(p=>{ const pl=W.getPlayer(Number(p.pid))||W.getPlayer(p.pid); return {pick:p.pick, mid:String(p.mid), n:pl?pl.name:'#'+p.pid, rd:Math.ceil(p.pick/n), est:p.est}; });
+  }catch(e){ return []; }
+}
+function drResults(){
+  const run=DR.rr, view=DR.rv, me=String(LIVE.mid), picks=drResPicks(run);
+  const order = run==='winter' ? (WD.D?.order||[]).map(String) : (LIVE.E?.('leagueState.drafts["1"].order')||[]).map(String);
+  if(!order.length) picks.forEach(x=>{ if(!order.includes(x.mid)) order.push(x.mid); });
+  const nm=id=>wdTeamName(id).toUpperCase(), q=n=>String(n).replace(/'/g,"\\'");
+  const seg=(k,v,lab)=>`<button class="${DR[k]===v?'on':''}" onclick="DR.${k}='${v}';render()">${lab}</button>`;
+  let body;
+  if(!picks.length) body='<div class="wnone">No results for this draft.</div>';
+  else if(view==='team'){
+    const ids=[...order].sort((a,b)=>(b===me)-(a===me));
+    body=`<div class="drt">${ids.map(id=>{ const ps=picks.filter(x=>x.mid===id);
+      return `<div class="drtc ${id===me?'me':''}"><div class="drth">${id===me?'YOU · ':''}${nm(id)}<small>#${order.indexOf(id)+1} PICK</small></div>
+        <ol>${ps.map(x=>`<li onclick="openPlayer('${q(x.n)}')"><i>R${x.rd}</i><b>${x.n}${x.est?'<sup>*</sup>':''}</b><em>${x.pick}</em></li>`).join('')}</ol></div>`; }).join('')}</div>`;
+  } else {
+    const rds=[...new Set(picks.map(x=>x.rd))];
+    body=rds.map(r=>`<div class="drrd"><div class="drrh">ROUND ${r}</div>${picks.filter(x=>x.rd===r).map(x=>`<div class="drrr ${x.mid===me?'me':''}" onclick="openPlayer('${q(x.n)}')"><i>${x.pick}</i><span>${x.mid===me?'YOU':nm(x.mid)}</span><b>${x.n}${x.est?'<sup>*</sup>':''}</b></div>`).join('')}</div>`).join('');
+  }
+  const est=picks.some(x=>x.est);
+  return `<div class="drb done drsm"><b class="dcb">DRAFT RESULTS</b><p>${run==='winter'?`Winter Run · ${order.length} teams · ${picks.length} picks · starts Dec 28`:`Fall Run · ${order.length} teams · ${picks.length} picks`}</p></div>
+    <div class="drseg">${seg('rr','fall','FALL RUN')}${seg('rr','winter','WINTER RUN')}</div>
+    <div class="drseg sm">${seg('rv','team','BY TEAM')}${seg('rv','round','BY ROUND')}</div>
+    ${body}${est?'<p class="drest"><sup>*</sup> Later dropped. The Fall draft was saved before single picks were logged, so a dropped player\'s round is a best guess.</p>':''}`;
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.drsm{padding:12px!important}.drsm p{margin:6px 0 0!important}
+.drseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 0}.drseg button{font-family:inherit;font-size:7px;padding:10px 4px;background:#0f1a33;color:var(--t2);border:2px solid #22345c;border-radius:6px}
+.drseg button.on{background:#ffd23f;color:#000;border-color:#000}.drseg.sm button{font-size:6px;padding:7px 4px}.drseg.sm button.on{background:#3c8cff}
+.drt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}@media(max-width:360px){.drt{grid-template-columns:1fr}}
+.drtc{background:#0c1530;border:1px solid #22345c;border-radius:8px;padding:8px;min-width:0}.drtc.me{border-color:#2fd06a;box-shadow:0 0 0 1px #2fd06a inset}
+.drth{font-size:6.5px;line-height:1.4;color:var(--t1);margin-bottom:6px;display:flex;flex-direction:column;gap:3px}.drtc.me .drth{color:#2fd06a}.drth small{font-size:5px;color:var(--t3)}
+.drtc ol{list-style:none;margin:0;padding:0}.drtc li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px;align-items:center;font-size:5.5px;padding:4px 0;border-top:1px solid #ffffff0d;cursor:pointer}
+.drtc li i,.drrr i{font-style:normal;color:var(--t3)}.drtc li b,.drrr b{font-weight:normal;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drtc li em{font-style:normal;color:var(--t3);font-size:4.5px}
+.drrd{margin-top:12px}.drrh{font-size:7px;color:#ffd23f;margin-bottom:4px}.drrr{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1.2fr);gap:6px;font-size:5.5px;padding:5px 2px;border-bottom:1px solid #16223c;cursor:pointer}
+.drrr span{color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drrr b{text-align:right}.drrr.me span,.drrr.me b{color:#2fd06a}
+.drest{font-size:5px;line-height:1.8;color:var(--t3);margin-top:10px}sup{color:#ffd23f}
+</style>`);
 
 /* ── Fantasy › Winter Run: your drafted roster + the Winter schedule ── */
 const _winterBody = typeof winterBody==='function' ? winterBody : null;

@@ -95,12 +95,21 @@ async function wsRun(o){
     msg('1/3 · Saving a backup copy of the league…');
     const ls=LIVE.E('leagueState'), snap=JSON.stringify(ls);
     /* Dec 22: the whole league (2.5 MB, mostly saved box scores) was too big to send in one go and the backup hung.
-       Back up everything the switch touches; the box scores (playerStats) aren't changed by it. */
+       Back up the league without them first, then the box scores in pieces. */
     const part={}; for(const k of Object.keys(ls)) if(k!=='playerStats') part[k]=ls[k];
-    part._backupOf=key; part._at=new Date().toISOString(); part._note='Everything except playerStats (unchanged by the Winter switch)';
+    part._backupOf=key; part._at=new Date().toISOString(); part._note='Everything except playerStats, which is saved in the backup-prewinter-stats-N rows';
     const to=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timed out')),ms))]);
     let be; try{ ({error:be}=await to(db.from('leagues').upsert({id:key+':backup-prewinter', state:JSON.stringify(part)},{onConflict:'id'}),45000)); }catch(e){ be=e; }
     if(be) throw new Error('Backup failed, nothing changed: '+(be.message||be)+'. Reload and try again.');
+    /* Dec 22 (Dave): the box scores are backed up too, in pieces of about 400 KB each (one big send hung) */
+    const ent=Object.entries(ls.playerStats||{}), pieces=[]; let cur={}, size=0;
+    for(const [k,v] of ent){ const n=k.length+JSON.stringify(v).length+4; if(size+n>400000 && size){ pieces.push(cur); cur={}; size=0; } cur[k]=v; size+=n; }
+    if(size) pieces.push(cur);
+    for(let i=0;i<pieces.length;i++){ msg(`1/3 · Backing up box scores ${i+1} of ${pieces.length}…`);
+      let e2; try{ ({error:e2}=await to(db.from('leagues').upsert({id:`${key}:backup-prewinter-stats-${i+1}`, state:JSON.stringify({part:i+1, of:pieces.length, playerStats:pieces[i]})},{onConflict:'id'}),45000)); }catch(e){ e2=e; }
+      if(e2) throw new Error(`Box score backup ${i+1} of ${pieces.length} failed, nothing changed: ${e2.message||e2}. Reload and try again.`); }
+    part._statsPieces=pieces.length;
+    try{ await to(db.from('leagues').upsert({id:key+':backup-prewinter', state:JSON.stringify(part)},{onConflict:'id'}),45000); }catch(e){}
     const {data:chk}=await to(db.from('leagues').select('updated_at').eq('id',key+':backup-prewinter').maybeSingle(),20000).catch(()=>({data:null}));
     if(!chk) throw new Error('Backup not found after saving, nothing changed');
     msg('2/3 · Switching…');

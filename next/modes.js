@@ -670,8 +670,8 @@ function challenge(){
     let pv;
     if(!sel && S.party.length){
       const order=S.party.slice().sort((a,b)=>WLC_COST(b)-WLC_COST(a));
-      pv = `<div class="wpv sum"><div class="sh"><span>YOUR LINE-UP · ${S.party.length}/5</span><span>$${spent()} OF $${BUDGET}</span></div>
-        <div class="srow5">${order.map(n=>{ const p=P(n), c=WLC_COST(n); return `<div class="sp" style="--tcol:${TIER_C[c]}" onclick="CZ.sel='${n.replace(/'/g,"\\'")}';render()"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:`<u class="cost" style="--tcol:${TIER_C[c]}">$${c}</u>`})}</div></div>`; }).join('')}${'<div class="sp empty"><div class="ph">+</div></div>'.repeat(5-S.party.length)}</div>
+      pv = `<div class="wpv sum"><div class="sh"><span>YOUR LINE-UP · ${S.party.length} PLAYER${S.party.length===1?'':'S'}</span><span>$${spent()} OF $${BUDGET}</span></div>
+        <div class="srow5">${order.map(n=>{ const p=P(n), c=WLC_COST(n); return `<div class="sp" style="--tcol:${TIER_C[c]}" onclick="CZ.sel='${n.replace(/'/g,"\\'")}';render()"><div class="ph cw">${scard(p.n,{noTap:1,noinj:1,fm:'AVG',gl:`<u class="cost" style="--tcol:${TIER_C[c]}">$${c}</u>`})}</div></div>`; }).join('')}</div>
         <div class="sf"><span>${projFpg(S.party)}<small> PROJ FP/G</small></span><span>${S.party.length===5||left<=0?'SAVE LINE-UP BELOW ▼':'TAP A PORTRAIT TO ADD MORE'}</span></div></div>`;
     } else if(!sel){
       pv = `<div class="wpv empty"><div class="pp"><span>?</span></div><div class="pi"><div class="pn blink">SELECT YOUR PLAYER</div><div class="psub">TAP ANY PORTRAIT BELOW</div></div></div>`;

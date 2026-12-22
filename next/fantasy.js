@@ -125,8 +125,11 @@ function fzTap(pos){
 }
 
 /* ── page ─────────────────────────────────────────────────────────────────── */
+/* Dec 21 (Dave): opening Roster always lands on YOUR team and TODAY (not the last team/day you looked at) */
+function rosterHome(){ FZ.view=0; FZ.day=TODAY_I; FZ._dv=null; }
 function openFantasy(tab='roster'){
   if(cur!=='fantasy'){ FZ.tab=tab; FZ.sel=null; FZ.view=0; }
+  if(FZ.tab==='roster') rosterHome();
   const wk=weekKey(), first = S.vsWeek!==wk && !(typeof LIVE!=='undefined' && LIVE.state==='connecting');
   go('fantasy').then(()=>{ if(first){ S.vsWeek=wk; save(); vsSplash(); } });
 }
@@ -143,7 +146,7 @@ function fantasy(){
   const body = {battle:fzBattle, roster:rosterStage, waivers:wvPage, trades:()=>typeof tradesPage==='function'?tradesPage():'', sched:fzSched, stand:fzStand, tx:txPage}[FZ.tab]();
   const head = runHead();
   if(S.run==='winter') return mframe('fz run-winter','FANTASY', winterBody(), head);
-  return mframe('fz run-'+S.run+(FZ.tab==='roster'&&S.rq==='quick'||FZ.tab==='waivers'?' quick':''),'FANTASY', `<div class="mtabs t5 t6">${tabs.map(([k,l])=>`<button class="${FZ.tab===k?'on':''}" onclick="FZ.tab='${k}';FZ.sel=null;FZ.wsel=null;FZ.drop=false;render()">${l}${k==='trades'&&window.tradeAlert&&tradeAlert()?'<i class="tdot"></i>':''}</button>`).join('')}</div>${body}`, head);
+  return mframe('fz run-'+S.run+(FZ.tab==='roster'&&S.rq==='quick'||FZ.tab==='waivers'?' quick':''),'FANTASY', `<div class="mtabs t5 t6">${tabs.map(([k,l])=>`<button class="${FZ.tab===k?'on':''}" onclick="FZ.tab='${k}';FZ.sel=null;FZ.wsel=null;FZ.drop=false;if('${k}'==='roster')rosterHome();render()">${l}${k==='trades'&&window.tradeAlert&&tradeAlert()?'<i class="tdot"></i>':''}</button>`).join('')}</div>${body}`, head);
 }
 
 /* Run picker beside the title: Fall Run now, Winter Run after the December draft.

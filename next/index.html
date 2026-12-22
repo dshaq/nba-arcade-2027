@@ -948,7 +948,7 @@ function openSheet(k){
   if(k==='checkin'){ greet(true); return; }
   if(k==='pack'){ go('cards'); return; }
   const route={lineup:'fantasy', duel:'duel', futures:'futures', wlc:'wlc'}[k];
-  if(k==='lineup'){ FZ.tab='roster'; S.rq='quick'; FZ.sel=null; if(cur==='fantasy') render(); else go('fantasy'); return; }
+  if(k==='lineup'){ FZ.tab='roster'; S.rq='quick'; FZ.sel=null; rosterHome(); if(cur==='fantasy') render(); else go('fantasy'); return; }
   if(k==='futures'){ DZ.tab='cur'; DZ.sec='futures'; if(cur==='duel') render(); else go('duel'); return; }
   if(k==='duel'){ DZ.tab='cur'; DZ.sec='daily'; if(cur==='duel') render(); else go('duel'); return; }
   if(route && SCREENS[route]){ go(route); return; }
@@ -1274,7 +1274,7 @@ setTimeout(async()=>{ if(start.done) return;
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=70" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=77" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="fantasy.js?v=78" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=84" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=82" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=14"></script>

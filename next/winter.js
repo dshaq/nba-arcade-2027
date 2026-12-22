@@ -62,7 +62,12 @@ function wsApply(ls, P){
 
 function winterSwitchPop(){
   if(!wsIsComm()) return say('Commissioner only');
-  if(wsSwitched()){ overlay(`<div class="sheet wsw"><h3>WINTER RUN</h3><p>The league is on the Winter Run. The Fall Run is saved, and a backup from just before the switch is kept in the database.</p></div>`); return; }
+  if(wsSwitched()){ const bad=wsLineupProblems(), nm=id=>wdTeamName(id).toUpperCase();
+    const o=overlay(`<div class="sheet wsw"><h3>WINTER RUN</h3><p>The league is on the Winter Run. The Fall Run is saved, and a backup from just before the switch is kept in the database.</p>
+      ${bad.length?`<p class="bad">${bad.length} team line-up(s) didn't come through the switch: ${bad.map(x=>nm(x.id)).join(', ')}.</p><p>FIX LINE-UPS sets each of those teams to its 10 highest FP/G players active and the rest inactive (IR left as it is). Teams with a good line-up aren't touched.</p>
+      <div class="wsb"><button class="btn alt" onclick="this.closest('.ov').remove()">NOT NOW</button><button class="btn" id="wsfix">FIX LINE-UPS ▶</button></div><p class="wsst" id="wsst"></p>`:'<p>Every Winter line-up checks out ✓</p>'}</div>`);
+    const f=o.querySelector('#wsfix'); if(f) f.onclick=()=>wsRepair(o);
+    return; }
   let P; try{ P=wsPlan(); }catch(e){ overlay(`<div class="sheet wsw"><h3>SWITCH TO WINTER RUN</h3><p class="bad">${e.message}</p></div>`); return; }
   WS.plan=P;
   const nm=id=>wdTeamName(id).toUpperCase(), pn=pid=>{ const p=LIVE.W.getPlayer(Number(pid)); return p?p.name:'#'+pid; };
@@ -125,7 +130,7 @@ async function wsRun(o){
     const after=fallSig();
     if(before!==after){ W._replaceLeagueState(JSON.parse(snap)); W.applyRunRules(); console.warn('[winter switch] fall changed',before,after);
       throw new Error('Safety check: the Fall standings would change, so nothing was saved. Tell Claude.'); }
-    const ok=await W.saveLeagueState();
+    const ok=await W.withLineupWrites(()=>W.saveLeagueState());
     msg('3/3 · Checking the save…');
     await new Promise(r=>setTimeout(r,1500));
     const {data}=await db.from('leagues').select('state').eq('id',key).maybeSingle();
@@ -136,6 +141,37 @@ async function wsRun(o){
     say('Winter Run is live ❄');
     setTimeout(()=>{ o.remove(); try{ sync(); }catch(e){} LIVE.sig=null; go('fantasy'); render(); }, 1200);
   }catch(e){ console.error('[winter switch]',e); msg('✕ '+e.message); btn.disabled=false; }
+  WS.busy=false;
+}
+
+/* Dec 22: the switch saved the rosters, but the app's guard that stops one phone from changing other teams'
+   line-ups kept most teams' old (Fall) line-ups. Find every Winter team whose line-up isn't a full one from its roster. */
+function wsLineupProblems(){
+  const ls=LIVE.E('leagueState')||{}, order=((ls.drafts||{})['2']||{}).order||[], out=[];
+  for(const id of order){ const ros=(ls.rosters?.[id]||[]).map(Number), ir=ls.ir?.[id]!=null?Number(ls.ir[id]):null, act=(ls.active?.[id]||[]).map(Number);
+    const need=Math.min(10, ros.filter(p=>p!==ir).length);
+    if(!(act.length===need && act.every(p=>ros.includes(p) && p!==ir))) out.push({id, ros, ir}); }
+  for(const id of Object.keys(ls.rosters||{})) if(!(ls.rosters[id]||[]).length && (ls.active?.[id]||[]).length) out.push({id:Number(id), ros:[], ir:null, gone:true});
+  return out;
+}
+async function wsRepair(o){
+  if(WS.busy) return; WS.busy=true;
+  const st=o.querySelector('#wsst'), btn=o.querySelector('#wsfix'), msg=t=>{ st.textContent=t; }; btn.disabled=true;
+  try{
+    const W=LIVE.W, db=LIVE.E('db'), key=LIVE.E('LEAGUE_KEY'), ls=LIVE.E('leagueState'), now=new Date().toISOString();
+    const fpg=pid=>{ const p=W.getPlayer(Number(pid)); let f=0; try{ f=+W.seasonFpPG(p&&p.name,0)||0; }catch(e){} return f; };
+    const bad=wsLineupProblems(); msg(`Fixing ${bad.length} line-up(s)…`);
+    await W.withLineupWrites(async()=>{
+      for(const t of bad){ const pool=t.ros.filter(p=>p!==t.ir).sort((a,b)=>fpg(b)-fpg(a)), act=pool.slice(0,10), ina=t.ros.filter(p=>p!==t.ir && !act.includes(p));
+        ls.active[t.id]=act; ls.inactive[t.id]=ina; ls.activeLog=ls.activeLog||{}; (ls.activeLog[t.id] ||= []).push({ts:now, active:act, run:2, fix:1}); }
+      await W.saveLeagueState();
+    });
+    msg('Checking the save…'); await new Promise(r=>setTimeout(r,1500));
+    const {data}=await db.from('leagues').select('state').eq('id',key).maybeSingle(); let s=data&&data.state; for(let i=0;i<3&&typeof s==='string';i++) s=JSON.parse(s);
+    const left=bad.filter(t=>{ const a=(s?.active?.[t.id]||[]).map(Number); return t.gone ? a.length>0 : a.length!==Math.min(10,t.ros.filter(p=>p!==t.ir).length); });
+    if(left.length) throw new Error(`${left.length} still not right after saving. Reload and try once more, or tell Claude.`);
+    msg('✓ Every Winter line-up is set.'); say('Line-ups fixed ✓'); setTimeout(()=>{ o.remove(); try{ sync(); }catch(e){} LIVE.sig=null; render(); },1200);
+  }catch(e){ console.error('[winter fix]',e); msg('✕ '+e.message); btn.disabled=false; }
   WS.busy=false;
 }
 

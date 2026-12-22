@@ -112,7 +112,7 @@ function dayCommit(prevToday){
 function injCls(l){ l=String(l||'').toUpperCase(); return /OUT|INJ|SUSP/.test(l)?'t-out':/DOUBT/.test(l)?'t-dbt':/PROB/.test(l)?'t-prb':'t-q'; }
 /* Dec 17: Dave picked the CORNER RIBBON: a diagonal band across the card's top-right corner, clipped to the card.
    It goes INSIDE the card (.k) so it tilts with it and sits on the card itself, not the box around it. */
-const injShort = l => { const t=String(l||'').toUpperCase(); return /OUT|INJ/.test(t)?'OUT':/SUSP/.test(t)?'SUSP':/DOUBT/.test(t)?'DOUBT':/PROB/.test(t)?'PROB':/DAY/.test(t)?'DTD':/QUEST|GTD/.test(t)?'GTD':t.slice(0,5); };
+const injShort = l => { const t=String(l||'').toUpperCase(); return /OUT|INJ/.test(t)?'OUT':/SUSP/.test(t)?'SUSP':/DOUBT/.test(t)?'DOUBT':/PROB/.test(t)?'PROB':/DAY/.test(t)?'DTD':/QUEST/.test(t)?'QUEST':/GTD/.test(t)?'GTD':t.slice(0,5); };
 function injTape(l){ const t=injShort(l); return `<span class="iribw"><span class="itape ${injCls(l)} ${t.length>4?'lng':''}"><i>${t}</i></span></span>`; }
 function injIn(html, l){ if(!l) return html; const r=injTape(l); return /<\/div>\s*$/.test(html) ? html.replace(/<\/div>\s*$/, r+'</div>') : html+r; }
 const playsOn = (n, di) => !!n && !isOut(n) && (di===TODAY_I ? plays(n) : dayGame(n, di)!=='NO GAME');

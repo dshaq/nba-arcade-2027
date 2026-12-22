@@ -51,7 +51,10 @@ const shownR = n => { if(window.LAUNCH && LAUNCH.look) return 'starter';   // la
   return shownR0(n); };
 const shownR0 = n => { const s=(S.px[n]||{}).show; if(s && hasR(n,s)) return s; const L=rarities(n); return L[L.length-1]||'starter'; };
 function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return false; g[r]=1; save(); return true; }
-function collectStarter(n, quiet){ if(!n || !P(n).n) return; if(unlockR(n,'starter') && !quiet) say(`🎴 NEW CARD · ${(P(n).s||n).toUpperCase()} · STARTER`); }
+/* Dec 21 (Dave): Profile → Notifications. Cards = No hides new-card, card-EXP, level-up and evolution pop-ups;
+   User Level = No hides user EXP and user level-up pop-ups. Everything still happens, just quietly. */
+var notifOn = k => ((S.notif||{})[k] !== false);
+function collectStarter(n, quiet){ if(!n || !P(n).n) return; if(!notifOn('cards')) quiet=true; if(unlockR(n,'starter') && !quiet) say(`🎴 NEW CARD · ${(P(n).s||n).toUpperCase()} · STARTER`); }
 const copies = n => (S.own[n]||{}).base||0;
 // the old add-on system is gone (each rarity is its own design now); these stay so older callers keep working
 const VERS = [{k:'base', name:'CARD', lv:1}];
@@ -110,6 +113,7 @@ const xpLocked = () => (window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('
 function pxGain(n, xp, why, quiet){
   if(!n || !xp || !P(n).n) return;
   if(xpLocked()){ if(why!=='Pack duplicate') collectStarter(n, true); return; }
+  const showIt = notifOn('cards');
   if(why!=='Pack duplicate') collectStarter(n, quiet);          // using him collects his STARTER card
   const before=pxLv(n).lv; if(before>=LV_MAX) return;
   const prevShown=shownR(n);
@@ -119,8 +123,8 @@ function pxGain(n, xp, why, quiet){
   if(after>before){ const e=CR.filter(r=>r.lv>before && r.lv<=after).pop();
     if(e){ evo=e.k; if(CRK[e.k].i > CRK[prevShown].i){ S.px[n].show=e.k; cardShowSet(n,e.k); } } }   // a new evolution goes on display (never a downgrade)
   save();
-  if(!quiet) say(`+${xp} EXP · ${P(n).s||n}`);
-  if(after>before){ PXQ.push({n, lv:after, evo, from:prevShown, xp, lv0:before}); setTimeout(pxNextLevel, quiet?50:900); }
+  if(!quiet && showIt) say(`+${xp} EXP · ${P(n).s||n}`);
+  if(after>before && showIt){ PXQ.push({n, lv:after, evo, from:prevShown, xp, lv0:before}); setTimeout(pxNextLevel, quiet?50:900); }
 }
 /* Pixel Wash (Card Studio's level-up): the new card sits on top of the old one and is uncovered from the top down,
    a ragged band of bright pixels riding the edge. box = .wbox holding both cards, top = the new card's wrapper. */

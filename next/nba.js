@@ -72,6 +72,8 @@ function settings(){
       <button class="go" style="width:100%;margin-top:12px" onclick="saveProfile()">SAVE</button>
       ${typeof LIVE!=='undefined'&&LIVE.on?'':'<div class="reward" style="margin:12px 0 0">Preview: saved on this phone only, so the real league isn\'t touched.</div>'}</div>
     <div class="psub">SETTINGS</div>
+    <div class="panel"><div class="sec nsec"><span>NOTIFICATIONS</span><button class="qhelp nq" aria-label="About notifications" onclick="notifHelp()">?</button></div>
+      ${[['cards','CARDS'],['user','USER LEVEL']].map(([k,l])=>`<div class="nrow"><span>${l}</span><div class="nyn"><button class="${notifOn(k)?'on':''}" onclick="setNotif('${k}',true)">YES</button><button class="${notifOn(k)?'':'on'}" onclick="setNotif('${k}',false)">NO</button></div></div>`).join('')}</div>
     <div class="panel"><div class="sec">APP THEME</div><div class="thm">${Object.entries(THEMES).filter(([k,t])=>!t.rs||(S.themes||[]).includes(k)).map(([k,t])=>`<button class="${(S.theme||'arcade')===k?'on':''}" onclick="S.theme='${k}';save();applyTheme();render()"><i style="background:${t.v['--bg']||'#020c18'};border-color:${t.v['--edge']||'#1e3258'}"><b style="background:${t.v['--card']||'#0d1530'}"></b></i>${t.name}</button>`).join('')}</div></div>
     <div class="panel"><div class="sec">CARD BACK DESIGN</div><button class="cbprof" onclick="cardBackPick()" aria-label="Change card back"><span class="cbpi">${window.cbCur?cbCur():''}<i class="cbpen">✏️</i></span><span><b>${(S.cardBack&&S.cardBack!=='std'&&(S.backs||[]).includes(S.cardBack))?S.cardBack+' TEAM SERIES':'STANDARD'}</b><small>The back of every card you own, and what you see when you open a pack.</small></span></button></div>
     ${/[?&]sync/.test(location.search)?`<div class="panel"><div class="sec">CLOUD SAVE</div><p style="font-size:6px;line-height:1.8;color:var(--t3);margin:0">${window.CLOUD?CLOUD.status():''}</p></div>`:''}
@@ -91,8 +93,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .prof .pid{display:flex;flex-direction:column;gap:6px;min-width:0}.prof .pid b{font-weight:normal;font-size:12px}.prof .pid small{font-size:5.5px;color:var(--t2)}
 .prof .plv{align-self:flex-start;font-size:7px;color:#000;background:var(--gold);border:2px solid #000;border-radius:6px;padding:4px 7px}
 .prof .pxp{height:8px;border-radius:4px;background:#16224a;border:2px solid #000;overflow:hidden}.prof .pxp i{display:block;height:100%;background:linear-gradient(90deg,#ffe98a,#f5a623)}
+.prof .nsec{display:flex;align-items:center;justify-content:space-between}.prof .nq{flex:none}
+.prof .nrow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:7px}.prof .nrow+.nrow{border-top:1px solid #ffffff14}
+.prof .nyn{display:flex;border:2px solid #000;border-radius:6px;overflow:hidden}.prof .nyn button{font:inherit;font-size:7px;padding:8px 12px;background:#16224a;color:var(--t3);border:0;cursor:pointer}
+.prof .nyn button.on{background:var(--gold);color:#000}.prof .nyn button+button{border-left:2px solid #000}
+.nhelp b{display:block;font-weight:normal;font-size:7px;color:var(--gold);margin-top:12px}.nhelp p{font-size:6px;line-height:2;color:var(--t2);margin:6px 0 0}
 .prof .psub{font-size:9px;color:var(--t1);margin:18px 4px 10px;letter-spacing:1px}
 </style>`);
+function setNotif(k,v){ S.notif={...(S.notif||{}), [k]:v}; save(); render(); }
+function notifHelp(){ overlay(`<div class="sheet"><h3>NOTIFICATIONS</h3><div class="nhelp">
+  <b>CARDS · YES</b><p>You'll see a pop-up when you earn a new card, when a card gains EXP, when a card levels up, and when a card evolves.</p>
+  <b>CARDS · NO</b><p>None of those pop up. Your cards still earn, level up and evolve. Check them any time on the Cards page.</p>
+  <b>USER LEVEL · YES</b><p>You'll see your EXP go up and the Level-Up screen when your user level rises.</p>
+  <b>USER LEVEL · NO</b><p>No user EXP or Level-Up pop-ups. You still earn EXP and levels; they show on this page.</p></div></div>`); }
 async function saveProfile(){ const n=document.getElementById('pfn').value.trim(), t=document.getElementById('pft').value.trim();
   if(n.length<2){ say('Name is too short'); return; }
   if(typeof LIVE!=='undefined' && LIVE.on){   /* Dec 20 launch: saves to your real NBA Arcade profile (same as the old app's profile screen) */

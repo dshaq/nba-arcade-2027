@@ -98,7 +98,7 @@ function playerExpPick(x, done){
 function userExp(x){
   if((window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'))) return;   // Dec 21: no EXP until Cards unlock
   const ch = S.active, b = lvOf(B(ch).exp).lv; B(ch).exp += x; save();
-  const a = lvOf(B(ch).exp).lv; if(a > b) setTimeout(()=>lvRewards(ch, b, a), 700);
+  const a = lvOf(B(ch).exp).lv; if(a > b && !(typeof notifOn==='function' && !notifOn('user'))) setTimeout(()=>lvRewards(ch, b, a), 700);
 }
 window.userExp = userExp;
 function lvRewards(ch, from, to){

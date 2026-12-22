@@ -284,6 +284,7 @@ function openPlayer(n, actions=[]){
     <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
       <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p></div></div>
     ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''}" data-k="${k}">${a[0]}</button>`).join('')}</div>`:''}
+    ${p.inj?injReport(p):''}
     <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
     <div class="cap">BOX SCORES · WEEK ${MU.week}</div>${boxTable(weekBox(p))}
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
@@ -291,6 +292,14 @@ function openPlayer(n, actions=[]){
   o.querySelector('.pb-top .rc16')?.classList.add('big');
   paintPix(o);
   o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ o.remove(); actions[+b.dataset.k][1](); });
+}
+/* Dec 21 (Dave): the injury report in the player profile — status, estimated return and the latest note */
+function injReport(p){
+  const d=p.injd||{}, full=d.status||({OUT:'Out',DTD:'Day-To-Day',Q:'Questionable',DOUBT:'Doubtful',GTD:'Game-Time Decision',PROB:'Probable'})[p.inj]||p.inj;
+  const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  return `<div class="injrep ${injCls(p.inj)}"><div class="ir-h"><span>INJURY REPORT</span><b>${esc(full).toUpperCase()}</b></div>
+    <div class="ir-r"><span>EST. RETURN</span><b>${d.ret?esc(d.ret).toUpperCase():'NOT GIVEN'}</b></div>
+    ${d.note?`<p>${esc(d.note)}</p>`:''}</div>`;
 }
 /* A stat line with every number that moves Fantasy Points (same columns as the live NBA Arcade). */
 const BOX_COLS=[['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['mfg','MFG',1],['mft','MFT',1],['to','TO',1],['flg','FLG',1],['tech','TECH',1]];
@@ -571,6 +580,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .k .iribw{inset:auto;left:7%;top:0;overflow:visible;z-index:1;transform:translateY(-100%);container-type:normal;border-radius:0}
 .k .iribw .itape{position:static;transform:none;width:auto;display:inline-block;padding:.55em .8em .4em;font-size:max(5px,5.6cqw);border:2px solid #000;border-bottom:0;border-radius:.5em .5em 0 0;box-shadow:none;line-height:1}
 .k .iribw .itape.lng i{font-size:1em}
+.injrep{margin:10px 0 4px;padding:10px 12px;border:2px solid #ff3b5c;border-radius:8px;background:#ff3b5c14}
+.injrep.t-dbt{border-color:#ff8a1f;background:#ff8a1f14}.injrep.t-q{border-color:#ffd93d;background:#ffd93d12}.injrep.t-prb{border-color:#39d98a;background:#39d98a12}
+.injrep .ir-h,.injrep .ir-r{display:flex;justify-content:space-between;align-items:center;font-size:6.5px;letter-spacing:.06em;line-height:1.7}
+.injrep .ir-h span{color:var(--t2)}.injrep .ir-h b{font-weight:normal;font-size:8px;color:#fff}.injrep .ir-r{margin-top:6px}.injrep .ir-r span{color:var(--t3)}.injrep .ir-r b{font-weight:normal;color:#fff}
+.injrep p{font-family:system-ui,-apple-system,sans-serif;font-size:12px;line-height:1.45;color:var(--t1,#dfe6ff);margin:8px 0 0;letter-spacing:0;text-transform:none}
 .kc6 .itape{border-width:2px}.kduel .kc6 .itape,.evc .kc6 .itape{border-width:1px}
 /* (Dec 7: players with no game that day are no longer greyed; only OUT players are) */
 .rc16.sk.idle .rc-bot b{color:#999}

@@ -118,7 +118,8 @@ function sync(){
       l5: last5.length ? +(last5.reduce((a,e)=>a+(e.fp||0),0)/last5.length).toFixed(1) : +f.toFixed(1),
       wk: Math.round(sum(wr.from,wr.to)+lvFp), fall: Math.round(W.playerTotalFP(p.id)),
       td: Math.round(sum(today,today)+lvFp), yd: Math.round(sum(yday,yday)),
-      inj: inj ? (inj.isOut?'OUT':inj.label) : null, gp: lines.length || BS[p.name]?.gp || (haveBS?0:undefined)};
+      inj: inj ? (inj.isOut?'OUT':inj.label) : null,
+      injd: inj ? (()=>{ const r=W.getInjuryStatus(p.name)||{}; return {status:r.status||'', ret:r.returnDate||'', note:r.note||''}; })() : null, gp: lines.length || BS[p.name]?.gp || (haveBS?0:undefined)};
     PL.push(o); idx.set(o.n,o); pid.set(o.n,p.id);
   }
   LIVE.idx=idx; LIVE.pid=pid;

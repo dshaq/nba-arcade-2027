@@ -3028,7 +3028,7 @@ function applyBdlSeasonAverages(averages){
 // Populates module-level BDL_INJURIES: { playerName → {status, description} }
 // Status values from BDL: "Out", "Day-To-Day", "Questionable", etc.
 // Cached in localStorage for 1 hour (injury status changes throughout the day).
-const BDL_INJURY_CACHE_KEY = 'bdl-injuries-2027-v2'; // bumped to force fresh fetch
+const BDL_INJURY_CACHE_KEY = 'bdl-injuries-2027-v3'; // bumped to force fresh fetch
 let bdlInjuriesReady = null; // promise for the first injury load (Duel generation waits on it)
 const BDL_INJURY_CACHE_TTL = 15 * 60 * 1000; // 15 min — game-day OUT calls come late
 
@@ -3053,6 +3053,8 @@ async function loadBdlInjuries(){
       injuries[name] = {
         status: item.status || 'Out',
         description: item.return_date ? `Est. return ${item.return_date}` : (item.description||''),
+        returnDate: item.return_date || '',          // Dec 21: kept for the player profile's injury report
+        note: item.description || item.short_comment || item.long_comment || '',
       };
     }
     try{ localStorage.setItem(BDL_INJURY_CACHE_KEY, JSON.stringify({ts:Date.now(), injuries})); }catch(e){}

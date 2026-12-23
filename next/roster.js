@@ -265,7 +265,7 @@ function irDropPick(n){
   if(typeof rosterLocked==='function' && rosterLocked()){ lockSay(); return; }
   const slots=[...FL().act.map((x,i)=>['a'+i,x]), ...FL().bench.map((x,i)=>['b'+i,x])].filter(x=>x[1]);
   const o=overlay(`<div class="sheet" style="--c:var(--red)"><h3>ROSTER FULL · DROP SOMEONE</h3><p>Your roster is at 13. To bring <b style="color:var(--green);font-weight:normal">${n}</b> back from IR, pick an Active or Bench player to drop.</p>
-    <div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G${p.inj?' · '+p.inj:''}</small></span><b>DROP</b></button>`; }).join('')}</div></div>`);
+    <div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${cface(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G${p.inj?' · '+p.inj:''}</small></span><b>DROP</b></button>`; }).join('')}</div></div>`);
   o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ o.remove(); const pos=b.dataset.p, dropped=getSlot(pos);
     setSlot(pos,n); setSlot('i0',null);
     S.wv.log.unshift({t:'DROP',n:dropped,d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
@@ -284,14 +284,14 @@ function openPlayer(n, actions=[]){
     <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
       <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p>${p.inj?injReport(p):''}</div></div>
     ${p.inj&&(p.injd||{}).note?`<div class="ir-note" hidden>${String(p.injd.note).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</div>`:''}
-    ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''}" data-k="${k}">${a[0]}</button>`).join('')}</div>`:''}
+    ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''} ${a[1]?'':'off'}" data-k="${k}" ${a[1]?'':'disabled'}>${a[0]}</button>`).join('')}</div>`:''}
     <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
     <div class="cap">BOX SCORES · WEEK ${MU.week}</div>${boxTable(weekBox(p))}
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
 </div>`);
   o.querySelector('.pb-top .rc16')?.classList.add('big');
   paintPix(o);
-  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ o.remove(); actions[+b.dataset.k][1](); });
+  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const f=actions[+b.dataset.k][1]; if(!f) return; o.remove(); f(); });
 }
 const retTxt = r => /^\d{4}-\d\d-\d\d$/.test(r) ? new Date(r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : String(r).replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s*/i,'');   // Dec 22: no weekday
 /* Dec 21 (Dave): the injury report in the player profile — status, estimated return and the latest note */
@@ -633,3 +633,5 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cw>.rc16.sk{height:auto!important;aspect-ratio:5/7}
 .ct .ph.cw{margin-top:22%}
 </style>`);
+
+document.head.insertAdjacentHTML('beforeend','<style>.pb-acts button.off,.pb-acts button:disabled{opacity:.45;filter:grayscale(1);cursor:not-allowed;border-color:#5a6478!important;color:#8a97b5!important}</style>');

@@ -33,7 +33,7 @@ function placeClaim(n){
   const full = !S.fl.act.includes(null) && !S.fl.bench.includes(null);
   const o=overlay(`<div class="sheet" style="--c:var(--gold)"><h3>⏳ WAIVER CLAIM</h3>
     <p><b style="color:var(--gold);font-weight:normal">${n}</b> is on waivers until tomorrow. Claims run then, in waiver order. You're <b style="color:var(--gold);font-weight:normal">#${myWaiverSpot()} of ${woList().length}</b>. If you get him, you move to the back of the line.</p>
-    ${full?`<div class="cap">PICK WHO TO DROP IF THE CLAIM GOES THROUGH</div><div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${face(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G</small></span><b>DROP</b></button>`; }).join('')}</div>`
+    ${full?`<div class="cap">PICK WHO TO DROP IF THE CLAIM GOES THROUGH</div><div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${cface(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G</small></span><b>DROP</b></button>`; }).join('')}</div>`
       :`<div class="acts"><button class="btn" id="go">PLACE CLAIM</button></div>`}</div>`);
   const done=drop=>{ o.remove(); CLM().push({n, drop, at:ymdET()}); save(); render(); say(`Claim placed on ${nm(n)} · runs tomorrow`); window.SFX?.('saved'); };
   o.querySelector('#go')?.addEventListener('click',()=>done(null));

@@ -229,6 +229,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rec .go{padding:8px 8px}
 .mini{width:34px;height:38px;border:2px solid #000;border-radius:3px;overflow:hidden;background:var(--tc,#1e3258);display:grid;place-items:center;font-size:7px;flex:none}
 .mini img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.mini img.cutf{object-fit:cover;object-position:50% 0;transform:scale(1.12) translateY(2%);transform-origin:50% 0}
 .mini.irb{background:#2a1040;color:var(--violet);border-color:var(--violet)}
 .okline{font-size:7px;color:var(--green);text-align:center;padding:10px;border:2px solid var(--green);border-radius:6px;background:rgba(57,255,106,.06)}
 .qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -475,6 +476,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* ── shared bits ─────────────────────────────────────────────────────────── */
 const mframe = (cls, title, inner, extraHead='') => topBar() + `<div class="screen"><div class="mode ${cls}"><div class="mhead"><h1>${title}</h1>${extraHead}</div>${inner}</div></div>`;
 const face = (team, name, cls='') => img(pimg(team, name), cls).replace('<img ', `<img data-pn="${String(name).replace(/"/g,'&quot;')}" `);
+/* Dec 23 (Dave): small faces in pick lists use the new cut-out art over the team colour, not the old portraits */
+const cface = (team, name) => `<img class="cutf" src="${cutURL(team,name)}" onerror="this.onerror=null;this.className='';this.src='${pimg(team,name).replace(/'/g,'%27')}'" alt="">`;
 function typewrite(el, text, speed=22){ if(!el) return; clearInterval(el._t); let i=0; el.textContent=''; el.scrollTop=0; const t=el._t=setInterval(()=>{ el.textContent=text.slice(0,++i); el.scrollTop=el.scrollHeight; if(i>=text.length){ clearInterval(t); el.insertAdjacentHTML('beforeend',el.dataset.rep?'<span class="more rep">↻</span>':'<span class="more">▼</span>'); } }, speed); }
 
 /* ════════════════════════════════════════════════════════════════════════════

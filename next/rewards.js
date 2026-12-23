@@ -77,7 +77,7 @@ function teamExp(x, title, desc, done){
     <div class="acts"><button class="btn" id="col">COLLECT ${x*names.length} EXP ▶</button></div></div>`);
   o.querySelector('#col').onclick = () => {
     names.forEach(n=>{ const L0=pxLv(n); pxGain(n, x, title, true); const r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`); if(r) pxBarFill(r, L0, pxLv(n)); });
-    const b=o.querySelector('#col'); b.textContent='NICE!'; b.disabled=true;
+    const b=o.querySelector('#col'); b.textContent=(typeof yay==='function'?yay():'NICE')+'!'; b.disabled=true;
     setTimeout(()=>{ o.remove(); render(); pxNextLevel(); done&&done(); }, 1400);
   };
 }

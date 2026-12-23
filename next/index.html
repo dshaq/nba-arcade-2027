@@ -642,7 +642,7 @@ function home(){
   return topBar()+`<div class="screen"><div class="home">
     <div class="row2">
       <div class="box fan" onclick="openFantasy()">
-        ${isWinterLive()&&LIVE.pre?`<h2>FANTASY</h2><div class="wstart">WINTER RUN<br><b class="blink2">STARTS DEC 28</b></div>`:`<h2>FANTASY</h2><div class="eyebrow">${runTag()}</div>
+        ${isWinterLive()&&LIVE.pre?`<h2>FANTASY</h2><div class="wstart">WINTER RUN<br><b class="blink2">STARTS<br>DEC 28</b></div>`:`<h2>FANTASY</h2><div class="eyebrow">${runTag()}</div>
         <div class="fsc"><b class="${lead?'lead':''}">${MU.me}</b><span class="dash"></span><b class="${lead?'':'lead'}">${MU.opp}</b></div>
         <div class="wl ${MU.me===MU.opp?'tie':lead?'win':'lose'}">${MU.me===MU.opp?'TIED':lead?'WINNING':'LOSING'}</div>
         ${window.tradeAlert&&tradeAlert()?`<div class="todo" onclick="event.stopPropagation();FZ.tab='trades';go('fantasy')"><span class="w">!</span>REVIEW TRADE</div>`:todoLine('lineup',{need:'SET LINE-UP!',done:'LINE-UP SET'})}`}
@@ -1304,17 +1304,17 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=90" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=91" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=18"></script>
 <script src="nba.js?v=75" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=7"></script>
+<script src="rivals.js?v=8"></script>
 <script src="winter.js?v=7"></script>
 <script src="bselect.js?v=3"></script>
 <script src="trades.js?v=68"></script>
 <script src="gauntlet.js?v=57"></script>
 <script src="levelup.js?v=5"></script>
-<script src="rewards.js?v=6"></script>
+<script src="rewards.js?v=7"></script>
 <script src="lvmulti.js?v=3"></script>
 <script src="cloud.js?v=10"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>

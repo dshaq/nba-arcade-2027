@@ -83,7 +83,8 @@ statsUsers = function(){
   const per=5;   /* Dec 22: three rows of five; the "?" sits off to the side */
   const tiles=[...inn.map(x=>`<button class="ut ${x.key===RV.sel?'on':''} ${x.me?'me':''}" onclick="RV.sel='${x.key}';render()"><span class="in"><span class="av" data-ch="${x.ch}"></span></span>${x.key===RV.sel?'<i class="p1">1P</i>':''}</button>`),
 ];
-  const qt=out.length?`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="rvQPop()" aria-label="Members not in the Winter Run"><span class="in"><b>?</b></span></button>`:'';
+  /* Dec 22 (Dave): the "?" spot is off for now; we may bring it back */
+  const qt=false&&out.length?`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="rvQPop()" aria-label="Members not in the Winter Run"><span class="in"><b>?</b></span></button>`:'';
   const rows=[]; for(let k=0;k<tiles.length;k+=per) rows.push(tiles.slice(k,k+per));
   /* Dec 22 (Dave): rows stacked evenly (no offset); the "?" sits in the bottom row, far right */
   /* Dec 22 (Dave): the bottom row runs to six, the "?" in the sixth spot on the far right */

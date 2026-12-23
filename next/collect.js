@@ -7,6 +7,9 @@
    · You pick which of his unlocked cards is displayed; that card shows everywhere on the site.
    Stored on this device for the preview. */
 const LV_MAX = 50, DUPE_XP = 40;
+/* Dec 22 (Dave): the OK button on card / EXP pop-ups says one of these */
+const YAY = ['NICE','OKAY','DOPE','RAD','COOL','TIGHT'];
+var yay = () => YAY[Math.floor(Math.random()*YAY.length)];
 const CR = [                                                      // the six rarities (six = Card Studio design key)
   {k:'starter',  n:'STARTER',  six:'base',  lv:1,  c:'#cfd6e4'},
   {k:'neon',     n:'NEON',     six:'nsb',   lv:2,  c:'#39ff6a'},
@@ -67,13 +70,13 @@ function ncNext(prev){
   if(NCQ.length>1){ const L=NCQ.splice(0);
     const o=overlay(`<div class="pxlv lvnv ncpop ncmulti"><h3 class="ncmh">${L.length} NEW CARDS</h3>
       <div class="ncg">${L.map(([n,w])=>`<div class="nci"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><b>${(P(n).s||n).toUpperCase()}</b><small>${w}</small></div>`).join('')}</div>
-      <p class="pxmsg"><small>THEY'RE IN YOUR CARDS NOW</small></p><div class="acts"><button class="btn" id="okx">NICE ▶</button></div></div>`, true);
+      <p class="pxmsg"><small>THEY'RE IN YOUR CARDS NOW</small></p><div class="acts"><button class="btn" id="okx">${yay()} ▶</button></div></div>`, true);
     window.SFX?.('lvup'); o.querySelector('#okx').onclick=()=>{ o.remove(); render(); }; return; }
   const [n, why]=NCQ.shift(), p=P(n), more=NCQ.length;
   const o=overlay(`<div class="pxlv lvnv ncpop st-${PX_STAMP}">
     <div class="pxc" id="pxc"><div class="wbox">${pcard(n,{noTap:1,r:'starter'})}</div><div class="lvstamp"><small>NEW</small><b style="font-size:22px">CARD</b></div></div>
     <p class="pxmsg"><b style="color:#39ff6a">${why}</b><br>${p.n.toUpperCase()} · STARTER CARD<br><small>IT'S IN YOUR CARDS NOW</small></p>
-    <div class="acts"><button class="btn" id="okx">NICE ▶</button>${more?`<button class="btn ghost" id="skx">SKIP · ${more} MORE</button>`:''}</div></div>`, true);
+    <div class="acts"><button class="btn" id="okx">${yay()} ▶</button>${more?`<button class="btn ghost" id="skx">SKIP · ${more} MORE</button>`:''}</div></div>`, true);
   if(prev){ o.style.animation='none'; prev.remove(); }
   const box=o.querySelector('.pxlv'); attachTilt(box, ()=>o.querySelector('#pxc .wbox'), .6);
   setTimeout(()=>{ box.classList.add('lvgo'); window.SFX?.('lvup'); }, 450);
@@ -192,7 +195,7 @@ function pxNextLevel(prev){
       <div class="lvstamp"><small>LEVEL</small><b>${lv}</b></div></div>
     <p class="pxmsg">${evo?`<b style="color:${E.c}">${p.n.toUpperCase()} EVOLVED!</b><br>NEW CARD: <b style="color:${E.c}">${E.n}</b>`:`${p.n.toUpperCase()} reached <b>LEVEL ${lv}</b>`}
       ${lv>=LV_MAX?'<br>MAX LEVEL':next?`<br><small>${next.n} AT LEVEL ${next.lv}</small>`:''}</p>
-    <div class="acts"><button class="btn" id="okx">${evo?'SWEET ▶':'NICE ▶'}</button>${more?`<button class="btn ghost" id="skx">SKIP ANIMATIONS · ${more} MORE</button>`:''}</div></div>`, true);
+    <div class="acts"><button class="btn" id="okx">${evo?'SWEET ▶':yay()+' ▶'}</button>${more?`<button class="btn ghost" id="skx">SKIP ANIMATIONS · ${more} MORE</button>`:''}</div></div>`, true);
   /* Dec 16: the next level-up replaces this one in the same tick, so the page underneath never shows between them */
   if(prev){ o.style.animation='none'; o.style.background=getComputedStyle(prev).background; prev.remove(); }
   const box=o.querySelector('.pxlv'); attachTilt(box, ()=>o.querySelector('#pxc .wbox'), .6);
@@ -232,7 +235,7 @@ function pxDaily(){ if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('c
   o.querySelector('#col').onclick=()=>{
     rows.forEach(([n,x],i)=>{ const L0=pxLv(n); pxGain(n,x,'Fantasy starter',true); const r=o.querySelector(`.pxr[data-n="${CSS.escape(n)}"]`); if(r) pxBarFill(r, L0, pxLv(n)); });
     /* Dec 15: one press does it: the bars fill, then the pop-up closes by itself and any level-ups play after */
-    const b=o.querySelector('#col'); b.textContent='NICE!'; b.disabled=true;
+    const b=o.querySelector('#col'); b.textContent=yay()+'!'; b.disabled=true;
     setTimeout(()=>{ o.remove(); render(); pxNextLevel(); }, 1400);
   };
 }

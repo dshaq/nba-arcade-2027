@@ -39,7 +39,7 @@
 :where(.k,.k *).k .pl:has(img[src*="Jayson%20Kent.webp"],img:where(.k,.k *)[src*="Jayson Kent.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,20% 5.5%,20% -40%,79% -40%,79% -4.9%,82.5% 5.5%,94.5% 5.5%,94.5% 73%)}
 :where(.k,.k *).k .pl:has(img[src*="Kevon%20Looney.webp"],img:where(.k,.k *)[src*="Kevon Looney.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,10% 5.5%,10% -40%,72% -40%,72% 5.5%,94.5% 5.5%,94.5% 73%)}
 :where(.k,.k *).k .pl:has(img[src*="Moussa%20Diabate.webp"],img:where(.k,.k *)[src*="Moussa Diabate.webp"]){clip-path:polygon(-20% -40%,76% -40%,76% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}
-:where(.k,.k *).k .pl:has(img[src*="Castle.webp"]){--vy:.8%}
+:where(.k,.k *).k .pl:has(img[src*="Castle.webp"]){--vy:.8%;--ks:1.3}
 :where(.k,.k *).k .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}
 :where(.k,.k *).k .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}
 :where(.k,.k *).k .pl:has(img[src*="Carrington.webp"],img:where(.k,.k *)[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly2,var(--ly,5.5%)))}

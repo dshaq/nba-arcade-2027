@@ -46,7 +46,7 @@
 .k .pl:has(img[src*="Kevon%20Looney.webp"],img[src*="Kevon Looney.webp"]){clip-path:polygon(5.5% 73%,5.5% 5.5%,10% 5.5%,10% -40%,72% -40%,72% 5.5%,94.5% 5.5%,94.5% 73%)}   /* Dec 19: raised arm tucks behind the frame, head pops out */
 .k .pl:has(img[src*="Moussa%20Diabate.webp"],img[src*="Moussa Diabate.webp"]){clip-path:polygon(-20% -40%,76% -40%,76% 5.5%,94.5% 5.5%,94.5% 73%,5.5% 73%,5.5% 5.5%,-20% 5.5%)}   /* Dec 20: taped hand (card-left) pops out the top; card-right hand tucks behind the frame */
 /* hair the portrait cut off flat at the top: the tips are drawn back in on the cut-out, and he sits a little lower so they pop out over the top of the card */
-.k .pl:has(img[src*="Castle.webp"]){--vy:.8%}
+.k .pl:has(img[src*="Castle.webp"]){--vy:.8%;--ks:1.3}   /* Dec 22: new art, made bigger so his shoulders fill the window and his hair rises highest of anyone (Dave) */
 .k .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}
 .k .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}   /* a touch smaller so hand and head both fit inside the card; hand + head free over the frame, slanted cut across his wrist */
 .k .pl:has(img[src*="Carrington.webp"],img[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly2,var(--ly,5.5%)))}

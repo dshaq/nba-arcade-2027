@@ -176,7 +176,7 @@ function rosterStage(){
     <div class="sg-head"><button class="ar" onclick="FZ.view=(FZ.view+TEAMS.length-1)%TEAMS.length;render()">◀</button>
       <div class="sg-t"><small>${mine?'SELECT YOUR STARTERS':T.m.toUpperCase()+"'S ROSTER"}</small><b>${T.team.toUpperCase()}</b></div>
       <button class="ar" onclick="FZ.view=(FZ.view+1)%TEAMS.length;render()">▶</button></div>
-    <div class="dstrip dmini">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''}" onclick="FZ.day=${k};FZ.fpm=null;FZ.pick=null;render()">${d}${k===TODAY_I?'<small>TODAY</small>':''}</button>`).join('')}</div>
+    <div class="dstrip dmini">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''}" onclick="FZ.day=${k};FZ.fpm=null;FZ.pick=null;render()">${d}${k===TODAY_I&&!(typeof LIVE!=='undefined'&&LIVE.pre)?'<small>TODAY</small>':''}</button>`).join('')}</div>
     ${mine?`<div class="autos"><button onclick="autoDay()">AUTO-SET TODAY</button><button onclick="autoWeek()">AUTO-SET WEEK</button></div>`:''}
     <div class="sg-hint">${mine?(FZ.day<TODAY_I?'PAST DAY · LINE-UP LOCKED · TAP FOR PROFILE':'HOLD + DRAG TO SWAP · TAP FOR PROFILE'):'TAP A CARD FOR PROFILE'}</div>
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
@@ -278,7 +278,7 @@ function openPlayer(n, actions=[]){
   const owner = myNames().includes(n) ? 'ON YOUR TEAM' : (()=>{ const i=TEAMS.findIndex((t,k)=>k>0 && (OTHER[k]||[]).includes(n)); return i>0 ? `${TEAMS[i].team.toUpperCase()}` : 'FREE AGENT'; })();
   const sched = DAYN.map((d,di)=>{ const g = di===TODAY_I ? (GAMES[p.t] ? `${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}` : '') : (()=>{ const s=dayGame(n,di); return s==='NO GAME'?'':s.replace(/^\S+ /,''); })();
     const fp = di<TODAY_I ? (()=>{ const v=(typeof LIVE!=='undefined'&&LIVE.on) ? (()=>{ const ymd=LIVE.W.ymd(new Date(+WEEK_START(MU.week)+di*864e5+432e5)); const e=(LIVE.byPid.get(String(p.id))||[]).find(x=>String(x.date)===ymd); return e?Math.round(e.fp||0):null; })() : (g?Math.round(p.f*(.6+hsh(n+'x'+di)*.9)):null); return v; })() : di===TODAY_I && gs()==='live' && g ? p.td : null;
-    return `<div class="sd ${di===TODAY_I?'tdy':''} ${g?'':'off'}"><b>${d}</b><span>${g||'—'}</span><i>${fp!=null?fp:''}</i></div>`; }).join('');
+    return `<div class="sd ${di===TODAY_I&&!(typeof LIVE!=='undefined'&&LIVE.pre)?'tdy':''} ${g?'':'off'}"><b>${d}</b><span>${g||'—'}</span><i>${fp!=null?fp:''}</i></div>`; }).join('');
   const log = gameLog(p).length;
   const o=overlay(`<div class="sheet pbox" style="--c:${({legend:'#ff5fbf',gold:'#ffd93d',silver:'#c8d0e0',bronze:'#d98a4e'})[rarity(p.f)]}">
     <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>

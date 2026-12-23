@@ -205,7 +205,7 @@ function fzBattle(){
         <div class="bhp two"><i style="width:${100*MU.me/tot}%"></i><span style="width:${100*MU.opp/tot}%"></span></div>
         <div class="bsc"><b class="${MU.me>=MU.opp?'up':''}">${MU.me}</b><i>YOU</i>–<span class="${MU.opp>MU.me?'up':''}">${MU.opp}</span><i>THEM</i></div>
       </div></div>`
-    : v==='days' ? `<div class="rooms in">${days().map(d=>`<div class="room ${d.r==='W'?'w':d.r==='L'?'l':''} ${d.live?'live':''} ${d.today&&!d.live?'tdy':''}">${d.d}${d.me!=null?`<b>${d.me}</b><b>${d.op}</b>`:'<b>·</b>'}</div>`).join('')}</div>`
+    : v==='days' ? `<div class="rooms in">${days().map(d=>`<div class="room ${d.r==='W'?'w':d.r==='L'?'l':''} ${d.live?'live':''} ${d.today&&!d.live&&!(typeof LIVE!=='undefined'&&LIVE.pre)?'tdy':''}">${d.d}${d.me!=null?`<b>${d.me}</b><b>${d.op}</b>`:'<b>·</b>'}</div>`).join('')}</div>`
     : `<div class="threat" data-own="1" onclick="event.stopPropagation();openPlayer('${t.p.n.replace(/'/g,"\\'")}')"><div class="ph cw">${scard(t.p.n,{noTap:1,noinj:1})}</div><div><span>TODAY'S BOSS</span><b>“${t.nick}”</b><small>${t.p.n.toUpperCase()}</small><small>${t.p.f} FP/G · ${gameTxt(t.p.n)}</small></div></div>`;
   const lab = {score:'MATCH-UP', days:'SCORE BY DAY', boss:"TODAY'S BOSS"};
   return `<div class="zbox mucar mus${S.mus||1}"><span class="zl">WEEK ${MU.week} · ${fmtD(WEEK_START(MU.week)).toUpperCase()} – ${fmtD(new Date(+WEEK_START(MU.week)+6*864e5)).toUpperCase()}</span>

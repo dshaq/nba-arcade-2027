@@ -349,6 +349,7 @@ function boxTable(rows){
 document.addEventListener('click', e=>{
   // Dec 15: every player card opens the profile, except the Card page (its own Workbench) and the drag-and-drop roster stage
   const el=e.target.closest('[data-pn]'); if(!el || el.closest('[data-act],.stage [data-own],.ov,.pcard,.cl')) return;
+  if(e.target.closest('[data-act],button')) return;   // Dec 23: a button inside the card (Duel SELECT) does its own job instead of opening the profile
   e.stopPropagation(); e.preventDefault(); openPlayer(el.dataset.pn);
 }, true);
 

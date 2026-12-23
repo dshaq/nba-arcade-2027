@@ -19,7 +19,8 @@ const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dai
   'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch','notif'];
 /* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
    this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
-const EPOCH = 'launch-1222';   // Dec 21: second reset (EXP had been trickling in before it was switched off)
+const EPOCH = 'winter-1222';   // Dec 22: cards reset for the Winter Run (everyone keeps only their 13 Winter players' cards)
+const CARD_ONLY_FROM = ['launch-1222'];   // coming from these, only the cards reset; everything else carries over
 const MAXNUM = (a,b) => Math.max(+a||0, +b||0);
 const union = (a,b) => [...new Set([...(a||[]), ...(b||[])])];
 const C = window.CLOUD = { on:false, row:null, mode:'row', pushing:false, lastJSON:'', lastPull:0, err:null };
@@ -60,8 +61,10 @@ async function readRemote(){
     if(error){ C.mode='ls'; C.err='read: '+error.message; } else { let st = data && data.state; if(typeof st==='string') st = JSON.parse(st); row = st || null; } }catch(e){ C.err='read: '+(e.message||e); }
   const ls = LIVE.E('leagueState'); let fb = ((ls && ls.nextProg) || {})[LIVE.mid] || null;
   C.seen = { row: !!(row&&row.p), ls: !!(fb&&fb.p) };
-  if(row && row.p && row.p.progEpoch!==EPOCH) row = null;   // saved before the launch reset
-  if(fb && fb.p && fb.p.progEpoch!==EPOCH) fb = null;
+  const fix = x => { if(!x || !x.p || x.p.progEpoch===EPOCH) return x;
+    if(CARD_ONLY_FROM.includes(x.p.progEpoch)){ const p={...x.p, px:{}, own:{}, cards:{}, pxStarters:null, pxWlc:null, featured:null, progEpoch:EPOCH}; return {...x, p}; }
+    return null; };   // saved before a reset
+  row = fix(row); fb = fix(fb);
   if(row && row.p && fb && fb.p){ const rn = (row.at||0) >= (fb.at||0); return { at: Math.max(row.at||0, fb.at||0), p: merge(fb.p, row.p, rn) }; }
   return (row && row.p) ? row : fb;
 }
@@ -116,7 +119,10 @@ C.start = async function(){
   if(C.on || typeof LIVE==='undefined' || !LIVE.on || LIVE.mid==null) return;
   const lk = LIVE.E('LEAGUE_KEY');
   // a different league than this device's progress came from (e.g. launch day): start clean for this league
-  if((S.progLeague && S.progLeague !== lk) || S.progEpoch !== EPOCH){
+  if(S.progLeague === lk && CARD_ONLY_FROM.includes(S.progEpoch)){
+    // Dec 22: cards from the Fall Run go; the render loop gives back a Starter card for each of the 13 Winter players
+    Object.assign(S, { px:{}, own:{}, cards:{}, pxStarters:null, pxWlc:null, featured:null, dcase:[] }); S._progAt = Date.now(); S.progEpoch = EPOCH; S.dcaseReset = 1; }
+  else if((S.progLeague && S.progLeague !== lk) || S.progEpoch !== EPOCH){
     Object.assign(S, { px:{}, own:{}, cards:{}, packs:0, pkq:[], pkSel:null, dailyHeld:0, dpOpened:null, dailyNew:null, dry:0, pxDay:null, pxSeed:1, pxStarters:null, pxWlc:null,
       msTier:{}, done:{}, bonus:null, gold:{}, ballers:{}, unlocked:[], unlocks:[], backs:[], cardBack:'std', themes:[], featured:null, ulv:null });
     S._progAt = Date.now(); S.progEpoch = EPOCH; }

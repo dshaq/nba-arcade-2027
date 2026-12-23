@@ -158,7 +158,7 @@ function runHead(){
   const wl = typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;
   const R0=RUNS_N[S.run], tot=R0.weeks, fin=S.run==='fall'&&wl, wk=fin?tot+1:(S.run==='fall'||wl)&&!LIVE.pre?MU.week:0;
   return `<div class="runh"><button class="rsel" onclick="FZ.rdrop=!FZ.rdrop;render()">${R0.name} ▾</button>
-    <div class="rprog"><div class="rtx"><span>${fin?'FINAL · 9 WEEKS':wk?`WEEK ${wk} OF ${tot}`:'STARTS DEC 28'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
+    <div class="rprog"><div class="rtx"><span>${fin?'FINAL · 9 WEEKS':wk?`WEEK ${wk} OF ${tot}`:'<b class="blink2" style="font-weight:normal">STARTS DEC 28</b>'}</span></div><div class="rsegs">${Array.from({length:tot},(_,i)=>`<i class="${i<wk-1?'on':i===wk-1?'cur':''}"></i>`).join('')}</div></div>
     ${FZ.rdrop?`<div class="ldrop rdrop">${Object.entries(RUNS_N).map(([k,r])=>`<a class="${S.run===k?'on':''}" onclick="S.run='${k}';FZ.rdrop=false;save();render()">${r.name}<small>${r.dates}${k==='winter'||(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.run>=2)?'':` · ${(()=>{const m=standings().find(t=>t.me)||{w:0,l:0};return m.w+'-'+m.l;})()}`}</small></a>`).join('')}</div>`:''}</div>`;
 }
 /* After the Winter switch: the Fall Run, final (standings + every result, read only) */
@@ -281,7 +281,7 @@ function fzFull(){
   }
   return `<div class="chips"><button class="ar" onclick="FZ.view=(FZ.view+5)%6;FZ.sel=null;render()">‹</button><div class="cs">${chips}</div><button class="ar" onclick="FZ.view=(FZ.view+1)%6;FZ.sel=null;render()">›</button></div>
     <div class="rhead">${T.team.toUpperCase()} · ${rosterOf(i).length}/${ACT_N+BENCH_N} PLAYERS${mine?` · ${S.fl.ir[0]?1:0} ON IR`:` · ${T.m.toUpperCase()}`}</div>
-    <div class="dstrip">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''} ${k===TODAY_I?'tdy':''}" onclick="FZ.day=${k};render()">${d}<b>${WEEK_START(MU.week).getDate()+k}</b>${k===TODAY_I?'<small>TODAY</small>':''}</button>`).join('')}</div>
+    <div class="dstrip">${DAYN.map((d,k)=>`<button class="${k===FZ.day?'on':''} ${k===TODAY_I&&!(typeof LIVE!=='undefined'&&LIVE.pre)?'tdy':''}" onclick="FZ.day=${k};render()">${d}<b>${new Date(+WEEK_START(MU.week)+k*864e5+432e5).getDate()}</b>${k===TODAY_I&&!(typeof LIVE!=='undefined'&&LIVE.pre)?'<small>TODAY</small>':''}</button>`).join('')}</div>
     <div class="rlist">${body}</div>`;
 }
 const fpTog = () => `<div class="fpt">${[['AVG','FP/G'],['DAY','FP TODAY']].map(([m,l])=>`<button class="${fpMode()===m?'on '+m.toLowerCase():''}" onclick="FZ.fpm='${m}';render()">${l}</button>`).join('')}</div>`;
@@ -438,7 +438,7 @@ function fzSched(){
 /* STANDINGS */
 function fzStand(){
   const s=[...standings()]; if(FZ.ssort==='fp') s.sort((a,b)=>b.pf-a.pf);
-  return `<div class="lbox"><h3>${isWinterLive()?'WINTER':'FALL'} RUN STANDINGS</h3><div class="sub">${isWinterLive()?`DEC 28 – FEB 21 · ${LIVE.pre?'STARTS DEC 28 · BY WIN %':`WEEK ${MU.week} OF 8 · BY WIN %`}`:`OCT 20 – DEC 20 · WEEK ${MU.week} OF 9`}</div>
+  return `<div class="lbox"><h3>${isWinterLive()?'WINTER':'FALL'} RUN STANDINGS</h3><div class="sub">${isWinterLive()?`DEC 28 – FEB 21 · ${LIVE.pre?'<b class="blink2" style="font-weight:normal">STARTS DEC 28</b> · BY WIN %':`WEEK ${MU.week} OF 8 · BY WIN %`}`:`OCT 20 – DEC 20 · WEEK ${MU.week} OF 9`}</div>
     <div class="shead"><span>#</span><span>TEAM</span><span class="sk ${FZ.ssort==='wl'?'on':''}" onclick="FZ.ssort='wl';render()">W-L${FZ.ssort==='wl'?' ▼':''}</span><span class="sk ${FZ.ssort==='fp'?'on':''}" onclick="FZ.ssort='fp';render()">FP${FZ.ssort==='fp'?' ▼':''}</span></div>
     ${s.map((t,k)=>`<div class="srow ${t.me?'me':''} ${k===0?'first':''}" style="cursor:pointer" onclick="FZ.tab='roster';S.rq='full';FZ.view=${t.i};FZ.sel=null;render()"><span>${k+1}</span><span class="av" data-ch="${chOf(t)}"></span><span class="tn"><em>${t.team.toUpperCase()}</em></span><span class="${FZ.ssort==='wl'?'hl':''}">${t.w}-${t.l}</span><b class="${FZ.ssort==='fp'?'hl':''}" data-v="${t.pf}" title="${t.pf.toLocaleString()} FP">${kFmt(t.pf)}</b></div>`).join('')}
     <div class="foot">TAP A TEAM FOR ITS ROSTER</div></div>`;

@@ -54,7 +54,31 @@ function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return fa
 /* Dec 21 (Dave): Profile → Notifications. Cards = No hides new-card, card-EXP, level-up and evolution pop-ups;
    User Level = No hides user EXP and user level-up pop-ups. Everything still happens, just quietly. */
 var notifOn = k => ((S.notif||{})[k] !== false);
-function collectStarter(n, quiet){ if(!n || !P(n).n) return; if(!notifOn('cards')) quiet=true; if(unlockR(n,'starter') && !quiet) say(`🎴 NEW CARD · ${(P(n).s||n).toUpperCase()} · STARTER`); }
+/* Dec 22 (Dave): a new card from using a player gets its own pop-up saying why (same look as the level-up pop-up).
+   Until Cards launch on Dec 28 cards are still collected, quietly. */
+const NC_WHY = {roster:'ADDED TO FANTASY TEAM', 'Duel pick':'SELECTED IN DUEL', 'Called the Duel':'SELECTED IN DUEL', 'Challenge line-up':'SELECTED IN CHALLENGE', 'Fantasy starter':'ADDED TO FANTASY TEAM'};
+const NCQ = [];
+function collectStarter(n, quiet, why){ if(!n || !P(n).n) return; if(!notifOn('cards') || (window.LAUNCH && LAUNCH.look)) quiet=true;
+  if(unlockR(n,'starter') && !quiet){ NCQ.push([n, NC_WHY[why]||'NEW CARD']); setTimeout(ncNext, 500); } }
+function ncNext(prev){
+  if((!prev && document.querySelector('.ncpop')) || !NCQ.length) return;
+  if(document.querySelector('.po,#pfx,.pxd,.pxlv,.greet,.vss')){ setTimeout(()=>ncNext(), 800); return; }
+  /* Dec 22 (Dave): more than one new card → all of them on one screen */
+  if(NCQ.length>1){ const L=NCQ.splice(0);
+    const o=overlay(`<div class="pxlv lvnv ncpop ncmulti"><h3 class="ncmh">${L.length} NEW CARDS</h3>
+      <div class="ncg">${L.map(([n,w])=>`<div class="nci"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><b>${(P(n).s||n).toUpperCase()}</b><small>${w}</small></div>`).join('')}</div>
+      <p class="pxmsg"><small>THEY'RE IN YOUR CARDS NOW</small></p><div class="acts"><button class="btn" id="okx">NICE ▶</button></div></div>`, true);
+    window.SFX?.('lvup'); o.querySelector('#okx').onclick=()=>{ o.remove(); render(); }; return; }
+  const [n, why]=NCQ.shift(), p=P(n), more=NCQ.length;
+  const o=overlay(`<div class="pxlv lvnv ncpop st-${PX_STAMP}">
+    <div class="pxc" id="pxc"><div class="wbox">${pcard(n,{noTap:1,r:'starter'})}</div><div class="lvstamp"><small>NEW</small><b style="font-size:22px">CARD</b></div></div>
+    <p class="pxmsg"><b style="color:#39ff6a">${why}</b><br>${p.n.toUpperCase()} · STARTER CARD<br><small>IT'S IN YOUR CARDS NOW</small></p>
+    <div class="acts"><button class="btn" id="okx">NICE ▶</button>${more?`<button class="btn ghost" id="skx">SKIP · ${more} MORE</button>`:''}</div></div>`, true);
+  if(prev){ o.style.animation='none'; prev.remove(); }
+  const box=o.querySelector('.pxlv'); attachTilt(box, ()=>o.querySelector('#pxc .wbox'), .6);
+  setTimeout(()=>{ box.classList.add('lvgo'); window.SFX?.('lvup'); }, 450);
+  o.querySelector('#okx').onclick=()=>{ if(NCQ.length){ ncNext(o); return; } o.remove(); render(); };
+  o.querySelector('#skx')?.addEventListener('click',()=>{ NCQ.length=0; o.remove(); render(); }); }
 const copies = n => (S.own[n]||{}).base||0;
 // the old add-on system is gone (each rarity is its own design now); these stay so older callers keep working
 const VERS = [{k:'base', name:'CARD', lv:1}];
@@ -112,9 +136,10 @@ const PXQ = [];   // level-ups waiting to be shown
 const xpLocked = () => (window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'));
 function pxGain(n, xp, why, quiet){
   if(!n || !xp || !P(n).n) return;
-  if(xpLocked()){ if(why!=='Pack duplicate') collectStarter(n, true); return; }
+  // Dec 22: until Dec 28 only players on your team collect cards (Dave: everyone starts the Winter Run with just their 13)
+  if(xpLocked()){ if(why!=='Pack duplicate' && (!(window.LAUNCH && LAUNCH.look) || myNames().includes(n))) collectStarter(n, true); return; }
   const showIt = notifOn('cards');
-  if(why!=='Pack duplicate') collectStarter(n, quiet);          // using him collects his STARTER card
+  if(why!=='Pack duplicate') collectStarter(n, false, why);          // using him collects his STARTER card (with its own pop-up)
   const before=pxLv(n).lv; if(before>=LV_MAX) return;
   const prevShown=shownR(n);
   (S.px[n] ||= {}).xp = pxXp(n)+xp; (S.px[n].log ||= []).unshift([TODAY, why, xp]); S.px[n].log.length=Math.min(S.px[n].log.length,12);
@@ -432,7 +457,7 @@ openPlayer = function(n, actions=[]){
 /* hooks */
 /* collecting STARTER cards: anyone on your roster (drafted, picked up, traded for) is collected quietly; a draft pick says so */
 const cx_render = render;
-render = function(){ const r=cx_render.apply(this, arguments); try{ for(const n of myNames()) if(n && !met(n)) collectStarter(n, true); }catch(e){} return r; };
+render = function(){ const r=cx_render.apply(this, arguments); try{ for(const n of myNames()) if(n && !met(n)) collectStarter(n, !!(window.LAUNCH && LAUNCH.look), 'roster'); }catch(e){} return r; };
 if(typeof drPick==='function'){ const cx_drPick=drPick; drPick=function(n, auto){ const who=drOnClock(); const r=cx_drPick.apply(this, arguments); if(who===0) collectStarter(n); return r; }; }
 AFTER.cards = (prev => () => { prev && prev(); setTimeout(()=>{ if(cur==="cards") pxDaily(); }, 400); })(AFTER.cards);
 
@@ -467,6 +492,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xb.big{height:10px;margin-top:10px}.xb.big i{background:linear-gradient(90deg,#ffd93d,#f5a623)}
 /* level up */
 .pxlv{text-align:center;width:min(300px,86%)}
+.ncmulti{width:min(360px,92%)}.ncmh{font-size:12px;color:#39ff6a;margin:0 0 12px;text-shadow:2px 2px 0 #000}.ncg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:60vh;overflow:auto;padding:4px}
+.nci{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.nci .cw{width:100%}.nci b{font-size:6px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.nci small{font-size:4.5px;line-height:1.6;color:#39ff6a}
 #pxbd{position:absolute;inset:0;z-index:39;background:radial-gradient(circle at 50% 38%,#16205a,#060a1c 70%)}
 /* Dec 16 · LEVEL stamp options */
 .pxlv.st-corner .lvstamp{left:auto;top:auto;right:-6%;bottom:-4%;transform:rotate(-8deg) scale(.55);transform-origin:100% 100%}

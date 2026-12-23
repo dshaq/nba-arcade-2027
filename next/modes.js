@@ -570,7 +570,7 @@ function duelDaily(){
 }
 function duel(){
   const body = DZ.sec==='futures' ? `<button class="dnext back" onclick="DZ.sec='daily';render()">◀ DAILY DUEL</button>${futuresBody()}` : duelDaily();
-  return mframe('dz','DUEL', body, `<span class="hbtns">${YDUEL.none?'':`<button class="rules stb ydb" style="border-color:#2fd06a;color:#2fd06a" onclick="yDuelPop()">YESTERDAY</button>`}<button class="rules stb" onclick="standPop('duel')">STANDINGS</button></span>`);
+  return mframe('dz','DUEL', body, `<span class="hbtns">${YDUEL.none?'':`<button class="rules stb ydb" style="border-color:#2fd06a;color:#fff" onclick="yDuelPop()">YESTERDAY</button>`}<button class="rules stb" onclick="standPop('duel')">STANDINGS</button></span>`);
 }
 /* First visit of the day: yesterday's result as a VS screen. The loser's bar drains and
    his portrait shakes and fades; then CONTINUE dissolves into today's Duel. */

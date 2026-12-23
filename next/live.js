@@ -437,13 +437,14 @@ fzSched = function(){
   const rec = {}; W.fantasyStandings(run).forEach(r=>rec[String(r.id)]=r);
   const T = id => TEAMS.find(t=>t.mid===String(id)) || {team:'?', m:'?'};
   const rows=(sched[w-1]||[]).map(mu=>{ const a=T(mu.home), b=T(mu.away);
-    let sa='—', sb='—'; if(w-1<LIVE.widx){ sa=Math.round(mu.homeFP||0); sb=Math.round(mu.awayFP||0); } else if(w-1===LIVE.widx){ sa=Math.round(W.managerFP(mu.home)); sb=Math.round(W.managerFP(mu.away)); }
+    let sa='—', sb='—'; if(w-1<LIVE.widx){ sa=Math.round(mu.homeFP||0); sb=Math.round(mu.awayFP||0); } else if(w-1===LIVE.widx){ sa=LIVE.pre?0:Math.round(W.managerFP(mu.home)); sb=LIVE.pre?0:Math.round(W.managerFP(mu.away)); }   // Dec 22: before Dec 28 nothing counts
     const ra=rec[String(mu.home)]||{wins:0,losses:0}, rb=rec[String(mu.away)]||{wins:0,losses:0}, me=a.me||b.me;
     return `<div class="mrow ${me?'me':''}" onclick="muBox('${mu.home}','${mu.away}',${w})"><div class="side"><span class="av" data-ch="${chOf(a)}"></span><span class="wl">${ra.wins}-${ra.losses}</span><small>${a.team.toUpperCase()}</small></div>
       <b class="${sa>sb?'hi':''}">${sa}</b><i>VS</i><b class="${sb>sa?'hi':''}">${sb}</b>
       <div class="side r"><span class="wl">${rb.wins}-${rb.losses}</span><span class="av" data-ch="${chOf(b)}"></span><small>${b.team.toUpperCase()}</small></div></div>`; }).join('');
   return `<div class="wkn"><button class="warr" ${w<=1?'disabled':''} onclick="FZ.wk=Math.max(1,FZ.wk-1);render()">◀</button><div>${w-1===LIVE.widx?'▸ THIS WEEK':w-1<LIVE.widx?'FINAL':'UPCOMING'}<b>${fmtD(wr.mon)} – ${fmtD(wr.sun)}</b></div><button class="warr" ${w>=(n||8)?'disabled':''} onclick="FZ.wk=Math.min(${n||8},FZ.wk+1);render()">▶</button></div>
-    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(wr.mon).toUpperCase()} – ${fmtD(wr.sun).toUpperCase()}</div>${rows}<div class="foot">Tap a Match-up to view how many Fantasy Points each player has earned during the displayed week.</div></div>`;
+    <div class="lbox"><h3>WEEK ${w} MATCH-UPS</h3><div class="sub">${fmtD(wr.mon).toUpperCase()} – ${fmtD(wr.sun).toUpperCase()}</div>${rows}${(()=>{ const on=new Set((sched[w-1]||[]).flatMap(m=>[String(m.home),String(m.away)])), by=TEAMS.filter(t=>t.mid && !on.has(String(t.mid)));
+      return by.length?`<div class="byer"><b>BYE:</b> ${by.map(t=>`<span class="${t.me?'me':''}">${t.team.toUpperCase()}</span>`).join(', ')}</div>`:''; })()}<div class="foot">Tap a Match-up to view how many Fantasy Points each player has earned during the displayed week.</div></div>`;
 };
 /* box score for one match-up: every player who scored for each team that week (only days he was in the line-up count) */
 function muBox(home, away, w){
@@ -451,7 +452,7 @@ function muBox(home, away, w){
   const side = mid => { const by={};
     for(const e of stats){ const d=String(e.date||''); if(d<from||d>to) continue; let lu; try{ lu=W.activeLineupOnDate(mid,d).map(String); }catch(x){ lu=[]; }
       if(!lu.includes(String(e.pid))) continue; by[e.pid]=(by[e.pid]||0)+(+e.fp||0); }
-    if(w-1===LIVE.widx){ const live=LIVE.E('livePlayerStats')||{}, act=((ls.active||{})[mid]||[]).map(String);
+    if(w-1===LIVE.widx && !LIVE.pre){ const live=LIVE.E('livePlayerStats')||{}, act=((ls.active||{})[mid]||[]).map(String);
       for(const [pid,v] of Object.entries(live)){ if(!act.includes(String(pid))) continue; try{ if(W.liveAlreadySaved(+pid,v)) continue; }catch(x){} by[pid]=(by[pid]||0)+(+v.fp||0); } }
     for(const pid of ((ls.rosters||{})[mid]||[])) if(by[pid]==null) by[pid]=0;
     return Object.entries(by).map(([pid,fp])=>{ const p=W.getPlayer(+pid)||{}; return {n:p.name||String(pid), t:p.team||'', fp:Math.round(fp*10)/10, on:((ls.rosters||{})[mid]||[]).map(String).includes(String(pid))}; }).sort((a,b)=>b.fp-a.fp); };
@@ -472,3 +473,5 @@ standings = function(){
 };
 const _record = record;
 record = i => LIVE.on ? (standings().find(t=>t.i===i)||{w:0,l:0,pf:0}) : _record(i);
+
+document.head.insertAdjacentHTML('beforeend','<style>.byer{font-size:6.5px;line-height:2;color:var(--t2);padding:10px 4px 2px;border-top:1px dashed #ffffff22;margin-top:4px}.byer b{font-weight:normal;color:var(--gold,#ffd23f)}.byer .me{color:var(--green,#39ff6a)}</style>');

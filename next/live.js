@@ -205,9 +205,9 @@ function syncDuel(ls, mid, nameOf, today){
   YDUEL.none=!y || y.result==null;
   if(!YDUEL.none){
     const A=side(y,1), B=side(y,2), dstr=yk.replace(/-/g,'');
-    const v = s => y.type==='team' ? '' : (W.getDuelStatValue(W.findSavedStat(s.pid, dstr), y.stat) ?? '—');
+    const v = s => y.type==='team' ? (((s===A?y.score1:y.score2))??'') : (W.getDuelStatValue(W.findSavedStat(s.pid, dstr), y.stat) ?? '—');
     const wS=y.result===1?A:B, lS=y.result===1?B:A, picks=Object.entries(y.picks||{});
-    const pp = s => s.img ? {n:s.name, s:s.short, t:s.team, c:s.tc, img:s.img} : P(s.name);
+    const pp = s => s.img ? {n:s.name, s:s.short, t:s.team, c:s.tc, img:s.img, name:s.name, short:s.short, tc:s.tc} : P(s.name);   // Dec 23: duelCard reads short/tc for team cards (Teams Tuesday broke the Yesterday pop-up)
     Object.assign(YDUEL,{sk:y.type==='team'?'team':y.stat, title:(y.theme||'DUEL').toUpperCase(), stat:labels[y.stat]||String(y.stat||'').toUpperCase(),
       win:{n:wS.name, v:v(wS), p:pp(wS)}, lose:{n:lS.name, v:v(lS), p:pp(lS)},
       pct: picks.length ? Math.round(100*picks.filter(([,s])=>s===1).length/picks.length) : 50,

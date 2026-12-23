@@ -1375,7 +1375,7 @@ const DES=[
   '✦ ARCADE','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
    shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))}))],
  ['nsb','NEON SIGN','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square a bright holographic panel), and his name lit up in neon, all in his team colours. An electric sheen runs across the glass as you tilt; soft neon glows drift over it.',
-   P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),
+   P=>({cls:'th th-ns ns-solid'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),   // Dec 22: Neon's panels stay the team's main colour (Nightclub keeps the rainbow)
   '✦ NIGHTCLUB','The same sign lit in the team\'s second colour.',
    shiny(P=>({cls:'th th-ns'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}))],
  ['icec','ICE','Natural white-blue ice behind him, shattered into glassy shards with his team colour in the cracks. Pixel-ice frame. A soft sun glint slides across the ice as you tilt, and gentle pixel snow falls over the card.',

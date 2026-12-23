@@ -9,7 +9,7 @@ const cutTeam=(t,n)=>{ const I=window.CUTIDX&&CUTIDX[n]; return I&&!I.includes(t
 /* Dec 22: the league spells some names differently from the cut-out files ("Ernest Udeh, Jr.", "Craig Porter", "Hugo González"); match on letters only, ignoring accents and Jr./Sr./II */
 const cutKey=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'').replace(/(jr|sr|ii|iii|iv)$/,'');   // also 'Craig Porter' = 'Craig Porter Jr.'
 const cutName=n=>{ const I=window.CUTIDX; if(!I||I[n]) return n; if(!cutName.m){ cutName.m={}; for(const k in I) cutName.m[cutKey(k)]=k; } return cutName.m[cutKey(n)]||n; };
-const pcut=(t,n0)=>{ const n=cutName(n0); return `/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=89`; };
+const pcut=(t,n0)=>{ const n=cutName(n0); return `/cutouts/${cutTeam(t,n)}/${encodeURIComponent(n).replace(/'/g,'%27')}.webp?v=90`; };
 const PLAYERS=[['Jayson','Tatum','BOS','Boston Celtics','#007a33','7:30 PM','41','F'],['Shai','Gilgeous-Alexander','OKC','Oklahoma City Thunder','#007ac1','8:00 PM','52','G'],['Victor','Wembanyama','SAS','San Antonio Spurs','#8a96a0','8:30 PM','58','C']];
 
 /* ── generated textures ── */

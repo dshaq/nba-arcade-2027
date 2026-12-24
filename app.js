@@ -2113,7 +2113,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122204;
+const APP_BUILD = 2026122301;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -2338,6 +2338,9 @@ async function syncManagersToState(){
       if(av?.ball){ m.photo = av.ball; m.icon = null; m._customAvatar = true; }
       else if(av){ m.photo = av.photo||null; m.icon = av.photo ? null : (av.icon||null); if(av.color) m.color = av.color; m._customAvatar = true; }
     }
+    // Dec 23: team names the commissioner set (stored in the league, since the managers table only lets people change
+    // their own row). It holds until that person renames their team themselves (their name then differs from 'from').
+    for(const m of leagueState.managers){ const o=leagueState.teamNames?.[m.id]; if(o?.name && (!o.from || m.team_name===o.from)) m.team_name=o.name; }
     uniqueManagerColors(leagueState.managers);
     if(myProfile){
       const me = leagueState.managers.find(m=>String(m.id)===String(myProfile.id));

@@ -201,9 +201,13 @@ function renameTeamPop(pre){
     if(t.length<2) return say('Name is too short');
     st.textContent='Saving…';
     try{ const db=LIVE.E('db');
-      const {data,error}=await db.from('managers').update({team_name:t}).eq('id',id).select('id,team_name'); if(error) throw error;
-      if(!data||!data.length) throw new Error("the database didn't allow it (only that person can change their own name). Tell Claude");
-      const m=(LIVE.E('leagueState').managers||[]).find(x=>Number(x.id)===id); if(m){ m.team_name=t; await LIVE.W.saveLeagueState(); }
+      const {data}=await db.from('managers').update({team_name:t}).eq('id',id).select('id,team_name');   // works only for your own team
+      const ls=LIVE.E('leagueState'), m=(ls.managers||[]).find(x=>Number(x.id)===id);
+      if(!(data&&data.length)){   // someone else's team: the league keeps the name (Dec 23, see syncManagers in app.js)
+        const {data:row}=await db.from('managers').select('team_name').eq('id',id).maybeSingle();
+        ls.teamNames=ls.teamNames||{}; ls.teamNames[id]={name:t, from:row?.team_name ?? m?.team_name ?? '', by:String(LIVE.mid), at:new Date().toISOString()}; }
+      if(m) m.team_name=t;
+      const ok=await LIVE.W.saveLeagueState(); if(ok===false) throw new Error('the league save was refused');
       st.textContent=`✓ Renamed to ${t}`; say('Team renamed ✓'); setTimeout(()=>{ o.remove(); try{ sync(); }catch(e){} render(); },1000);
     }catch(e){ console.error('[rename]',e); st.textContent='✕ Didn\'t save: '+(e.message||e); } };
 }

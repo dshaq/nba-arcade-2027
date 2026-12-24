@@ -184,3 +184,28 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .wsr{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-top:1px solid #ffffff12;font-size:5.5px;line-height:1.7;color:var(--t2)}.wsr b{font-size:6.5px}
 .wsb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}.wsst{min-height:12px;color:var(--gold)!important;margin-top:8px}
 </style>`);
+
+/* Dec 23 (Dave): commissioner renames any team (first use: Ben Powell's "Swish Factory", which MC also has) */
+const RN_IDEAS = ['Mississippi Mudslide','Delta Blues','Magnolia State Ballers','Big Muddy Buckets','Mississippi Mud Pies'];
+function renameTeamPop(pre){
+  if(!wsIsComm()) return say('Commissioner only');
+  const ls=LIVE.E('leagueState')||{}, mg=(ls.managers||[]).slice().sort((a,b)=>String(a.display_name).localeCompare(String(b.display_name)));
+  const def=pre || (mg.find(m=>/ben powell/i.test(m.display_name))||mg[0]).id;
+  const o=overlay(`<div class="sheet wsw rnt"><h3>RENAME A TEAM</h3><p>Changes the team name everywhere, for everyone.</p>
+    <label>TEAM</label><select id="rnm">${mg.map(m=>`<option value="${m.id}" ${String(m.id)===String(def)?'selected':''}>${m.display_name} · ${m.team_name||''}</option>`).join('')}</select>
+    <label>NEW NAME</label><input id="rnn" maxlength="28" value="${RN_IDEAS[0]}">
+    <div class="rnc">${RN_IDEAS.map(x=>`<button class="btn alt" data-x="${x}">${x.toUpperCase()}</button>`).join('')}</div>
+    <div class="wsb"><button class="btn alt" onclick="this.closest('.ov').remove()">CANCEL</button><button class="btn" id="rngo">RENAME ▶</button></div><p class="wsst" id="wsst"></p></div>`);
+  o.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ o.querySelector('#rnn').value=b.dataset.x; });
+  o.querySelector('#rngo').onclick=async()=>{ const id=Number(o.querySelector('#rnm').value), t=o.querySelector('#rnn').value.trim(), st=o.querySelector('#wsst');
+    if(t.length<2) return say('Name is too short');
+    st.textContent='Saving…';
+    try{ const db=LIVE.E('db');
+      const {data,error}=await db.from('managers').update({team_name:t}).eq('id',id).select('id,team_name'); if(error) throw error;
+      if(!data||!data.length) throw new Error("the database didn't allow it (only that person can change their own name). Tell Claude");
+      const m=(LIVE.E('leagueState').managers||[]).find(x=>Number(x.id)===id); if(m){ m.team_name=t; await LIVE.W.saveLeagueState(); }
+      st.textContent=`✓ Renamed to ${t}`; say('Team renamed ✓'); setTimeout(()=>{ o.remove(); try{ sync(); }catch(e){} render(); },1000);
+    }catch(e){ console.error('[rename]',e); st.textContent='✕ Didn\'t save: '+(e.message||e); } };
+}
+document.head.insertAdjacentHTML('beforeend',`<style>.rnt label{display:block;font-size:6px;color:var(--t3);margin:12px 0 6px}.rnt select,.rnt input{width:100%;box-sizing:border-box;font-family:inherit;font-size:8px;padding:10px;background:#0b1430;color:#fff;border:2px solid #2a3a6a;border-radius:6px}
+.rnc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rnc .btn{font-size:5.5px;padding:7px 8px;width:auto}</style>`);

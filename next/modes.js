@@ -770,7 +770,9 @@ function kothAfter(){
 function hiScores(){
   const E=cEntries().slice().sort((a,b)=>a.rank-b.rank), t=E.slice(0,3), me=E.find(e=>e.me), third=t[2];
   const prev=(S.hsPrev&&S.hsPrev.day!==TODAY)?S.hsPrev.order:null;
-  const ini=m=>String(m).replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'???';
+  const ini0=m=>String(m).replace(/[^A-Za-z]/g,'').toUpperCase()||'???';
+  /* Dec 25: arcade initials, but longer when two names start the same (Dave and davisamis were both "DAV") */
+  const ini=m=>{ const f=ini0(m); let k=3; while(k<f.length && t.some(e=>e.m!==m && ini0(e.m).slice(0,k)===f.slice(0,k))) k++; return f.slice(0,Math.max(3,k)); };
   const box=r=>`<span class="mbox ${['g','s','b'][r-1]}"></span>`;
   return `<div class="hs" id="hs"><div class="flash"></div><div class="t">LEADERBOARD</div><div class="th">${WLC.pool} · DAY ${Math.min(7,TODAY_I+1)} OF 7</div>
     <div class="hd"><span>RANK</span><span></span><span>NAME</span><span></span><span>FP/G</span><span>PRIZE</span></div>

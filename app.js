@@ -2113,7 +2113,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122301;
+const APP_BUILD = 2026122501;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -3578,6 +3578,12 @@ function countFoulsFromPlays(plays, espnIdToPid){
 let _lastBdlStatsFetch = 0;
 let _dayRolled = null;
 async function refreshLiveStats(){
+  // Dec 25: one refresh at a time. A slow pull used to let the next tick start on top of it, piling up and freezing live scores.
+  if(refreshLiveStats._busy && Date.now()-refreshLiveStats._busy < 90000) return;
+  refreshLiveStats._busy = Date.now();
+  try{ return await _refreshLiveStats(); } finally { refreshLiveStats._busy = 0; }
+}
+async function _refreshLiveStats(){
   await pullLeagueState(); // see other managers' changes; keeps mine
   await applyLineupPlans(); // a planned day has arrived → make it the lineup
   maybeShowWeekResults();
@@ -10484,8 +10490,9 @@ function wlcWeekRange(wk){
 // today's live game if not saved yet (one line per date)
 function wlcStatLines(p, from, to){
   const lines={};
-  for(const st of Object.values(leagueState.playerStats||{})){
-    if(String(st.pid)!==String(p.id)) continue;
+  // Dec 25: use the per-player index instead of scanning all ~10,000 saved box scores for every player of every
+  // Challenge line-up on every refresh (that made the Challenge page lag during live games)
+  for(const st of (statsByPid().get(String(p.id))||[])){
     const d=String(st.date);
     if(d>=from && d<=to && !(d in lines)) lines[d]=st;
   }

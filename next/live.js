@@ -284,12 +284,17 @@ function syncWlc(ls, mid){
       .forEach(r=>CSTAND.push([r.m.display_name.replace(' (CPU)',''), String(r.m.id)===mid?null:chOfId(r.m.id), r.run, r.total, r.weeks?Math.round(100*r.wins/r.weeks)+'%':'—'])); }catch(e){}
   // Live chart numbers once the week is locked
   LIVE.series=null;
+  /* Dec 25: each player's Challenge FP/G comes from the same calculation as the leaderboard (live games and swaps
+     included), so a line-up's cards add up to its leaderboard score. Your own line-up wins if a player is in several. */
+  LIVE.wlcAvg=new Map();
+  if(LIVE.week){ try{ const ids=Object.keys(L).filter(id=>L[id]?.picks?.length).sort((a,b)=>(a===mid)-(b===mid));
+    for(const id of ids) for(const sl of W.wlcSlots(L[id].picks, L[id].swaps, wk)) LIVE.wlcAvg.set(sl.name, +sl.avg.toFixed(1)); }catch(e){} }
   if(S.wphase==='live'){ try{ W.wlcChartHtml(wk, week); LIVE.series=(W._wchSeries||[]).map(s=>({m:s.m.display_name.replace(' (CPU)',''), ch:chOfId(s.m.id), me:String(s.m.id)===mid, picks:L[s.m.id]?.picks||[], tot:s.now, vals:s.vals, rank:s.rank})); }catch(e){ console.warn('[live] chart', e); } }
 }
 const _cEntries = cEntries;
 cEntries = function(){ if(!LIVE.on || !LIVE.series) return _cEntries(); return LIVE.series.map(s=>({...s})); };
 const _wkFpg = wkFpg;
-wkFpg = n => { if(!LIVE.on) return _wkFpg(n); const p=P(n), id=LIVE.pid?.get(n); const lines=(LIVE.byPid?.get(String(id))||[]).filter(e=>{ const [ws,we]=LIVE.W.wlcWeekRange(LIVE.wk); return String(e.date)>=ws && String(e.date)<=we; });
+wkFpg = n => { if(!LIVE.on) return _wkFpg(n); if(LIVE.wlcAvg?.has(n)) return LIVE.wlcAvg.get(n); const p=P(n), id=LIVE.pid?.get(n); const lines=(LIVE.byPid?.get(String(id))||[]).filter(e=>{ const [ws,we]=LIVE.W.wlcWeekRange(LIVE.wk); return String(e.date)>=ws && String(e.date)<=we; });
   return lines.length ? +(lines.reduce((a,e)=>a+(e.fp||0),0)/lines.length).toFixed(1) : 0; };
 const _wlcChart = wlcChart;
 wlcChart = function(){

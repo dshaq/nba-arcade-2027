@@ -590,7 +590,8 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ag.nsg.crown{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18L2 7l5 4 5-7 5 7 5-4-1 11z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
 /* ink foil: an oil-slick rainbow on the streaks only (uses the Ink card's streak mask) */
 .ob .ifo{inset:0;mix-blend-mode:color-dodge;-webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;
-  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),#ff4d6d,#ffd93d,#39ff6a,#4adfff,#7b5cff,#ff4d6d,#ffd93d) calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)/300% 300%;opacity:calc(.35 + var(--pd,.3)*.65)}
+  /* Dec 25 (Dave): the foil slides through his team's two colours only, not a rainbow */
+  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),var(--tc,#c8102e),color-mix(in srgb,var(--tc,#c8102e) 55%,#fff),var(--tc2,var(--tc,#c8102e)),color-mix(in srgb,var(--tc2,var(--tc,#c8102e)) 55%,#fff),var(--tc,#c8102e),var(--tc2,var(--tc,#c8102e))) calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)/300% 300%;opacity:calc(.35 + var(--pd,.3)*.65)}
 .ob .isp{inset:0;background:var(--g) 0 0/20cqw 20cqw;image-rendering:pixelated;mix-blend-mode:screen;background-position:calc(var(--mx,.5)*-5cqw) calc(var(--my,.5)*-5cqw);
   -webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;opacity:calc(.3 + var(--pd,.3)*.9)}
 .k.o-inkfoil .ovl,.k.o-inkglint .ovl{-webkit-mask-image:none;mask-image:none}

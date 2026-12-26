@@ -701,7 +701,8 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).ag.nsg.ball{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3v18M6 5c3 3 3 11 0 14M18 5c-3 3-3 11 0 14'/%3E%3C/g%3E%3C/svg%3E")}
 :where(.k,.k *).ag.nsg.crown{--sh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18L2 7l5 4 5-7 5 7 5-4-1 11z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
 :where(.k,.k *).ob .ifo{inset:0;mix-blend-mode:color-dodge;-webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;
-  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),#ff4d6d,#ffd93d,#39ff6a,#4adfff,#7b5cff,#ff4d6d,#ffd93d) calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)/300% 300%;opacity:calc(.35 + var(--pd,.3)*.65)}
+  
+  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),var(--tc,#c8102e),color-mix(in srgb,var(--tc,#c8102e) 55%,#fff),var(--tc2,var(--tc,#c8102e)),color-mix(in srgb,var(--tc2,var(--tc,#c8102e)) 55%,#fff),var(--tc,#c8102e),var(--tc2,var(--tc,#c8102e))) calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)/300% 300%;opacity:calc(.35 + var(--pd,.3)*.65)}
 :where(.k,.k *).ob .isp{inset:0;background:var(--g) 0 0/20cqw 20cqw;image-rendering:pixelated;mix-blend-mode:screen;background-position:calc(var(--mx,.5)*-5cqw) calc(var(--my,.5)*-5cqw);
   -webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;opacity:calc(.3 + var(--pd,.3)*.9)}
 :where(.k,.k *).k.o-inkfoil .ovl,:where(.k,.k *).k.o-inkglint .ovl{-webkit-mask-image:none;mask-image:none}
@@ -1084,3 +1085,4 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).nsvg.club .lz.b{stroke:var(--cb);color:var(--cb)}
 :where(.k,.k *).nsvg.club .lzr{transform-box:view-box;transform-origin:50% 104%;transform:rotate(calc((var(--mx,.5) - .5)*24deg))}
 :where(.k,.k *).k.club-vip .pl img{filter:drop-shadow(.45cqw 0 0 var(--thB)) drop-shadow(-.45cqw 0 0 var(--thB)) drop-shadow(0 .45cqw 0 var(--thB)) drop-shadow(0 -.45cqw 0 var(--thB)) drop-shadow(0 0 1.2cqw var(--thB)) drop-shadow(0 0 3cqw var(--thB))}
+:where(.k,.k *).k.th-glass .body{box-shadow:0 12px 22px rgba(0,0,0,.5)}

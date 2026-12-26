@@ -407,3 +407,5 @@
 .nsvg.club .lz.a{stroke:var(--ca);color:var(--ca)}.nsvg.club .lz.b{stroke:var(--cb);color:var(--cb)}
 .nsvg.club .lzr{transform-box:view-box;transform-origin:50% 104%;transform:rotate(calc((var(--mx,.5) - .5)*24deg))}
 .k.club-vip .pl img{filter:drop-shadow(.45cqw 0 0 var(--thB)) drop-shadow(-.45cqw 0 0 var(--thB)) drop-shadow(0 .45cqw 0 var(--thB)) drop-shadow(0 -.45cqw 0 var(--thB)) drop-shadow(0 0 1.2cqw var(--thB)) drop-shadow(0 0 3cqw var(--thB))}
+/* Dec 25 (Dave): MOSAIC / TAPESTRY run their glass right to the card's edge (no black outline ring around the card) */
+.k.th-glass .body{box-shadow:0 12px 22px rgba(0,0,0,.5)}

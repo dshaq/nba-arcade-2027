@@ -671,7 +671,7 @@ GL_LOOK.jewel={sub:2.1,fsub:2,leadCol:[196,150,52],tone:(c,v)=>{ const l=glum(c)
 function glassArt(t,v,alt,look='std'){ return memo('gl'+v+look+(alt?'a':'')+t,()=>{ const d=GL_VARS.find(q=>q[0]===v); let L=GL_LOOK[look]; if(look==='etched'){ const {A}=teamPal(t); L={...L,leadCol:glow(A,.34,.85)}; } return glassBuild(t,alt,d[3],L); }); }
 function glassFrame(t,alt,look='std'){ return memo('glf'+look+(alt?'a':'')+t,()=>{ let {A,B}=teamPal(t); if(alt) [A,B]=[B,A]; const L=GL_LOOK[look], fr=L.fres||1, W=Math.round(200*fr),H=Math.round(280*fr), seed=61+t.charCodeAt(0), id=new Int32Array(W*H), col=[];
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const e=Math.min(x,y,W-1-x,H-1-y); let k, c;
-    if(e<Math.max(1,Math.round(3*fr))){ k=1; c=[34,32,36]; } else { const [, , vid]=fgVor(x,y,16*fr*(L.fsub||1),seed); k=10+(((vid%4096)+4096)%4096); c=hash(vid,3,seed)>.5?lt(A,.18):lt(B,.1); if(hash(vid,4,seed)>.8) c=lt(mix(A,B,.5),.55); }
+    /* Dec 25 (Dave): no dark band at the very edge; the glass runs right to it */ if(false && e<Math.max(1,Math.round(3*fr))){ k=1; c=[34,32,36]; } else { const [, , vid]=fgVor(x,y,16*fr*(L.fsub||1),seed); k=10+(((vid%4096)+4096)%4096); c=hash(vid,3,seed)>.5?lt(A,.18):lt(B,.1); if(hash(vid,4,seed)>.8) c=lt(mix(A,B,.5),.55); }
     id[y*W+x]=k; col[k]=col[k]||c; }
   const ring=(x,y)=>Math.min(x,y,W-1-x)<W*.06||H-1-y<W*.06;                          // only the border panes glint (the middle is under his picture)
   return glassRender(id,col,W,H,seed,{lead:L.pix?1:2,pix:L.pix,light:0,ring}); }); }

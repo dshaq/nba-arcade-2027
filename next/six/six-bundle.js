@@ -84,7 +84,8 @@ function teamPal(t){
   const a=TC[t]||'#1a3f9e', b=TC2[t]||'#ffffff', light=lum(b)>110;
   const mix=(h,k)=>'#'+hexRgb(h).map(v=>Math.round(Math.min(255,v*k)).toString(16).padStart(2,'0')).join('');
   const apron=mix(a,.5), contrast=Math.abs(lum(b)-lum(apron))>70;
-  return {stock:'#f7f8fc', field:mix(a,.85), field2:mix(a,1.18), apron, line:'#ffffff', ball:'#f07a26', seam:'#2a1000', text:'#ffffff', frame: light&&contrast?b:'#ffffff', key: mix(a,.62),
+  // Dec 26 (Dave, option B): the ball in the team's accent colour (white if that's too dark), seams in the team colour
+  return {stock:'#f7f8fc', field:mix(a,.85), field2:mix(a,1.18), apron, line:'#ffffff', ball: light?b:'#ffffff', seam:a, text:'#ffffff', frame: light&&contrast?b:'#ffffff', key: mix(a,.62),
     plaque: light&&contrast?b:'#ffffff', plaqueText: apron,
     logo:{nba:'#ffffff', arc: light&&contrast?b:'#ffffff', depth: mix(a,.35), hi:'#ffffff'}};
 }

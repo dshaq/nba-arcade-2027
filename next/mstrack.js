@@ -41,7 +41,7 @@ function compute(){
   /* ── Fantasy ── */
   const sched = ls.schedule||{};
   const fseq = runId => { const out=[]; for(const week of (sched[runId]||[])) for(const mu of week){ if(String(mu.home)!==mid && String(mu.away)!==mid) continue; if(!mu.winner) continue; out.push(String(mu.winner)===mid ? 1 : mu.winner==='tie' ? null : 0); } return out; };
-  const fr = fseq(R.id).filter(x=>x!==null);
+  const fr = R.id>=2 ? fseq(R.id).filter(x=>x!==null) : [];   // Dec 27: Fall Fantasy results never count (fresh start)
   const adds = rg => ((ls.waiverLog||{})[mid]||[]).filter(e=>e.type==='add' && !e.comm && String(e.date)>=ymd(rg.start) && String(e.date)<=ymd(rg.end)).length;
   V.f0 = cnt('lineup', R); V.f1 = adds(R); V.f2 = cnt('scout', R); V.f3 = cnt('ir', R);
   V.f4 = fr.filter(x=>x===1).length; V.f5 = blocks(fr, 3); V.f6 = blocks(fr.map(x=>x===0), 3);

@@ -551,7 +551,8 @@ const noGamesToday = () => typeof GAMES!=='undefined' && !Object.keys(GAMES).len
 /* Dec 19: a Duel player listed OUT cancels the Duel (same rule as NBA Arcade): no pick to make, streaks hold */
 const duelVoid = () => (typeof LIVE!=='undefined' && LIVE.on && LIVE.duelVoid) || null;
 const duelOutNames = () => [DUEL.a,DUEL.b].filter(s=>!s.img && P(s.name).inj==='OUT').map(s=>s.short);
-const MIS = () => MISSIONS.filter(m=>(!noGamesToday() || !['lineup','duel'].includes(m.k)) && (m.k!=='duel' || !duelVoid() || S.done.duel) && (m.k!=='futures' || S.done.futures || (typeof futuresToday==='function' && futuresToday())) && (m.k!=='wlc' || TODAY_I===0));
+/* Dec 27: before the Winter Run's first week (LIVE.pre) there's no Fantasy line-up to set and no Challenge to enter */
+const MIS = () => MISSIONS.filter(m=>!(typeof LIVE!=='undefined' && LIVE.on && LIVE.pre && ['lineup','wlc'].includes(m.k)) && (!noGamesToday() || !['lineup','duel'].includes(m.k)) && (m.k!=='duel' || !duelVoid() || S.done.duel) && (m.k!=='futures' || S.done.futures || (typeof futuresToday==='function' && futuresToday())) && (m.k!=='wlc' || TODAY_I===0));
 
 /* Baller levels: each Baller keeps its own EXP; levels unlock looks for that Baller. */
 const need = lv => 60 + lv*40;                          // EXP from lv to lv+1
@@ -1345,7 +1346,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="levelup.js?v=5"></script>
 <script src="rewards.js?v=8"></script>
 <script src="lvmulti.js?v=3"></script>
-<script src="mstrack.js?v=2"></script>
+<script src="mstrack.js?v=3"></script>
 <script src="cloud.js?v=12"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 <script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden

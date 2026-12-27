@@ -267,18 +267,17 @@ function pfOpen(p){
   /* 1 · a streak of light runs across the top strip */
   const sk=el(`<div class="q-streak" style="left:${x0}px;top:${cutY}px;width:${pw}px"></div>`); st.appendChild(sk); S2.cut&&S2.cut();
   setTimeout(()=>{ if(RUN!==my) return; S_.rip();
-    /* 2 · the strip tears off and flies away; rainbow light pours out of the opening */
+    /* 2 · the strip tears off and flies away (Dec 27: no rainbow light out of the opening, Dave) */
     const fl=p.cloneNode(true); fl.classList.add('q-flap'); fl.style.clipPath='inset(0 0 92.5% 0)'; p.style.clipPath='inset(7.5% 0 0 0)'; st.appendChild(fl);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ fl.style.translate=`${pw*.75}px ${-ph*.45}px`; fl.style.rotate='24deg'; fl.style.opacity='0'; }));
     sk.remove();
-    const bm=el(`<div class="q-beams" style="left:${x0-pw*.3}px;width:${pw*1.6}px;top:${cutY-ph*.95}px;height:${ph*.95}px"></div>`); st.appendChild(bm);
     const sp=el(`<div class="q-spk q-spk2" style="left:${x0}px;top:${cutY-ph*.5}px;width:${pw}px;height:${ph*.5}px;--sc:#fff">${[...Array(10)].map(()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*12}px;animation-delay:${Math.random()*.6}s">✦</i>`).join('')}</div>`); st.appendChild(sp);
-    setTimeout(()=>{ fl.remove(); },900); setTimeout(()=>bm.classList.add('q-gone'),520);
+    setTimeout(()=>{ fl.remove(); },900);
     /* 3 · the pack drops away off the bottom and the first card rises in its place */
-    setTimeout(()=>{ if(RUN!==my) return; p.classList.add('q-sink'); p.style.translate=`0 ${H-y0+40}px`; bm.classList.add('q-gone'); S2.whoosh();
+    setTimeout(()=>{ if(RUN!==my) return; p.classList.add('q-sink'); p.style.translate=`0 ${H-y0+40}px`; S2.whoosh();
       const cards=pulled;
       setTimeout(()=>{ if(RUN!==my) return; deal(cards,pw); },260);
-      setTimeout(()=>{ p.remove(); bm.remove(); sp.remove(); },900); },700);
+      setTimeout(()=>{ p.remove(); sp.remove(); },900); },700);
   },380);
 }
 function pfClose(toCards){ RUN++; if(st){ st.remove(); st=null; } if(toCards && cur!=='cards') go('cards'); else render(); }

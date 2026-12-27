@@ -28,12 +28,15 @@ function runRange(){
   /* Duels and Challenges in the Fall Run went on until Dec 27 (the Fantasy Run ended Dec 20) */
   return {id, start: id===1 ? '2026-10-20' : r.start, end: id===1 ? '2026-12-27' : r.end};
 }
-function weekRange(){ const a = typeof weekKey==='function' ? weekKey() : today(); const d=new Date(a+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+6); return {start:a, end:d.toISOString().slice(0,10)}; }
-const SEASON = {start:'2026-10-20', end:'2027-06-30'};
+/* Dec 27 (Dave): Missions start fresh for everyone with the Winter Run: nothing before Dec 28 counts */
+const MS_FROM = '2026-12-28';
+const fresh = rg => ({start: rg.start < MS_FROM ? MS_FROM : rg.start, end: rg.end});
+function weekRange(){ const a = typeof weekKey==='function' ? weekKey() : today(); const d=new Date(a+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+6); return fresh({start:a, end:d.toISOString().slice(0,10)}); }
+const SEASON = fresh({start:'2026-10-20', end:'2027-06-30'});
 
 let CACHE = null, CAT = 0;
 function compute(){
-  const W=LIVE.W, ls=LIVE.E('leagueState')||{}, mid=String(LIVE.mid), R=runRange(), WK=weekRange(), V={};
+  const W=LIVE.W, ls=LIVE.E('leagueState')||{}, mid=String(LIVE.mid), R0=runRange(), R={...R0, ...fresh(R0)}, WK=weekRange(), V={};
   const log = L(), cnt = (k, rg) => (log[k]||[]).filter(e=>inR(e.split('#')[0], rg.start, rg.end)).length;
   /* ── Fantasy ── */
   const sched = ls.schedule||{};
@@ -68,14 +71,14 @@ function compute(){
   V.c7 = wins.filter(x=>{ const t=new Set(x.picks.filter(Boolean).map(n=>team(x,n))); return t.size===1; }).length;
   /* ── Weekly ── */
   const dw = dpicks(WK);
-  V.w0 = cnt('lineup', WK); V.w1 = dw.filter(x=>x.win).length; V.w2 = lines[WK.start]?.[mid]?.saved ? 1 : 0; V.w3 = cnt('pack', WK);
+  V.w0 = cnt('lineup', WK); V.w1 = dw.filter(x=>x.win).length; V.w2 = entered(WK) ? 1 : 0; V.w3 = cnt('pack', WK);
   /* ── Run ── */
   const fp = runId => { try{ return Math.round(+W.seasonFP(Number(mid), runId) || +W.seasonFP(mid, runId) || 0); }catch(e){ return 0; } };
-  V.r0 = V.f4; V.r1 = fp(R.id); V.r2 = V.f1; V.r3 = V.d0; V.r4 = V.c0;
+  V.r0 = V.f4; V.r1 = R.end < R.start ? 0 : fp(R.id); V.r2 = V.f1; V.r3 = V.d0; V.r4 = V.c0;
   /* ── Season ── */
-  const runs = [1,2,3,4].filter(id=>(sched[id]||[]).some(w=>w.some(mu=>String(mu.home)===mid||String(mu.away)===mid)) && id<=R.id);
+  const runs = [2,3,4].filter(id=>(sched[id]||[]).some(w=>w.some(mu=>String(mu.home)===mid||String(mu.away)===mid)) && id<=R.id);
   V.s0 = runs.length;
-  const dr2 = {}; for(const [id,d] of Object.entries(ls.drafts||{})) for(const p of (d.picks||[])) if(String(p.mid)===mid) (dr2[p.pid] ||= new Set()).add(id);
+  const dr2 = {}; for(const [id,d] of Object.entries(ls.drafts||{})) if(+id>=2) for(const p of (d.picks||[])) if(String(p.mid)===mid) (dr2[p.pid] ||= new Set()).add(id);
   V.s1 = Math.max(0, ...Object.values(dr2).map(x=>x.size));
   V.s2 = runs.reduce((a,id)=>a+fseq(id).filter(x=>x===1).length, 0);
   V.s3 = runs.reduce((a,id)=>a+fp(id), 0);

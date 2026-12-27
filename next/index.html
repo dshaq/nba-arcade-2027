@@ -713,6 +713,8 @@ function msItem(k,i,[title,have,ladder,rw,kind]){
   /* Dec 16: rewards come from rewards.js (packs by kind, Fantasy EXP, card backs…) plus User EXP shown only when you collect */
   if(window.msReward){ const N=k==='weekly'?4:(MSDEF[k]||[]).length; it.code=msReward(k,i,N,rw); it.r=RW[it.code].l;
     it.xp=msUserExp(typeof title==='string'?'once':kind, Math.min(msTier(k,i)+1, it.steps||1), it.steps||1, k); }
+  /* Dec 27 (Dave): Weekly missions have no reward each, like the Daily: a mission is done when its bar fills, and finishing them all earns the Weekly Bonus */
+  if(k==='weekly'){ it.done = it.a>=it.b; it.r=''; it.wk=1; }
   return it;
 }
 function msItem0(k,i,[title,have,ladder,rw,kind]){
@@ -725,7 +727,7 @@ function msItem0(k,i,[title,have,ladder,rw,kind]){
 }
 const MSAMPLE=(k,v)=>LIVE.on?0:v;   // sample progress in the preview; zero in the test league until it's tracked
 const MV=(id,v)=>LIVE.on?((window.msLive&&msLive(id))||0):v;   // Dec 27: real progress from the league (mstrack.js); sample numbers in the preview
-const MSDEF={};
+const MSDEF={}, msCB={};
 function msBuild(){
   const pl=(n,one,many)=>n===1?one:many;
   const all=(typeof PL!=='undefined'?PL:[]).filter(p=>p.n&&typeof met==='function'&&met(p.n));
@@ -733,6 +735,14 @@ function msBuild(){
   const sets=all.filter(p=>rarities(p.n).length>=6).length;
   const byTeam={}; all.forEach(p=>byTeam[p.t]=(byTeam[p.t]||0)+rarities(p.n).length); const bestTeam=Math.max(0,...Object.values(byTeam)), bestTeamCode=Object.keys(byTeam).find(t=>byTeam[t]===bestTeam&&bestTeam>0), bestTeamName=bestTeamCode?((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[bestTeamCode])||bestTeamCode).toUpperCase():'';
   const evoCards=all.reduce((a,p)=>a+(typeof pxLv==='function'?CR.filter(r=>r.lv>1&&pxLv(p.n).lv>=r.lv).length:0),0);
+  /* Dec 27 (Dave): Missions start fresh for everyone. Card missions count only what you collect from now on
+     (the cards you already had are the starting line, saved once in your progress) */
+  if(LIVE.on && !(window.CLOUD && (!CLOUD.on || !CLOUD.pulledAt) && !S.msCardBase)){ const now={cards, sets, evo:evoCards, dp:S.dpOpened||0, team:byTeam, r:Object.fromEntries(['neon','ice','blackout','mosaic','gold'].map(k=>[k,rc(k)]))};
+    const b=S.msCardBase || (S.msCardBase=JSON.parse(JSON.stringify(now)), save(), S.msCardBase);
+    msCB.cards=Math.max(0,cards-(b.cards||0)); msCB.sets=Math.max(0,sets-(b.sets||0)); msCB.evo=Math.max(0,evoCards-(b.evo||0)); msCB.dp=Math.max(0,(S.dpOpened||0)-(b.dp||0));
+    msCB.r=k=>Math.max(0,rc(k)-((b.r||{})[k]||0)); let bt=0, btc=null; for(const [t,n] of Object.entries(byTeam)){ const v=n-((b.team||{})[t]||0); if(v>bt){ bt=v; btc=t; } } msCB.team=bt; msCB.teamCode=btc; }
+  else if(LIVE.on){ msCB.cards=msCB.sets=msCB.evo=msCB.dp=msCB.team=0; msCB.teamCode=null; msCB.r=()=>0; }
+  const cv=(k,v)=>LIVE.on?(k==='r'?msCB.r(v):msCB[k]):v;
   const E=[1,3,10,20], W=(t,a,r='+1 PACK')=>[t,a,[1],r,'once'];
   MSDEF.fantasy=[
     [b=>`Set your Fantasy line-up${b>1?` ${b} days`:''}`, MV('f0',3), [1,5,15,40], '+1 PACK','esc'],
@@ -762,12 +772,12 @@ function msBuild(){
     [b=>`Win a Challenge with one NBA team's players (${b})`, MV('c7',0), [1], '+2 PACKS','every'],
   ];
   MSDEF.card=[
-    [b=>`Collect ${b} cards`, cards, [10,25,50,100,200,400], '+1 PACK','esc'],
-    ...[['neon','Neon',[1,40,60,80]],['ice','Ice',[1,30,50,70]],['blackout','Ink',[1,20,40,60]],['mosaic','Mosaic',[1,15,35,50]],['gold','Gold',[1,10,20,30]]].map(([r,n,L])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, rc(r), L, r==='gold'?'+2 PACKS':'+1 PACK','esc']),   // Dec 17 steps
-    [b=>`Earn ${b} new ${pl(b,'card','cards')} by leveling up`, evoCards, [1,5,15,30], '+1 PACK','esc'],
-    [b=>`Complete ${b} player card ${pl(b,'set','sets')} (all 6)`, sets, [1,3,5,10], '+2 PACKS','esc'],
-    [b=>`Collect ${b} cards for one NBA team`+(bestTeamName?` · ${bestTeamName}`:''), bestTeam, [8,10,12,15], '+1 PACK','esc'],
-    [b=>`Open ${b} Daily Card ${pl(b,'Pack','Packs')}`, S.dpOpened||0, [7,20,40,60], '+1 PACK','esc'],
+    [b=>`Collect ${b} cards`, cv('cards',cards), [10,25,50,100,200,400], '+1 PACK','esc'],
+    ...[['neon','Neon',[1,40,60,80]],['ice','Ice',[1,30,50,70]],['blackout','Ink',[1,20,40,60]],['mosaic','Mosaic',[1,15,35,50]],['gold','Gold',[1,10,20,30]]].map(([r,n,L])=>[b=>`Collect ${b} ${n} ${pl(b,'card','cards')}`, LIVE.on?msCB.r(r):rc(r), L, r==='gold'?'+2 PACKS':'+1 PACK','esc']),   // Dec 17 steps
+    [b=>`Earn ${b} new ${pl(b,'card','cards')} by leveling up`, cv('evo',evoCards), [1,5,15,30], '+1 PACK','esc'],
+    [b=>`Complete ${b} player card ${pl(b,'set','sets')} (all 6)`, cv('sets',sets), [1,3,5,10], '+2 PACKS','esc'],
+    [b=>`Collect ${b} cards for one NBA team`+((LIVE.on?(msCB.teamCode&&((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[msCB.teamCode])||msCB.teamCode).toUpperCase()):bestTeamName)?` · ${LIVE.on?((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[msCB.teamCode])||msCB.teamCode).toUpperCase():bestTeamName}`:''), cv('team',bestTeam), [8,10,12,15], '+1 PACK','esc'],
+    [b=>`Open ${b} Daily Card ${pl(b,'Pack','Packs')}`, cv('dp',S.dpOpened||0), [7,20,40,60], '+1 PACK','esc'],
   ];
   const A=(t,r)=>[()=>t,0,[1],r,'award'];
   const T=(t,ladder,r,v)=>[b=>t(b),v,ladder,r,'esc'];
@@ -841,13 +851,13 @@ function missions(){
     const set=sets.find(x=>x.k===MZ.tab)||sets[1];
     body=`<div class="mhero ${set.art}">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</div>
     ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
-        ${x.done?`<button class="go done">✓ DONE</button>`:!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.code||'STD'}',${x.xp||40})">COLLECT ${x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
+        ${x.done?`<button class="go done">✓ DONE</button>`:x.wk?'':!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.code||'STD'}',${x.xp||40})">COLLECT ${x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
       const it=set.items.map((x,i)=>[x,i]), ready=([x])=>!x.done&&!x.award&&x.a>=x.b, prog=[...it.filter(([x])=>!x.award&&ready([x])), ...it.filter(([x])=>!x.award&&!ready([x]))], aw=it.filter(([x])=>x.award);
       /* Dec 16: missions ready to collect go to the top. Dec 17: no "X MISSIONS" title; one centred COLLECT ALL REWARDS;
          collected (done) missions leave this tab and live in the DONE tab */
-      const nReady=it.filter(ready).length, open=prog.filter(([x])=>!x.done);
+      const nReady=it.filter(ready).length, open=set.k==='weekly'?it:prog.filter(([x])=>!x.done);
       /* Dec 17: like the Daily, finishing every Weekly mission earns a bonus (+50 User EXP and a Rare Pack) */
-      const wb=set.k==='weekly'?(()=>{ const all=it.length&&it.every(x=>x.done), got=S.wbonus===weekKey(), nd=it.filter(x=>x.done).length;
+      const wb=set.k==='weekly'?(()=>{ const W=set.items, all=W.length&&W.every(x=>x.done), got=S.wbonus===weekKey(), nd=W.filter(x=>x.done).length;   // Dec 27: was reading the [mission, index] pairs, so the bonus could never be claimed
         return `<div class="panel wbon"><div class="sec">WEEKLY BONUS</div><div class="bigbar"><div class="pbar">${it.map((x,i)=>`<span class="${i<nd?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
           <div class="reward">${got?`✓ CLAIMED · <b>+50 EXP · ${bonusTxt('weekly')}</b>`:all?`ALL DONE · YOUR <b>+50 EXP · ${bonusTxt('weekly')}</b> IS READY`:`FINISH EVERY WEEKLY MISSION: <b>+50 EXP · ${bonusTxt('weekly')}</b>`}</div>
           ${all&&!got?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claimWeekly()">CLAIM +50 EXP · ${bonusTxt('weekly')}</button></div>`:''}</div>`; })():'';
@@ -1335,8 +1345,8 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="levelup.js?v=5"></script>
 <script src="rewards.js?v=8"></script>
 <script src="lvmulti.js?v=3"></script>
-<script src="mstrack.js?v=1"></script>
-<script src="cloud.js?v=11"></script>
+<script src="mstrack.js?v=2"></script>
+<script src="cloud.js?v=12"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 <script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden
    frame (#eng); this just shows that frame full-screen with its panel open, and hides it again. No second copy loads. */

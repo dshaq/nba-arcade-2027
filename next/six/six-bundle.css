@@ -1086,3 +1086,5 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).nsvg.club .lzr{transform-box:view-box;transform-origin:50% 104%;transform:rotate(calc((var(--mx,.5) - .5)*24deg))}
 :where(.k,.k *).k.club-vip .pl img{filter:drop-shadow(.45cqw 0 0 var(--thB)) drop-shadow(-.45cqw 0 0 var(--thB)) drop-shadow(0 .45cqw 0 var(--thB)) drop-shadow(0 -.45cqw 0 var(--thB)) drop-shadow(0 0 1.2cqw var(--thB)) drop-shadow(0 0 3cqw var(--thB))}
 :where(.k,.k *).k.th-glass .body{box-shadow:0 12px 22px rgba(0,0,0,.5)}
+:where(.k,.k *).k.sm.th-plat .fr{background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 2px,rgba(255,255,255,.28) 2px 3px),linear-gradient(125deg,#7d8591,#d9dee6 20%,#f4f6fa 32%,#a9b1bd 46%,#6a727e 58%,#cdd3dc 70%,#eef1f6 80%,#8d96a3 92%,#6f7783)!important}
+:where(.k,.k *).k.sm.th-plat .fr::after{opacity:.8}

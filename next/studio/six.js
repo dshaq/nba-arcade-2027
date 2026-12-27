@@ -4,7 +4,7 @@
 (function(){
 const {card,PLAYERS,TN}=SC;
 const TC2=(window.BACKS2||{}).TC2||{};
-const hx=h=>{ h=(h||'#1d428a').replace('#',''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+const hx=h=>{ h=(h||'#1d428a').replace('#',''); if(h.length===3) h=[...h].map(c=>c+c).join(''); /* Dec 26: '#222' (Brooklyn) used to come out as NaN, so its colours fell back to white */ return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
 const css=c=>`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')})`;
 const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k), lum=c=>(c[0]*299+c[1]*587+c[2]*114)/1000;
 const W=[255,255,255], K=[0,0,0];
@@ -20,6 +20,11 @@ const TALT={ATL:'#C4D600',BOS:'#BA9653',BKN:'#CD1041',CHA:'#00788C',CHI:'#41B6E6
   ORL:'#C4CED4',PHI:'#ED174C',PHX:'#E56020',POR:'#BAC3C9',SAC:'#63727A',SAS:'#00B2A9',TOR:'#753BBD',UTA:'#3E2680',WAS:'#E31837'};
 for(const [t,c] of Object.entries(TALT)) if(TN[t]){ TN[t+'*']=[TN[t][0],c]; TC2[t+'*']=TN[t][1]; }
 const shiny=f=>(f._alt=1,f);
+/* Dec 26 (Dave): NEON's lit squares in one team colour, picked so the league isn't mostly blue. Navy-led teams light up
+   in their other colour (Nuggets/Warriors/Pacers gold, Knicks/Thunder orange, Pelicans gold, Wizards red...). */
+const NEON_COL={ATL:'#e03a3e',BKN:'#e6e6e6',BOS:'#17b04a',CHA:'#00a3b4',CHI:'#ce1141',CLE:'#a8124a',DAL:'#1e7fd6',DEN:'#fec524',DET:'#1d42ba',
+  GSW:'#ffc72c',HOU:'#ce1141',IND:'#fdbb30',LAC:'#1d6fd8',LAL:'#7a3fc4',MEM:'#5fb4e8',MIA:'#e8336a',MIL:'#2f8f3a',MIN:'#78be20',NOP:'#c8a45a',
+  NYK:'#f58426',OKC:'#ef3b24',ORL:'#0a8fe0',PHI:'#ed174c',PHX:'#e56020',POR:'#e03a3e',SAC:'#8a4fd8',SAS:'#a7b0b8',TOR:'#c8102e',UTA:'#9b6bd6',WAS:'#e31837'};
 function teamPal(t,over){ if(over) return over; const A=hx((TN[t]||[0,'#1d428a'])[1]); let B=hx(TC2[t]||'#ffffff');
   if(lum(B)<40||Math.abs(lum(B)-lum(A))<35) B=mix(A,W,.55); return {A,B}; }
 
@@ -793,7 +798,7 @@ const mosaicIdea=k=>shiny(P=>glassDes('ball',false,k)(P));
 function build(fn,p,size,ext){ const t0=PLAYERS[p][2], t=fn._alt&&TN[t0+'*']?t0+'*':t0, P={t,p:teamPal(t),ln:PLAYERS[p][1],size:size||'big'}, D=fn(P);
   let h=card({...(D.o||{}),...(ext||{}),p,size:size||'big',cls:(D.cls||'')+(t!==t0?' alt':'')});
   if(t!==t0) h=h.replace(/--tc2:[^;"]*;?/,'').replace(/--tc:[^;"]*/,'--tc2:'+TN[t0][1]+';--tc:'+TN[t][1]);
-  const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, ga=glow(A,.62), gb=glow(B,.66);
+  const a=hx((TN[t]||[0,'#1d428a'])[1]), {A,B}=P.p, nc=/\bns-solid\b/.test(D.cls||'')&&NEON_COL[t0]?hx(NEON_COL[t0]):null, ga=glow(nc||A,.62), gb=glow(B,.66);
   h=h.replace('style="','style="--thA:'+css(ga)+';--thB:'+css(gb)+';--thD:'+css(mix(A,K,.55))+';'+(D.vars?D.vars+';':''));
   if(/\bth-ns\b/.test(D.cls||'')&&size!=='sm') h=h.replace(/<span class="ln" style="font-size:[\d.]+cqw">([^<]*)<\/span>/,(m,L)=>{
     if(L.length>10&&L.includes('-')){ const [a,b]=L.split(/-(.+)/); const f=Math.min(12,78/Math.max(a.length+1,b.length)).toFixed(2); return `<span class="ln two" style="font-size:${f}cqw">${a}-<br>${b}</span>`; }

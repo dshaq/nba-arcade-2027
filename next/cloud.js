@@ -16,11 +16,18 @@
 (function(){
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
   'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
-  'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch','notif'];
+  'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch','notif',
+  'ballerUnlocks','msLog','staffReset'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
 /* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
    this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
 const EPOCH = 'winter-1222';   // Dec 22: cards reset for the Winter Run (everyone keeps only their 13 Winter players' cards)
 const CARD_ONLY_FROM = ['launch-1222'];   // coming from these, only the cards reset; everything else carries over
+/* Dec 27 (Dave): reset Dave's and Dan's collected cards, Card EXP and User EXP (they tested everything before launch).
+   Only these managers; a copy saved before the mark (on any device or in the league) loses those parts. */
+const STAFF_RESET = {tag:'staff-1227', mids:['1','2']};
+const SR_CLEAR = { px:{}, own:{}, cards:{}, pxStarters:null, pxWlc:null, featured:null, ulv:null, packs:1, pkq:[], pkSel:null, dailyHeld:1, dpOpened:0, dailyNew:true, dry:0, msTier:{}, msLog:{}, unlocks:[] };
+const srNeeds = p => STAFF_RESET.mids.includes(String(LIVE.mid)) && p && p.staffReset !== STAFF_RESET.tag;
+const srApply = p => { const q={...p, ...JSON.parse(JSON.stringify(SR_CLEAR)), staffReset:STAFF_RESET.tag}; const bl={}; for(const [c,o] of Object.entries(p.ballers||{})) bl[c]={...o, exp:0}; q.ballers=bl; return q; };
 const MAXNUM = (a,b) => Math.max(+a||0, +b||0);
 const union = (a,b) => [...new Set([...(a||[]), ...(b||[])])];
 const C = window.CLOUD = { on:false, row:null, mode:'row', pushing:false, lastJSON:'', lastPull:0, err:null };
@@ -41,7 +48,9 @@ function merge(L, R, rNewer){
   // Baller EXP: higher; looks from the newer copy
   const bl = M.ballers = clone(N.ballers); for(const [c,o] of Object.entries(O.ballers||{})){ const m = bl[c] ||= {}; m.exp = MAXNUM(m.exp, o.exp); for(const k in o) if(m[k]===undefined) m[k]=o[k]; }
   // lists that only grow
-  for(const k of ['unlocked','backs','themes']) if(N[k]||O[k]) M[k] = union(N[k], O[k]);
+  for(const k of ['unlocked','backs','themes','ballerUnlocks']) if(N[k]||O[k]) M[k] = union(N[k], O[k]);
+  // Dec 27: mission tracking logs only grow (lists of dated entries); irLast from the newer copy
+  if(N.msLog||O.msLog){ const a=N.msLog||{}, b=O.msLog||{}; M.msLog={...b,...a}; for(const k of new Set([...Object.keys(a),...Object.keys(b)])) if(Array.isArray(a[k])||Array.isArray(b[k])) M.msLog[k]=union(a[k],b[k]); }
   if(N.unlocks||O.unlocks){ const seen=new Set(); M.unlocks=[...(N.unlocks||[]),...(O.unlocks||[])].filter(u=>{ const id=u.code+':'+u.at; if(seen.has(id)) return false; seen.add(id); return true; }); }
   for(const k of ['gold','portraits']) if(N[k]||O[k]) M[k] = {...(O[k]||{}), ...(N[k]||{})};
   for(const k of Object.keys(M)) if(!KEYS.includes(k)) delete M[k];   // only progress keys, never anything else
@@ -65,6 +74,8 @@ async function readRemote(){
     if(CARD_ONLY_FROM.includes(x.p.progEpoch)){ const p={...x.p, px:{}, own:{}, cards:{}, pxStarters:null, pxWlc:null, featured:null, progEpoch:EPOCH}; return {...x, p}; }
     return null; };   // saved before a reset
   row = fix(row); fb = fix(fb);
+  if(row && row.p && srNeeds(row.p)) row = {...row, p:srApply(row.p)};
+  if(fb && fb.p && srNeeds(fb.p)) fb = {...fb, p:srApply(fb.p)};
   if(row && row.p && fb && fb.p){ const rn = (row.at||0) >= (fb.at||0); return { at: Math.max(row.at||0, fb.at||0), p: merge(fb.p, row.p, rn) }; }
   return (row && row.p) ? row : fb;
 }
@@ -126,7 +137,9 @@ C.start = async function(){
     Object.assign(S, { px:{}, own:{}, cards:{}, packs:0, pkq:[], pkSel:null, dailyHeld:0, dpOpened:null, dailyNew:null, dry:0, pxDay:null, pxSeed:1, pxStarters:null, pxWlc:null,
       msTier:{}, done:{}, bonus:null, gold:{}, ballers:{}, unlocked:[], unlocks:[], backs:[], cardBack:'std', themes:[], featured:null, ulv:null });
     S._progAt = Date.now(); S.progEpoch = EPOCH; }
-  S.progLeague = lk; S.progEpoch = EPOCH; _save();
+  S.progLeague = lk; S.progEpoch = EPOCH;
+  if(srNeeds(S)){ Object.assign(S, srApply(S)); S.dcase=[]; S.dcaseReset=1; S._progAt = Date.now(); }
+  _save();
   C.on = true;
   await pull();
   await push(false);   // first time: uploads what this device already has

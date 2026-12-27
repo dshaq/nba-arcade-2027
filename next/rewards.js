@@ -8,6 +8,9 @@
    Card Element, Chat Theme, App Theme and New Baller are placeholders until the Reward Studio picks are in. */
 (function(){
 const TEAM_EXP = 50, PLAYER_EXP = 150;
+const RW_THEMES = ['hardwood','icearena','steel','ocean'];                 // Reward Studio › APP THEMES › ★ REWARD (Dec 27)
+const RW_CHATS = [['color','GB COLOR'],['dc','DREAMCAST']];                // Reward Studio › CHAT THEMES › KEEP (Dec 27)
+const RW_BALLERS = ['karl','jack','lemon'];                                 // Fade first (Dave, Dec 27), then Jack, then Lemon
 const RW = {
   STD:   {l:'+1 Standard Pack',  pk:['std',1]},
   STD2:  {l:'+2 Standard Packs', pk:['std',2]},
@@ -19,9 +22,9 @@ const RW = {
   FTX:   {l:'+Fantasy Team EXP'},
   BACK:  {l:'+Card Back Design'},
   ELEM:  {l:'+Card Element',     soon:1},
-  CHAT:  {l:'+Chat Theme',       soon:1},
-  THEME: {l:'+App Theme',        soon:1},
-  BALLER:{l:'+New Baller',       soon:1},
+  CHAT:  {l:'+Chat Theme'},
+  THEME: {l:'+App Theme'},
+  BALLER:{l:'+New Baller'},
   FCARD: {l:'Fantasy Card',      soon:1},
 };
 window.RW = RW;
@@ -29,8 +32,10 @@ window.RW = RW;
 /* Missions: the placeholder rewards, rarer from the top of each list to the bottom */
 const MS_LADDER = ['STD','FPX','FTX','BACK','BIG','ELEM'];
 try{ window.RW_PICKS = window.RW_PICKS || JSON.parse(localStorage.getItem('studio-rewards')||'null'); }catch(e){}
+/* Dec 27: Dave's Reward Studio picks as of tonight, used until the shared picks load (and if they ever can't) */
+const RW_MS0 = {"weekly:3": "FPX", "fantasy:5": "ELEM", "fantasy:4": "RARE", "duel:2": "RARE", "wlc:2": "BIG2", "wlc:7": "RARE2", "fantasy:0": "FPX", "fantasy:1": "STD", "duel:0": "FTX", "duel:1": "BIG", "duel:4": "RARE", "wlc:0": "RARE", "wlc:1": "RARE2", "wlc:3": "RARE", "wlc:6": "ELEM", "card:0": "FTX", "card:3": "FPX", "card:4": "FPX", "card:5": "FTX", "card:7": "RARE2", "run:0": "RARE2", "run:1": "RARE2", "run:2": "RARE2", "run:5": "BIG2", "run:6": "BIG2", "run:7": "STD2", "run:10": "RARE2", "run:11": "STD2", "card:9": "RARE"};
 window.msReward = (k, i, N, old) => {
-  const pk = window.RW_PICKS && RW_PICKS.ms && RW_PICKS.ms[k+':'+i]; if(pk && RW[pk]) return pk;   // Reward Studio pick
+  const pk = (window.RW_PICKS && RW_PICKS.ms && RW_PICKS.ms[k+':'+i]) || (!window.RW_PICKS && RW_MS0[k+':'+i]); if(pk && RW[pk]) return pk;   // Reward Studio pick
   if(old==='FANTASY CARD') return 'FCARD';   // (Dec 17: Trophy removed as a reward)
   if(/\+3 PACKS/.test(old)) return 'RARE';
   if(/\+2 PACKS/.test(old)) return (k==='run'||k==='season') ? 'BIG' : 'STD2';
@@ -48,8 +53,9 @@ window.msUserExp = (kind, step, steps, k) => {
 /* User Level-up rewards by level (then levels 31–40 repeat) */
 const LV_RW = {2:'STD',3:'STD',4:'BIG',5:'STD2',6:'CHAT',7:'STD',8:'BIG',9:'STD2',10:'RARE',11:'STD',12:'BALLER',13:'BIG',14:'STD2',15:'THEME',16:'STD',17:'BIG',18:'CHAT',19:'STD2',20:'RARE',
   21:'STD',22:'BIG2',23:'STD2',24:'BALLER',25:'THEME',26:'STD',27:'BIG',28:'CHAT',29:'STD2',30:'RARE2',31:'STD',32:'BIG',33:'STD2',34:'THEME',35:'BIG2',36:'BALLER',37:'STD',38:'CHAT',39:'BIG',40:'RARE2'};
-window.lvReward = L => { const pk = window.RW_PICKS && RW_PICKS.lv && RW_PICKS.lv[L]; return (pk && RW[pk]) ? pk : (LV_RW[L] || LV_RW[31 + ((L-31)%10)] || 'STD'); };
+window.lvReward = L => { const pk = (window.RW_PICKS && RW_PICKS.lv && RW_PICKS.lv[L]) || (!window.RW_PICKS && RW_LV0[L]); return (pk && RW[pk]) ? pk : (LV_RW[L] || LV_RW[31 + ((L-31)%10)] || 'STD'); };
 window.LV_RW = LV_RW;
+const RW_LV0 = {2:'BALLER',3:'RARE',4:'THEME',5:'CHAT',6:'BIG',8:'STD2',9:'FPX',10:'BALLER',12:'FTX',13:'THEME',20:'BALLER',23:'RARE',29:'RARE2',30:'BALLER'};   // Dave's Level-Up picks (Dec 27)
 
 /* Give a reward. Returns the text for the pop-up. Fantasy EXP rewards open their own pop-up afterwards. */
 function give(code, after){
@@ -58,6 +64,17 @@ function give(code, after){
   if(code==='BACK'){ const left = (typeof CB_TEAMS!=='undefined'?CB_TEAMS:[]).filter(t=>!(S.backs||[]).includes(t));
     if(left.length){ const t = left[Math.floor(Math.random()*left.length)]; (S.backs ||= []).push(t); save(); return `+Card Back Design · ${t} Team Series`; }
     addPack('std'); return '+1 Standard Pack (you have every Card Back)'; }
+  /* Dec 27 (Dave): the Level-Up looks are real now. App Themes: the 4 marked ★ REWARD in Reward Studio. Chat Themes: the 2 KEPT.
+     New Ballers: the three held back for rewards, Fade first. Once you have them all, a Big Pack instead. */
+  if(code==='THEME'){ const left = RW_THEMES.filter(t=>!(S.themes||[]).includes(t));
+    if(left.length){ const t = left[0]; (S.themes ||= []).push(t); save(); const nm=(typeof THEMES!=='undefined'&&THEMES[t]?.name)||t.toUpperCase(); return `+App Theme · ${nm}<br><small>Pick it in Profile › App Theme</small>`; }
+    addPack('big'); return '+1 Big Pack (you have every App Theme)'; }
+  if(code==='CHAT'){ const left = RW_CHATS.filter(([k])=>!(S.unlocked||[]).includes('chat:'+k));
+    if(left.length){ const [k,n] = left[0]; (S.unlocked ||= []).push('chat:'+k); save(); return `+Chat Theme · ${n}<br><small>Pick it at the top of League Chat</small>`; }
+    addPack('big'); return '+1 Big Pack (you have every Chat Theme)'; }
+  if(code==='BALLER'){ const left = RW_BALLERS.filter(c=>!(S.ballerUnlocks||[]).includes(c) && (typeof BB==='undefined' || BB.CHARS[c]));
+    if(left.length){ const c = left[0]; (S.ballerUnlocks ||= []).push(c); save(); const nm=(typeof BB!=='undefined'&&BB.CHARS[c]?.name)||c.toUpperCase(); return `+New Baller · ${String(nm).toUpperCase()}<br><small>Pick him in Profile › Your Baller</small>`; }
+    addPack('big'); return '+1 Big Pack (you have every Baller)'; }
   if(code==='FTX'){ after.push(d=>teamExp(TEAM_EXP, 'FANTASY TEAM EXP', `Every card on your Fantasy team earned ${TEAM_EXP} EXP.`, d)); return `+${TEAM_EXP} EXP for every Fantasy team card`; }
   if(code==='FPX'){ after.push(d=>playerExpPick(PLAYER_EXP, d)); return `+${PLAYER_EXP} EXP for one Fantasy player`; }
   (S.unlocks ||= []).push({code, at:Date.now()}); save();
@@ -82,14 +99,15 @@ function teamExp(x, title, desc, done){
   };
 }
 window.teamExp = teamExp;
+window.playerExpPick = (...a) => playerExpPick(...a);
 
 /* Fantasy Player EXP: pick one player on your team */
-function playerExpPick(x, done){
-  const names = (typeof myNames==='function' ? myNames() : []).filter(Boolean); if(!names.length){ done&&done(); return; }
-  const o = overlay(`<div class="sheet pxd" style="--c:var(--gold)"><h3>FANTASY PLAYER EXP</h3><p><b class="pk1">TAP ONE PLAYER</b> on your Fantasy team. His card earns <b>${x} EXP</b>.</p>
+function playerExpPick(x, done, list, msg, title){   // Dec 27: list/msg/title let the Team Duel bonus reuse it
+  const names = (list || (typeof myNames==='function' ? myNames() : [])).filter(Boolean); if(!names.length){ done&&done(); return; }
+  const o = overlay(`<div class="sheet pxd" style="--c:var(--gold)"><h3>${title||'FANTASY PLAYER EXP'}</h3><p>${msg||`<b class="pk1">TAP ONE PLAYER</b> on your Fantasy team. His card earns <b>${x} EXP</b>.`}</p>
     <div class="pxrows">${names.map(n=>{ const L=pxLv(n); return `<button class="pxr pick" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></button>`; }).join('')}</div></div>`);
-  o.querySelectorAll('.pxr.pick').forEach(r=>r.onclick=()=>{ if(o._done) return; o._done=1; const n=r.dataset.n, L0=pxLv(n); pxGain(n, x, 'Fantasy Player EXP', true); pxBarFill(r, L0, pxLv(n));
+  o.querySelectorAll('.pxr.pick').forEach(r=>r.onclick=()=>{ if(o._done) return; o._done=1; const n=r.dataset.n, L0=pxLv(n); pxGain(n, x, title?'Team Duel bonus':'Fantasy Player EXP', true); pxBarFill(r, L0, pxLv(n));
     o.querySelectorAll('.pxr.pick').forEach(q=>{ if(q!==r) q.style.opacity=.35; });
     setTimeout(()=>{ o.remove(); render(); pxNextLevel(); done&&done(); }, 1300); });
 }

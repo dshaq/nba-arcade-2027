@@ -193,7 +193,7 @@ function syncDuel(ls, mid, nameOf, today){
   LIVE.duelVoid = (()=>{ try{ return duel && duel.type!=='team' && (duel.result==null || duel.result==='void') ? (W.getDuelVoidNotice?.()||null) : null; }catch(e){ return null; } })();
   if(duel){
     const lbl=labels[duel.stat]||String(duel.stat||'').toUpperCase()||'FP';
-    Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||'Daily Duel', a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':duel.stat==='fp'?'WHO EARNS MORE FANTASY POINTS?':`WHO HAS MORE ${({pra:'POINTS + REBOUNDS + ASSISTS',dd:'POINTS + REBOUNDS + ASSISTS','reb+ast':'REBOUNDS + ASSISTS','stl+blk':'STEALS + BLOCKS',pts:'POINTS',reb:'REBOUNDS',ast:'ASSISTS',fp:'FANTASY POINTS',tpm:'3-POINTERS',ftm:'FREE THROWS',parlay:'POINTS'})[duel.stat]||lbl} TODAY?`});
+    Object.assign(DUEL,{stat:duel.type==='team'?'team':duel.stat,title:duel.theme||(duel.type==='team'?'Team Duel':'Daily Duel'), a:side(duel,1), b:side(duel,2), q:duel.type==='team'?'WHICH TEAM WINS TODAY?':duel.stat==='fp'?'WHO EARNS MORE FANTASY POINTS?':`WHO HAS MORE ${({pra:'POINTS + REBOUNDS + ASSISTS',dd:'POINTS + REBOUNDS + ASSISTS','reb+ast':'REBOUNDS + ASSISTS','stl+blk':'STEALS + BLOCKS',pts:'POINTS',reb:'REBOUNDS',ast:'ASSISTS',fp:'FANTASY POINTS',tpm:'3-POINTERS',ftm:'FREE THROWS',parlay:'POINTS'})[duel.stat]||lbl} TODAY?`});
     const tips=[DUEL.a.team,DUEL.b.team].map(t=>GAMES[t]?.time).filter(Boolean).sort(); DUEL.lock=tips[0]||'TIP-OFF';
     const val = s => { if(duel.type==='team'){ const g=GAMES[s.team]; return g&&g.score?+g.score.split('-')[0]:0; }
       const lv=E('livePlayerStats')?.[s.pid]; let v=lv?W.getDuelStatValue(lv, duel.stat):null; if(v==null) v=W.getDuelStatValue(W.findSavedStat(s.pid, LIVE.today), duel.stat); return v||0; };
@@ -226,7 +226,12 @@ function syncDuel(ls, mid, nameOf, today){
     return {m, cur, best:Math.max(r.best,cur,streaks[m.id]?.longest||0), pct:r.picked?r.correct/r.picked:null}; })
     .sort((a,b)=>b.cur-a.cur || (b.pct??-1)-(a.pct??-1) || b.best-a.best);
   const chOfM = m => TEAMS.find(t=>t.mid===String(m.id))?.ch || BB.ORDER[Number(m.id)%BB.ORDER.length];
-  DSTAND.length=0; rows.forEach(r=>DSTAND.push([r.m.display_name.replace(' (CPU)',''), String(r.m.id)===mid?null:chOfM(r.m), r.pct==null?'—':Math.round(r.pct*100), r.best||0, r.cur||0]));
+  /* Dec 27 (Dave): % correct split by run. Fall = Duels through Dec 27, Winter = from Dec 28 (locked once its days are past) */
+  const runPct = (id, a, b) => { let n=0, c=0; for(const [d,x] of Object.entries(ls.duels||{})){ if(d<a || d>b || x.result==null || x.result==='void' || x.result==='push') continue; const p=(x.picks||{})[id]; if(p==null) continue; n++; if(String(p)===String(x.result)) c++; } return n?Math.round(100*c/n):'—'; };
+  const runBest = (id, a, b) => { let run=0, bb=0; for(const d of Object.keys(ls.duels||{}).filter(d=>d>=a&&d<=b).sort()){ const x=ls.duels[d], p=(x.picks||{})[id]; if(p==null || x.result==null || x.result==='void' || x.result==='push') continue; run = String(p)===String(x.result) ? run+1 : 0; bb=Math.max(bb,run); } return bb; };
+  LIVE.dRun = {}; (ls.managers||[]).forEach(m=>{ LIVE.dRun[m.id] = {fall:runPct(m.id,'2026-10-20','2026-12-27'), winter:runPct(m.id,'2026-12-28','2027-02-21'), fallBest:runBest(m.id,'2026-10-20','2026-12-27'), winterBest:runBest(m.id,'2026-12-28','2027-02-21')}; });
+  rows.sort((a,b)=>b.cur-a.cur || ((+LIVE.dRun[b.m.id].winter)||-1)-((+LIVE.dRun[a.m.id].winter)||-1) || (b.pct??-1)-(a.pct??-1) || b.best-a.best);
+  DSTAND.length=0; rows.forEach(r=>{ const q=LIVE.dRun[r.m.id]; DSTAND.push([r.m.display_name.replace(' (CPU)',''), String(r.m.id)===mid?null:chOfM(r.m), r.pct==null?'—':Math.round(r.pct*100), r.best||0, r.cur||0, q.fall, q.winter, q.fallBest, q.winterBest, String(r.m.id)]); });
   FSTAND.length=0; (ls.managers||[]).map(m=>{ let hit=0, n=0; for(const st of Object.values(ls.futures||{})){ const p=st.picks?.[m.id]; if(p==null||!st.result) continue; n++; if(p===st.result) hit++; } return [m.display_name.replace(' (CPU)',''), String(m.id)===mid?null:chOfM(m), hit, n]; })
     .filter(r=>r[3]).sort((a,b)=>b[2]-a[2]).forEach(r=>FSTAND.push(r));
 }
@@ -279,9 +284,14 @@ function syncWlc(ls, mid){
   const chOfId = id => TEAMS.find(t=>t.mid===String(id))?.ch || BB.ORDER[Number(id)%BB.ORDER.length];
   C_LINEUPS.length=0; (ls.managers||[]).filter(m=>String(m.id)!==mid).forEach(m=>C_LINEUPS.push([m.display_name.replace(' (CPU)',''), chOfId(m.id), L[m.id]?.saved?L[m.id].picks:[]]));
   // Season standings (Fall points, total, win %)
-  CSTAND.length=0; try{ const {T}=W.wlcPointsTable();
-    (ls.managers||[]).map(m=>({m, ...(T[String(m.id)]||{run:0,total:0,wins:0,weeks:0})})).sort((a,b)=>b.run-a.run||b.total-a.total)
-      .forEach(r=>CSTAND.push([r.m.display_name.replace(' (CPU)',''), String(r.m.id)===mid?null:chOfId(r.m.id), r.run, r.total, r.weeks?Math.round(100*r.wins/r.weeks)+'%':'—'])); }catch(e){}
+  /* Dec 27 (Dave): Challenge points by run. Fall = weeks through Dec 21 (the last Fall Challenge ends tonight, Dec 27), Winter = weeks from Dec 28 */
+  CSTAND.length=0; try{ const wk=ls.wlc?.weeks||{}, res=ls.wlc?.results||{}, bonus=+E('typeof WLC_WIN_BONUS!=="undefined"?WLC_WIN_BONUS:1')||0, T={};
+    for(const w of Object.keys(res).filter(w=>wk[w] && !wk[w].testers && wk[w].status==='final').sort()){ const r=res[w], sc=Object.entries(r.scores||{}).map(([id,f])=>[String(id),+f||0]), win=(r.winners||[]).map(String), fall=w<'2026-12-28', winter=w>='2026-12-28'&&w<='2027-02-21';
+      for(const [id,f] of sc){ const pts=sc.filter(([o,g])=>o!==id&&g<f).length+(win.includes(id)?bonus:0), t=T[id]||(T[id]={fall:0,winter:0,total:0,wins:0,weeks:0,fw:0,fwk:0,ww:0,wwk:0}); t.total+=pts; t.weeks++; if(win.includes(id)) t.wins++;
+        if(fall){ t.fall+=pts; t.fwk++; if(win.includes(id)) t.fw++; } if(winter){ t.winter+=pts; t.wwk++; if(win.includes(id)) t.ww++; } } }
+    LIVE.cRun=T;
+    (ls.managers||[]).map(m=>({m, ...(T[String(m.id)]||{fall:0,winter:0,total:0,wins:0,weeks:0})})).sort((a,b)=>b.winter-a.winter||b.total-a.total||b.fall-a.fall)
+      .forEach(r=>CSTAND.push([r.m.display_name.replace(' (CPU)',''), String(r.m.id)===mid?null:chOfId(r.m.id), r.fall, r.total, r.weeks?Math.round(100*r.wins/r.weeks)+'%':'—', r.winter, String(r.m.id)])); }catch(e){ console.warn('[standings]', e); }
   // Live chart numbers once the week is locked
   LIVE.series=null;
   /* Dec 25: each player's Challenge FP/G comes from the same calculation as the leaderboard (live games and swaps

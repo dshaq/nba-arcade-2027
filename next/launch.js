@@ -7,11 +7,13 @@
    Preview the launch look without touching the real league: add ?launch to the address (stays on the test league). */
 window.LAUNCH = {
   on: true,                               // Dec 20: LAUNCHED (Dave)
-  locked: ['missions','cards'],          // greyed out at launch
+  locked: [],                            // Dec 27 (Dave): Cards, Card EXP, User EXP + levels, Missions and Rewards unlocked (was ['missions','cards'])
   unlockAt: '2026-12-28',                 // shown on the lock note
 };
 (() => { const q = new URLSearchParams(location.search);
   LAUNCH.look = LAUNCH.on || q.has('launch');                    // Starter cards + locked pages
   LAUNCH.league = q.get('league') || (LAUNCH.on ? '' : 'next');  // '' = the real league
   if(LAUNCH.look) document.documentElement.classList.add('launch');
+  /* Dec 27: Starter-only cards (every card shown as its Starter, no pop-ups) only while Cards are locked */
+  LAUNCH.starterOnly = () => !!(LAUNCH.look && LAUNCH.locked.includes('cards'));
 })();

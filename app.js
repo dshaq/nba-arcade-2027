@@ -2113,7 +2113,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122701;
+const APP_BUILD = 2026122702;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -5246,7 +5246,8 @@ async function applyDuelPlan(dk, save=true){
   const tips = plan.map(t=>sched.tipByTeam?.[t]).filter(Boolean).map(x=>new Date(x).getTime());
   const theme = duelThemeFor(dk);
   leagueState.duels[dk] = {...cur, type:'team', stat:'team', team1:plan[0], team2:plan[1], pid1:null, pid2:null,
-    ...(theme?.stat==='team' ? {theme:theme.name, prompt:theme.prompt} : {}),
+    // Dec 27 (Dave): a player-theme title (e.g. FREE THROW FRIDAY) never stays on a Duel that became a Team Duel
+    ...(theme?.stat==='team' ? {theme:theme.name, prompt:theme.prompt} : {theme:null, prompt:'Which team wins today?'}),
     picks, pickedAt, ...(tips.length ? {lockAt:new Date(Math.min(...tips)).toISOString()} : {})};
   if(save) await saveLeagueState();
   return true;

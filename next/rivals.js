@@ -122,9 +122,13 @@ function sdData(mode, run){
     if(run!=='season') return rvFantasy(run==='winter'?2:1);
     const tot={}; for(const L of [rvFantasy(1), rvWinterOn()?rvFantasy(2):[]]) for(const r of L){ const [w,l]=r.a.split('-').map(Number), t=tot[r.n]||(tot[r.n]={...r,w:0,l:0,b:0}); t.w+=w; t.l+=l; t.b+=r.b; }
     return Object.values(tot).sort((x,y)=>y.w-x.w||y.b-x.b).map(t=>({...t, a:`${t.w}-${t.l}`})); }
-  if(run==='winter') return null;   // Duel/Challenge by run: next
-  if(mode==='duel') return DSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:r[2]==='—'?'—':r[2]+'%', b:r[3], ch:r[1]==null?S.active:r[1]}));
-  return CSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:r[3], b:r[4], ch:r[1]==null?S.active:r[1]}));
+  /* Dec 27 (Dave): Duel and Challenge split by run too (Fall = through Dec 27, Winter = from Dec 28) */
+  const pc=v=>v==null||v==='—'?'—':v+'%', num=v=>v==='—'||v==null?-1:+v;
+  if(mode==='duel'){ const ai=run==='fall'?5:run==='winter'?6:2, bi=run==='fall'?7:run==='winter'?8:3;
+    return DSTAND.map(r=>({n:r[1]==null?ME.name:r[0], me:r[1]==null, a:pc(r.length>5?r[ai]:r[2]), b:(r.length>5?r[bi]:r[3])||0, s:num(r.length>5?r[ai]:r[2]), ch:r[1]==null?S.active:r[1]})).sort((x,y)=>run==='season'?0:(y.s-x.s)||(y.b-x.b)); }
+  const C=(typeof LIVE!=='undefined'&&LIVE.cRun)||{};
+  return CSTAND.map(r=>{ const t=C[r[6]]||{}, w=run==='fall'?[t.fw,t.fwk]:run==='winter'?[t.ww,t.wwk]:[t.wins,t.weeks];
+    return {n:r[1]==null?ME.name:r[0], me:r[1]==null, a:run==='fall'?r[2]:run==='winter'?(r[5]??0):r[3], b:w[1]?Math.round(100*w[0]/w[1])+'%':(r.length>5?'—':r[4]), ch:r[1]==null?S.active:r[1]}; }).sort((x,y)=>(+y.a||0)-(+x.a||0));
 }
 const SD_COLS = {fantasy:['W-L','FP'], duel:['CORRECT','BEST STREAK'], challenge:['PTS','WIN %']};
 const SD_MODES = [['fantasy','FANTASY','var(--orange)'],['duel','DUEL','var(--pink)'],['challenge','CHALLENGE','var(--gold)']];

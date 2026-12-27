@@ -48,9 +48,9 @@ const met = n => Object.keys(got(n)).length>0;
 const hasR = (n,r) => !!got(n)[r] || (met(n) && pxLv(n).lv >= CRK[r].lv);
 const rarities = n => CR.filter(r=>hasR(n,r.k)).map(r=>r.k);
 /* Dec 16: which rarity a card shows. Yours everywhere; on another manager's Roster page, the one HE chose (shared via the league) */
-const cardR = (n, mid) => { if(window.LAUNCH && LAUNCH.look) return 'starter'; if(mid && typeof LIVE!=='undefined' && LIVE.on && String(mid)!==String(LIVE.mid)){ const r=(((LIVE.E('leagueState')||{}).cardShow||{})[mid]||{})[LIVE.pid.get(n)]; return CRK[r]?r:'starter'; } return shownR(n); };
+const cardR = (n, mid) => { if(window.LAUNCH && LAUNCH.starterOnly()) return 'starter'; if(mid && typeof LIVE!=='undefined' && LIVE.on && String(mid)!==String(LIVE.mid)){ const r=(((LIVE.E('leagueState')||{}).cardShow||{})[mid]||{})[LIVE.pid.get(n)]; return CRK[r]?r:'starter'; } return shownR(n); };
 const cardShowSet = (n, r) => { try{ if(typeof cardShowSync==='function') cardShowSync(n, r); }catch(e){} };
-const shownR = n => { if(window.LAUNCH && LAUNCH.look) return 'starter';   // launch: everyone sees Starter cards until Dec 28
+const shownR = n => { if(window.LAUNCH && LAUNCH.starterOnly()) return 'starter';   // launch: everyone saw Starter cards until Cards unlocked (Dec 27)
   return shownR0(n); };
 const shownR0 = n => { const s=(S.px[n]||{}).show; if(s && hasR(n,s)) return s; const L=rarities(n); return L[L.length-1]||'starter'; };
 function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return false; g[r]=1; save(); return true; }
@@ -59,9 +59,9 @@ function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return fa
 var notifOn = k => ((S.notif||{})[k] !== false);
 /* Dec 22 (Dave): a new card from using a player gets its own pop-up saying why (same look as the level-up pop-up).
    Until Cards launch on Dec 28 cards are still collected, quietly. */
-const NC_WHY = {roster:'ADDED TO FANTASY TEAM', 'Duel pick':'SELECTED IN DUEL', 'Called the Duel':'SELECTED IN DUEL', 'Challenge line-up':'SELECTED IN CHALLENGE', 'Fantasy starter':'ADDED TO FANTASY TEAM'};
+const NC_WHY = {roster:'ADDED TO FANTASY TEAM', 'Duel pick':'SELECTED IN DUEL', 'Team Duel pick':'TEAM DUEL GIFT', 'Called the Duel':'SELECTED IN DUEL', 'Challenge line-up':'SELECTED IN CHALLENGE', 'Fantasy starter':'ADDED TO FANTASY TEAM'};
 const NCQ = [];
-function collectStarter(n, quiet, why){ if(!n || !P(n).n) return; if(!notifOn('cards') || (window.LAUNCH && LAUNCH.look)) quiet=true;
+function collectStarter(n, quiet, why){ if(!n || !P(n).n) return; if(!notifOn('cards') || (window.LAUNCH && LAUNCH.starterOnly())) quiet=true;
   if(unlockR(n,'starter') && !quiet){ NCQ.push([n, NC_WHY[why]||'NEW CARD']); setTimeout(ncNext, 500); } }
 function ncNext(prev){
   if((!prev && document.querySelector('.ncpop')) || !NCQ.length) return;
@@ -224,10 +224,16 @@ window.pxBarFill = pxBarFill;
 /* Fantasy: once a day, yesterday's starters collect their EXP */
 function pxDaily(){ if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards')) return;
   if(S.pxDay===TODAY || !S.greeted || document.querySelector('#app>.ov,.greet,.vss')) return;
-  const yest = (S.pxStarters||[]).filter(Boolean);
+  const yest = (S.pxStarters||[]).filter(Boolean), sday = S.pxDay;
   S.pxDay=TODAY; S.pxStarters=(S.fl&&S.fl.act||[]).filter(Boolean); save();
   if(!yest.length) return;
-  const rows=yest.map(n=>[n, Math.max(4, Math.round((+P(n).f||8)*(.35+hsh(n+TODAY)*.3)))]);
+  /* Dec 27: on the real league the EXP is half the Fantasy Points he really scored that day (players who didn't play get none) */
+  let rows;
+  if(typeof LIVE!=='undefined' && LIVE.on){ const ls=LIVE.E('leagueState')||{}, d=String(sday||'').replace(/-/g,''), fp={}, seen=new Set();
+    for(const e of Object.values(ls.playerStats||{})){ if(String(e.date)!==d) continue; const k=e.pid+'_'+d; if(seen.has(k)) continue; seen.add(k); fp[String(e.pid)]=(+e.fp||0); }
+    rows=yest.map(n=>{ const f=fp[String(LIVE.pid.get(n))]; return f==null?null:[n, Math.max(4, Math.round(f*.5))]; }).filter(Boolean);
+    if(!rows.length) return; }
+  else rows=yest.map(n=>[n, Math.max(4, Math.round((+P(n).f||8)*(.35+hsh(n+TODAY)*.3)))]);
   const o=overlay(`<div class="sheet pxd" style="--c:var(--green)"><h3>YESTERDAY'S STARTERS</h3><p>Every player you started yesterday earned EXP. Level them up to unlock add-ons for their cards.</p>
     <div class="pxrows">${rows.map(([n,x])=>{ const L=pxLv(n); return `<div class="pxr" data-n="${escA(n)}"><div class="cw">${scard(n,{noTap:1,noinj:1})}</div><div class="mid"><b>${P(n).n}</b>
       <div class="xb"><i style="width:${L.pct}%"></i></div><small>LV ${L.lv} · ${L.max?'MAX':`${L.need} TO LV ${L.lv+1}`}</small></div><span class="gx">+${x}</span></div>`; }).join('')}</div>
@@ -244,9 +250,23 @@ function pxDaily(){ if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('c
 const cx_duelPick = duelPick;
 duelPick = function(short, el){
   const had=S.done.duel; const r=cx_duelPick.apply(this, arguments);
-  setTimeout(()=>{ if(!had && S.done.duel===short){ const d=[DUEL.a,DUEL.b].find(x=>x.short===short); if(d && !d.img && P(d.name).n) pxGain(d.name, 15, 'Duel pick'); } }, 400);
+  /* Dec 27: the real league's pick is saved first (async), so wait for it before checking */
+  Promise.resolve(r).then(()=>setTimeout(()=>{ if(had || S.done.duel!==short) return; const d=[DUEL.a,DUEL.b].find(x=>x.short===short); if(!d) return;
+    if(d.img || d.sub==='TEAM'){ teamDuelGift(d.team||d.short); return; }
+    if(P(d.name).n) pxGain(d.name, 15, 'Duel pick'); }, 150));
   return r;
 };
+/* Dec 27 (Dave): picking a team in a Team Duel gives you the Starter card of a player from that NBA team you don't have yet.
+   Already have every player from that team → 40 Player EXP for one of them (you pick). */
+const TEAM_DUEL_XP = 40;
+function teamDuelGift(t){
+  if(!t || xpLocked()) return;
+  const team = (typeof PL!=='undefined'?PL:[]).filter(p=>p.n && p.t===t), fresh = team.filter(p=>!met(p.n));
+  if(fresh.length){ const pick = fresh[Math.floor(Math.random()*fresh.length)].n; collectStarter(pick, false, 'Team Duel pick'); return; }
+  const names = team.slice().sort((a,b)=>(+b.f||0)-(+a.f||0)).map(p=>p.n).filter(n=>pxLv(n).lv<LV_MAX).slice(0,15);
+  if(names.length && window.playerExpPick) setTimeout(()=>playerExpPick(TEAM_DUEL_XP, null, names, `You have every ${(TEAM_FULL[t]||t).toUpperCase()} card. <b class="pk1">TAP ONE PLAYER</b> from the team you picked. His card earns <b>${TEAM_DUEL_XP} EXP</b>.`, 'TEAM DUEL BONUS'), 600);
+}
+window.teamDuelGift = teamDuelGift;
 const cx_ydSplash = ydSplash;
 ydSplash = function(){
   const before=!!document.querySelector('.dsplash'); cx_ydSplash(); const g=document.querySelector('.dsplash');
@@ -460,7 +480,7 @@ openPlayer = function(n, actions=[]){
 /* hooks */
 /* collecting STARTER cards: anyone on your roster (drafted, picked up, traded for) is collected quietly; a draft pick says so */
 const cx_render = render;
-render = function(){ const r=cx_render.apply(this, arguments); try{ for(const n of myNames()) if(n && !met(n)) collectStarter(n, !!(window.LAUNCH && LAUNCH.look), 'roster'); }catch(e){} return r; };
+render = function(){ const r=cx_render.apply(this, arguments); try{ for(const n of myNames()) if(n && !met(n)) collectStarter(n, !!(window.LAUNCH && LAUNCH.starterOnly()), 'roster'); }catch(e){} return r; };
 if(typeof drPick==='function'){ const cx_drPick=drPick; drPick=function(n, auto){ const who=drOnClock(); const r=cx_drPick.apply(this, arguments); if(who===0) collectStarter(n); return r; }; }
 AFTER.cards = (prev => () => { prev && prev(); setTimeout(()=>{ if(cur==="cards") pxDaily(); }, 400); })(AFTER.cards);
 

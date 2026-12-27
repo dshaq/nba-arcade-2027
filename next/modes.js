@@ -408,6 +408,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .dtab .r.me{background:rgba(57,255,106,.06);color:var(--green)}
 .dtab .r .cs{color:var(--gold)}
 .dtab .cap{font-size:5px;color:var(--t3);padding:8px;line-height:1.7}
+.dtab.c4 .h,.dtab.c4 .r,.ctab.c4 .h,.ctab.c4 .r{grid-template-columns:18px 24px 1fr 36px 38px 38px 38px;gap:4px}
 
 /* Challenge (like the live Weekly Line-up Challenge) */
 .cz{--mc:var(--orange)}
@@ -1055,13 +1056,15 @@ document.head.insertAdjacentHTML('beforeend','<style>.st{--mc:var(--blue)}.hbtns
 function standBody(tab){
   if(tab==='duel'||tab==='fut'){
     const daily=tab==='duel', rows=daily?DSTAND:FSTAND;
-    return `<div class="dtab"><div class="cap">${daily?'DAILY DUEL · RANKED BY CURRENT STREAK · TIEBREAK: % CORRECT':'FUTURES DUEL · RANKED BY CORRECT PICKS'}</div>
-      <div class="h"><span></span><span>USER</span><span>${daily?'% CORRECT':'CORRECT'}</span><span>${daily?'BEST STREAK':'PICKS'}</span><span>${daily?'CURRENT':'HIT %'}</span></div>
+    /* Dec 27 (Dave): no overall % CORRECT; Fall % and Winter % side by side */
+    const pc=v=>v==null||v==='—'?'—':v+'%';
+    return `<div class="dtab ${daily?'c4':''}"><div class="cap">${daily?'DAILY DUEL · RANKED BY CURRENT STREAK · TIEBREAK: WINTER % CORRECT':'FUTURES DUEL · RANKED BY CORRECT PICKS'}</div>
+      <div class="h"><span></span><span>USER</span>${daily?'<span>FALL %</span><span>WINTER %</span><span>BEST STREAK</span><span>CURRENT</span>':'<span>CORRECT</span><span>PICKS</span><span>HIT %</span>'}</div>
       ${rows.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span>
-        ${daily?`<span>${r[2]==='—'?'—':r[2]+'%'}</span><span>${r[3]}</span><span class="cs">${r[4]?'🔥 '+r[4]:'—'}</span>`:`<span>${r[2]}</span><span>${r[3]}</span><span class="cs">${r[3]?Math.round(100*r[2]/r[3])+'%':'—'}</span>`}</div>`; }).join('')||'<div class="note">No picks yet.</div>'}</div>`;
+        ${daily?`<span>${pc(r.length>5?r[5]:r[2])}</span><span>${pc(r[6])}</span><span>${r[3]}</span><span class="cs">${r[4]?'🔥 '+r[4]:'—'}</span>`:`<span>${r[2]}</span><span>${r[3]}</span><span class="cs">${r[3]?Math.round(100*r[2]/r[3])+'%':'—'}</span>`}</div>`; }).join('')||'<div class="note">No picks yet.</div>'}</div>`;
   }
-  return `<div class="ctab"><div class="h"><span></span><span>WEEKLY CHALLENGE</span><span>FALL PTS</span><span>TOTAL PTS</span><span>WIN %</span></div>
-      ${CSTAND.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span><span class="fp">${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span></div>`; }).join('')}</div>
+  return `<div class="ctab c4"><div class="h"><span></span><span>WEEKLY CHALLENGE</span><span>WINTER PTS</span><span>FALL PTS</span><span>TOTAL PTS</span><span>WIN %</span></div>
+      ${CSTAND.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span><span class="fp">${r[5]??0}</span><span>${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span></div>`; }).join('')}</div>
       <div class="note">Each week: 1st place earns 3 points, 2nd earns 2, 3rd earns 1.</div>`;
 }
 function standPop(kind){

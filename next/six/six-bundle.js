@@ -45,6 +45,11 @@ function finalCourt(o){
   const plaque=(cy)=>{ const x0=125-pw/2, x1=125+pw/2, y0=cy-ph/2, y1=cy+ph/2;   // stepped (pixel-cut) ends
     return `<path d="M${x0+st*2} ${y0}H${x1-st*2}V${y0+st}H${x1-st}V${y0+st*2}H${x1}V${y1-st*2}H${x1-st}V${y1-st}H${x1-st*2}V${y1}H${x0+st*2}V${y1-st}H${x0+st}V${y1-st*2}H${x0}V${y0+st*2}H${x0+st}V${y0+st}H${x0+st*2}Z" fill="${P.plaque}"/>`; };
   const label=(cy,rot)=>`${plaque(cy)}<text x="${125+ls/2}" y="${cy+fs/2}" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${fs}" letter-spacing="${ls}" fill="${P.plaqueText}" ${rot?`transform="rotate(180 125 ${cy})"`:''}>NBA ARCADE</text>`;
+  // Dec 26 (Dave): the NBA ARCADE logo (as in the app's top bar) painted along both sides of the floor, like an arena name,
+  // instead of name plaques behind the hoops. Bevelled like the app logo: light top edge, shaded depth.
+  const LG=o.logo||P.logo||{nba:'#3c8cff', arc:'#ffb020', depth:'#0b1d47', hi:'#cfe6ff'};
+  const logo=(cx,rot)=>{ const fz=9.6, ls2=1, t=(dx,dy,fa,fb)=>`<text x="${cx+dx}" y="${175+fz/2+dy}" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="${fz}" letter-spacing="${ls2}"><tspan fill="${fa}">NBA</tspan> <tspan fill="${fb}">ARCADE</tspan></text>`;
+    return `<g transform="rotate(${rot} ${cx} 175)">${t(1.6,1.6,'#000','#000')}${t(1.1,1.1,LG.depth,LG.depthB||LG.depth)}${t(-.45,-.45,LG.hi,LG.hiB||LG.hi)}${t(0,0,LG.nba,LG.arc)}</g>`; };
   // the big centre ball: lightly pixelated, turned 90° so the curved seams sit top and bottom like a real ball
   const bl=o.ballLine||L, cols={line:{hex:bl, rgb:hexRgb(bl)}, fill:{hex:P.ball, rgb:hexRgb(P.ball)}};
   const centre = `<g transform="rotate(90 125 175)"><circle cx="125" cy="175" r="21" fill="${P.ball}"/>${BALL(125,175,21,P.seam||'#2a1000','none',1.8)}</g>`;
@@ -66,11 +71,13 @@ function finalCourt(o){
     <rect x="16" y="16" width="218" height="318" rx="5" fill="none" stroke="${fc}" stroke-width="1.4"/><rect x="21" y="21" width="208" height="308" rx="3" fill="none" stroke="${fc}" stroke-width=".8"/>
     ${keys}${o.underlay?court('#000',sw+2.2,.35):''}${court(L,sw)}
     ${centre}
-    ${label(28.5,true)}${label(321.5,false)}
+    ${logo(63,-90)}${logo(187,90)}
     <rect x="9" y="9" width="232" height="332" rx="8" fill="url(#sc-${id})"/></svg>`;
 }
 
-const FINAL_PAL = {stock:'#f7f8fc', field:'#1a3f9e', field2:'#2b5bd2', line:'#eef2ff', ball:'#f07a26', seam:'#2a1000', text:'#eef2ff', key:'#14327f', plaque:'#c8102e', plaqueText:'#ffffff'};
+/* Dec 26 (Dave): the standard back is blue and white only: white ball with blue seams, no red plaques; logo in light blue + white */
+const FINAL_PAL = {stock:'#f7f8fc', field:'#1a3f9e', field2:'#2b5bd2', line:'#eef2ff', ball:'#ffffff', seam:'#1a3f9e', text:'#eef2ff', key:'#14327f', plaque:'#c8102e', plaqueText:'#ffffff',
+  logo:{nba:'#9cc8ff', arc:'#ffffff', depth:'#0a1f5c', hi:'#e6f1ff'}};
 const NBA_RED='#c8102e';
 const lum = h => { const [r,g,b]=hexRgb(h); return (r*299+g*587+b*114)/1000; };
 function teamPal(t){
@@ -78,7 +85,8 @@ function teamPal(t){
   const mix=(h,k)=>'#'+hexRgb(h).map(v=>Math.round(Math.min(255,v*k)).toString(16).padStart(2,'0')).join('');
   const apron=mix(a,.5), contrast=Math.abs(lum(b)-lum(apron))>70;
   return {stock:'#f7f8fc', field:mix(a,.85), field2:mix(a,1.18), apron, line:'#ffffff', ball:'#f07a26', seam:'#2a1000', text:'#ffffff', frame: light&&contrast?b:'#ffffff', key: mix(a,.62),
-    plaque: light&&contrast?b:'#ffffff', plaqueText: apron};
+    plaque: light&&contrast?b:'#ffffff', plaqueText: apron,
+    logo:{nba:'#ffffff', arc: light&&contrast?b:'#ffffff', depth: mix(a,.35), hi:'#ffffff'}};
 }
 window.BACKS2={finalCourt,teamPal,FINAL_PAL,NBA_RED,TC,TC2};
 

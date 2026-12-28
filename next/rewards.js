@@ -7,7 +7,7 @@
    Packs are real (Standard / Big / Rare). Card Back designs are real (a Team Series back you don't have yet).
    Card Element, Chat Theme, App Theme and New Baller are placeholders until the Reward Studio picks are in. */
 (function(){
-const TEAM_EXP = 50, PLAYER_EXP = 150;
+const TEAM_EXP = 15, PLAYER_EXP = 50;   // Dec 28 (Dave: progression too fast): were 50 and 150
 const RW_THEMES = ['hardwood','icearena','steel','ocean'];                 // Reward Studio › APP THEMES › ★ REWARD (Dec 27)
 const RW_CHATS = [['color','GB COLOR'],['dc','DREAMCAST']];                // Reward Studio › CHAT THEMES › KEEP (Dec 27)
 const RW_BALLERS = ['karl','jack','lemon'];                                 // Fade first (Dave, Dec 27), then Jack, then Lemon
@@ -116,9 +116,12 @@ function playerExpPick(x, done, list, msg, title){   // Dec 27: list/msg/title l
 function userExp(x){
   if((window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'))) return;   // Dec 21: no EXP until Cards unlock
   const ch = S.active, b = lvOf(B(ch).exp).lv; B(ch).exp += x; save();
-  const a = lvOf(B(ch).exp).lv; if(a > b && !(typeof notifOn==='function' && !notifOn('user'))) setTimeout(()=>lvRewards(ch, b, a), 700);
+  const a = lvOf(B(ch).exp).lv, from = Math.max(b, S.lvPaid||0);   // Dec 28: a level is rewarded once, even after the curve got steeper
+  if(a > from){ S.lvPaid = a; save(); if(!(typeof notifOn==='function' && !notifOn('user'))) setTimeout(()=>lvRewards(ch, from, a), 700); }
 }
 window.userExp = userExp;
+/* Dec 28: Level-Up rewards are paid once per level; levels already reached under the old, faster curve stay paid */
+if(S.lvPaid==null){ let x=(S.ballers?.[S.active]?.exp)||0, l=1; while(x>=60+l*40){ x-=60+l*40; l++; } S.lvPaid=l; save(); }
 function lvRewards(ch, from, to){
   const after = [], lines = [];
   for(let L=from+1; L<=to; L++) lines.push(give(lvReward(L), after));

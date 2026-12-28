@@ -257,6 +257,7 @@ duelDaily = function(){
 };
 const _duelPick = duelPick;
 duelPick = async function(short, el){
+  if(LIVE.on && window.duelLockedNow && duelLockedNow() && !S.done.duel){ say('🔒 Picks are locked · the Duel is under way'); render(); return; }
   if(!LIVE.on) return _duelPick(short, el);
   if(S.done.duel) return;
   if(duelVoid()){ say('No contest today · this Duel won\'t count'); return; }
@@ -278,7 +279,9 @@ function syncWlc(ls, mid){
   const L=(ls.wlc?.lineups?.[wk])||{}, my=L[mid];
   S.wphase = LIVE.week && W.isWlcLocked(wk) ? 'live' : 'open';
   S.wsaved = !!my?.saved;
-  if(my?.saved) S.party=[...my.picks]; else S.party=(S.party||[]).filter(n=>pool.some(p=>p.n===n));
+  /* Dec 28 (Dave): a new week starts with nothing picked (last week's unsaved picks used to carry over when they were in the new pool) */
+  if(my?.saved) S.party=[...my.picks]; else S.party=(S.partyWk===wk?(S.party||[]):[]).filter(n=>pool.some(p=>p.n===n));
+  if(pool.length) S.partyWk=wk;
   if(LIVE.week){ const [ws,we]=W.wlcWeekRange(wk), f=d=>W.statDateObj(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
     LIVE.wlcDates=`${f(ws)} – ${f(we)}${week.tipoffTime&&!W.isWlcLocked(wk)?' · LOCKS '+new Date(week.tipoffTime).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()+' ET':''}`; }
   const chOfId = id => TEAMS.find(t=>t.mid===String(id))?.ch || BB.ORDER[Number(id)%BB.ORDER.length];
@@ -436,6 +439,8 @@ const _fpFor = fpFor;
 fpFor = function(p){
   if(!LIVE.on) return _fpFor(p);
   if(fpMode()==='AVG') return (+p.f).toFixed(1);
+  /* Dec 28: before a run's first week (LIVE.pre) Monday is shown as 'today', and it was showing that evening's FP from the old run */
+  if(LIVE.pre) return '—';
   if(FZ.day===TODAY_I) return GAMES[p.t] ? p.td : '—';
   const d=LIVE.W.ymd(new Date(+WEEK_START(MU.week)+FZ.day*864e5+432e5)), e=(LIVE.byPid.get(String(p.id))||[]).find(x=>String(x.date)===d);
   return e ? Math.round(e.fp||0) : '—';

@@ -534,8 +534,10 @@ function lifebar(v, other){
   const mx=Math.max(v,other), lead=v>=other, pct=mx>0?Math.round(100*v/mx):100;
   return `<div class="lbar ${lead?'lead':''}"><i style="width:${pct}%"></i></div>`;
 }
+/* Dec 28 (Dave): past the Duel's lock time with no pick → no SELECT buttons, just a locked notice */
+window.duelLockedNow = () => typeof LIVE!=='undefined' && LIVE.on && !!LIVE.duel?.lockAt && Date.now() >= Date.parse(LIVE.duel.lockAt);
 function duelDaily(){
-  const pick=S.done.duel, A=DUEL.a, B=DUEL.b, live=gs()==='live' && !!pick;
+  const pick=S.done.duel, A=DUEL.a, B=DUEL.b, lk=duelLockedNow() && !pick, live=(gs()==='live' || duelLockedNow()) && (!!pick || lk);
   const sub = p => p.img ? (GAMES[p.team]&&GAMES[p.team].score ? `${GAMES[p.team].final?'FINAL':'LIVE'} · ${GAMES[p.team].score}` : `${GAMES[p.team]?GAMES[p.team].time+' ':''}${GAMES[p.team]?(GAMES[p.team].home?'vs ':'@ ')+GAMES[p.team].opp:''}`)
     : `${duelAvg(p.name)} ${DUEL_STAT.short}/G`;
   /* layout options (Dec 7 round, ?dv=A|B|C|D): every number shows once; the card already carries the name */
@@ -546,7 +548,7 @@ function duelDaily(){
   const f = DV ? (p,v,o,k)=>{
       /* Dec 21 (Dave): tapping a card opens the player's profile like everywhere else; SELECT under it makes the pick */
       const cls=`ftr ${pick===p.short?'p1':pick&&!live?'dim':''} ${k} dv${DV}`, tap = p.img ? '' : `data-pn="${String(p.name).replace(/"/g,'&quot;')}" onclick="openPlayer(this.dataset.pn)"`;
-      const selB = (pick||nc) ? '' : `<button class="dsel" data-act="1" onclick="event.stopPropagation();duelPick('${p.short}',this.closest('.ftr'))">SELECT</button>`;
+      const selB = (pick||nc||lk) ? '' : `<button class="dsel" data-act="1" onclick="event.stopPropagation();duelPick('${p.short}',this.closest('.ftr'))">SELECT</button>`;
       const num = live ? v : avgOf(p);
       if(DV==='A') return `<div class="${cls}" ${tap}>${live?lifebar(v,o):''}${duelCard(p, live?`<b class="big">${v}</b> ${DUEL_STAT.short}`:`${num} ${DUEL_STAT.short}/G`)}<span class="p1tag">YOUR PICK</span>${selB}</div>`;
       if(DV==='B') return `<div class="${cls}" ${tap}>${duelCard(p,'')}<span class="p1tag">YOUR PICK</span>${selB}</div>`;
@@ -559,6 +561,7 @@ function duelDaily(){
     : DV==='D' ? `<div class="vsbig dvD"><span>VS</span><i>${teamLive?'LIVE':live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</i></div>`
     : `<div class="vsbig">VS</div>`;
   const alert = nc ? `<div class="alert nc"><b>NO CONTEST</b><span>${(()=>{ const o=duelOutNames(); return o.length?o.join(' &amp; ')+' '+(o.length>1?'ARE':'IS')+' OUT · ':''; })()}TODAY'S DUEL WON'T COUNT · STREAKS HOLD</span></div>`
+    : lk ? `<div class="alert"><b>🔒 PICKS ARE LOCKED</b>&nbsp;THE DUEL IS UNDER WAY · BACK TOMORROW</div>`
     : !pick ? `<div class="alert"><span class="w">!</span>PICK BY ${DUEL.lock} ET</div>`
     : live ? '' : `<div class="alert ok">✓ DUEL BEGINS AT ${DUEL.lock} ET</div>`;
   const futs = pick && futuresToday();
@@ -567,7 +570,7 @@ function duelDaily(){
       <div class="dtitle">${DUEL.title.toUpperCase()}</div><div class="dsub">${DUEL.q||'WHO MAKES MORE 3-POINTERS TODAY?'}</div>
       <div class="fighters ${live?'on':''} ${nc?'nc':''} ${DV?'dv dv'+DV:''}">${f(A,DUEL_STAT.a,DUEL_STAT.b,'fa')}${mid}${f(B,DUEL_STAT.b,DUEL_STAT.a,'fb')}</div>${DV==='B'?(()=>{ const x=live?DUEL_STAT.a:+avgOf(A)||0, y=live?DUEL_STAT.b:+avgOf(B)||0, pa=x+y>0?Math.round(100*x/(x+y)):50;
         return `<div class="tug"><b class="${x>=y?'lead':''}">${live?x:avgOf(A)}</b><div class="tb"><i style="width:${pa}%"></i></div><b class="${y>x?'lead':''}">${live?y:avgOf(B)}</b><small>${live?DUEL_STAT.short+' · LIVE':DUEL_STAT.short+' PER GAME'}</small></div>`; })():''}
-      ${pick||nc?'':`<div class="choose">CHOOSE YOUR FIGHTER</div>`}
+      ${pick||nc||lk?'':`<div class="choose">CHOOSE YOUR FIGHTER</div>`}
     </div>
     ${alert}
     ${futs?`<button class="dnext" onclick="DZ.sec='futures';render()">🔮 FUTURES DUEL${S.done.futures?' · ✓ PICKED':'<span class="dot"></span>'} ▶</button>`:''}`;

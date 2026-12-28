@@ -6,7 +6,7 @@
      levels EVOLVE it into the next rarity: NEON at LV 2 · ICE 7 · INK 13 · MOSAIC 20 · GOLD 30. (Dec 15: MOSAIC replaced FIRE; Dec 17: INK replaced BLACKOUT, same 'blackout' key.) Other level rewards come later.
    · You pick which of his unlocked cards is displayed; that card shows everywhere on the site.
    Stored on this device for the preview. */
-const LV_MAX = 50, DUPE_XP = 40;
+const LV_MAX = 50, DUPE_XP = 15;   // Dec 28: Card EXP lowered everywhere (pack duplicate was 40)
 /* Dec 22 (Dave): the OK button on card / EXP pop-ups says one of these */
 const YAY = ['NICE','OKAY','DOPE','RAD','COOL','TIGHT'];
 var yay = () => YAY[Math.floor(Math.random()*YAY.length)];
@@ -181,7 +181,8 @@ function pxNextLevel(prev){
   if(document.querySelector('.po,#pfx,.pxd')){ setTimeout(pxNextLevel, 600); return; }   // level-ups wait for the Daily EXP pop-up to close
   /* Dec 17 PM: two or more cards levelling up at once (a pack, a Fantasy Team EXP reward) → one Scoreboard summary instead of a
      level-up per card. A single card still gets its own animation. */
-  if(!prev && PXQ.length>1 && window.pxMulti){ const by=new Map();
+  /* Dec 28 (Dave): also when more level-ups are waiting after one card's animation (Dan saw one animation per card) */
+  if(PXQ.length>1 && window.pxMulti){ const by=new Map();
     for(const q of PXQ.splice(0)){ const m=by.get(q.n); if(!m) by.set(q.n,{n:q.n, xp:q.xp||0, from:q.lv0||Math.max(1,q.lv-1), lv:q.lv, r:q.from, evo:q.evo||null});
       else { m.xp+=q.xp||0; m.lv=Math.max(m.lv,q.lv); if(q.evo) m.evo=q.evo; } }
     const L=[...by.values()];
@@ -231,7 +232,7 @@ function pxDaily(){ if(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('c
   let rows;
   if(typeof LIVE!=='undefined' && LIVE.on){ const ls=LIVE.E('leagueState')||{}, d=String(sday||'').replace(/-/g,''), fp={}, seen=new Set();
     for(const e of Object.values(ls.playerStats||{})){ if(String(e.date)!==d) continue; const k=e.pid+'_'+d; if(seen.has(k)) continue; seen.add(k); fp[String(e.pid)]=(+e.fp||0); }
-    rows=yest.map(n=>{ const f=fp[String(LIVE.pid.get(n))]; return f==null?null:[n, Math.max(4, Math.round(f*.5))]; }).filter(Boolean);
+    rows=yest.map(n=>{ const f=fp[String(LIVE.pid.get(n))]; return f==null?null:[n, Math.max(1, Math.round(f*.2))]; }).filter(Boolean);   // Dec 28: a fifth of his FP (was half)
     if(!rows.length) return; }
   else rows=yest.map(n=>[n, Math.max(4, Math.round((+P(n).f||8)*(.35+hsh(n+TODAY)*.3)))]);
   const o=overlay(`<div class="sheet pxd" style="--c:var(--green)"><h3>YESTERDAY'S STARTERS</h3><p>Every player you started yesterday earned EXP. Level them up to unlock add-ons for their cards.</p>
@@ -253,12 +254,12 @@ duelPick = function(short, el){
   /* Dec 27: the real league's pick is saved first (async), so wait for it before checking */
   Promise.resolve(r).then(()=>setTimeout(()=>{ if(had || S.done.duel!==short) return; const d=[DUEL.a,DUEL.b].find(x=>x.short===short); if(!d) return;
     if(d.img || d.sub==='TEAM'){ teamDuelGift(d.team||d.short); return; }
-    if(P(d.name).n) pxGain(d.name, 15, 'Duel pick'); }, 150));
+    if(P(d.name).n) pxGain(d.name, 5, 'Duel pick'); }, 150));   // Dec 28: was 15
   return r;
 };
 /* Dec 27 (Dave): picking a team in a Team Duel gives you the Starter card of a player from that NBA team you don't have yet.
    Already have every player from that team → 40 Player EXP for one of them (you pick). */
-const TEAM_DUEL_XP = 40;
+const TEAM_DUEL_XP = 15;   // Dec 28: was 40
 function teamDuelGift(t){
   if(!t || xpLocked()) return;
   const team = (typeof PL!=='undefined'?PL:[]).filter(p=>p.n && p.t===t), fresh = team.filter(p=>!met(p.n));
@@ -271,13 +272,13 @@ const cx_ydSplash = ydSplash;
 ydSplash = function(){
   const before=!!document.querySelector('.dsplash'); cx_ydSplash(); const g=document.querySelector('.dsplash');
   if(!before && g){ const hit=YDUEL.mine && YDUEL.mine===YDUEL.win.n, w=YDUEL.win.p||P(YDUEL.win.n);
-    if(hit && w && w.n && !w.img){ const L=pxLv(w.n); g.querySelector('.yres').insertAdjacentHTML('afterend',`<div class="ybon">${w.s} +25 EXP · LV ${L.lv}</div>`);
-      g.querySelector('#ygo').addEventListener('click',()=>pxGain(w.n, 25, 'Called the Duel'), {once:true}); } }
+    if(hit && w && w.n && !w.img){ const L=pxLv(w.n); g.querySelector('.yres').insertAdjacentHTML('afterend',`<div class="ybon">${w.s} +10 EXP · LV ${L.lv}</div>`);
+      g.querySelector('#ygo').addEventListener('click',()=>pxGain(w.n, 10, 'Called the Duel'), {once:true}); } }
 };
 /* Challenge: everyone in a saved line-up */
 const cx_lockedSplash = lockedSplash;
-lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU.week){ S.pxWlc=WLC.pool+MU.week; picks.forEach(n=>pxGain(n,20,'Challenge line-up',true)); save();
-  if(!xpLocked()) document.querySelector('.lgl')?.insertAdjacentHTML('beforebegin',`<div class="lxp">+20 EXP TO EACH PLAYER</div>`); } };
+lockedSplash = function(picks){ cx_lockedSplash(picks); if(S.pxWlc!==WLC.pool+MU.week){ S.pxWlc=WLC.pool+MU.week; picks.forEach(n=>pxGain(n,5,'Challenge line-up',true)); save();
+  if(!xpLocked()) document.querySelector('.lgl')?.insertAdjacentHTML('beforebegin',`<div class="lxp">+5 EXP TO EACH PLAYER</div>`); } };
 
 /* (Dec 8: the 'who gets the EXP' daily reward is gone; the reward is just +1 card pack, see claim() in index.html) */
 
@@ -320,7 +321,7 @@ function cardHelpHtml(){
       +CR.map(r=>row(r.n, r.lv>1?`Evolves at LV ${r.lv}`:'Use him anywhere')).join('')
       +note(`Cards level up to LV ${LV_MAX}. A rarity you pull from a pack is yours right away; if you already have it, evolving to it later just gives you nothing new.`))
    +sec('COLLECT HIS STARTER CARD','var(--green)',`${row('Draft him','Fantasy')}${row('Pick him up or trade for him','Fantasy')}${row('Pick him','Duel')}${row('Put him in your line-up','Challenge')}`)
-   +sec('EARNING EXP','var(--green)',`${row('Start him in Fantasy','EXP every day he plays')}${row('Pick him in a Duel','+15 EXP')}${row('Call the Duel right','+25 EXP')}${row('Put him in your Challenge line-up','+20 EXP')}${row('Pull a card you already have',`+${DUPE_XP} EXP`)}`)
+   +sec('EARNING EXP','var(--green)',`${row('Start him in Fantasy','EXP every day he plays')}${row('Pick him in a Duel','+5 EXP')}${row('Call the Duel right','+10 EXP')}${row('Put him in your Challenge line-up','+5 EXP')}${row('Pull a card you already have',`+${DUPE_XP} EXP`)}`)
    +sec('PACKS','var(--orange)',`${row('Cards per pack','5')}${row('Earn a pack','Daily Card Pack (holds 2) · Missions')}${PULL_ODDS.map(([k,w])=>row(CRK[k].n+' odds',w+'%')).join('')}${row('Guarantee','A Blackout or Gold at least every '+PITY+' packs')}${note('Every pack is printed with the run it came from.')}`);
 }
 function cardHelp(){ const o=overlay(`<div class="sheet chelp" style="--c:var(--gold)"><h3>ⓘ CARDS · HELP</h3><div class="rules">${cardHelpHtml()}</div><div class="acts"><button class="btn" id="hx">GOT IT</button></div></div>`); o.querySelector('#hx').onclick=()=>o.remove(); }
@@ -438,12 +439,12 @@ function openCardProfile(n, start){
   const o=overlay(`<div class="sheet cprof" style="--c:#3cc4ff"><div class="bench"><div class="bt">CARD STUDIO<span>${p.n.toUpperCase()}</span></div><div id="cpb"></div></div></div>`);
   const host=o.querySelector('#cpb');
   const draw=()=>{ const r=CR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
-    const why = ok ? (on?'<span class="pk">★ CURRENTLY ON DISPLAY</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
+    const why = ok ? (on?'<span class="pk">★ CURRENT</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
     host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div>${ok?'':'<div class="cplock" aria-label="Locked"><span>🔒</span></div>'}</div>
       <div class="cplv"><span>LV ${L.lv}</span><div class="xb"><i style="width:${L.pct}%"></i></div><small>${!met(n)?'NOT COLLECTED YET':L.max?'MAX LEVEL':`${L.need} EXP TO LV ${L.lv+1}${L.evo?` · ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div>
       <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${CR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
       <div class="dots">${CR.map((x,j)=>`<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
-      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENTLY ON DISPLAY':'DISPLAY THIS CARD'}</button></div>
+      <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENT':'SHOW THIS CARD'}</button></div>
       ${ok&&typeof dcToggle==='function'?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'IN YOUR DISPLAY CASE · TAP TO REMOVE':'ADD TO YOUR DISPLAY CASE ON THE "RIVALS" PAGE'}</button>`:''}`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });

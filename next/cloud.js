@@ -17,7 +17,7 @@
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
   'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
   'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch','notif',
-  'ballerUnlocks','msLog','staffReset','msEpoch','msCardBase'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
+  'ballerUnlocks','msLog','staffReset','msEpoch','msCardBase','lvPaid','fallAw'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
 /* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
    this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
 const EPOCH = 'winter-1222';   // Dec 22: cards reset for the Winter Run (everyone keeps only their 13 Winter players' cards)
@@ -52,6 +52,7 @@ function merge(L, R, rNewer){
   // Baller EXP: higher; looks from the newer copy
   const bl = M.ballers = clone(N.ballers); for(const [c,o] of Object.entries(O.ballers||{})){ const m = bl[c] ||= {}; m.exp = MAXNUM(m.exp, o.exp); for(const k in o) if(m[k]===undefined) m[k]=o[k]; }
   // lists that only grow
+  if(N.lvPaid!=null||O.lvPaid!=null) M.lvPaid=Math.max(+N.lvPaid||0,+O.lvPaid||0);
   for(const k of ['unlocked','backs','themes','ballerUnlocks']) if(N[k]||O[k]) M[k] = union(N[k], O[k]);
   // Dec 27: mission tracking logs only grow (lists of dated entries); irLast from the newer copy
   if(N.msLog||O.msLog){ const a=N.msLog||{}, b=O.msLog||{}; M.msLog={...b,...a}; for(const k of new Set([...Object.keys(a),...Object.keys(b)])) if(Array.isArray(a[k])||Array.isArray(b[k])) M.msLog[k]=union(a[k],b[k]); }

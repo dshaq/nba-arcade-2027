@@ -36,25 +36,27 @@ function champsData(){
   const W=LIVE.W, ls=LIVE.E('leagueState')||{}, M=Object.fromEntries((ls.managers||[]).map(m=>[String(m.id),m]));
   const who = id => { const m=M[String(id)]||{}; return {team:(m.team_name||m.display_name||'?'), name:(m.display_name||'?').replace(' (CPU)','')}; };
   const fs = (W.fantasyStandings(1)||[]).map(r=>({...r, ...who(r.id)}));
-  const rec = fs.slice(0,3).map(r=>({...r, v:`${r.wins}-${r.losses}${r.ties?'-'+r.ties:''}`}));
-  const fp = fs.slice().sort((a,b)=>b.fp-a.fp).slice(0,3).map(r=>({...r, v:Math.round(r.fp).toLocaleString('en-US')+' FP'}));
+  const rec = fs.slice(0,5).map(r=>({...r, k:`${r.wins}-${r.losses}-${r.ties||0}`, v:`${r.wins}-${r.losses}${r.ties?'-'+r.ties:''}`}));
+  const fp = fs.slice().sort((a,b)=>b.fp-a.fp).slice(0,5).map(r=>({...r, k:Math.round(r.fp), v:Math.round(r.fp).toLocaleString('en-US')+' FP'}));
   /* Duel: longest run of correct Daily Duel picks in the Fall Run */
   const streak = {}; for(const id of Object.keys(M)){ let run=0, b=0; for(const d of Object.keys(ls.duels||{}).filter(d=>d>=FALL.from&&d<=FALL.to).sort()){ const x=ls.duels[d], p=(x.picks||{})[id];
       if(p==null || x.result==null || x.result==='void' || x.result==='push') continue; run = String(p)===String(x.result) ? run+1 : 0; b=Math.max(b,run); } streak[id]=b; }
-  const du = Object.entries(streak).filter(([,b])=>b>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,b])=>({...who(id), v:`${b} IN A ROW`}));
+  const du = Object.entries(streak).filter(([,b])=>b>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,b])=>({...who(id), k:b, v:`${b} IN A ROW`}));
   /* Challenge: Fall weeks only (through Dec 27); points = standings points (beat a line-up +1, a win +3) */
   const C = LIVE.cRun || {}, nW = Object.keys(ls.wlc?.results||{}).filter(w=>w<'2026-12-28' && !ls.wlc.weeks?.[w]?.testers && ls.wlc.weeks?.[w]?.status==='final').length;
   const cr = Object.entries(C).map(([id,t])=>({...who(id), id, fall:t.fall||0, fw:t.fw||0, fwk:t.fwk||0}));
-  const cw = cr.filter(x=>x.fw>0).sort((a,b)=>b.fw-a.fw||b.fall-a.fall).slice(0,3).map(x=>({...x, v:`${x.fw} OF ${nW} · ${Math.round(100*x.fw/Math.max(1,nW))}%`}));
-  const cp = cr.sort((a,b)=>b.fall-a.fall).slice(0,3).map(x=>({...x, v:`${x.fall} PTS`}));
+  const cw = cr.filter(x=>x.fw>0).sort((a,b)=>b.fw-a.fw||b.fall-a.fall).slice(0,5).map(x=>({...x, k:x.fw, v:`${x.fw} OF ${nW} · ${Math.round(100*x.fw/Math.max(1,nW))}%`}));
+  const cp = cr.sort((a,b)=>b.fall-a.fall).slice(0,5).map(x=>({...x, k:x.fall, v:`${x.fall} PTS`}));
   return {rec, fp, du, cw, cp, nW};
 }
 function plaque(c, ic, title, L, wide, team){
   if(!L.length) return '';
-  const [a,...rest]=L;
+  /* Dec 28: ties share the top spot (the final Fall had three of them) */
+  const top=L.filter(x=>x.k===L[0].k), a=top[0], rest=L.slice(top.length, top.length+2);
+  const rk=x=>1+L.filter(y=>y.k!==x.k && L.indexOf(y)<L.indexOf(x)).length;
   return `<div class="faq ${wide?'w':''}" style="--c:${c}"><div class="fai">${ic}</div><div class="fat">${title}</div>
-    <div class="faw">${esc(team?a.team:a.name).toUpperCase()}</div>${team?`<div class="fam">${esc(a.name).toUpperCase()}</div>`:''}<div class="fav">${esc(a.v)}</div>
-    <div class="far">${rest.map((x,i)=>`<div>${i+2}. ${esc(team?x.team+' · '+x.name:x.name).toUpperCase()} <b>${esc(x.v)}</b></div>`).join('')}</div></div>`;
+    <div class="faw">${top.map(x=>esc(team?x.team:x.name).toUpperCase()).join(' · ')}</div>${team&&top.length===1?`<div class="fam">${esc(a.name).toUpperCase()}</div>`:''}<div class="fav">${esc(a.v)}${top.length>1?` · ${top.length===2?'TIE':top.length+'-WAY TIE'}`:''}</div>
+    <div class="far">${rest.map(x=>`<div>${rk(x)}. ${esc(team?x.team+' · '+x.name:x.name).toUpperCase()} <b>${esc(x.v)}</b></div>`).join('')}</div></div>`;
 }
 function champs(done){
   let D; try{ D=champsData(); }catch(e){ console.warn('[fall awards]', e); done(); return; }

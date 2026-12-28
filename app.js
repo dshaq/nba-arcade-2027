@@ -2113,7 +2113,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122702;
+const APP_BUILD = 2026122703;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -10708,6 +10708,15 @@ const WLC_SET_POOLS = {
     'Quenton Jackson','Matisse Thybulle','Jerami Grant','Klay Thompson','Terrence Shannon Jr.',
     'Jordan Poole','Landry Shamet','Kenrich Williams','Tristan Da Silva','Dean Wade',
     'Oso Ighodaro','Sidy Cissoko','Julian Champagnie','Collin Murray-Boyles','Bilal Coulibaly']},
+  // Atlantic Division (Dave, Dec 27): every column is a team in alphabetical order (BKN, BOS, NYK, PHI, TOR); each team's
+  // top 5 by this season's FP/G run down the $5..$1 rows. Out on the Dec 27 injury report and skipped: LeBron James (PHI),
+  // Scottie Barnes and Kawhi Leonard (TOR), Nolan Traoré (BKN).
+  '2026-12-28': {theme:'Atlantic Division', tiers:[
+    ['Julius Randle','Jayson Tatum','Karl-Anthony Towns','Joel Embiid','Immanuel Quickley'],
+    ["Day'Ron Sharpe",'Paul George','Jalen Brunson','Tyrese Maxey','RJ Barrett'],
+    ['Trey Murphy III','Neemias Queta','OG Anunoby','Jaylen Brown','Jakob Poeltl'],
+    ['Mikel Brown Jr.','Derrick White','Josh Hart','VJ Edgecombe','Collin Murray-Boyles'],
+    ['Danny Wolf','Payton Pritchard','Mikal Bridges','Dominick Barlow',"Ja'Kobe Walter"]]},
   // Relegation Zone: the 5 worst records (SAC 2-19, UTA 5-18, MIL 5-18, LAC 5-16, CHA 5-15).
   // Columns = teams in that order; each team's 5 run down the $5..$1 rows by this season's FP/G.
   // Dave's swaps (Dec 6): SAC +Achiuwa +Murray -LaVine -Fox, UTA +Nurkic -Markkanen, LAC +Garland -I. Jackson.
@@ -10800,7 +10809,7 @@ function generateWlcProposal(forDate){
     {name:'Point Guards',      filter: p => { const dbP = PLAYERS.find(pl=>pl.name===p.n); return dbP && dbP.pos && dbP.pos.includes('PG'); }},
   ];
   // Commissioner's pick for a week overrides the rotation
-  const WLC_THEME_PICKS = { '2026-11-23':'Southwest Division', '2026-12-21':'Merry Swishmas' };
+  const WLC_THEME_PICKS = { '2026-11-23':'Southwest Division', '2026-12-21':'Merry Swishmas', '2026-12-28':'Atlantic Division' };
   const theme = themes.find(t=>t.name===WLC_THEME_PICKS[wk]) || themes[weekNum % themes.length];
   // Projections file teams can be stale; use each player's current team, and
   // skip anyone not on an active roster

@@ -81,6 +81,9 @@ const rosterOfT = i => i===0 ? [...S.fl.act,...S.fl.bench].filter(Boolean) : (OT
 S.trades ||= [ /* a league trade already in review, so the veto flow has something to show */
   {id:1, teams:[2,4], moves:[{n:(OTHER[2]||[])[3], from:2, to:4},{n:(OTHER[4]||[])[2], from:4, to:2},{n:(OTHER[4]||[])[9], from:4, to:2}], status:'review', at:addDays(ymdET(),-1), ends:addDays(ymdET(),1), vetoes:['Riley','Jordan']} ];
 const TZ = {teams:[0,null,null], dest:{}};
+/* Dec 28: real trades on the real league live in livetrades.js (LT); the sample trades stay for the preview */
+const LTON = () => typeof LIVE!=='undefined' && LIVE.on && !!window.LT;
+const TRL = () => LTON() ? LT.list() : (S.trades||[]);
 
 /* Trades work like Waivers: every player on another team is listed, best first, with Search + filters, and a tag
    saying whose he is. Tap one to ask for him; his team becomes your trade partner. Then tap who you'd send. 2 teams only. */
@@ -142,7 +145,7 @@ function tmWant(n, i){
 }
 function tradesPage(){
   /* Dec 20 launch: trades aren't in the real league yet (this page is a preview on this phone only), so the real league shows a note instead of sample trades */
-  if(window.LAUNCH && LAUNCH.league==='') return `<div class="zbox" style="text-align:center;padding:22px 14px"><b style="font-size:10px">TRADES ARE COMING SOON</b><p class="dim" style="margin-top:10px;line-height:1.9">Trading between teams isn't open in the league yet. When it is, you'll be able to propose trades right here.</p></div>`;
+  if(window.LAUNCH && LAUNCH.league==='' && !LTON()) return `<div class="zbox" style="text-align:center;padding:22px 14px"><b style="font-size:10px">TRADES ARE COMING SOON</b><p class="dim" style="margin-top:10px;line-height:1.9">Trading between teams isn't open in the league yet. When it is, you'll be able to propose trades right here.</p></div>`;
   tmSeen();   // Dec 17: seeing the Trades tab clears the red dot for trades in review
   const locked=rosterLocked(), dead=pastDeadline(), dl=Math.ceil((new Date(TRADE_DEADLINE+'T23:59:00') - new Date())/864e5);
   TZ.teams[2]=null; const pt=TZ.teams[1], parts=pt!=null?[0,pt]:[0];
@@ -159,7 +162,7 @@ function tradesPage(){
     <div class="tmrows">${parts.map(t=>{ const inn=moves.filter(m=>m.to===t), v=net(t); return `<div class="tmr"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><div class="get"><small>${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'}</small><div>${inn.length?inn.map(m=>`<span class="chip">${P(m.n).s}</span>`).join(''):'<span class="chip e">—</span>'}</div></div><b class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(1)}<small>FP/G</small></b></div>`; }).join('')}</div>
     ${bad.length?`<div class="tmw">! ${bad.map(t=>t===0?'YOU':TEAMS[t].team).join(', ')} would have ${size(bad[0])} players (max 13)</div>`:''}
     <div class="tmbtns"><button class="tmclr" onclick="TZ.dest={};TZ.teams=[0,null,null];render()">CLEAR</button><button class="lever ${ok?'':'off'}" ${ok?'':'disabled'} onclick="tmPropose()"><i></i><span>${dead?'DEADLINE PASSED':locked?'ROSTER LOCKED':'PULL TO PROPOSE'}</span></button></div></div>` : '';
-  const list=S.trades.slice().reverse().map(tr=>tradeCard(tr)).join('');
+  const list=TRL().slice().reverse().map(tr=>tradeCard(tr)).join('');
   return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
     ${machine}${send}
     <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH/FILTER</button></div></div>
@@ -190,6 +193,7 @@ function tmPropose(){
   if(rosterLocked()){ lockSay(); return; }
   if(document.querySelector('.lever.off')){ say('Every team has to send or get someone, and rosters stay at 13 max'); return; }
   const parts=TZ.teams.filter(t=>t!=null), moves=Object.entries(TZ.dest).map(([n,to])=>({n,to,from:parts.find(t=>rosterOfT(t).includes(n))}));
+  if(LTON()) return LT.propose(parts, moves);
   TZ.spin=true; render(); window.SFX?.('lock');
   setTimeout(()=>{ TZ.spin=false; S.trades.push({id:Date.now(), teams:parts, moves, status:'pending', at:ymdET(), accepted:[0], vetoes:[]}); TZ.dest={}; save(); render(); window.SFX?.('saved'); say('Trade proposed · waiting on the other team'+(parts.length>2?'s':'')); }, 1100);
 }
@@ -205,20 +209,20 @@ function tradeCard(tr){
       ${mine?'':`<button class="${iVoted?'on':''}" onclick="tmVeto(${tr.id})">${iVoted?'✓ VETOED':'VETO'}</button>`}</div>`:''}
     ${tr.status==='vetoed'?'<div class="trx">✗ VETOED BY THE LEAGUE</div>':tr.status==='declined'?'<div class="trx">✗ DECLINED</div>':tr.status==='done'?'<div class="trok">✓ TRADE COMPLETE</div>':''}
     ${tr.status==='pending'&&mine&&!(tr.accepted||[]).includes(0)?`<div class="trans"><b>! THIS TRADE WAS SENT TO YOU</b><div><button class="ok" onclick="tmAnswer(${tr.id},true)">ACCEPT</button><button onclick="tmAnswer(${tr.id},false)">DECLINE</button></div></div>`:''}
-    ${tr.status==='pending'&&(tr.accepted||[]).includes(0)?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'accept')">THEY ACCEPT</button><button onclick="tmSim(${tr.id},'decline')">THEY DECLINE</button></div>`:''}
-    ${tr.status==='review'&&mine?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'clear')">REVIEW ENDS</button><button onclick="tmSim(${tr.id},'veto')">LEAGUE VETOES</button></div>`:''}</div>`;
+    ${tr.status==='pending'&&(tr.accepted||[]).includes(0)&&!LTON()?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'accept')">THEY ACCEPT</button><button onclick="tmSim(${tr.id},'decline')">THEY DECLINE</button></div>`:''}
+    ${tr.status==='review'&&mine&&!LTON()?`<div class="trprev"><span>PREVIEW</span><button onclick="tmSim(${tr.id},'clear')">REVIEW ENDS</button><button onclick="tmSim(${tr.id},'veto')">LEAGUE VETOES</button></div>`:''}</div>`;
 }
 /* Dec 17 PM: trade alerts. A trade someone sent you (waiting on your answer), or a league trade in its veto window that you
    haven't looked at yet, puts a "!" + REVIEW TRADE on Home's Fantasy tile and a red dot on the TRADES tab. */
-const trIncoming = () => (S.trades||[]).filter(t=>t.status==='pending' && t.teams.includes(0) && !(t.accepted||[]).includes(0));
-const trVetoable = () => (S.trades||[]).filter(t=>t.status==='review' && !t.teams.includes(0) && !(t.vetoes||[]).includes(ME.name) && !(S.trSeen||[]).includes(t.id));
-window.tradeAlert = () => (window.LAUNCH && LAUNCH.league==='') ? 0 : trIncoming().length + trVetoable().length;   // Dec 20: no sample trade alerts on the real league
+const trIncoming = () => TRL().filter(t=>t.status==='pending' && t.teams.includes(0) && !(t.accepted||[]).includes(0));
+const trVetoable = () => TRL().filter(t=>t.status==='review' && !t.teams.includes(0) && !(t.vetoes||[]).includes(ME.name) && !(S.trSeen||[]).includes(t.id));
+window.tradeAlert = () => (window.LAUNCH && LAUNCH.league==='' && !LTON()) ? 0 : trIncoming().length + trVetoable().length;   // Dec 20: no sample trade alerts on the real league
 function tmSeen(){ const ids=trVetoable().map(t=>t.id); if(ids.length){ S.trSeen=[...new Set([...(S.trSeen||[]),...ids])].slice(-60); save(); } }
-function tmAnswer(id, yes){ const tr=S.trades.find(t=>t.id===id); if(!tr) return;
+function tmAnswer(id, yes){ if(LTON()) return LT.answer(id, yes); const tr=S.trades.find(t=>t.id===id); if(!tr) return;
   if(yes){ (tr.accepted ||= []).push(0); if(tr.teams.every(t=>tr.accepted.includes(t))){ tr.status='review'; tr.ends=addDays(ymdET(),REVIEW_DAYS); } say(`Accepted · ${REVIEW_DAYS}-day league review`); window.SFX?.('saved'); }
   else { tr.status='declined'; say('Trade declined'); }
   save(); render(); }
-function tmVeto(id){ const tr=S.trades.find(t=>t.id===id); if(!tr) return; const v=tr.vetoes ||= []; const k=v.indexOf(ME.name); if(k>=0) v.splice(k,1); else v.push(ME.name);
+function tmVeto(id){ if(LTON()) return LT.veto(id); const tr=S.trades.find(t=>t.id===id); if(!tr) return; const v=tr.vetoes ||= []; const k=v.indexOf(ME.name); if(k>=0) v.splice(k,1); else v.push(ME.name);
   if(v.length>=VETO_N){ tr.status='vetoed'; say(`${VETO_N} vetoes · trade cancelled`); } save(); render(); }
 function tmSim(id, what){
   const tr=S.trades.find(t=>t.id===id); if(!tr) return;

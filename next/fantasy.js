@@ -190,7 +190,8 @@ function threat(){
   const ros=(OTHER[oppIdx()]||[]).filter(n=>{ try{ return plays(n); }catch(e){ return false; } }).map(P).sort((a,b)=>b.f-a.f);
   const p=ros[0]; if(!p) return null;
   const pos=String(p.p||'G').includes('C')?'C':String(p.p||'').includes('F')?'F':'G', L=NICKS[pos];
-  return {p, nick:L[Math.floor(hsh(p.n+'nick')*L.length)]};
+  const own=((window.MU_LAB||{}).boss||{})[p.n];   // Dec 29: Match-up Lab boss names; blank = a random one as before
+  return {p, nick:own?String(own).toUpperCase():L[Math.floor(hsh(p.n+'nick')*L.length)]};
 }
 
 /* calendar week (Monday's date, ET): the VS splash plays once per week */

@@ -436,7 +436,7 @@ let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add
 /* ── tilt: follow the pointer, otherwise drift (visible cards only) ── */
 const vis=new Set(); const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
 function watch(){ vis.clear(); io.disconnect(); pane.querySelectorAll('.k,.mvp').forEach(k=>io.observe(k)); }
-let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('#pane .k,#pane .mvp'); hov=k; if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; k.style.setProperty('--pd',Math.min(1,Math.hypot(x,y)*2).toFixed(3)); });
+let hov=null; document.addEventListener('pointermove',e=>{ const k=e.target.closest&&e.target.closest('.k,.mvp'); hov=k;   /* Dec 28: every card in Card Studio follows the pointer (pop-ups too), not only the main pane */ if(!k) return; const r=k.getBoundingClientRect(); k.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3)); k.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3)); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5; k.style.setProperty('--pd',Math.min(1,Math.hypot(x,y)*2).toFixed(3)); });
 /* idle sway (Dec 5): a gentle drift that swings out to the "sweet spot" every ~7s so every card shows off its tilt moment;
    on a phone, the phone's own tilt drives every visible card */
 let DEV=null; const devOn=e=>{ if(e.gamma==null) return; DEV={mx:Math.max(0,Math.min(1,.5+e.gamma/50)),my:Math.max(0,Math.min(1,.5+(e.beta-40)/50))}; };

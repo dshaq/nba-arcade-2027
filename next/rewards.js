@@ -115,13 +115,13 @@ function playerExpPick(x, done, list, msg, title){   // Dec 27: list/msg/title l
 /* User EXP: add it to your Baller; each level gained plays the Level-Up splash with its rewards */
 function userExp(x){
   if((window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'))) return;   // Dec 21: no EXP until Cards unlock
-  const ch = S.active, b = lvOf(B(ch).exp).lv; B(ch).exp += x; save();
-  const a = lvOf(B(ch).exp).lv, from = Math.max(b, S.lvPaid||0);   // Dec 28: a level is rewarded once, even after the curve got steeper
+  const ch = S.active, b = userLv().lv; B(ch).exp += x; save();   // Dec 28: the level counts all your EXP (userLv)
+  const a = userLv().lv, from = Math.max(b, S.lvPaid||0);   // Dec 28: a level is rewarded once, even after the curve got steeper
   if(a > from){ S.lvPaid = a; save(); if(!(typeof notifOn==='function' && !notifOn('user'))) setTimeout(()=>lvRewards(ch, from, a), 700); }
 }
 window.userExp = userExp;
 /* Dec 28: Level-Up rewards are paid once per level; levels already reached under the old, faster curve stay paid */
-if(S.lvPaid==null){ let x=(S.ballers?.[S.active]?.exp)||0, l=1; while(x>=60+l*40){ x-=60+l*40; l++; } S.lvPaid=l; save(); }
+if(S.lvPaid==null){ let x=uTotal(), l=1; while(x>=60+l*40){ x-=60+l*40; l++; } S.lvPaid=l; save(); }
 function lvRewards(ch, from, to){
   const after = [], lines = [];
   for(let L=from+1; L<=to; L++) lines.push(give(lvReward(L), after));

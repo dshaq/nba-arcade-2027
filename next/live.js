@@ -288,7 +288,7 @@ function syncWlc(ls, mid){
   C_LINEUPS.length=0; (ls.managers||[]).filter(m=>String(m.id)!==mid).forEach(m=>C_LINEUPS.push([m.display_name.replace(' (CPU)',''), chOfId(m.id), L[m.id]?.saved?L[m.id].picks:[]]));
   // Season standings (Fall points, total, win %)
   /* Dec 27 (Dave): Challenge points by run. Fall = weeks through Dec 21 (the last Fall Challenge ends tonight, Dec 27), Winter = weeks from Dec 28 */
-  CSTAND.length=0; try{ const wk=ls.wlc?.weeks||{}, res=ls.wlc?.results||{}, bonus=+E('typeof WLC_WIN_BONUS!=="undefined"?WLC_WIN_BONUS:1')||0, T={};
+  CSTAND.length=0; try{ const wk=ls.wlc?.weeks||{}, res=ls.wlc?.results||{}, bonus=+LIVE.E('typeof WLC_WIN_BONUS!=="undefined"?WLC_WIN_BONUS:3')||3, T={};
     for(const w of Object.keys(res).filter(w=>wk[w] && !wk[w].testers && wk[w].status==='final').sort()){ const r=res[w], sc=Object.entries(r.scores||{}).map(([id,f])=>[String(id),+f||0]), win=(r.winners||[]).map(String), fall=w<'2026-12-28', winter=w>='2026-12-28'&&w<='2027-02-21';
       for(const [id,f] of sc){ const pts=sc.filter(([o,g])=>o!==id&&g<f).length+(win.includes(id)?bonus:0), t=T[id]||(T[id]={fall:0,winter:0,total:0,wins:0,weeks:0,fw:0,fwk:0,ww:0,wwk:0}); t.total+=pts; t.weeks++; if(win.includes(id)) t.wins++;
         if(fall){ t.fall+=pts; t.fwk++; if(win.includes(id)) t.fw++; } if(winter){ t.winter+=pts; t.wwk++; if(win.includes(id)) t.ww++; } } }

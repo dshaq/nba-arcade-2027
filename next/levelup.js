@@ -13,7 +13,7 @@ const LV_DEMO = new URLSearchParams(location.search).get('lvdemo');
 const look = () => LOOKS[LV_DEMO] ? LV_DEMO : 'ring';   // Dec 15: Dave & Dan picked EXP RING;
 
 function lvSplash(ch, from, to, reward, onDone){
-  ch = ch || S.active; const k = look(), name = (BB.CHARS[ch]||{}).name || 'Your Baller';
+  ch = ch || S.active; const k = look(), name = (typeof ME!=='undefined' && ME.name) || (BB.CHARS[ch]||{}).name || 'You';   // Dec 28: your display name, not the Baller's
   const g = document.createElement('div'); g.className = `ulv ulv-${k}`;
   const digits = n => String(n).split('').map(d=>`<span class="dg"><i>${d}</i></span>`).join('');
   g.innerHTML = `<div class="ulv-in">
@@ -43,12 +43,16 @@ const _complete = complete;
 complete = function(k, fromEl, val){
   const had = !!S.done[k]; _complete(k, fromEl, val);
   if(had || !S.done[k] || LV_DEMO || (window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('cards'))) return;
-  const m = MISSIONS.find(x=>x.k===k); if(m && m.xp) { const ch=S.active, b=lvOf(B(ch).exp).lv; B(ch).exp += m.xp; save(); const a=lvOf(B(ch).exp).lv; if(a>b){ setTimeout(()=>window.lvRewards?lvRewards(ch,b,a):lvSplash(ch,b,a,'+1 STANDARD PACK'),900); } else say(`+${m.xp} EXP`); }
+  /* Dec 28: one User Level for you (all your EXP), paid once per level, through userExp */
+  const m = MISSIONS.find(x=>x.k===k); if(m && m.xp) { const b=userLv().lv; window.userExp ? userExp(m.xp) : (B(S.active).exp += m.xp, save()); if(userLv().lv<=b) say(`+${m.xp} EXP`); }
 };
 // Test build: claiming the Daily Missions Reward tops your Baller up to the next level → Level-Up splash + a pack
 const _claim = claim;
 claim = function(){
   _claim();
+  /* Dec 28 (Dan: levels too fast): the Daily Checklist reward is +50 User EXP (FULL_BONUS) and its pack. It used to top
+     your Baller up to the next level every day, left over from the test build. The full level is kept only for ?lvdemo */
+  if(!LV_DEMO){ if(window.userExp) userExp(FULL_BONUS); render(); return; }
   const ch=S.active, L=lvOf(B(ch).exp); B(ch).exp += (L.next - L.into); save(); render();
   setTimeout(()=>window.lvRewards?lvRewards(ch, L.lv, L.lv+1):lvSplash(ch, L.lv, L.lv+1, '+1 STANDARD PACK'), 700);
 };

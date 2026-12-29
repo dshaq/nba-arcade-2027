@@ -199,9 +199,9 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .box.fan .fsc{display:flex;align-items:center;gap:8px;margin:16px 0 4px}.box.fan .fsc b{font-weight:normal;font-size:clamp(17px,5.2vw,22px);text-shadow:0 3px 0 #000}.box.fan .fsc b.lead{color:var(--green)}.box.fan .fsc .dash{flex:0 0 12px;height:3px;background:var(--t3)}
 .box.fan .wl{font-size:7px;letter-spacing:.06em;margin-bottom:2px}.box.fan .wl.win{color:var(--green)}.box.fan .wl.lose{color:var(--red)}.box.fan .wl.tie{color:var(--t2)}
 .box.fan .todo{margin-top:auto;padding-top:8px}
-.box.ctile{--c:#3cf;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
 .box.ctile h2{align-self:flex-start;position:relative;z-index:1}.box.ctile .todo{position:relative;z-index:1}
-.ctile .pkw{position:relative;z-index:1;width:52px;height:86px;margin:10px auto 0}.ctile .pkw .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.347) rotate(-6deg);transform-origin:0 0}.ctile .pkw .q-pk{animation:none!important}
+.ctile .pkw{position:relative;z-index:1;width:40px;height:64px;margin:6px auto 0}.ctile .pkw .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.262) rotate(-6deg);transform-origin:0 0}.ctile .pkw .q-pk{animation:none!important}
 .ctile .pkw.dim{filter:grayscale(1) brightness(.45)}
 .ctile .rays{position:absolute;left:50%;top:54%;width:280px;height:280px;margin:-140px;background:repeating-conic-gradient(rgba(60,204,255,.18) 0 10deg,transparent 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 15%,transparent 62%);mask:radial-gradient(circle,#000 15%,transparent 62%);animation:ctsp 12s linear infinite;z-index:0}
 @keyframes ctsp{to{transform:rotate(360deg)}}
@@ -619,7 +619,7 @@ const img = (src, cls='') => `<img class="${cls}" src="${src}" onerror="picFail(
 const pClass = id => { const v=S.portraits[id]||'base'; return v==='base'?'':'v-'+v; };
 
 function topBar(){
-  const a=S.active, L=lvOf(B(a).exp);
+  const a=S.active, L=userLv();
   const reward = !misOff() && MSETS().some(x=>!x.locked && msUnclaimed(x));
   return `<div class="top ${cur==='home'?'':'nos'}"><div class="logo"><b data-t="NBA">NBA</b> <i data-t="ARCADE">ARCADE</i></div><div class="sp"></div>
     ${`<button class="ibtn mis-ic" onclick="goMis('list')" aria-label="Missions">${misRing()}${I.target}${reward?'<span class="dot rd"></span>':''}</button>`}
@@ -634,7 +634,10 @@ function topBar(){
 }
 /* Segmented ring around the checklist icon: one arc per item, green when done. */
 /* User level (Dec 9): separate from card EXP. Dummy numbers until the EXP rules are set */
-const userLv = () => (S.ulv ||= {lv:1, into:0, next:100});   // Dec 20 launch: everyone starts at level 1 (was a sample level 7)
+/* Dec 28 (Dan): ONE User Level: all the EXP you've earned (every Baller you've played as), the same number the Level-Up
+   splash, the Profile and the ring show. It used to read a frozen copy (S.ulv) that stayed at Level 1. */
+const uTotal = () => Object.values(S.ballers||{}).reduce((a,b)=>a+(+b?.exp||0),0);
+const userLv = () => lvOf(uTotal());
 function userRing(big){ const L=userLv(), r=16.5, C=2*Math.PI*r, f=Math.max(0,Math.min(1,L.into/L.next));
   return `<svg class="uring${big?' big':''}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2.6"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 18 18)"/></svg>`; }
 function misRing(){
@@ -682,7 +685,7 @@ function home(){
 const MZ={tab:'list'};
 /* Dec 22: the run the league is on (Winter after the switch) for labels; before Dec 28 Winter shows its start date */
 const isWinterLive = () => typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;
-const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN<br>STARTS DEC 28' : `WINTER RUN · WEEK ${MU.week}`) : `FALL RUN · WEEK ${MU.week}`;
+const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN<br>STARTS DEC 28' : `WINTER RUN<br>WEEK ${MU.week}`) : `FALL RUN<br>WEEK ${MU.week}`;   // Dec 28: WEEK on its own line
 function goMis(tab){ MZ.tab=tab||'list'; go('missions'); }
 const msLeft=(d)=>{ const ms=d-Date.now(); if(ms<=0) return 'ENDED'; const h=Math.floor(ms/36e5); return h<24?`${String(h).padStart(2,'0')} HR ${String(Math.floor(ms%36e5/6e4)).padStart(2,'0')} MIN`:`${Math.ceil(h/24)} DAYS`; };
 const endOfDay=()=>{ const d=new Date(); d.setHours(24,0,0,0); return d; }, inDays=n=>new Date(Date.now()+n*864e5);
@@ -1318,9 +1321,9 @@ setTimeout(async()=>{ if(start.done) return;
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=83" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=85" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="fantasy.js?v=86" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=91" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=92" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="live.js?v=93" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=16"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=64" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
@@ -1344,12 +1347,13 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="trades.js?v=70"></script>
 <script src="livetrades.js?v=1"></script>
 <script src="gauntlet.js?v=57"></script>
-<script src="levelup.js?v=5"></script>
-<script src="rewards.js?v=9"></script>
+<script src="levelup.js?v=6"></script>
+<script src="rewards.js?v=10"></script>
 <script src="lvmulti.js?v=3"></script>
 <script src="mstrack.js?v=3"></script>
-<script src="fallawards.js?v=2"></script>
-<script src="cloud.js?v=13"></script>
+<script src="fallawards.js?v=3"></script>
+<script src="activity.js?v=1"></script>
+<script src="cloud.js?v=14"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 <script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden
    frame (#eng); this just shows that frame full-screen with its panel open, and hides it again. No second copy loads. */

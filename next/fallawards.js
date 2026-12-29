@@ -58,26 +58,28 @@ function plaque(c, ic, title, L, wide, team){
     <div class="faw">${top.map(x=>esc(team?x.team:x.name).toUpperCase()).join(' · ')}</div>${team&&top.length===1?`<div class="fam">${esc(a.name).toUpperCase()}</div>`:''}<div class="fav">${esc(a.v)}${top.length>1?` · ${top.length===2?'TIE':top.length+'-WAY TIE'}`:''}</div>
     <div class="far">${rest.map(x=>`<div>${rk(x)}. ${esc(team?x.team+' · '+x.name:x.name).toUpperCase()} <b>${esc(x.v)}</b></div>`).join('')}</div></div>`;
 }
-function champs(done){
+function champs(done, chalOnly){   // chalOnly (Dec 28): the Challenge plaques for people who saw it while they were missing
   let D; try{ D=champsData(); }catch(e){ console.warn('[fall awards]', e); done(); return; }
   const o=overlay(`<div class="fawr"><div class="fatt"><span>FALL RUN</span> CHAMPIONS</div>
-    <div class="fag">${plaque('#ff8a3d', PX('#ff3b5c','#3c8cff'), 'FANTASY · BEST RECORD', D.rec, true, true)}
-      ${plaque('#ff8a3d', PX('#ffd23f','#ff8a3d'), 'FANTASY · MOST FANTASY POINTS', D.fp, false, true)}
-      ${plaque('#ff5fbf', '<span class="fae">⚡</span>', 'DUEL · LONGEST STREAK', D.du)}
+    ${chalOnly?'<div class="fan" style="margin-top:-6px">THE CHALLENGE CHAMPIONS (MISSING FROM THE FIRST POP-UP)</div>':''}
+    <div class="fag">${chalOnly?'':plaque('#ff8a3d', PX('#ff3b5c','#3c8cff'), 'FANTASY · BEST RECORD', D.rec, true, true)}
+      ${chalOnly?'':plaque('#ff8a3d', PX('#ffd23f','#ff8a3d'), 'FANTASY · MOST FANTASY POINTS', D.fp, false, true)}
+      ${chalOnly?'':plaque('#ff5fbf', '<span class="fae">⚡</span>', 'DUEL · LONGEST STREAK', D.du)}
       ${plaque('#ffd23f', '<span class="fae">🔮</span>', 'CHALLENGE · MOST POINTS', D.cp)}
       ${plaque('#ffd23f', '<span class="fae">🔮</span>', 'CHALLENGE · MOST WINS', D.cw)}</div>
     <div class="fan">CHALLENGE POINTS = STANDINGS POINTS (1 FOR EVERY LINE-UP YOU BEAT, +3 FOR A WIN) · ${D.nW} FALL WEEKS</div>
     <button class="btn" id="fago">ON TO THE WINTER RUN ▶</button></div>`, true);
-  S.fallAw=1; save();   // seen once it's on screen (tapping outside closes it too)
+  if(chalOnly && !D.cp.length && !D.cw.length){ o.remove(); done(); return; }   // Challenge numbers not ready: try again next visit
+  S.fallAw=1; S.fallAw2=1; save();   // seen once it's on screen (tapping outside closes it too)
   o.querySelector('#fago').onclick=()=>{ o.remove(); done(); };
 }
 
 function run(){ swishmas(()=>champs(()=>{ S.fallAw=1; save(); try{ render(); }catch(e){} })); }
 window.fallAwards = run;
 let tries=0; const tick=setInterval(()=>{ if(++tries>240){ clearInterval(tick); return; }
-  if(!ready() || (S.fallAw && !FORCE)) return;
+  if(!ready() || (S.fallAw && S.fallAw2 && !FORCE) || !LIVE.cRun || !Object.keys(LIVE.cRun).length) return;
   if(document.querySelector('.ov,#pfx,.pxlv,.lmx') || document.getElementById('commx')) return;   // after whatever pop-up is up now
-  clearInterval(tick); setTimeout(run, 800); }, 2500);
+  clearInterval(tick); setTimeout(()=> (S.fallAw && !FORCE) ? champs(()=>{ try{ render(); }catch(e){} }, true) : run(), 800); }, 2500);
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 .fawr{background:linear-gradient(180deg,#0b1533,#060b1d);border:3px solid #1f2f60;border-radius:18px;padding:18px 14px;max-width:560px;margin:auto;max-height:86vh;overflow:auto}

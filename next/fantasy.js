@@ -320,7 +320,7 @@ function wvList(){
   const f=FZ.wf, sp=(f&&f.span)||'week';
   if(!f) return pool().filter(p=>!isOut(p.n)).map(p=>(p._sp=fpgOver(p,sp),p)).sort((a,b)=>b._sp-a._sp||b.f-a.f).slice(0,48);
   const q=(f.q||'').toLowerCase();
-  return (f.avail?pool():PL).filter(p=>(!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj) && (!f.today||!!GAMES[p.t])).map(p=>(p._sp=fpgOver(p,sp),p)).sort((a,b)=>b._sp-a._sp||b.f-a.f);
+  return (f.avail?pool():PL).filter(p=>(!q||p.n.toLowerCase().includes(q)) && (!f.team||p.t===f.team) && (!f.hide||!p.inj) && (!f.today||(!!GAMES[p.t] && !GAMES[p.t].final && !isOut(p.n)))).map(p=>(p._sp=fpgOver(p,sp),p)).sort((a,b)=>b._sp-a._sp||b.f-a.f);
 }
 function wvPage(){
   const L=wvList(), pages=Math.max(1,Math.ceil(L.length/6)), r=rostered();

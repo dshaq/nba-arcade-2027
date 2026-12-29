@@ -26,7 +26,7 @@ const COMMISSIONER_EMAIL = 'daveschachter@gmail.com';
 
 // Roster rules
 // The TEST league (NEXT) already plays the Winter Run format: 13 players, 10 active + 3 bench (Dec 14)
-const ROSTER_SIZE   = IS_TEST ? 13 : 10;
+let ROSTER_SIZE   = IS_TEST ? 13 : 10;   // Dec 28: set by applyRunRules too (13 in the Winter Run); it stayed 10, so a 13-man roster always looked full, even with a player on IR
 /* Dec 22: the Winter Run (run 2+) plays the NEXT rules in the real league too: 10 active, 3 inactive, 7 adds a week.
    applyRunRules() sets these from leagueState.currentRun every time the league loads. */
 let ACTIVE_SIZE   = IS_TEST ? 10 : 8;
@@ -2139,12 +2139,12 @@ function applyRunRules(){
   const r = Number(leagueState?.currentRun) || 1;
   if(r !== _runSeen){ _runSeen = r; currentRun = r; }
   const nx = IS_TEST || r >= 2;
-  ACTIVE_SIZE = nx ? 10 : 8; INACTIVE_SIZE = nx ? 3 : 2; WAIVER_WEEKLY = nx ? 7 : 3;
+  ACTIVE_SIZE = nx ? 10 : 8; INACTIVE_SIZE = nx ? 3 : 2; WAIVER_WEEKLY = nx ? 7 : 3; ROSTER_SIZE = ACTIVE_SIZE + INACTIVE_SIZE;
 }
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122801;
+const APP_BUILD = 2026122802;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){

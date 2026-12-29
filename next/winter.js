@@ -213,3 +213,40 @@ function renameTeamPop(pre){
 }
 document.head.insertAdjacentHTML('beforeend',`<style>.rnt label{display:block;font-size:6px;color:var(--t3);margin:12px 0 6px}.rnt select,.rnt input{width:100%;box-sizing:border-box;font-family:inherit;font-size:8px;padding:10px;background:#0b1430;color:#fff;border:2px solid #2a3a6a;border-radius:6px}
 .rnc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rnc .btn{font-size:5.5px;padding:7px 8px;width:auto}</style>`);
+
+/* ── UNDO A WAIVER MOVE (Dec 29, Dave: Maxey Lads and Mazzulla Ball both added Gillespie) ───────────────────────────
+   Commissioner tool. Lists the last add/drops; UNDO takes the added player off that team and puts the dropped player
+   back on its bench. The move is marked undone in the league log (it stops counting toward that week's add limit);
+   nothing else changes. If the dropped player has since been picked up by someone else, the undo is refused. */
+function undoWaiverPop(){
+  if(!wsIsComm()) return say('Commissioner only');
+  const ls=LIVE.E('leagueState')||{}, W=LIVE.W, gp=pid=>W.getPlayer(+pid)?.name||('#'+pid);
+  const tn=id=>(ls.teamNames?.[id]?.name)||((ls.managers||[]).find(m=>String(m.id)===String(id))||{}).team_name||('Team '+id);
+  const moves=[]; for(const [mid,L] of Object.entries(ls.waiverLog||{})){ const by={}; for(const e of L){ if(e.comm) continue; (by[e.ts] ||= {mid, ts:e.ts, date:e.date})[e.type]=e; } for(const m of Object.values(by)) if(m.add) moves.push(m); }
+  moves.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+  const when=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const o=overlay(`<div class="sheet wsw uwv"><h3>UNDO A WAIVER MOVE</h3><p>Takes the added player off that team and puts the dropped player back on its bench.</p>
+    <div class="uwl">${moves.slice(0,25).map((m,i)=>`<div class="uwr ${m.add.undone?'dn':''}"><div><b>${tn(m.mid)}</b><small>${when(m.ts)}</small>
+      <span>+ ${gp(m.add.pid)}${m.drop?` · − ${gp(m.drop.pid)}`:''}</span></div>${m.add.undone?'<i>UNDONE</i>':`<button class="btn alt" data-i="${i}">UNDO</button>`}</div>`).join('')}</div>
+    <p class="wsst" id="wsst"></p><div class="wsb"><button class="btn alt" onclick="this.closest('.ov').remove()">CLOSE</button></div></div>`);
+  o.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{ const m=moves[+b.dataset.i], st=o.querySelector('#wsst');
+    if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='SURE?'; st.textContent=`Tap SURE? to take ${gp(m.add.pid)} off ${tn(m.mid)}${m.drop?` and give back ${gp(m.drop.pid)}`:''}.`; return; }
+    b.disabled=true; st.textContent='Saving…';
+    try{ await W.loadLeagueState(); const L=LIVE.E('leagueState'), mid=m.mid, add=m.add.pid, drop=m.drop?.pid;
+      if(drop!=null){ const own=Object.entries(L.rosters||{}).find(([id,r])=>String(id)!==String(mid)&&(r||[]).map(String).includes(String(drop))); if(own) throw new Error(`${gp(drop)} is now on ${tn(own[0])}`); }
+      await W.withLineupWrites(async()=>{
+        const rm=a=>(a||[]).filter(p=>String(p)!==String(add));
+        L.rosters[mid]=rm(L.rosters[mid]); if(L.active?.[mid]) L.active[mid]=rm(L.active[mid]); if(L.inactive?.[mid]) L.inactive[mid]=rm(L.inactive[mid]);
+        if(L.ir && String(L.ir[mid])===String(add)) L.ir[mid]=null;
+        if(drop!=null && !(L.rosters[mid]||[]).map(String).includes(String(drop))){ L.rosters[mid].push(drop); (L.inactive ||= {})[mid]=[...(L.inactive[mid]||[]), drop]; }
+        for(const e of (L.waiverLog?.[mid]||[])) if(e.ts===m.ts){ e.undone=true; e.comm=true; e.undoneBy=String(LIVE.mid); e.undoneAt=new Date().toISOString(); }
+        try{ const ws=new Date(String(m.date).replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3')+'T12:00:00'); const k=Object.keys(L.waiverWeekCount||{}).filter(k=>k.startsWith(mid+'_')).sort().reverse().find(k=>+k.split('_')[1]<=ws.getTime()); if(k&&L.waiverWeekCount[k]>0) L.waiverWeekCount[k]--; }catch(e){}
+        const ok=await W.saveLeagueState(); if(ok===false) throw new Error('the league save was refused'); });
+      st.textContent=`✓ Undone · ${gp(add)} off ${tn(mid)}${drop!=null?`, ${gp(drop)} back on the bench`:''}`; say('Move undone ✓');
+      try{ sync(); }catch(e){} render(); b.replaceWith(Object.assign(document.createElement('i'),{textContent:'UNDONE'}));
+    }catch(e){ console.error('[undo waiver]',e); st.textContent='✕ Didn\'t undo: '+(e.message||e); b.disabled=false; } });
+}
+document.head.insertAdjacentHTML('beforeend',`<style>.uwl{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin:10px 0}
+.uwr{display:flex;align-items:center;gap:8px;background:#0b1430;border:2px solid #1f2a4a;border-radius:8px;padding:8px}.uwr>div{flex:1;min-width:0}
+.uwr b{display:block;font-weight:normal;font-size:7px;color:#fff}.uwr small{display:block;font-size:5px;color:var(--t3);margin:3px 0}.uwr span{font-size:6px;color:var(--t2);line-height:1.6}
+.uwr .btn{width:auto;font-size:6px;padding:8px 10px}.uwr i{font-style:normal;font-size:5.5px;color:var(--t3)}.uwr.dn{opacity:.5}</style>`);

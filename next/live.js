@@ -386,13 +386,13 @@ wvAdd = async function(n){
   const W=LIVE.W, mid=LIVE.mid, ls=LIVE.E('leagueState'), pid=LIVE.pid.get(n);
   { const own=typeof ownerTeam==='function'&&ownerTeam(n); if(own){ say(`${nm(n)} is on ${own==='YOUR TEAM'?'your team':own}`); return; } }   // Dec 23: never try to add a rostered player
   if(addsLeft()<=0){ say('No add/drops left this week'); return; }
-  if((ls.rosters[mid]||[]).length < W.effectiveRosterSize(mid)){ const ok=await W.addPlayer(mid,pid); await afterAction(); if(ok){ FZ.wsel=null; render(); say(`Added ${nm(n)}`); lineupCheck(); } return; }
+  if((ls.rosters[mid]||[]).length < W.effectiveRosterSize(mid)){ const ok=await W.addPlayer(mid,pid); await afterAction(); if(ok){ FZ.wsel=null; render(); say(`Added ${nm(n)}`); lineupCheck(); } else { const own=typeof ownerTeam==='function'&&ownerTeam(n); say(own?`${nm(n)} was just picked up by ${own}`:'That move didn\'t go through'); } return; }
   const slots=[...S.fl.act, ...S.fl.bench].filter(Boolean);
   const o=overlay(`<div class="sheet" style="--c:var(--green)"><h3>ROSTER FULL · DROP SOMEONE</h3><p>To add <b style="color:var(--green);font-weight:normal">${n}</b>, pick a player to drop. This uses one of your ${addsLeft()} add/drops this week.</p>
     <div class="dlist">${slots.map(x=>{ const p=P(x); return `<button data-n="${x.replace(/"/g,'&quot;')}"><span class="mini" style="--tc:${p.c}">${cface(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G${p.inj?' · '+p.inj:''}</small></span><b>DROP</b></button>`; }).join('')}</div></div>`);
   o.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{ o.remove(); const drop=b.dataset.n;
     await W.executeAddDrop(mid, pid, LIVE.pid.get(drop)); W.document.getElementById('add-drop-modal')?.remove(); await afterAction();
-    if(myNames().includes(n)){ FZ.wsel=null; render(); say(`Added ${nm(n)} · dropped ${nm(drop)}`); lineupCheck(); } else say('That move didn\'t go through'); });
+    if(myNames().includes(n)){ FZ.wsel=null; render(); say(`Added ${nm(n)} · dropped ${nm(drop)}`); lineupCheck(); } else { const own=typeof ownerTeam==='function'&&ownerTeam(n); say(own?`${nm(n)} was just picked up by ${own} · nothing changed`:'That move didn\'t go through'); } });
 };
 /* Dec 16: drop from the player pop-up (live league) */
 const _dropNow = dropNow;
@@ -432,7 +432,7 @@ txEntries = function(){
   const when = e => e.ts ? new Date(e.ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).toUpperCase()
                          : (String(e.date||'').length===8 ? new Date(+String(e.date).slice(0,4), +String(e.date).slice(4,6)-1, +String(e.date).slice(6,8)).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase() : '');
   for(const [m,log] of Object.entries(ls.waiverLog||{})){ const t=TEAMS.find(x=>x.mid===String(m)); const mm=(ls.managers||[]).find(x=>String(x.id)===String(m));
-    for(const e of log||[]){ if(!e) continue; const p=W.getPlayer(e.pid)||W.getPlayer(Number(e.pid)); all.push({type:e.type, n:p?p.name:('Player #'+e.pid), who:(t?t.team:(mm?.team_name||mm?.display_name||'?'))+(e.comm?' (COMM)':''), day:dayOf(e), when:when(e), k:e.ts ? Date.parse(e.ts) : Date.parse(dayOf(e).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+'T16:00:00Z')||0}); } }
+    for(const e of log||[]){ if(!e || e.undone) continue; const p=W.getPlayer(e.pid)||W.getPlayer(Number(e.pid)); all.push({type:e.type, n:p?p.name:('Player #'+e.pid), who:(t?t.team:(mm?.team_name||mm?.display_name||'?'))+(e.comm?' (COMM)':''), day:dayOf(e), when:when(e), k:e.ts ? Date.parse(e.ts) : Date.parse(dayOf(e).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+'T16:00:00Z')||0}); } }
   return all.sort((a,b)=>b.k-a.k);   // newest first, so PREVIOUS runs from last week back to October
 };
 const _fpFor = fpFor;

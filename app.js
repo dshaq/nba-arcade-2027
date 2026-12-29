@@ -2144,7 +2144,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122901;
+const APP_BUILD = 2026122902;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -3391,7 +3391,7 @@ function _droppedBefore(mid, dateStr){
   const runStart = run ? run.start.replace(/-/g,'') : '0';
   const tl = (leagueState.tradeLog||[]).flatMap(t => [...(String(t.from)===String(mid)?(t.give||[]).map(pid=>({pid, type:'drop'})):[]), ...(String(t.from)===String(mid)?(t.get||[]).map(pid=>({pid, type:'add'})):[]),
     ...(String(t.to)===String(mid)?(t.get||[]).map(pid=>({pid, type:'drop'})):[]), ...(String(t.to)===String(mid)?(t.give||[]).map(pid=>({pid, type:'add'})):[])].map(x=>({...x, date:t.date, ts:t.ts})));
-  for(const e of [...wl, ...tl]){ if(!e || e.date==null || e.undone) continue;   // a move the commissioner undid never happened const d = String(e.date); if(d < runStart) continue; if(d > dateStr || (d === dateStr && !(sameDayAdds && e.type === 'add'))) continue;
+  for(const e of [...wl, ...tl]){ if(!e || e.date==null || e.undone) continue;   /* a move the commissioner undid never happened */ const d = String(e.date); if(d < runStart) continue; if(d > dateStr || (d === dateStr && !(sameDayAdds && e.type === 'add'))) continue;
     const k = String(e.pid), t = e.ts || d; if(!last[k] || t >= last[k].t) last[k] = {type:e.type, t}; }
   for(const [k, v] of Object.entries(last)) if(v.type==='drop') out.add(k);
   return out;

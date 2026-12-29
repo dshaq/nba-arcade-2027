@@ -224,7 +224,7 @@ function selPanel(n, extra=''){
   const p=P(n), g=GAMES[p.t];
   return `<div class="selp" style="--tc:${p.c}"><div class="ph">${face(p.t,p.n)}</div><div class="tx">
     <b>${p.n.toUpperCase()}</b><small>${p.t} · ${p.p} · ${p.f} FP/G</small>
-    <small class="${p.inj==='OUT'?'out':p.inj?'gtd':g?'on':''}">${p.inj==='OUT'?'OUT · INJURED':g?`TODAY ${g.time} ${g.home?'vs':'@'} ${g.opp}${p.inj?' · '+p.inj:''}`:'NO GAME TODAY'}</small>
+    <small class="${p.inj==='OUT'?'out':p.inj?'gtd':g?'on':''}">${p.inj==='OUT'?'OUT · INJURED':g?`${window.gameNow?gameNow(p.t):`TODAY ${g.time} ${g.home?'vs':'@'} ${g.opp}`}${p.inj?' · '+p.inj:''}`:'NO GAME TODAY'}</small>
     ${extra}</div></div>`;
 }
 function qtile(n, pos){

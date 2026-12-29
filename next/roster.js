@@ -285,7 +285,7 @@ function openPlayer(n, actions=[]){
   const log = gameLog(p).length;
   const o=overlay(`<div class="sheet pbox" style="--c:${({legend:'#ff5fbf',gold:'#ffd93d',silver:'#c8d0e0',bronze:'#d98a4e'})[rarity(p.f)]}">
     <div class="pb-top">${card16(n,null,{noinj:1})}<div class="pb-id"><h3>${p.n.toUpperCase()}</h3><p>${p.t} · ${p.p}${p.inj?` · <b style="color:${p.inj==='OUT'?'#ff3b5c':'var(--gold)'};font-weight:normal">${p.inj}</b>`:''}</p>
-      <p class="tdg">${GAMES[p.t]?`TODAY ${GAMES[p.t].time} ${GAMES[p.t].home?'vs':'@'} ${GAMES[p.t].opp}`:'NO GAME TODAY'}</p>${p.inj?injReport(p):''}</div></div>
+      <p class="tdg ${GAMES[p.t]&&GAMES[p.t].live?'tdlive':''}">${GAMES[p.t]?gameNow(p.t):'NO GAME TODAY'}</p>${p.inj?injReport(p):''}</div></div>
     ${p.inj&&(p.injd||{}).note?`<div class="ir-note" hidden>${String(p.injd.note).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</div>`:''}
     ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''} ${a[1]?'':'off'}" data-k="${k}" ${a[1]?'':'disabled'}>${a[0]}</button>`).join('')}</div>`:''}
     <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
@@ -329,17 +329,25 @@ function gameLog(p){
   return [...Array(5)].map((_,k)=>({d:`11/${12-k}`, o:Object.keys(TC)[Math.floor(hsh(p.n+'o'+k)*30)], ...fakeLine(p,'g'+k)}));
 }
 /* This week, Mon–Sun: every game, played or not. Unplayed games keep their stat columns blank. */
+/* Dec 28 (Dave): today's game line once it has tipped off: "LIVE · Q3 · BOS 78-70 CLE" / "FINAL · BOS 110-104 CLE" */
+function gameNow(t){ const g=GAMES[t]; if(!g) return null; if(!(g.live||g.final) || !g.score) return `TODAY ${g.time} ${g.home?'vs':'@'} ${g.opp}`;
+  const [a,b]=g.score.split('-'), q=g.final?'FINAL':`LIVE · ${+g.per>4?'OT':g.per?'Q'+g.per:''}`.replace(/ · $/,'');
+  return `${q} · ${t} ${a}-${b} ${g.opp}`; }
+window.gameNow = gameNow;
 function weekBox(p){
   const out=[];
   for(let di=0;di<7;di++){ const g=di===TODAY_I?(GAMES[p.t]?'x':''):dayGame(p.n,di); if(!g||g==='NO GAME') continue;
     const day=new Date(+WEEK_START(MU.week)+di*864e5+432e5), d=`${day.getMonth()+1}/${day.getDate()}`;
     const o=di===TODAY_I&&GAMES[p.t]?GAMES[p.t].opp:oppAbbr(String(g).replace(/^\S+\s+/,''));
     let line=null;
-    if(di<TODAY_I || (di===TODAY_I && gs()==='live')){
-      if(typeof LIVE!=='undefined' && LIVE.on){ const ymd=LIVE.W.ymd(day), e=(LIVE.byPid.get(String(p.id))||[]).find(x=>String(x.date).replace(/-/g,'')===ymd); if(e) line=liveLine(e); }
+    const G=GAMES[p.t], started = di===TODAY_I && G && (G.live||G.final);
+    if(di<TODAY_I || (di===TODAY_I && (gs()==='live' || started))){
+      if(typeof LIVE!=='undefined' && LIVE.on){ const ymd=LIVE.W.ymd(day), e=(LIVE.byPid.get(String(p.id))||[]).find(x=>String(x.date).replace(/-/g,'')===ymd); if(e) line=liveLine(e);
+        /* Dec 28: today's line comes from the live box score while the game is on (it's saved to the league afterwards) */
+        if(!line && di===TODAY_I){ const pid=LIVE.pid.get(p.n), lv=(LIVE.E('livePlayerStats')||{})[pid]; if(lv && String(lv.dateStr)===ymd) line=liveLine(lv); } }
       else line=fakeLine(p,'w'+MU.week+'d'+di);
     }
-    out.push({d:DAYN[di]+' '+d, o, ...(line||{}), up:!line, live:di===TODAY_I&&gs()==='live'});
+    out.push({d:DAYN[di]+' '+d, o, ...(line||{}), up:!line, live:di===TODAY_I&&(gs()==='live'||!!(G&&G.live))});
   }
   return out;
 }
@@ -450,7 +458,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* lightbox */
 .pbox .pb-top{display:flex;gap:14px;align-items:center}
 .pbox .pb-id{min-width:0}.pbox .pb-id small{font-size:5.5px;color:var(--c)}.pbox h3{margin:6px 0;font-size:10px;line-height:1.5}
-.pbox .pb-id p{margin:0;font-size:6.5px;color:var(--t2);line-height:1.8}.pbox .tdg{color:var(--green)!important}
+.pbox .pb-id p{margin:0;font-size:6.5px;color:var(--t2);line-height:1.8}.pbox .tdg.tdlive{color:#ff5f7a!important}.tdg{color:var(--green)!important}
 .pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
 .pstats div{text-align:center;font-size:5px;color:var(--t3);border:2px solid var(--edge);border-radius:6px;padding:7px 2px;background:#0a1020}
 .pstats b{display:block;font-weight:normal;font-size:11px;color:var(--gold);margin-bottom:4px}

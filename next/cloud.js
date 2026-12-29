@@ -17,7 +17,7 @@
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
   'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
   'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch','notif',
-  'ballerUnlocks','msLog','staffReset','msEpoch','msCardBase','lvPaid','fallAw','fallAw2','act','dpDay','bonusDay','msBase','tradeBonus'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
+  'ballerUnlocks','msLog','staffReset','msEpoch','msCardBase','lvPaid','fallAw','fallAw2','act','dpDay','bonusDay','msBase','tradeBonus','wel','welBonus'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
 /* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
    this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
 const EPOCH = 'winter-1222';   // Dec 22: cards reset for the Winter Run (everyone keeps only their 13 Winter players' cards)
@@ -52,6 +52,8 @@ function merge(L, R, rNewer){
   // Dec 29: mission step starting lines (the higher wins) and trade bonuses paid (joined)
   if(N.msBase||O.msBase){ const b=M.msBase={...(O.msBase||{}),...(N.msBase||{})}; for(const [k,v] of Object.entries(O.msBase||{})) b[k]=MAXNUM(b[k],v); }
   if(N.tradeBonus||O.tradeBonus) M.tradeBonus=union(N.tradeBonus,O.tradeBonus);
+  if(N.wel||O.wel) M.wel={...(O.wel||{}),...(N.wel||{})};   // Dec 29: Welcome missions done on either copy stay done
+  if(N.welBonus||O.welBonus) M.welBonus=N.welBonus||O.welBonus;
   // Baller EXP: higher; looks from the newer copy
   const bl = M.ballers = clone(N.ballers); for(const [c,o] of Object.entries(O.ballers||{})){ const m = bl[c] ||= {}; m.exp = MAXNUM(m.exp, o.exp); for(const k in o) if(m[k]===undefined) m[k]=o[k]; }
   // lists that only grow

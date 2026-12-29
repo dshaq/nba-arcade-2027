@@ -733,6 +733,7 @@ function msItem(k,i,[title,have,ladder,rw,kind]){
     it.xp=msUserExp(typeof title==='string'?'once':kind, Math.min(msTier(k,i)+1, it.steps||1), it.steps||1, k); }
   /* Dec 27 (Dave): Weekly missions have no reward each, like the Daily: a mission is done when its bar fills, and finishing them all earns the Weekly Bonus */
   if(k==='weekly'){ it.done = it.a>=it.b; it.r=''; it.wk=1; }
+  if(k==='welcome' && window.welItem) welItem(it,i);
   return it;
 }
 function msItem0(k,i,[title,have,ladder,rw,kind]){
@@ -833,11 +834,12 @@ const MSETS=()=>{ msBuild(); return [
  {k:'wlc',    n:'CHALLENGE', t:'Challenge',       end:null, art:'m-wlc',    items:MSDEF.wlc},
  {k:'card',   n:'CARDS',     t:'Cards',           end:null, art:'m-card',   items:MSDEF.card},
  {k:'run',    n:'WINTER RUN',t:'Winter Run',      end:inDays(38), art:'m-run',    items:MSDEF.run},
- {k:'season', n:'26-27',     t:'26-27 Season',    end:new Date('2027-06-30'), art:'m-season', items:MSDEF.season}
+ {k:'season', n:'26-27',     t:'26-27 Season',    end:new Date('2027-06-30'), art:'m-season', items:MSDEF.season},
+ ...(window.welSet&&welSet()?[welSet()]:[])   // Dec 29: Welcome missions, until Jan 10 (welcome.js)
 ].map(st=>st.items?{...st, items:st.items.map((x,i)=>msItem(st.k,i,x))}:st); };
 /* Dec 10: a finished mission whose reward hasn't been collected shows REWARD! + a red dot; CLEAR! only once everything in the set is done AND collected */
 const msCl=(k,i)=>false;   // (Dec 15: collected missions step up or show done via S.msTier)
-function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; if(set.k==='weekly'&&(set.items||[]).length&&set.items.every(x=>x.done)&&S.wbonus!==weekKey()) return true; return (set.items||[]).some(x=>!x.award && !x.done && x.a>=x.b); }
+function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; if(set.k==='welcome'&&(set.items||[]).every(x=>x.done)&&!S.welBonus) return true; if(set.k==='weekly'&&(set.items||[]).length&&set.items.every(x=>x.done)&&S.wbonus!==weekKey()) return true; return (set.items||[]).some(x=>!x.award && !x.done && x.a>=x.b); }
 function msCollect(k,i,r){ (S.msTier ||= {})[msKey(k,i)]=msTier(k,i)+1; if(/PACK/.test(r)) S.packs=(S.packs||0)+(parseInt(r.replace(/\D/g,''))||1); save(); render(); say(`Collected · ${r}${/PACK/.test(r)?'':' (coming soon)'}`); }
 function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; const it=(set.items||[]).filter(x=>!x.award&&!x.rep); return [it.filter(x=>x.done).length, it.length]; }
 function missions(){
@@ -850,7 +852,8 @@ function missions(){
   const tile=set=>`<button class="mtile ${set.art}" onclick="MZ.tab='${set.k}';render()">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</button>`;
   let body;
   if(MZ.tab==='list'){
-    body=`<div class="mgrid">${sets.map(tile).join('')}</div>`;
+    { const w=sets.find(x=>x.k==='welcome'), wc=w&&(w.items||[]).every(x=>x.done)&&S.welBonus, rest=sets.filter(x=>x!==w);   // Dec 29: Welcome on top, to the very bottom once cleared and claimed
+      body=`<div class="mgrid">${w&&!wc?tile(w):''}${rest.map(tile).join('')}${w&&wc?tile(w):''}</div>`; }
   } else if(MZ.tab==='done'){
     /* Dec 17: DONE tab, every collected mission across all types */
     const grp=sets.filter(s=>!s.locked).map(s=>{ const L=s.k==='daily' ? MIS().filter(m=>S.done[m.k]).map(m=>({t:m.t})) : (s.items||[]).filter(x=>x.done); return [s,L]; }).filter(([,L])=>L.length);
@@ -872,18 +875,19 @@ function missions(){
   } else {
     const set=sets.find(x=>x.k===MZ.tab)||sets[1];
     body=`<div class="mhero ${set.art}">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</div>
-    ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
-        ${x.done?`<button class="go done">✓ DONE</button>`:x.wk?'':!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.code||'STD'}',${x.xp||40})">COLLECT ${x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
+    ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.wel?`<span>${x.d}${x.done?'':` · <em class="wrw">${x.r}</em>`}</span>`:x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
+        ${x.done?`<button class="go done">✓ DONE</button>`:x.wel&&x.a<x.b?`<button class="go" onclick="${x.go}">GO ▶</button>`:x.wk?'':!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.code||'STD'}',${x.xp||40})">COLLECT${x.wel?'':' '+x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
       const it=set.items.map((x,i)=>[x,i]), ready=([x])=>!x.done&&!x.award&&x.a>=x.b, prog=[...it.filter(([x])=>!x.award&&ready([x])), ...it.filter(([x])=>!x.award&&!ready([x]))], aw=it.filter(([x])=>x.award);
       /* Dec 16: missions ready to collect go to the top. Dec 17: no "X MISSIONS" title; one centred COLLECT ALL REWARDS;
          collected (done) missions leave this tab and live in the DONE tab */
-      const nReady=it.filter(ready).length, open=set.k==='weekly'?it:prog.filter(([x])=>!x.done);
+      const nReady=it.filter(ready).length, open=set.k==='weekly'||set.k==='welcome'?it:prog.filter(([x])=>!x.done);
       /* Dec 17: like the Daily, finishing every Weekly mission earns a bonus (+50 User EXP and a Rare Pack) */
       const wb=set.k==='weekly'?(()=>{ const W=set.items, all=W.length&&W.every(x=>x.done), got=S.wbonus===weekKey(), nd=W.filter(x=>x.done).length;   // Dec 27: was reading the [mission, index] pairs, so the bonus could never be claimed
         return `<div class="panel wbon"><div class="sec">WEEKLY BONUS</div><div class="bigbar"><div class="pbar">${it.map((x,i)=>`<span class="${i<nd?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
           <div class="reward">${got?`✓ CLAIMED<br><b>+50 EXP · ${bonusTxt('weekly')}</b>`:all?`ALL DONE · YOUR BONUS IS READY<br><b>+50 EXP · ${bonusTxt('weekly')}</b>`:`FINISH EVERY WEEKLY MISSION<br><b>+50 EXP · ${bonusTxt('weekly')}</b>`}</div>
           ${all&&!got?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claimWeekly()">CLAIM +50 EXP · ${bonusTxt('weekly')}</button></div>`:''}</div>`; })():'';
-      return wb+`<div class="panel">${nReady?`<div class="mcolw"><button class="colall" onclick="msCollectAll('${set.k}')">COLLECT ALL REWARDS</button></div>`:''}${open.length?open.map(([x,i])=>row(x,i)).join(''):'<div class="mnone">ALL CLEAR · SEE THE DONE TAB</div>'}</div>`
+      const wlb=set.k==='welcome'&&window.welBonusPanel?welBonusPanel(set):'';
+      return wb+wlb+`<div class="panel">${nReady?`<div class="mcolw"><button class="colall" onclick="msCollectAll('${set.k}')">COLLECT ALL REWARDS</button></div>`:''}${open.length?open.map(([x,i])=>row(x,i)).join(''):'<div class="mnone">ALL CLEAR · SEE THE DONE TAB</div>'}</div>`
         +(aw.length?`<div class="panel"><div class="sec">${set.k==='run'?'END-OF-RUN AWARDS':'END-OF-SEASON AWARDS'}</div>${aw.map(([x,i])=>row(x,i)).join('')}</div>`:''); })()}`;
   }
   return topBar()+`<div class="screen ms"><div class="head"><button class="back" onclick="go('home')">◀</button><h1>MISSIONS</h1><button class="mhelp" onclick="say('Finish missions to earn card packs and more')" aria-label="Help">?</button></div>${tabBar}${body}</div>`;
@@ -1342,8 +1346,8 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
 <script src="modes.js?v=84" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=88" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=93" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
-<script src="live.js?v=95" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
+<script src="roster.js?v=94" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="live.js?v=96" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=16"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=65" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
@@ -1359,7 +1363,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="collect.js?v=94" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=20"></script>
-<script src="nba.js?v=76" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="nba.js?v=77" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="rivals.js?v=10"></script>
 <script src="winter.js?v=10"></script>
 <script src="notes.js?v=1"></script>
@@ -1373,7 +1377,8 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="mstrack.js?v=3"></script>
 <script src="fallawards.js?v=3"></script>
 <script src="activity.js?v=1"></script>
-<script src="cloud.js?v=15"></script>
+<script src="welcome.js?v=1"></script>
+<script src="cloud.js?v=16"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 <script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden
    frame (#eng); this just shows that frame full-screen with its panel open, and hides it again. No second copy loads. */

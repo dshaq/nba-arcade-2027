@@ -197,7 +197,7 @@ function nbaScores(j){
   return `<div class="ngames">${ev.map(e=>{ const c=e.competitions[0], st=c.status.type, sides=['away','home'].map(h=>c.competitors.find(x=>x.homeAway===h));
     const done=st.state==='post', live=st.state==='in', sc=sides.map(x=>+x.score||0), win=done?(sc[0]>sc[1]?0:1):-1;
     const row=(x,k)=>`<div class="nt ${k===win?'w':''}"><img src="${x.team.logo}" alt=""><b>${x.team.abbreviation}</b><small>${(x.records&&x.records[0]&&x.records[0].summary)||''}</small><span>${st.state==='pre'?'':x.score}</span></div>`;
-    return `<div class="ng ${live?'live':''}">${row(sides[0],0)}${row(sides[1],1)}<div class="ns">${live?'● ':''}${st.shortDetail.replace(' - ',' ').toUpperCase()}</div></div>`; }).join('')}</div>`;
+    return `<div class="ng ${live?'live':''} ${live||done?'tap':''}" ${live||done?`onclick="nbaBox('${e.id}')"`:''}>${row(sides[0],0)}${row(sides[1],1)}<div class="ns">${live?'● ':''}${st.shortDetail.replace(' - ',' ').toUpperCase()}</div></div>`; }).join('')}</div>`;
 }
 function nbaStand(j){
   const conf=(j.children||[]);
@@ -209,6 +209,47 @@ function nbaStand(j){
     + '<div class="nbx" style="padding:8px 0">— AFTER 6TH: PLAY-IN · AFTER 10TH: OUT</div>';
 }
 SCREENS.nba = nba;
+
+/* Dec 29 (Dave): tap a live or finished game for the full box score: ESPN's headings, plus our Fantasy Points */
+const NB_COLS=['MIN','FG','3PT','FT','OREB','DREB','REB','AST','STL','BLK','TO','PF','+/-','PTS'];
+function nbFp(v){ const sp=x=>String(x||'0-0').split('-').map(n=>+n||0), [fm,fa]=sp(v.FG), [tm,ta]=sp(v['3PT']), [ftm,fta]=sp(v.FT), n=k=>+v[k]||0;
+  try{ if(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.W.calcFP) return Math.round(LIVE.W.calcFP({pts:n('PTS'),reb:n('REB'),ast:n('AST'),stl:n('STL'),blk:n('BLK'),fgm:fm,fga:fa,ftm,fta,to:n('TO'),flagrant:0,technical:0})); }catch(e){}
+  return Math.round(n('PTS')+n('REB')+n('AST')+n('STL')+n('BLK')-(fa-fm)-(fta-ftm)-n('TO')); }
+function nbaBox(id){
+  const o=overlay(`<div class="sheet nbbox"><h3>BOX SCORE</h3><div class="nbx">LOADING…</div></div>`), sh=o.querySelector('.sheet');
+  const url=`${ESPN}/site/v2/sports/basketball/nba/summary?event=${id}`;
+  if(NZ.cache[url] && Date.now()-(NZ.cache[url]._at||0)>60e3) delete NZ.cache[url];   // a live game refreshes each time it's opened (after a minute)
+  espn(url).then(j=>{ j._at=j._at||Date.now(); if(!o.isConnected) return;
+    const c=(j.header&&j.header.competitions||[])[0]||{}, st=(c.status||{}).type||{}, cs=c.competitors||[];
+    const away=cs.find(x=>x.homeAway==='away')||{}, home=cs.find(x=>x.homeAway==='home')||{};
+    const head=`<div class="nbsc">${[away,home].map(t=>`<div><img onerror="this.remove()" src="${(t.team&&(t.team.logos&&t.team.logos[0]&&t.team.logos[0].href||t.team.logo))||''}" alt=""><b>${(t.team||{}).abbreviation||''}</b><span>${t.score??''}</span></div>`).join('<i>–</i>')}</div>
+      <div class="nbst ${st.state==='in'?'lv':''}">${st.state==='in'?'● ':''}${String(st.shortDetail||st.detail||'').replace(' - ',' ').toUpperCase()}</div>`;
+    const teams=((j.boxscore||{}).players||[]).map(tp=>{ const g=(tp.statistics||[])[0]||{}, L=(g.labels||g.names||[]).map(x=>String(x).toUpperCase());
+      let bench=false;
+      const rows=(g.athletes||[]).map(a=>{ const nm=(a.athlete||{}).shortName||(a.athlete||{}).displayName||'', s=a.stats||[];
+        const brk=!a.starter&&!bench?(bench=true,'<tr class="bn"><td colspan="'+(NB_COLS.length+2)+'">BENCH</td></tr>'):'';
+        if(!s.length||a.didNotPlay) return brk+`<tr class="dnp"><td>${nm}</td><td colspan="${NB_COLS.length+1}">${String(a.reason||'DNP').toUpperCase()}</td></tr>`;
+        const v={}; L.forEach((l,k)=>v[l]=s[k]);
+        return brk+`<tr><td>${nm}</td>${NB_COLS.map(k=>`<td>${v[k]??''}</td>`).join('')}<td class="fp"><b>${nbFp(v)}</b></td></tr>`; }).join('');
+      return `<div class="nbt"><div class="nbth">${(tp.team||{}).displayName||(tp.team||{}).abbreviation||''}</div><div class="nbw"><table><tr><th>${''}STARTERS</th>${NB_COLS.map(k=>`<th>${k}</th>`).join('')}<th class="fp">FP</th></tr>${rows}</table></div></div>`; }).join('');
+    sh.innerHTML=`<h3>BOX SCORE</h3>${head}${teams||'<div class="nbx">No box score yet.</div>'}`;
+  }).catch(e=>{ if(o.isConnected) sh.querySelector('.nbx').textContent=`Couldn't load the box score (${e.message}).`; });
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ng.tap{cursor:pointer}.ng.tap:active{transform:translateY(1px)}
+.nbbox h3{text-align:center}
+.nbsc{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}.nbsc>div{display:flex;align-items:center;gap:6px}.nbsc img{width:22px;height:22px}.nbsc b{font-weight:normal;font-size:8px}.nbsc span{font-size:14px;color:var(--t1)}.nbsc i{font-style:normal;color:var(--t3)}
+.nbst{text-align:center;font-size:6px;color:var(--t3);margin-bottom:10px}.nbst.lv{color:var(--green)}
+.nbt{margin-top:12px}.nbth{font-size:7px;color:var(--gold);margin-bottom:6px}
+.nbw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--edge);border-radius:8px;background:var(--card)}
+.nbw table{border-collapse:collapse;font-size:5.5px;white-space:nowrap;width:max-content;min-width:100%}
+.nbw th,.nbw td{padding:6px 5px;text-align:center;border-top:1px solid var(--edge)}
+.nbw th{color:var(--t3);font-weight:normal;border-top:0}
+.nbw th:first-child,.nbw td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;padding-left:8px;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.nbw .fp{color:var(--teal)}.nbw td.fp b{font-weight:normal}
+.nbw tr.bn td{font-size:5px;color:var(--t3);text-align:left;background:rgba(255,255,255,.03)}
+.nbw tr.dnp td{color:var(--t3)}
+</style>`);
 
 /* ── Team Duels: yesterday's final score ── */
 const nb_yd = ydSplash;

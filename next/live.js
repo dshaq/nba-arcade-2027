@@ -117,6 +117,7 @@ function sync(){
       s:p.name.replace(/ (Jr\.|Sr\.|III|II|IV)$/,'').split(' ').pop().toUpperCase(),
       l5: last5.length ? +(last5.reduce((a,e)=>a+(e.fp||0),0)/last5.length).toFixed(1) : +f.toFixed(1),
       wk: Math.round(sum(wr.from,wr.to)+lvFp), fall: Math.round(W.playerTotalFP(p.id)),
+      win: Math.round(sum(/-/.test(String(wr.from))?'2026-12-28':'20261228','99999999')+lvFp),   // Dec 29: Winter Run FP (Dec 28 on)
       td: Math.round(sum(today,today)+lvFp), yd: Math.round(sum(yday,yday)),
       inj: inj ? (inj.isOut?'OUT':inj.label) : null,
       injd: inj ? (()=>{ const r=W.getInjuryStatus(p.name)||{}; return {status:r.status||'', ret:r.returnDate||'', note:r.note||''}; })() : null, gp: lines.length || BS[p.name]?.gp || (haveBS?0:undefined)};

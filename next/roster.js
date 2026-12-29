@@ -288,7 +288,7 @@ function openPlayer(n, actions=[]){
       <p class="tdg ${GAMES[p.t]&&GAMES[p.t].live?'tdlive':''}">${GAMES[p.t]?gameNow(p.t):'NO GAME TODAY'}</p>${p.inj?injReport(p):''}</div></div>
     ${p.inj&&(p.injd||{}).note?`<div class="ir-note" hidden>${String(p.injd.note).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</div>`:''}
     ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''} ${a[1]?'':'off'}" data-k="${k}" ${a[1]?'':'disabled'}>${a[0]}</button>`).join('')}</div>`:''}
-    <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${p.wk}</b>THIS WEEK</div><div><b>${p.fall}</b>FALL</div></div>
+    <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${winFp(p)}</b>WINTER FP</div><div><b>${winRank(p)}</b>WINTER RANK</div></div>
     <div class="cap">BOX SCORES · WEEK ${MU.week}</div>${boxTable(weekBox(p))}
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
 </div>`);
@@ -309,13 +309,16 @@ function injReport(p){
     ${d.note?`<button class="ir-db" onclick="event.stopPropagation();const n=this.closest('.pbox').querySelector('.ir-note');n.hidden=!n.hidden;this.textContent=n.hidden?'TAP FOR DETAILS':'HIDE DETAILS'">TAP FOR DETAILS</button>`:''}</div>`;
 }
 /* A stat line with every number that moves Fantasy Points (same columns as the live NBA Arcade). */
-const BOX_COLS=[['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['mfg','MFG',1],['mft','MFT',1],['to','TO',1],['flg','FLG',1],['tech','TECH',1]];
+/* Dec 29 (Dave): ESPN box score headings, then FP */
+const BOX_COLS=[['fg','FG'],['tp','3PT'],['ft','FT'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['to','TO'],['pts','PTS']];
 const oppAbbr = o => String(o||'').replace(/^(vs|@)\s*/,'').trim().slice(0,3).toUpperCase();
-function liveLine(e){ const n=v=>v==null?0:+v||0; return {pts:n(e.pts),reb:n(e.reb),ast:n(e.ast),stl:n(e.stl),blk:n(e.blk),mfg:Math.max(0,n(e.fga)-n(e.fgm)),mft:Math.max(0,n(e.fta)-n(e.ftm)),to:n(e.to??e.turnover),flg:n(e.flagrant),tech:n(e.technical),fp:Math.round(e.fp||0)}; }
+function liveLine(e){ const n=v=>v==null?0:+v||0; return {pts:n(e.pts),reb:n(e.reb),ast:n(e.ast),stl:n(e.stl),blk:n(e.blk),mfg:Math.max(0,n(e.fga)-n(e.fgm)),mft:Math.max(0,n(e.fta)-n(e.ftm)),to:n(e.to??e.turnover),flg:n(e.flagrant),tech:n(e.technical),fg:e.fga!=null?`${n(e.fgm)}-${n(e.fga)}`:'—',tp:e.tpa!=null||e.fg3a!=null?`${n(e.tpm??e.fg3m)}-${n(e.tpa??e.fg3a)}`:'—',ft:e.fta!=null?`${n(e.ftm)}-${n(e.fta)}`:'—',fp:Math.round(e.fp||0)}; }
 function fakeLine(p,key){ const f=Math.max(4,Math.round(p.f*(.55+hsh(p.n+key)*.95))), r=k=>hsh(p.n+key+k);
   const L={stl:Math.round(r('s')*2.4),blk:Math.round(r('b')*1.8),mfg:Math.round(2+r('m')*7),mft:Math.round(r('t')*3),to:Math.round(r('o')*4),flg:0,tech:r('x')<.08?1:0};
   const plus=f+L.mfg+L.mft+L.to+L.tech-L.stl-L.blk; L.pts=Math.max(0,Math.round(plus*.6)); L.reb=Math.max(0,Math.round(plus*.24)); L.ast=Math.max(0,plus-L.pts-L.reb);
-  L.fp=L.pts+L.reb+L.ast+L.stl+L.blk-L.mfg-L.mft-L.to-L.flg-L.tech; return L; }
+  L.fp=L.pts+L.reb+L.ast+L.stl+L.blk-L.mfg-L.mft-L.to-L.flg-L.tech;
+  { const fm=Math.round(L.pts/2.4), tm=Math.round(fm*.3), fa=fm+L.mfg, ftm=Math.max(0,L.pts-2*fm-tm); L.fg=`${fm}-${fa}`; L.tp=`${tm}-${tm+Math.round(L.mfg*.4)}`; L.ft=`${ftm}-${ftm+L.mft}`; }
+  return L; }
 function gameLog(p){
   if(typeof LIVE!=='undefined' && LIVE.on){
     const lines=(LIVE.byPid.get(String(p.id))||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
@@ -351,6 +354,9 @@ function weekBox(p){
   }
   return out;
 }
+/* Dec 29 (Dave): Winter Run FP and where it ranks among every player (ties share a rank) */
+const winFp = p => p.win ?? p.fall ?? 0;
+function winRank(p){ const v=winFp(p); if(!(v>0)) return '—'; const r=1+PL.filter(q=>winFp(q)>v).length; return ordinal(r).toUpperCase(); }
 function boxTable(rows){
   if(!rows.length) return '<div class="bxnone">NO GAMES THIS WEEK</div>';
   return `<div class="bxw"><table class="glog bx"><tr><th>DATE</th><th>OPP</th>${BOX_COLS.map(([k,l,neg])=>`<th class="${neg?'neg':''}">${l}</th>`).join('')}<th class="fp">FP</th></tr>
@@ -469,7 +475,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .sd i{display:block;font-style:normal;color:var(--gold);font-size:6px;margin-top:3px;min-height:6px}
 .sd.tdy{border-color:var(--gold)}.sd.off{opacity:.45}
 .bxw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}.bxnone{font-size:5.5px;color:var(--t3);padding:6px 0}
-.glog.bx{font-size:5px;min-width:300px;table-layout:fixed}.glog.bx th:first-child,.glog.bx td:first-child{width:62px}.glog.bx th:nth-child(2),.glog.bx td:nth-child(2){width:26px}.glog.bx th,.glog.bx td{padding:5px 2px;white-space:nowrap}.glog.bx .neg{color:#ff8fa0}.glog.bx th.neg{color:#c06070}.glog.bx tr.up td{color:var(--t3)}.glog.bx tr.lv td:first-child{color:var(--gold)}.glog.bx td:nth-child(2){text-align:left}.glog.bx th:nth-child(2){text-align:left}
+.glog.bx{font-size:5px;min-width:330px;table-layout:fixed}.glog.bx th:nth-child(3),.glog.bx td:nth-child(3),.glog.bx th:nth-child(4),.glog.bx td:nth-child(4),.glog.bx th:nth-child(5),.glog.bx td:nth-child(5){width:30px}.glog.bx th:first-child,.glog.bx td:first-child{width:62px}.glog.bx th:nth-child(2),.glog.bx td:nth-child(2){width:26px}.glog.bx th,.glog.bx td{padding:5px 2px;white-space:nowrap}.glog.bx .neg{color:#ff8fa0}.glog.bx th.neg{color:#c06070}.glog.bx tr.up td{color:var(--t3)}.glog.bx tr.lv td:first-child{color:var(--gold)}.glog.bx td:nth-child(2){text-align:left}.glog.bx th:nth-child(2){text-align:left}
 .glog{width:100%;border-collapse:collapse;font-size:6px}.glog th{font-weight:normal;color:var(--t3);font-size:5px;text-align:right;padding:3px}
 .glog td{text-align:right;padding:5px 3px;border-top:1px solid var(--edge)}.glog td:first-child,.glog th:first-child{text-align:left;color:var(--t3)}.glog b{font-weight:normal;color:var(--gold)}
 .chg{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.chg span{font-size:6px;padding:5px 7px;border-radius:5px;background:rgba(57,255,106,.1);border:1px solid var(--green);color:var(--green)}

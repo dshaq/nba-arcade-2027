@@ -44,7 +44,10 @@ function card16(n, pos, o={}){
   const gl = off ? 'OFF' : /FINAL/i.test(g) ? 'FINAL' : /^\d/.test(g) ? g.split(' ')[0].replace(/P$/,'') : 'LIVE';
   const ups = typeof addOn==='function' ? VERS.filter(v=>addOn(n,v.k)).map(v=>'u-'+v.k).join(' ') : '';
   /* SNK vs. Capcom style: white sticker card, cut-out player popping out of the top, name bar under him, info box below */
-  const lab = o.gl!=null ? o.gl : /^\d/.test(gl) ? 'TIP' : gl, tv = o.gl!=null ? '' : /^\d/.test(gl) ? gl : '';
+  /* Dec 28 (Dave): once his game tips off, the start time becomes the live score (his team's first); FINAL keeps the final score */
+  const gm = di===TODAY_I && !off ? GAMES[p.t] : null, lsc = gm && (gm.live||gm.final) && gm.score ? gm.score : '';
+  const lq = gm && gm.live ? (+gm.per>4 ? 'OT' : gm.per ? 'Q'+gm.per : 'LIVE') : '';
+  const lab = o.gl!=null ? o.gl : lsc ? (gm.final ? 'F' : lq) : /^\d/.test(gl) ? 'TIP' : gl, tv = o.gl!=null ? '' : lsc ? lsc : /^\d/.test(gl) ? gl : '';
   const fv = String(fp).replace(/<small>FP<\/small>/,'').trim(), fs = o.fpv!=null ? '' : fm==='DAY' ? 'TDY' : '/G';
   /* long surnames (Alexander-Walker, Antetokounmpo) would shrink until unreadable: cap at 10 characters with an ellipsis */
   const SC_MAX = 10, ln = p.s.length > SC_MAX ? p.s.slice(0, SC_MAX-1).replace(/[-' ]$/,'')+'…' : p.s, nsz = Math.min(8.4, 66/Math.max(4,ln.length)).toFixed(2);

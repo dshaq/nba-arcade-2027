@@ -127,7 +127,7 @@ function sync(){
   const nameOf = id => { const p=W.getPlayer(Number(id))||W.getPlayer(id); return p?p.name:null; };
   // Today's games
   for(const k in GAMES) delete GAMES[k];
-  for(const [t,g] of Object.entries(games)) GAMES[t]={opp:g.opponent, home:!!g.isHome, time:(g.time||'').replace(/ ET$/,''), live:!!g.isLive, final:!!g.isFinal, score:g.myScore!=null?`${g.myScore}-${g.oppScore}`:''};
+  for(const [t,g] of Object.entries(games)) GAMES[t]={opp:g.opponent, home:!!g.isHome, time:(g.time||'').replace(/ ET$/,''), live:!!g.isLive, final:!!g.isFinal, per:g.period||'', score:g.myScore!=null?`${g.myScore}-${g.oppScore}`:''};
   S.gsO = Object.values(games).some(g=>g.isLive||g.isFinal) ? 'live' : 'pre';
   // Teams: you first, then this week's opponent, then everyone else in standings order
   const mgrs=W.runManagers(run), sched=(ls.schedule||{})[run]||[], mine=(sched[widx]||[]).find(mu=>String(mu.home)===mid||String(mu.away)===mid);

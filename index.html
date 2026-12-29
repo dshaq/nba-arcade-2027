@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>/* Dec 20 launch: signed in and opening the main address → go straight to NEXT (signing in still happens here; ?classic keeps the old app) */
-try{if(window.top===window&&!/[?&](classic|league|demo|signin)/.test(location.search)){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){location.replace('/next/');break;}}}}catch(e){}</script>
+try{if(window.top===window&&!/[?&](classic|league|demo|signin)/.test(location.search)&&!/type=recovery/.test(location.hash+location.search)){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){location.replace('/next/');break;}}}}catch(e){}</script>
 <script>try{var t=localStorage.getItem('nba-theme');if(t&&t!=='arcade')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
@@ -2000,6 +2000,7 @@ html[data-theme="neon"]{
 .wc .gp .lv{color:#ff6b6b;}
 .wc-swap{font-family:var(--pixel);font-size:5px;padding:5px 0;border-radius:4px;background:var(--bg3);border:1px solid #ffd93d;color:#ffd93d;cursor:pointer;}
 </style>
+<style>.pw-forgot{display:block;margin:14px auto 0;background:none;border:0;color:#8fa3d6;font-family:var(--pixel);font-size:6px;letter-spacing:1px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pw-forgot:hover{color:#fff}</style>
 </head>
 <body>
 
@@ -2033,6 +2034,14 @@ html[data-theme="neon"]{
         <input type="password" id="signin-password" placeholder="••••••••" autocomplete="current-password"/>
       </div>
       <button class="btn btn-primary btn-full" onclick="doSignIn()">SIGN IN</button>
+      <button type="button" class="pw-forgot" onclick="doForgotPassword()">FORGOT PASSWORD?</button>
+    </div>
+
+    <!-- Dec 28: arriving from a password-reset email -->
+    <div id="newpw-form" style="display:none">
+      <div class="field"><label>New Password</label><input type="password" id="newpw-1" placeholder="••••••••" autocomplete="new-password" minlength="6"/></div>
+      <div class="field"><label>Type It Again</label><input type="password" id="newpw-2" placeholder="••••••••" autocomplete="new-password" minlength="6"/></div>
+      <button class="btn btn-primary btn-full" onclick="doSetNewPassword()">SAVE NEW PASSWORD</button>
     </div>
 
     <!-- Sign Up -->
@@ -2342,7 +2351,7 @@ html[data-theme="neon"]{
 </script>
 <script src="players-db.js"></script>
 <script src="balls.js"></script>
-<script src="app.js?v=1242"></script>
+<script src="app.js?v=1243"></script>
 <script src="test-league.js"></script>
 </body>
 </html>

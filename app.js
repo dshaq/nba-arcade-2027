@@ -1967,14 +1967,45 @@ function handleAuthLinkArrival(){
     const expired = /expired|otp/i.test(p.get('error_code')+' '+p.get('error_description'));
     setTimeout(()=>{ try{
       switchLoginTab('signin');
-      setLoginMsg(expired ? 'That confirmation link expired. Enter your email and password, then tap RESEND below.' : 'That link didn\'t work: ' + (p.get('error_description')||'').replace(/\+/g,' '), 'error');
+      setLoginMsg(expired && /recovery/.test(location.hash+location.search) ? 'That reset link expired. Type your email and tap FORGOT PASSWORD? for a new one.' : expired ? 'That confirmation link expired. Enter your email and password, then tap RESEND below.' : 'That link didn\'t work: ' + (p.get('error_description')||'').replace(/\+/g,' '), 'error');
       const em = document.getElementById('signin-email');
       if(em) em.addEventListener('change', ()=>showResendConfirm(em.value.trim()), {once:true});
     }catch(e){} }, 300);
     history.replaceState(null, '', location.pathname);
     return;
   }
+  if(p.get('type')==='recovery'){ window._pwRecovery = true; return; }   // Dec 28: password-reset link → choose a new password first
   if(p.get('type')==='signup' || p.get('access_token')) window._justConfirmed = true;
+}
+/* ── FORGOT PASSWORD (Dec 28, Dan) ── Supabase emails a reset link that comes back to this site, signed in for that
+   one purpose; showApp() then asks for a new password before going on to NBA Arcade. */
+async function doForgotPassword(){
+  const email = (document.getElementById('signin-email')?.value||'').trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){ setLoginMsg('Type your email above, then tap FORGOT PASSWORD? again.', 'error'); document.getElementById('signin-email')?.focus(); return; }
+  setLoginMsg('Sending…','');
+  const {error} = await db.auth.resetPasswordForEmail(email, {redirectTo: confirmRedirectUrl()});
+  if(error) setLoginMsg(/rate|seconds|too many/i.test(error.message) ? 'Too many tries · wait a few minutes and try again.' : error.message, 'error');
+  else setLoginMsg('If that email has a profile, a reset link is on its way. Check your email (and spam), then tap the link on this device.', 'success');
+}
+function showNewPassword(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app') && (document.getElementById('app').style.display='none');
+  document.querySelector('.login-tab-bar')?.style.setProperty('display','none');
+  for(const id of ['signin-form','signup-form']){ const el=document.getElementById(id); if(el) el.style.display='none'; }
+  document.getElementById('newpw-form').style.display='block';
+  setLoginMsg('Choose a new password for '+(currentUser?.email||'your profile')+'.', '');
+  hideLoading?.();
+}
+async function doSetNewPassword(){
+  const a=document.getElementById('newpw-1').value, b=document.getElementById('newpw-2').value;
+  if(a.length<6) return setLoginMsg('Use at least 6 characters.', 'error');
+  if(a!==b) return setLoginMsg("Those two don't match.", 'error');
+  setLoginMsg('Saving…','');
+  const {error} = await db.auth.updateUser({password:a});
+  if(error) return setLoginMsg(error.message, 'error');
+  window._pwRecovery = false; history.replaceState(null, '', location.pathname);
+  setLoginMsg('Password saved! Opening NBA Arcade…', 'success');
+  setTimeout(()=>showApp(), 900);
 }
 handleAuthLinkArrival();
 
@@ -2113,7 +2144,7 @@ function applyRunRules(){
 // Build number of this code. Every save stamps state.minBuild with the newest build that
 // has saved; a tab running older code sees a higher minBuild, stops saving and reloads.
 // Bump this whenever a deploy changes how league data is written.
-const APP_BUILD = 2026122704;
+const APP_BUILD = 2026122801;
 // Dec 20 draft night: when an old NEXT page (draft code before v7) hosts this updated engine, reload the
 // whole page so everyone gets the new draft without closing the tab themselves. At most once per 2 min.
 try{ if(window.top!==window && window.top.LIVE && !(window.top.WD_VER>=9)){
@@ -10234,6 +10265,7 @@ async function boot(){
   // Auth state listener
   db.auth.onAuthStateChange(async (event,session)=>{
     currentUser=session?.user||null;
+    if(event==='PASSWORD_RECOVERY') window._pwRecovery = true;
     if(currentUser){
       const isFirstLogin = event==='SIGNED_IN' || event==='INITIAL_SESSION';
       await loadManagerProfile();
@@ -10274,6 +10306,7 @@ async function boot(){
 }
 
 function showApp(){
+  if(window._pwRecovery){ showNewPassword(); return; }   // Dec 28: from a reset link, set the new password first
   // Dec 20 launch: the main address now opens NEXT. Signing in still happens here; then you're sent on.
   // (NEXT runs this app hidden inside it, so only the top-level page moves. ?classic keeps the old screens.)
   if(window.top===window && !IS_TEST && !/[?&]classic/.test(location.search)){ location.replace('/next/'); return; }

@@ -196,10 +196,10 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 @keyframes blink{50%{opacity:.35}}
 
 .box.fan{--c:var(--green);display:flex;flex-direction:column}
-.box.fan .fsc{display:flex;align-items:center;gap:8px;margin:16px 0 4px}.box.fan .fsc b{font-weight:normal;font-size:clamp(17px,5.2vw,22px);text-shadow:0 3px 0 #000}.box.fan .fsc b.lead{color:var(--green)}.box.fan .fsc .dash{flex:0 0 12px;height:3px;background:var(--t3)}
+.box.fan .fsc{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 4px}.box.fan .fsc b{font-weight:normal;font-size:clamp(17px,5.2vw,22px);text-shadow:0 3px 0 #000}.box.fan .fsc b.lead{color:var(--green)}.box.fan .fsc .dash{flex:0 0 12px;height:3px;background:var(--t3)}
 .box.fan .wl{font-size:7px;letter-spacing:.06em;margin-bottom:2px}.box.fan .wl.win{color:var(--green)}.box.fan .wl.lose{color:var(--red)}.box.fan .wl.tie{color:var(--t2)}
 .box.fan .todo{margin-top:auto;padding-top:8px}
-.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.box.ctile h2{text-align:right;align-self:stretch}.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
 .box.ctile h2{align-self:flex-start;position:relative;z-index:1}.box.ctile .todo{position:relative;z-index:1}
 .ctile .pkw{position:relative;z-index:1;width:40px;height:64px;margin:6px auto 0}.ctile .pkw .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.262) rotate(-6deg);transform-origin:0 0}.ctile .pkw .q-pk{animation:none!important}
 .ctile .pkw.dim{filter:grayscale(1) brightness(.45)}
@@ -336,7 +336,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .mis .tx b{display:block;font-weight:normal;font-size:8px;line-height:1.5}
 .mis .tx span{display:block;font-size:6px;color:var(--t3);margin-top:5px;line-height:1.6}
 .mis .xp{font-size:7px;color:var(--gold);white-space:nowrap}
-.go{font-size:7px;padding:9px 10px;border-radius:7px;border:2px solid #000;background:var(--gold);color:#1a1200;cursor:pointer;box-shadow:0 3px 0 #000;white-space:nowrap}
+.go{font-size:7px;padding:9px 10px;border-radius:7px;border:2px solid #000;background:var(--gold);color:#1a1200;cursor:pointer;box-shadow:0 3px 0 #000;white-space:normal;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;line-height:1.7}
 .go.done{background:transparent;border-color:var(--green);color:var(--green);box-shadow:none;cursor:default}
 .soon{opacity:.45}
 .btn{font-size:9px;padding:15px 24px;border-radius:10px;border:3px solid #000;background:var(--gold);color:#1a1200;box-shadow:0 5px 0 #000;cursor:pointer}
@@ -450,7 +450,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .v-retro:not(.k) img{filter:contrast(1.6) saturate(1.6)}
 .v-retro:not(.k)::after{content:'';position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.45) 30%,transparent 32%) 0 0/4px 4px;mix-blend-mode:multiply}
 
-.toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:80;font-size:7px;padding:9px 14px;border-radius:8px;background:var(--green);color:#022;border:2px solid #000;box-shadow:0 3px 0 #000;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:80;font-size:7px;padding:9px 14px;border-radius:8px;background:var(--green);color:#022;border:2px solid #000;box-shadow:0 3px 0 #000;white-space:normal;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;text-align:center;line-height:1.7}
 .proto{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:4;font-size:5px;color:var(--t3);letter-spacing:.1em;white-space:nowrap}
 #dissolve{position:absolute;inset:0;width:100%;height:100%;z-index:85;image-rendering:pixelated;pointer-events:none}
 
@@ -564,10 +564,24 @@ const TODAY = new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'
 const KEY='nba-next-proto-v2';
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
 let S = Object.assign({active:'nova', ballers:{}, portraits:{}, unlocked:[], day:null, done:{}}, load());
-if(S.day!==TODAY){ S.day=TODAY; S.done={}; S.greeted=false; S.bonus=false;
-  /* Dec 14: a Daily Card Pack each day. Unopened daily packs stack to 2 at most (a week away ≠ 7 packs) */
-  if((S.dailyHeld||0) < 2){ S.dailyHeld=(S.dailyHeld||0)+1; S.packs=(S.packs||0)+1; S.dailyNew=true; } }
+/* Dec 29 (Dan: the Daily Pack and the Daily Checklist pack came back in the afternoon after he'd opened both):
+   both are now dated (S.dpDay / S.bonusDay, synced, the later date wins), and on the real league the Daily Pack is
+   given only AFTER this device has loaded your saved progress (cloud.js), so a copy from yesterday on this phone can't
+   hand out today's packs a second time. */
+if(S.dpDay==null && S.day===TODAY) S.dpDay=TODAY;
+if(S.bonusDay==null && S.day===TODAY && S.bonus) S.bonusDay=TODAY;
+if(S.day!==TODAY){ S.day=TODAY; S.done={}; S.greeted=false; }
+S.bonus = S.bonusDay===TODAY;
+/* Dec 14: a Daily Card Pack each day. Unopened daily packs stack to 2 at most (a week away ≠ 7 packs) */
+window.grantDaily = () => { if(S.dpDay===TODAY) return false; S.dpDay=TODAY; if((S.dailyHeld||0) < 2){ S.dailyHeld=(S.dailyHeld||0)+1; S.packs=(S.packs||0)+1; S.dailyNew=true; } return true; };
+{ const q=new URLSearchParams(location.search); if(q.get('league') || q.has('sample') || location.protocol==='file:') grantDaily(); }   // the preview: right away · the real league: after the cloud pull
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+/* Dec 29 (Dave: a card said TIP 7:30 while its profile said OFF): the page works out "today" once, when it opens. Left
+   open past midnight it went on showing yesterday's games on some screens. Now it reloads itself when the day changes
+   (only while nothing is open on screen, or when you come back to it). */
+(()=>{ const dayNow=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+  const chk=force=>{ if(dayNow()===TODAY) return; if(!force && document.querySelector('.ov,#pfx,.pxlv')) return; try{ save(); }catch(e){} location.reload(); };
+  setInterval(()=>chk(false), 60000); document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') chk(true); }); })();
 const B = ch => (S.ballers[ch] ||= {exp:0, cw:0, head:null, face:null});
 function lvOf(exp){ let lv=1; while(exp>=need(lv)){ exp-=need(lv); lv++; } return {lv, into:exp, next:need(lv)}; }
 const doneCount = () => MIS().filter(m=>S.done[m.k]).length;
@@ -685,7 +699,7 @@ function home(){
 const MZ={tab:'list'};
 /* Dec 22: the run the league is on (Winter after the switch) for labels; before Dec 28 Winter shows its start date */
 const isWinterLive = () => typeof LIVE!=='undefined' && LIVE.on && LIVE.run>=2;
-const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN<br>STARTS DEC 28' : `WINTER RUN<br>WEEK ${MU.week}`) : `FALL RUN<br>WEEK ${MU.week}`;   // Dec 28: WEEK on its own line
+const runTag = () => isWinterLive() ? (LIVE.pre ? 'WINTER RUN<br>STARTS DEC 28' : `WEEK ${MU.week}`) : `WEEK ${MU.week}`;   // Dec 29 (Dave): just the week on the Fantasy tile
 function goMis(tab){ MZ.tab=tab||'list'; go('missions'); }
 const msLeft=(d)=>{ const ms=d-Date.now(); if(ms<=0) return 'ENDED'; const h=Math.floor(ms/36e5); return h<24?`${String(h).padStart(2,'0')} HR ${String(Math.floor(ms%36e5/6e4)).padStart(2,'0')} MIN`:`${Math.ceil(h/24)} DAYS`; };
 const endOfDay=()=>{ const d=new Date(); d.setHours(24,0,0,0); return d; }, inDays=n=>new Date(Date.now()+n*864e5);
@@ -727,7 +741,11 @@ function msItem0(k,i,[title,have,ladder,rw,kind]){
   if(kind==='award') return {t:title(), a:0, b:1, r:rw, award:true, done:n>0};
   if(kind==='every'){ const step=ladder[0], b=step*(n+1); return {t:title(b), a:have, b, r:rw, rep:true}; }
   const b=ladder[Math.min(n,ladder.length-1)], fin=n>=ladder.length;
-  return {t:title(b), a:fin?b:have, b, r:rw, done:fin, esc:kind==='esc'&&!fin&&n<ladder.length-1, step:n+1, steps:ladder.length};
+  /* Dec 29 (Dave): Fantasy, Duel and Challenge steps start back at 0 once the step before is collected: step 2 of
+     "Set your line-up 5 days" needs 5 more days, not 4. The count when you collected (S.msBase) is the new zero. */
+  if(['fantasy','duel','wlc'].includes(k) && kind==='esc' && n>0 && !fin){ const kk=msKey(k,i), base=(S.msBase||{})[kk] ?? ladder[n-1];
+    return {t:title(b), a:Math.max(0,have-base), b, raw:have, r:rw, done:false, esc:n<ladder.length-1, step:n+1, steps:ladder.length}; }
+  return {t:title(b), a:fin?b:have, b, raw:have, r:rw, done:fin, esc:kind==='esc'&&!fin&&n<ladder.length-1, step:n+1, steps:ladder.length};
 }
 const MSAMPLE=(k,v)=>LIVE.on?0:v;   // sample progress in the preview; zero in the test league until it's tracked
 const MV=(id,v)=>LIVE.on?((window.msLive&&msLive(id))||0):v;   // Dec 27: real progress from the league (mstrack.js); sample numbers in the preview
@@ -863,7 +881,7 @@ function missions(){
       /* Dec 17: like the Daily, finishing every Weekly mission earns a bonus (+50 User EXP and a Rare Pack) */
       const wb=set.k==='weekly'?(()=>{ const W=set.items, all=W.length&&W.every(x=>x.done), got=S.wbonus===weekKey(), nd=W.filter(x=>x.done).length;   // Dec 27: was reading the [mission, index] pairs, so the bonus could never be claimed
         return `<div class="panel wbon"><div class="sec">WEEKLY BONUS</div><div class="bigbar"><div class="pbar">${it.map((x,i)=>`<span class="${i<nd?'on':''}"></span>`).join('')}</div>${giftIc(20)}</div>
-          <div class="reward">${got?`✓ CLAIMED · <b>+50 EXP · ${bonusTxt('weekly')}</b>`:all?`ALL DONE · YOUR <b>+50 EXP · ${bonusTxt('weekly')}</b> IS READY`:`FINISH EVERY WEEKLY MISSION: <b>+50 EXP · ${bonusTxt('weekly')}</b>`}</div>
+          <div class="reward">${got?`✓ CLAIMED<br><b>+50 EXP · ${bonusTxt('weekly')}</b>`:all?`ALL DONE · YOUR BONUS IS READY<br><b>+50 EXP · ${bonusTxt('weekly')}</b>`:`FINISH EVERY WEEKLY MISSION<br><b>+50 EXP · ${bonusTxt('weekly')}</b>`}</div>
           ${all&&!got?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="claimWeekly()">CLAIM +50 EXP · ${bonusTxt('weekly')}</button></div>`:''}</div>`; })():'';
       return wb+`<div class="panel">${nReady?`<div class="mcolw"><button class="colall" onclick="msCollectAll('${set.k}')">COLLECT ALL REWARDS</button></div>`:''}${open.length?open.map(([x,i])=>row(x,i)).join(''):'<div class="mnone">ALL CLEAR · SEE THE DONE TAB</div>'}</div>`
         +(aw.length?`<div class="panel"><div class="sec">${set.k==='run'?'END-OF-RUN AWARDS':'END-OF-SEASON AWARDS'}</div>${aw.map(([x,i])=>row(x,i)).join('')}</div>`:''); })()}`;
@@ -1015,7 +1033,7 @@ function openMenu(){
     <a data-a="missions"><span>🎯</span>Missions<small>${doneCount()}/${MIS().length} TODAY</small></a>
     <a data-a="cards"><span>🎴</span>Cards<small>${S.packs||0} PACK${S.packs===1?'':'S'}</small></a>
     ${(typeof LIVE!=='undefined'&&LIVE.on&&LIVE.W&&LIVE.W.bbIsComm&&LIVE.W.bbIsComm())?`<a href="#" onclick="event.preventDefault();openComm()" style="text-decoration:none"><span>🛠</span>Commissioner Panel<small>WEEK PREVIEW · CHALLENGES · DUELS · ROSTERS</small></a><a href="#" onclick="event.preventDefault();document.querySelectorAll('.ov').forEach(o=>{ if(!o.closest('.k')) o.remove(); });renameTeamPop()" style="text-decoration:none"><span>✎</span>Rename a Team<small>ANY TEAM'S NAME</small></a><a href="#" onclick="event.preventDefault();undoWaiverPop()" style="text-decoration:none"><span>↩️</span>Undo a Waiver Move<small>TAKE BACK AN ADD/DROP</small></a><a href="#" onclick="event.preventDefault();document.querySelectorAll('.ov').forEach(o=>{ if(!o.closest('.k')) o.remove(); });winterSwitchPop()" style="text-decoration:none"><span>❄</span>Winter Switch<small>${typeof wsSwitched==='function'&&wsSwitched()?'DONE · ON THE WINTER RUN':'DRY RUN, THEN SWITCH'}</small></a>`:''}${STAFF()?`<a href="studio/" style="text-decoration:none"><span>🎴</span>Card Studio<small>EVERY CARD IDEA · KEEP / CUT</small></a><a href="rewards/" style="text-decoration:none"><span>🎁</span>Reward Studio<small>THEMES · BALLERS · CHAT · KEEP / CUT</small></a><a href="customize/" style="text-decoration:none"><span>🛠</span>Card Customize<small>PRINT SHOP · WORKBENCH</small></a>`:''}
-    ${(typeof NOTES_ON==='function'&&NOTES_ON())?`<a data-a="notes"><span>📝</span>Notes for Claude<small>DAVE &amp; DAN · IDEAS · FIXES</small></a>`:''}
+    ${false&&(typeof NOTES_ON==='function'&&NOTES_ON())?`<a data-a="notes"><span>📝</span>Notes for Claude<small>DAVE &amp; DAN · IDEAS · FIXES</small></a>`:''}
     <a data-a="nba"><span>🏀</span>NBA Scores<small>SCORES · STANDINGS</small></a><a data-a="draft"><span>📋</span>Draft<small>WINTER RUN · DEC 20</small></a><a data-a="stats"><span>👥</span>Rivals<small>VIEW USER STATS</small></a><a data-a="tx"><span>📜</span>Transactions<small>ADDS · DROPS · TRADES</small></a><a data-a="x"><span>📖</span>Rules/Help<small>MODES · CARDS</small></a><a data-a="prof"><span>👤</span>Profile<small>YOUR BALLER · LEVEL · SETTINGS</small></a>
     ${STAFF()?`<div class="mcap">PREVIEW SWITCHES</div>
     <a data-a="greet"><span>👋</span>Replay today's greeting<small>PREVIEW</small></a>
@@ -1081,6 +1099,7 @@ const TIPS={
   'cards':['Tap HELP above to learn how you get and use Cards.'],
   'missions':['A fun add-on. Rewards have no effect on your Fantasy team.'],
   'baller':['There are secret Ballers you can unlock through Rewards!'],
+  'settings':['Card and EXP Notifications can be turned off below.'],   // Dec 29 (Dave)
   'stats':['Tap a Baller icon to view that User\'s statistics and displayed cards.'],
 };
 /* RESET TIPS (Settings and Rules/Help): every page's first-visit note shows again */
@@ -1153,7 +1172,8 @@ const bonusCode=k=>{ const p=window.RW_PICKS&&RW_PICKS.ms&&RW_PICKS.ms['bonus:'+
 const bonusTxt=k=>((window.RW&&RW[bonusCode(k)])||{l:'+1 Standard Pack'}).l.replace(/^\+/,'+').toUpperCase();
 function claimWeekly(){ if(S.wbonus===weekKey()) return; S.wbonus=weekKey(); const after=[], l=window.giveReward?giveReward(bonusCode('weekly'),after):(addPack('rare',1),'+1 Rare Pack'); save(); window.SFX?.('newcard'); render(); say(`${l} · +50 User EXP`); setTimeout(()=>{ if(window.userExp) userExp(50); },400); }
 function claim(){   // Dec 8: the Daily Checklist reward (Dec 17: pickable in Reward Studio, default +1 Standard Pack)
-  S.bonus=true; const after=[], l=window.giveReward?giveReward(bonusCode('daily'),after):(S.packs=(S.packs||0)+1,'+1 card pack'); save(); window.SFX?.('newcard'); render(); say(`${l} · open it in Cards`);
+  if(S.bonusDay===TODAY){ S.bonus=true; render(); return say('Already claimed today'); }
+  S.bonus=true; S.bonusDay=TODAY; const after=[], l=window.giveReward?giveReward(bonusCode('daily'),after):(S.packs=(S.packs||0)+1,'+1 card pack'); save(); window.SFX?.('newcard'); render(); say(`${l} · open it in Cards`);
 }
 function setActive(ch){ S.active=ch; save(); render(); say(`${BB.CHARS[ch].name} earns your EXP now`); }
 
@@ -1320,8 +1340,8 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="launch.js?v=3"></script>
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=83" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
-<script src="fantasy.js?v=87" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
+<script src="modes.js?v=84" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="fantasy.js?v=88" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
 <script src="roster.js?v=93" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=95" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=16"></script>
@@ -1336,24 +1356,24 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=93" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=94" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=20"></script>
-<script src="nba.js?v=75" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=9"></script>
+<script src="nba.js?v=76" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
+<script src="rivals.js?v=10"></script>
 <script src="winter.js?v=10"></script>
 <script src="notes.js?v=1"></script>
 <script src="bselect.js?v=3"></script>
-<script src="trades.js?v=70"></script>
-<script src="livetrades.js?v=1"></script>
+<script src="trades.js?v=71"></script>
+<script src="livetrades.js?v=2"></script>
 <script src="gauntlet.js?v=57"></script>
 <script src="levelup.js?v=6"></script>
-<script src="rewards.js?v=10"></script>
+<script src="rewards.js?v=11"></script>
 <script src="lvmulti.js?v=3"></script>
 <script src="mstrack.js?v=3"></script>
 <script src="fallawards.js?v=3"></script>
 <script src="activity.js?v=1"></script>
-<script src="cloud.js?v=14"></script>
+<script src="cloud.js?v=15"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 <script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden
    frame (#eng); this just shows that frame full-screen with its panel open, and hides it again. No second copy loads. */

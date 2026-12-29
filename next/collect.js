@@ -53,13 +53,13 @@ const cardShowSet = (n, r) => { try{ if(typeof cardShowSync==='function') cardSh
 const shownR = n => { if(window.LAUNCH && LAUNCH.starterOnly()) return 'starter';   // launch: everyone saw Starter cards until Cards unlocked (Dec 27)
   return shownR0(n); };
 const shownR0 = n => { const s=(S.px[n]||{}).show; if(s && hasR(n,s)) return s; const L=rarities(n); return L[L.length-1]||'starter'; };
-function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return false; g[r]=1; save(); return true; }
+function unlockR(n,r){ const g=((S.px[n] ||= {}).got ||= {}); if(g[r]) return false; g[r]=Date.now(); S.px[n].at=Date.now(); save(); return true; }   // Dec 29: when (for the Recent sort)
 /* Dec 21 (Dave): Profile → Notifications. Cards = No hides new-card, card-EXP, level-up and evolution pop-ups;
    User Level = No hides user EXP and user level-up pop-ups. Everything still happens, just quietly. */
 var notifOn = k => ((S.notif||{})[k] !== false);
 /* Dec 22 (Dave): a new card from using a player gets its own pop-up saying why (same look as the level-up pop-up).
    Until Cards launch on Dec 28 cards are still collected, quietly. */
-const NC_WHY = {roster:'ADDED TO FANTASY TEAM', 'Duel pick':'SELECTED IN DUEL', 'Team Duel pick':'TEAM DUEL GIFT', 'Called the Duel':'SELECTED IN DUEL', 'Challenge line-up':'SELECTED IN CHALLENGE', 'Fantasy starter':'ADDED TO FANTASY TEAM'};
+const NC_WHY = {roster:'ADDED TO FANTASY TEAM', 'Duel pick':'SELECTED IN DUEL', 'Team Duel pick':'TEAM DUEL GIFT', Trade:'RECEIVED IN A TRADE', 'Called the Duel':'SELECTED IN DUEL', 'Challenge line-up':'SELECTED IN CHALLENGE', 'Fantasy starter':'ADDED TO FANTASY TEAM'};
 const NCQ = [];
 function collectStarter(n, quiet, why){ if(!n || !P(n).n) return; if(!notifOn('cards') || (window.LAUNCH && LAUNCH.starterOnly())) quiet=true;
   if(unlockR(n,'starter') && !quiet){ NCQ.push([n, NC_WHY[why]||'NEW CARD']); setTimeout(ncNext, 500); } }
@@ -145,14 +145,14 @@ function pxGain(n, xp, why, quiet){
   if(why!=='Pack duplicate') collectStarter(n, false, why);          // using him collects his STARTER card (with its own pop-up)
   const before=pxLv(n).lv; if(before>=LV_MAX) return;
   const prevShown=shownR(n);
-  (S.px[n] ||= {}).xp = pxXp(n)+xp; (S.px[n].log ||= []).unshift([TODAY, why, xp]); S.px[n].log.length=Math.min(S.px[n].log.length,12);
+  (S.px[n] ||= {}).xp = pxXp(n)+xp; if(pxLv(n).lv>before) S.px[n].at=Date.now(); (S.px[n].log ||= []).unshift([TODAY, why, xp]); S.px[n].log.length=Math.min(S.px[n].log.length,12);
   const after=pxLv(n).lv;
   let evo=null;
   if(after>before){ const e=CR.filter(r=>r.lv>before && r.lv<=after).pop();
     if(e){ evo=e.k; if(CRK[e.k].i > CRK[prevShown].i){ S.px[n].show=e.k; cardShowSet(n,e.k); } } }   // a new evolution goes on display (never a downgrade)
   save();
   if(!quiet && showIt) say(`+${xp} EXP · ${P(n).s||n}`);
-  if(after>before && showIt){ PXQ.push({n, lv:after, evo, from:prevShown, xp, lv0:before}); setTimeout(pxNextLevel, quiet?50:900); }
+  if(after>before && showIt){ PXQ.push({n, lv:after, evo, from:prevShown, xp, lv0:before, why}); setTimeout(pxNextLevel, quiet?50:900); }
 }
 /* Pixel Wash (Card Studio's level-up): the new card sits on top of the old one and is uncovered from the top down,
    a ragged band of bright pixels riding the edge. box = .wbox holding both cards, top = the new card's wrapper. */
@@ -183,18 +183,18 @@ function pxNextLevel(prev){
      level-up per card. A single card still gets its own animation. */
   /* Dec 28 (Dave): also when more level-ups are waiting after one card's animation (Dan saw one animation per card) */
   if(PXQ.length>1 && window.pxMulti){ const by=new Map();
-    for(const q of PXQ.splice(0)){ const m=by.get(q.n); if(!m) by.set(q.n,{n:q.n, xp:q.xp||0, from:q.lv0||Math.max(1,q.lv-1), lv:q.lv, r:q.from, evo:q.evo||null});
+    for(const q of PXQ.splice(0)){ const m=by.get(q.n); if(!m) by.set(q.n,{n:q.n, xp:q.xp||0, from:q.lv0||Math.max(1,q.lv-1), lv:q.lv, r:q.from, evo:q.evo||null, why:q.why});
       else { m.xp+=q.xp||0; m.lv=Math.max(m.lv,q.lv); if(q.evo) m.evo=q.evo; } }
     const L=[...by.values()];
     if(L.length>1){ pxMulti(L,'list'); return; }
-    const m=L[0]; PXQ.push({n:m.n, lv:m.lv, evo:m.evo, from:m.r}); }
-  const {n, lv, evo, from}=PXQ.shift(), p=P(n), E=evo?CRK[evo]:null, next=pxLv(n).evo;
+    const m=L[0]; PXQ.push({n:m.n, lv:m.lv, evo:m.evo, from:m.r, why:m.why}); }
+  const {n, lv, evo, from, why}=PXQ.shift(), p=P(n), E=evo?CRK[evo]:null, next=pxLv(n).evo;
   document.getElementById('pxbd')?.remove();
   const more=PXQ.length;
   const o=overlay(`<div class="pxlv ${evo?'lvev':'lvnv'} st-${PX_STAMP}">
     <div class="pxc" id="pxc"><div class="wbox">${pcard(n,{noTap:1,r:evo?from:shownR(n)})}${evo?`<div class="wtop">${pcard(n,{noTap:1,r:evo})}</div>`:''}</div>
       <div class="lvstamp"><small>LEVEL</small><b>${lv}</b></div></div>
-    <p class="pxmsg">${evo?`<b style="color:${E.c}">${p.n.toUpperCase()} EVOLVED!</b><br>NEW CARD: <b style="color:${E.c}">${E.n}</b>`:`${p.n.toUpperCase()} reached <b>LEVEL ${lv}</b>`}
+    <p class="pxmsg">${why==='Trade Evolution Bonus'?'<span style="display:block;color:var(--gold);margin-bottom:6px">★ TRADE EVOLUTION BONUS ★</span>':''}${evo?`<b style="color:${E.c}">${p.n.toUpperCase()} EVOLVED!</b><br>NEW CARD: <b style="color:${E.c}">${E.n}</b>`:`${p.n.toUpperCase()} reached <b>LEVEL ${lv}</b>`}
       ${lv>=LV_MAX?'<br>MAX LEVEL':next?`<br><small>${next.n} AT LEVEL ${next.lv}</small>`:''}</p>
     <div class="acts"><button class="btn" id="okx">${evo?'SWEET ▶':yay()+' ▶'}</button>${more?`<button class="btn ghost" id="skx">SKIP ANIMATIONS · ${more} MORE</button>`:''}</div></div>`, true);
   /* Dec 16: the next level-up replaces this one in the same tick, so the page underneath never shows between them */
@@ -335,7 +335,7 @@ function clList(){
   let L=PL.filter(p=>p.n && (CL.fan!=='mine'||mine.has(p.n)) && (!CL.team||p.t===CL.team) && (!q||p.n.toLowerCase().includes(q))
     && (CL.col==='all' || (CL.col==='got') === met(p.n)));
   const last=p=>{ const t=p.n.trim(), i=t.indexOf(' '); return (i>0?t.slice(i+1):t).toLowerCase(); };
-  const key={name:p=>last(p), fp:p=>+p.f||0, rar:p=>clRank(p.n)*1000+pxXp(p.n), tot:p=>(met(p.n)?rarities(p.n).length:0)*100000+clRank(p.n)*1000+pxXp(p.n)}[CL.sort];
+  const key={name:p=>last(p), fp:p=>+p.f||0, rar:p=>clRank(p.n)*1000+pxXp(p.n), tot:p=>(met(p.n)?rarities(p.n).length:0)*100000+clRank(p.n)*1000+pxXp(p.n), recent:p=>{ const x=S.px[p.n]||{}; return Math.max(+x.at||0, ...Object.values(x.got||{}).map(v=>+v||0)); }}[CL.sort];
   L.sort((a,b)=>{ const x=key(a), y=key(b); return (x<y?-1:x>y?1:0)*CL.dir || a.n.localeCompare(b.n); });
   return L.slice(0, 120);
 }
@@ -374,7 +374,7 @@ function collection(){
       <div class="xb big"><i style="width:${100*have/tot}%"></i></div></div>
     <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>${S.packs&&window.pkHeld?['rare','big','std'].filter(t=>pkHeld(t)).map(t=>`${pkHeld(t)} ${({rare:'RARE',big:'BIG',std:'STANDARD'})[t]}`).join(' · '):'Finish Missions to earn new packs.'}</small></div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN ▶</button>':`<button class="go pv" onclick="S.packs=(S.packs||0)+1;save();render()">+1 (PREVIEW)</button>`}</div>
-    <div class="cltool"><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?'<i class="dot"></i>':''}</button><span>Tap a Card to customize how it displays</span></div>
+    <div class="cltool"><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?'<i class="dot"></i>':''}</button>${typeof dcToggle==='function'?'<button class="clsbtn" onclick="dcPop()">🏆 DISPLAY CASE</button>':''}<span>Tap Card To Customize</span></div>
     <div class="clg" id="clg">${clGrid()}</div>
   </div></div>`;
 }
@@ -385,8 +385,8 @@ function clFiltersHtml(){
   const sb=(v,l)=>`<button class="${CL.sort===v?'on':''}" data-s="${v}">${l}${CL.sort===v?(CL.dir>0?' ▲':' ▼'):''}</button>`;
   return `<input id="clq" type="search" placeholder="Search by name..." value="${escA(CL.q)}" autocomplete="off">
       <div class="clrow"><span>COLLECTION</span>${seg('col',[['got','COLLECTED'],['miss','MISSING'],['all','ALL']])}</div>
-      <div class="clrow"><span>FANTASY</span>${seg('fan',[['mine','MY FANTASY'],['all','ALL PLAYERS']])}</div>
-      <div class="clrow"><span>SORT</span><div class="clseg">${sb('name','LAST NAME')}${sb('fp','FP/G')}${sb('rar','RARITY')}${sb('tot','TOTAL')}</div></div>
+      <div class="clrow"><span>FANTASY</span>${seg('fan',[['mine','MY TEAM'],['all','ALL PLAYERS']])}</div>
+      <div class="clrow"><span>SORT</span><div class="clseg">${sb('recent','RECENT')}${sb('name','NAME')}${sb('fp','FP/G')}${sb('rar','RARITY')}${sb('tot','# CARDS')}</div></div>
       <div class="clrow"><span>NBA TEAM</span><select id="clteam"><option value="">ALL 30 TEAMS</option>${Object.keys(TEAM_FULL).sort((a,b)=>TEAM_FULL[a].localeCompare(TEAM_FULL[b])).map(t=>`<option value="${t}" ${CL.team===t?'selected':''}>${TEAM_FULL[t].toUpperCase()}</option>`).join('')}</select></div>`;
 }
 function clSearch(){
@@ -445,7 +445,7 @@ function openCardProfile(n, start){
       <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${CR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
       <div class="dots">${CR.map((x,j)=>`<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
       <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENT':'SHOW THIS CARD'}</button></div>
-      ${ok&&typeof dcToggle==='function'?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'IN YOUR DISPLAY CASE · TAP TO REMOVE':'ADD TO YOUR DISPLAY CASE ON THE "RIVALS" PAGE'}</button>`:''}`;
+      ${ok&&typeof dcToggle==='function'?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'IN YOUR DISPLAY CASE · TAP TO REMOVE':'ADD TO YOUR DISPLAY CASE<br>ON THE "RIVALS" PAGE'}</button>`:''}`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });
     host.querySelector('#cpx')&&(host.querySelector('#cpx').onclick=()=>{ if(dcHas(n)){ dcToggle(n); } else dcToggle(n, r.k); draw(); });
@@ -716,3 +716,19 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @keyframes lvstick{0%{opacity:0;transform:translate(60%,-90%) rotate(35deg) scale(2.2)}70%{opacity:1;transform:translate(0,0) rotate(-10deg) scale(.92)}85%{transform:rotate(-14deg) scale(1.03)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
 .pxlv .pxmsg{font-size:7px;line-height:2;color:var(--t2);margin:18px 0}.pxlv .pxmsg b{font-weight:normal}.pxlv .pxmsg small{font-size:5.5px;color:var(--t3)}
 </style>`);
+/* Dec 29 (Dave): DISPLAY CASE on the Cards page: the 3 cards shown on Rivals, each with a REMOVE button; empty slots stay */
+function dcPop(){
+  const draw=()=>{ const L=(S.dcase||[]).filter(x=>P(x[0])&&P(x[0]).n);
+    const slot=i=>{ const x=L[i]; if(!x) return `<div class="dcs empty"><div class="dce">EMPTY<small>TAP A CARD › ADD TO YOUR DISPLAY CASE</small></div></div>`;
+      return `<div class="dcs"><div class="dcc">${pcard(x[0],{noTap:1,r:x[1]})}</div><button class="dcrm" data-n="${x[0].replace(/"/g,'&quot;')}">REMOVE</button></div>`; };
+    return `<div class="sheet dcpop"><h3>🏆 YOUR DISPLAY CASE</h3><p>These 3 cards show on your Rivals page.</p><div class="dcg">${slot(0)}${slot(1)}${slot(2)}</div></div>`; };
+  const o=overlay(draw()); const wire=()=>o.querySelectorAll('.dcrm').forEach(b=>b.onclick=()=>{ dcToggle(b.dataset.n); o.querySelector('.sheet').outerHTML=draw(); wire(); render(); });
+  wire();
+}
+document.head.insertAdjacentHTML('beforeend',`<style>.cltool .clsbtn+.clsbtn{margin-left:6px}
+.dcpop p{font-size:6.5px;color:var(--t2);line-height:1.8}.dcg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.dcs{display:flex;flex-direction:column;gap:8px;align-items:stretch}.dcc .tcard{width:100%}
+.dcs.empty .dce{aspect-ratio:5/7;border:2px dashed #2a3866;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:7px;color:var(--t3);padding:6px;align-content:center;gap:8px}
+.dcs.empty small{display:block;font-size:4.5px;line-height:1.8;color:var(--t3)}
+.dcrm{font:inherit;font-size:7px;padding:9px 4px;border-radius:8px;border:2px solid #000;background:#ff3d5a;color:#fff;cursor:pointer;box-shadow:0 3px 0 #000}</style>`);
+

@@ -17,7 +17,7 @@
 const KEYS = ['px','own','ownV','ownMigrated','cards','packs','pkq','pkSel','dailyHeld','dpOpened','dailyNew','dry',
   'pxDay','pxSeed','pxStarters','pxWlc','msTier','done','day','bonus','gold','ballers','unlocked','unlocks',
   'backs','cardBack','themes','theme','chatSkin','cardV','cardV3','cardV4','featured','portraits','ulv','ballLooks','lvStamp','wbonus','progEpoch','notif',
-  'ballerUnlocks','msLog','staffReset','msEpoch','msCardBase','lvPaid','fallAw','fallAw2','act'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
+  'ballerUnlocks','msLog','staffReset','msEpoch','msCardBase','lvPaid','fallAw','fallAw2','act','dpDay','bonusDay','msBase','tradeBonus'];   // Dec 27: reward Ballers, mission tracking, the staff reset mark
 /* Dec 20 launch: everyone (Dave and Dan included) starts fresh: level 1, no cards, no card EXP. Progress saved before
    this mark is ignored, so the old copies can't merge back in. Bump EPOCH to reset everyone again. */
 const EPOCH = 'winter-1222';   // Dec 22: cards reset for the Winter Run (everyone keeps only their 13 Winter players' cards)
@@ -49,6 +49,9 @@ function merge(L, R, rNewer){
   const own = M.own = clone(N.own); for(const [n,o] of Object.entries(O.own||{})){ const m = own[n] ||= {}; for(const [v,c] of Object.entries(o||{})) m[v] = MAXNUM(m[v], c); }
   // missions: furthest step
   const ms = M.msTier = {...(N.msTier||{})}; for(const [k,v] of Object.entries(O.msTier||{})) ms[k] = MAXNUM(ms[k], v);
+  // Dec 29: mission step starting lines (the higher wins) and trade bonuses paid (joined)
+  if(N.msBase||O.msBase){ const b=M.msBase={...(O.msBase||{}),...(N.msBase||{})}; for(const [k,v] of Object.entries(O.msBase||{})) b[k]=MAXNUM(b[k],v); }
+  if(N.tradeBonus||O.tradeBonus) M.tradeBonus=union(N.tradeBonus,O.tradeBonus);
   // Baller EXP: higher; looks from the newer copy
   const bl = M.ballers = clone(N.ballers); for(const [c,o] of Object.entries(O.ballers||{})){ const m = bl[c] ||= {}; m.exp = MAXNUM(m.exp, o.exp); for(const k in o) if(m[k]===undefined) m[k]=o[k]; }
   // lists that only grow
@@ -56,6 +59,8 @@ function merge(L, R, rNewer){
   if(N.act||O.act){ const a=N.act||{}, b=O.act||{}; M.act={}; for(const d of new Set([...Object.keys(a),...Object.keys(b)])){ const x=a[d]||{}, y=b[d]||{}, r={};
     for(const k of new Set([...Object.keys(x),...Object.keys(y)])){ const u=x[k], v=y[k]; if(u&&typeof u==='object'||v&&typeof v==='object'){ r[k]={}; for(const kk of new Set([...Object.keys(u||{}),...Object.keys(v||{})])) r[k][kk]=Math.max(+(u||{})[kk]||0,+(v||{})[kk]||0); } else r[k]=Math.max(+u||0,+v||0); }
     M.act[d]=r; } }
+  // Dec 29: dated daily rewards: the later date wins, so a stale copy can't reopen them; same for the weekly bonus
+  for(const k of ['dpDay','bonusDay','wbonus']) if(N[k]||O[k]) M[k] = String(N[k]||'') >= String(O[k]||'') ? N[k] : O[k];
   if(N.lvPaid!=null||O.lvPaid!=null) M.lvPaid=Math.max(+N.lvPaid||0,+O.lvPaid||0);
   for(const k of ['unlocked','backs','themes','ballerUnlocks']) if(N[k]||O[k]) M[k] = union(N[k], O[k]);
   // Dec 27: mission tracking logs only grow (lists of dated entries); irLast from the newer copy
@@ -107,7 +112,7 @@ async function pull(){
   const L = pick(), M = merge(L, R.p, (R.at||0) > (S._progAt||0));
   const mj = JSON.stringify(M);
   C.lastJSON = JSON.stringify(R.p);   // what the league has; if this device has more, the next push sends it
-  if(mj !== JSON.stringify(L)){ Object.assign(S, M); S._progAt = Math.max(S._progAt||0, R.at||0); _save();
+  if(mj !== JSON.stringify(L)){ Object.assign(S, M); S.bonus = S.bonusDay===TODAY; S._progAt = Math.max(S._progAt||0, R.at||0); _save();
     if(!document.querySelector('#app>.ov, #pfx, .pxlv, .ulv')) try{ render(); }catch(e){} }
   C.pulledAt = Date.now();
 }
@@ -154,6 +159,8 @@ C.start = async function(){
   _save();
   C.on = true;
   await pull();
+  /* Dec 29: today's Daily Pack, once this device knows what you already got today */
+  try{ S.bonus = S.bonusDay===TODAY; if(window.grantDaily && grantDaily()){ S._progAt = Date.now(); _save(); try{ render(); }catch(e){} } }catch(e){}
   await push(false);   // first time: uploads what this device already has
 };
 document.addEventListener('visibilitychange', ()=>{ if(!C.on) return; if(document.visibilityState==='hidden') push(true); else if(Date.now()-C.lastPull > 15000) pull(); });

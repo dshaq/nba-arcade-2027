@@ -155,15 +155,20 @@ function tradesPage(){
   const moves=Object.entries(TZ.dest).map(([n,to])=>({n,to,from:to===0?pt:0}));
   const send = pt!=null ? `<div class="qcap">YOU SEND · TAP YOUR PLAYERS</div><div class="tmsend">${rosterOfT(0).sort((a,b)=>P(b).f-P(a).f).map(n=>{ const go=TZ.dest[n]===pt; return `<button class="tmp ${go?'go':''}" onclick="tmToggle('${n.replace(/'/g,"\\'")}',0)"><span class="mini" style="--tc:${P(n).c}">${face(P(n).t,n)}</span><span class="tn">${P(n).s}<small>${P(n).f} FP/G</small></span>${go?'<i>→ THEM</i>':''}</button>`; }).join('')}</div>` : '';
   const net=t=>moves.reduce((a,m)=>a+(m.to===t?+P(m.n).f:0)-(m.from===t?+P(m.n).f:0),0);
-  const size=t=>rosterOfT(t).length+moves.filter(m=>m.to===t).length-moves.filter(m=>m.from===t).length;
-  const bad=parts.filter(t=>size(t)>13);
+  /* Dec 29 (Dan: a 1-for-1 said Dave would have 14): on the real league count the league's own roster (IR included)
+     against that team's real limit (13, or 14 with a player on IR) */
+  const lsr=LTON()?(LIVE.E('leagueState')?.rosters||{}):null;
+  const base=t=>lsr?(lsr[TEAMS[t].mid]||[]).length:rosterOfT(t).length;
+  const maxOf=t=>{ if(!LTON()) return 13; try{ return +LIVE.W.effectiveRosterSize(TEAMS[t].mid)||13; }catch(e){ return 13; } };
+  const size=t=>base(t)+moves.filter(m=>m.to===t).length-moves.filter(m=>m.from===t).length;
+  const bad=parts.filter(t=>size(t)>maxOf(t));
   const ok=pt!=null && moves.some(m=>m.to===0) && moves.some(m=>m.to===pt) && !bad.length && !locked && !dead;
   const machine = pt!=null ? `<div class="tmach ${TZ.spin?'spin':''}"><div class="tmt">TRADE MACHINE</div>
     <div class="tmrows">${parts.map(t=>{ const inn=moves.filter(m=>m.to===t), v=net(t); return `<div class="tmr"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><div class="get"><small>${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'}</small><div>${inn.length?inn.map(m=>`<span class="chip">${P(m.n).s}</span>`).join(''):'<span class="chip e">—</span>'}</div></div><b class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(1)}<small>FP/G</small></b></div>`; }).join('')}</div>
-    ${bad.length?`<div class="tmw">! ${bad.map(t=>t===0?'YOU':TEAMS[t].team).join(', ')} would have ${size(bad[0])} players (max 13)</div>`:''}
+    ${bad.length?`<div class="tmw">! ${bad.map(t=>t===0?'YOU':TEAMS[t].team).join(', ')} would have ${size(bad[0])} players (max ${maxOf(bad[0])})</div>`:''}
     <div class="tmbtns"><button class="tmclr" onclick="TZ.dest={};TZ.teams=[0,null,null];render()">CLEAR</button><button class="lever ${ok?'':'off'}" ${ok?'':'disabled'} onclick="tmPropose()"><i></i><span>${dead?'DEADLINE PASSED':locked?'ROSTER LOCKED':'PULL TO PROPOSE'}</span></button></div></div>` : '';
   const list=TRL().slice().reverse().map(tr=>tradeCard(tr)).join('');
-  return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT · 3/5 OF THE ${RUN.name}`}</i></div>
+  return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT`}</i></div>
     ${machine}${send}
     <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH/FILTER</button></div></div>
     <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div>

@@ -136,6 +136,7 @@ function collect(list){   // list: [{k,i,code,xp}]
   const after=[], lines=[]; let xp=0;
   const SETS=MSETS();
   for(const m of list){ const it=((SETS.find(s=>s.k===m.k)||{}).items||[])[m.i], tm=it&&/ for one NBA team · /.test(it.t)?it.t.split(' · ').pop():'';   // Dec 17: team-collection rewards name the team
+    if(it && it.raw!=null) (S.msBase ||= {})[msKey(m.k,m.i)] = it.raw;   // Dec 29: the next step counts from here
     (S.msTier ||= {})[msKey(m.k,m.i)] = msTier(m.k,m.i)+1; lines.push(give(m.code, after)+(tm?` · ${tm}`:'')); xp+=m.xp||0; }
   save();
   const o = overlay(`<div class="sheet rwpop" style="--c:var(--gold)"><h3>${list.length>1?`${list.length} REWARDS COLLECTED`:'REWARD COLLECTED'}</h3>

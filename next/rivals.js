@@ -48,7 +48,7 @@ function dcHas(n){ return (S.dcase||[]).some(x=>x[0]===n); }
 function dcToggle(n, r){
   S.dcase=(S.dcase||[]).filter(x=>P(x[0])&&P(x[0]).n);
   if(dcHas(n)) S.dcase=S.dcase.filter(x=>x[0]!==n);
-  else { if(S.dcase.length>=3){ say('Your Display Case holds 3 cards. Remove one first'); return false; } S.dcase.push([n, r||'starter']); }
+  else { if(S.dcase.length>=3){ say('Case is Full. Remove a Card First on Cards Page.'); return false; } S.dcase.push([n, r||'starter']); }
   save();
   if(isLive()){ try{ const ls=LIVE.E('leagueState'), mid=LIVE.mid; ls.prefs=ls.prefs||{};
     ls.prefs[mid]={...(ls.prefs[mid]||{}), dcase:S.dcase.map(([nm,r])=>({pid:LIVE.pid.get(nm), r})).filter(x=>x.pid!=null)}; LIVE.W.saveLeagueState(); }catch(e){ console.warn('[dcase]',e); } }
@@ -61,7 +61,7 @@ function rvQPop(){ const {out}=rvPeople();
 /* Display Case cards tilt under a finger or the mouse (same feel as the Cards page) */
 /* Dec 22 (Dave): tap a Display Case card for the large card, which tilts too */
 function rvCardPop(el){ const n=el.dataset.n, r=el.dataset.r;
-  const o=overlay(`<div class="sheet rvbig"><h3>${n.toUpperCase()}</h3><div class="rvbh dcs">${pcard(n,{noTap:1,r,noinj:1})}</div><p>Drag across the card to tilt it.</p></div>`);
+  const o=overlay(`<div class="sheet rvbig"><h3 class="rvbn">${n.toUpperCase()}</h3><div class="rvbh dcs">${pcard(n,{noTap:1,r,noinj:1})}</div><p>Drag across the card to tilt it.</p></div>`);
   const h=o.querySelector('.rvbh'); h._t=0; rvTiltOn(h); }
 function rvTilt(){ document.querySelectorAll('.udcc .dcs').forEach(rvTiltOn); }
 function rvTiltOn(h){ { if(h._t) return; h._t=1; const el=()=>h.querySelector('.kc6'), k=()=>h.querySelector('.k'); let down=false;
@@ -100,7 +100,7 @@ statsUsers = function(){
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>
-      <div class="udc"><div class="udct">Cards can be tilted</div><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs" data-n="${String(dc[k][0]).replace(/"/g,'&quot;')}" data-r="${dc[k][1]}" onclick="rvCardPop(this)">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
+      <div class="udc"><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs" data-n="${String(dc[k][0]).replace(/"/g,'&quot;')}" data-r="${dc[k][1]}" onclick="rvCardPop(this)">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
         <div class="udcl">DISPLAY CASE<button class="qhelp dcq" aria-label="About the Display Case" onclick="dcHelp()">?</button></div></div>
     </div></div>`;
 };
@@ -211,3 +211,16 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* Dec 22: the Winter card reset empties the Display Case; tell the league too, so others don't see Fall cards */
 setInterval(()=>{ try{ if(!S.dcaseReset || !isLive()) return; const ls=LIVE.E('leagueState'), mid=LIVE.mid; if(!ls) return;
   ls.prefs=ls.prefs||{}; ls.prefs[mid]={...(ls.prefs[mid]||{}), dcase:[]}; delete S.dcaseReset; save(); LIVE.W.saveLeagueState(); }catch(e){} }, 15000);
+/* Dec 29 (Dave): shorter stat tiles, a bigger Display Case and a bigger card pop-up with the name up top in Duel colours */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ufold.rv{grid-template-columns:26% 1fr!important;gap:8px!important}
+.ufold.rv .ucol{gap:6px!important}
+.ufold.rv .ust{padding:5px 7px!important;gap:2px!important}
+.ufold.rv .ust b{font-size:11px!important}
+.ufold.rv .ust span,.ufold.rv .ust small{font-size:4.5px!important}
+.udcc{gap:5px!important}
+.sheet.rvbig{padding-top:14px}
+.rvbig h3.rvbn{padding:0 40px!important;margin:0 0 12px;font-size:12px;line-height:1.5;color:#ffe066;text-shadow:0 3px 0 #c4122f;text-wrap:balance;position:relative;z-index:6}
+.rvbig .rvbh{width:min(86%,360px);margin:0 auto}
+</style>`);
+

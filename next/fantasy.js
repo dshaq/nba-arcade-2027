@@ -705,7 +705,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* Nov 20 · Fantasy */
 .fz .mtabs button.on{background:var(--mc);border-color:var(--mc);color:#000;box-shadow:0 0 10px color-mix(in srgb,var(--mc) 45%,transparent)}
-.dlg{height:calc(2 * 2em + 20px)!important}
+.dlg{height:calc(3 * 2em + 24px)!important}   /* Dec 29: always 3 lines */
 .shead span:nth-child(3),.shead span:nth-child(4),.srow>span:nth-child(4),.srow>b{text-align:center!important;justify-self:center}
 .srow b.roll{color:var(--gold)}
 .wkn .warr{height:32px!important;width:100%}

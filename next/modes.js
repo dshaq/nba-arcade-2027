@@ -371,6 +371,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .streak .best{font-size:6px;color:#3a1200;text-align:right;line-height:1.8}
 .arena .dtitle{position:relative;z-index:2;text-align:center;font-size:9px;color:#fff;text-shadow:0 2px 0 #000;margin-bottom:4px}
 .arena .dsub{position:relative;z-index:2;text-align:center;font-size:5.5px;color:#ffe066;margin-bottom:10px}
+.arena .dsub,.arena .dtitle{padding:0 54px;line-height:1.8;text-wrap:balance}   /* Dec 29: wrap clear of the streak badge */
 .prog{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;background:rgba(0,0,0,.55);border:2px solid #fff;border-radius:6px;padding:8px}
 .prog .ps{display:flex;flex-direction:column;gap:5px}.prog .ps.r{align-items:flex-end}
 .prog .pc{font-size:6px;color:#fff}.prog .pc b{font-weight:normal;font-size:12px;color:#ffe066;margin:0 3px}
@@ -471,6 +472,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ctab .h{font-size:4.5px;color:var(--t3);line-height:1.6}.ctab .h span:nth-child(2){grid-column:span 2}
 .ctab .r{font-size:6.5px;border-top:1px solid var(--edge)}.ctab .r span:nth-child(n+4){text-align:center}
 .ctab .r .fp{color:var(--teal);font-size:9px}
+.dtab .h span,.ctab .h span{text-align:center}.dtab .h .hw,.ctab .h .hw{color:var(--gold);text-shadow:0 0 6px rgba(255,200,40,.45)}   /* Dec 29 */
 .ctab .r.me{background:rgba(57,255,106,.06);color:var(--green)}
 </style>`);
 
@@ -1062,11 +1064,11 @@ function standBody(tab){
     /* Dec 27 (Dave): no overall % CORRECT; Fall % and Winter % side by side */
     const pc=v=>v==null||v==='—'?'—':v+'%';
     return `<div class="dtab ${daily?'c4':''}"><div class="cap">${daily?'DAILY DUEL · RANKED BY CURRENT STREAK · TIEBREAK: WINTER % CORRECT':'FUTURES DUEL · RANKED BY CORRECT PICKS'}</div>
-      <div class="h"><span></span><span>USER</span>${daily?'<span>FALL %</span><span>WINTER %</span><span>BEST STREAK</span><span>CURRENT</span>':'<span>CORRECT</span><span>PICKS</span><span>HIT %</span>'}</div>
+      <div class="h"><span></span><span>USER</span>${daily?'<span class="hw">WINTER<br>%</span><span>FALL<br>%</span><span>BEST STREAK</span><span>CURRENT</span>':'<span>CORRECT</span><span>PICKS</span><span>HIT %</span>'}</div>
       ${rows.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span>
-        ${daily?`<span>${pc(r.length>5?r[5]:r[2])}</span><span>${pc(r[6])}</span><span>${r[3]}</span><span class="cs">${r[4]?'🔥 '+r[4]:'—'}</span>`:`<span>${r[2]}</span><span>${r[3]}</span><span class="cs">${r[3]?Math.round(100*r[2]/r[3])+'%':'—'}</span>`}</div>`; }).join('')||'<div class="note">No picks yet.</div>'}</div>`;
+        ${daily?`<span>${pc(r[6])}</span><span>${pc(r.length>5?r[5]:r[2])}</span><span>${r[3]}</span><span class="cs">${r[4]?'🔥 '+r[4]:'—'}</span>`:`<span>${r[2]}</span><span>${r[3]}</span><span class="cs">${r[3]?Math.round(100*r[2]/r[3])+'%':'—'}</span>`}</div>`; }).join('')||'<div class="note">No picks yet.</div>'}</div>`;
   }
-  return `<div class="ctab c4"><div class="h"><span></span><span>WEEKLY CHALLENGE</span><span>WINTER PTS</span><span>FALL PTS</span><span>TOTAL PTS</span><span>WIN %</span></div>
+  return `<div class="ctab c4"><div class="h"><span></span><span>WEEKLY CHALLENGE</span><span class="hw">WINTER PTS</span><span>FALL PTS</span><span>TOTAL PTS</span><span>WIN %</span></div>
       ${CSTAND.map((r,k)=>{ const me=r[1]==null; return `<div class="r ${me?'me':''}"><span>${k+1}</span><span class="av" data-ch="${me?S.active:r[1]}"></span><span>${r[0]}</span><span class="fp">${r[5]??0}</span><span>${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span></div>`; }).join('')}</div>
       <div class="note">Each week: 1st place earns 3 points, 2nd earns 2, 3rd earns 1.</div>`;
 }

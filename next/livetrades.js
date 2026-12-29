@@ -135,3 +135,30 @@ if(typeof txEntries === 'function'){ const _tx = txEntries; txEntries = function
     for(const [pids, who] of [[e.give, b], [e.get, a]]) for(const pid of pids||[]) all.push({type:'trade', n:pname(pid)||('Player #'+pid), who, day:e.date, when, k:Date.parse(e.ts)}); }
   return all.sort((x,y) => y.k - x.k); }; }
 })();
+
+/* ── TRADE EVOLUTION BONUS (Dec 29, Dave: an incentive to trade) ──────────────────────────────────────────────────
+   For every player you receive in a completed trade: his Starter card if you don't have it, then his card jumps to
+   Level 2, which evolves it to NEON (the level-up animation, "Trade Evolution Bonus"). Already have him at Neon or
+   higher: +30 Card EXP instead. Each trade pays once per person (S.tradeBonus, synced). */
+(function(){
+const TRADE_XP = 30;
+function tradeBonus(){
+  try{
+    if(typeof LIVE==='undefined' || !LIVE.on || !window.CLOUD?.on || !CLOUD.pulledAt) return;
+    const me=String(LIVE.mid), ls=LIVE.E('leagueState')||{}, seen=(S.tradeBonus ||= []); let any=false;
+    for(const t of (ls.tradeLog||[])){
+      if(seen.includes(t.id)) continue;
+      const mine = String(t.to)===me ? (t.give||[]) : String(t.from)===me ? (t.get||[]) : null;
+      if(!mine){ continue; }
+      seen.push(t.id); any=true;
+      mine.forEach((pid, i) => { const n=(LIVE.W.getPlayer(+pid)||{}).name; if(!n || !P(n).n) return;
+        setTimeout(()=>{ if(!met(n)) collectStarter(n, true, 'Trade');
+          const xp=pxXp(n), need=xpAt(2)-xp;
+          pxGain(n, need>0 ? need : TRADE_XP, need>0 ? 'Trade Evolution Bonus' : 'Trade bonus'); }, 900 + i*400); });
+    }
+    if(any) save();
+  }catch(e){ console.warn('[trade bonus]', e); }
+}
+setInterval(tradeBonus, 20000); setTimeout(tradeBonus, 9000);
+window.tradeBonus = tradeBonus;
+})();

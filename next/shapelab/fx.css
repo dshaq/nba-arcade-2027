@@ -48,6 +48,8 @@
 /* hair the portrait cut off flat at the top: the tips are drawn back in on the cut-out, and he sits a little lower so they pop out over the top of the card */
 .k .pl:has(img[src*="Castle.webp"]){--vy:.8%;--ks:1.3}   /* Dec 22: new art, made bigger so his shoulders fill the window and his hair rises highest of anyone (Dave) */
 .k .pl:has(img[src*="Vassell.webp"]){--vy:2.9%}
+.k .pl:has(img[src*="Sengun.webp"],img[src*="Towns.webp"],img[src*="Josh%20Hart.webp"],img[src*="Josh Hart.webp"]){--vy:-3%}   /* Dec 30: up a little so their chins clear the name plate (Dave) */
+.k.sm .pl:has(img[src*="Sengun.webp"],img[src*="Towns.webp"],img[src*="Josh%20Hart.webp"],img[src*="Josh Hart.webp"]) img,.k.sm .pl:has(img[src*="Sengun.webp"],img[src*="Towns.webp"],img[src*="Josh%20Hart.webp"],img[src*="Josh Hart.webp"]) .crt{bottom:4%}
 .k .pl:has(img[src*="Shead.webp"]){--ly:27.5%;--ly2:5%;--ry:40%;--ks:.94}   /* a touch smaller so hand and head both fit inside the card; hand + head free over the frame, slanted cut across his wrist */
 .k .pl:has(img[src*="Carrington.webp"],img[src*="Shead.webp"]){clip-path:polygon(-30% -40%,130% -40%,130% var(--ry,5.5%),var(--rx,94.5%) var(--ry,5.5%),var(--rx,94.5%) 73%,var(--lx,5.5%) 73%,var(--lx,5.5%) var(--ly,5.5%),-30% var(--ly2,var(--ly,5.5%)))}
 .k .pl img,.k .pl .crt{position:absolute;left:calc(-6% + var(--hx,0%) + 56% * (1 - var(--ks,1)));width:calc(112% * var(--ks,1));bottom:calc(26.5% - var(--vy,0%));aspect-ratio:1}

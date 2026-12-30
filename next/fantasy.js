@@ -227,7 +227,7 @@ function ptBox(mine){
   const side=FZ.pt||'me', cap=n=>{ const p=P(n); let g=''; try{ g=gameTxt(n); }catch(e){} return `${p.n.toUpperCase()} · ${g} · ${p.f} FP/G`.replace(/"/g,'&quot;'); };
   const row=(L,none)=>L.length?L.map(n=>`<div class="ptc" data-cap="${cap(n)}"><div class="ph cw">${scard(P(n).n,{noinj:1})}</div></div>`).join(''):`<span class="ptnone">${none}</span>`;
   return `<div class="zbox ptb pt-${side}" id="ptb"><span class="zl">PLAYING TODAY</span>
-    <div class="ptt"><button class="me" onclick="ptSet('me')">MY TEAM · ${mine.length}</button><button class="them" onclick="ptSet('them')">THEIR TEAM · ${theirs.length}</button></div>
+    <div class="ptt"><button class="me" onclick="ptSet('me')">MY TEAM · ${mine.length}</button><button class="them" onclick="ptSet('them')">THEIR TEAM · ${theirs.length}</button><button class="ptpl ${FZ.ptPin?'':'on'}" onclick="ptPlay()" aria-label="${FZ.ptPin?'Play the show':'Pause the show'}">${FZ.ptPin?'▶':'❚❚'}</button></div>
     <div class="ptw"><div class="tonight ptp me">${row(byTip(mine),'Nobody on your team plays today')}</div><div class="tonight ptp them">${row(theirs,'Nobody on their team plays today')}</div>
       <div class="ptban"><b></b></div></div>
     <div class="ptcap">&nbsp;</div></div>`;
@@ -242,7 +242,10 @@ function ptPaint(b){ const side=FZ.pt||'me', pane=b.querySelector('.ptp.'+side),
   if(c){ c.classList.add('on'); pane.scrollTo({left:Math.max(0,c.offsetLeft-(pane.clientWidth-c.offsetWidth)/2),behavior:'smooth'}); }
   const cp=b.querySelector('.ptcap'); if(cp){ cp.textContent = c ? c.dataset.cap : '\u00a0'; cp.className='ptcap '+side+(c?' in':''); } }
 function ptSide(b, side){ FZ.pt=side; b.classList.toggle('pt-me',side==='me'); b.classList.toggle('pt-them',side==='them'); }
-function ptSet(k){ FZ.pt=k; FZ.ptPin=1; PT.k=-1; const b=document.getElementById('ptb'); if(b){ ptSide(b,k); b.classList.remove('spot'); b.querySelectorAll('.ptc.on').forEach(c=>c.classList.remove('on')); const cp=b.querySelector('.ptcap'); if(cp) cp.innerHTML='&nbsp;'; } }
+function ptPlBtn(b){ const x=b&&b.querySelector('.ptpl'); if(x){ x.textContent=FZ.ptPin?'▶':'❚❚'; x.classList.toggle('on',!FZ.ptPin); x.setAttribute('aria-label',FZ.ptPin?'Play the show':'Pause the show'); } }
+/* Dec 30: the ▶ button starts the show again (❚❚ stops it where it is) */
+function ptPlay(){ const b=document.getElementById('ptb'); if(FZ.ptPin){ FZ.ptPin=0; PT.hold=0; PT.k=-1; ptPlBtn(b); } else ptSet(FZ.pt||'me'); }
+function ptSet(k){ FZ.pt=k; FZ.ptPin=1; PT.k=-1; const b=document.getElementById('ptb'); if(b){ ptPlBtn(b); ptSide(b,k); b.classList.remove('spot'); b.querySelectorAll('.ptc.on').forEach(c=>c.classList.remove('on')); const cp=b.querySelector('.ptcap'); if(cp) cp.innerHTML='&nbsp;'; } }
 document.addEventListener('pointerdown', e=>{ if(e.target.closest && e.target.closest('#ptb .tonight')) PT.hold=Date.now()+8000; }, true);
 setInterval(()=>{ if(FZ.ptPin||document.hidden) return; const b=document.getElementById('ptb'); if(!b||Date.now()<PT.hold) return;
   if(b!==PT.b){ PT.b=b; PT.k=-1; }   // a fresh render: pick up where the side is
@@ -291,6 +294,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ptb.pt-me .zl{color:#39ff6a}.ptb.pt-them .zl{color:#ff3d5a}
 .ptt{display:flex;gap:6px;margin:2px 0 10px}
 .ptt button{flex:1;font:inherit;font-size:6.5px;padding:9px 4px;border-radius:8px;border:2px solid var(--edge);background:var(--bg);color:var(--t3);cursor:pointer;transition:all .3s}
+.ptt .ptpl{flex:none!important;width:34px;padding:9px 0!important;color:var(--t2)!important;background:var(--bg)!important;border-color:var(--edge)!important}.ptt .ptpl:not(.on){color:#ffe066!important;border-color:#ffd93d!important;animation:ptpulse 1.6s ease-in-out infinite}@keyframes ptpulse{50%{box-shadow:0 0 10px rgba(255,217,61,.5)}}
 .ptb.pt-me .ptt .me{background:#39ff6a;border-color:#000;color:#03210d}
 .ptb.pt-them .ptt .them{background:#ff3d5a;border-color:#000;color:#fff}
 .ptw{display:grid}.ptw>.ptp{grid-area:1/1;transition:opacity .45s,transform .45s}

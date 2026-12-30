@@ -172,8 +172,9 @@ function lineupSheet(when, ch, issues, locked=[]){
 /* ── The page ── */
 function rosterStage(){
   const i=FZ.view, mine=i===0, T=TEAMS[i];
-  const names = mine ? null : OTHER[i]||[];
-  const act = mine ? FL().act : names.slice(0,ACT_N), bench = mine ? FL().bench : names.slice(ACT_N);
+  const names = mine ? null : OTHER[i]||[], od = !mine && FZ.day!==TODAY_I && window.otherDay ? otherDay(i, FZ.day) : null;
+  const act = mine ? FL().act : od ? od.act : names.slice(0,ACT_N), bench = mine ? FL().bench : od ? od.bench : names.slice(ACT_N);
+  const oIr = mine ? null : (window.OTHER_IR||{})[i]||null;   /* Dec 30: their IR shows too */
   const selN = mine && FZ.pick ? getSlot(FZ.pick) : null;
   return `<div class="stage ${mine?'':'ro'}">
     <div class="sg-head"><button class="ar" onclick="FZ.view=(FZ.view+TEAMS.length-1)%TEAMS.length;render()">◀</button>
@@ -185,7 +186,7 @@ function rosterStage(){
     <div class="sg-lbl"><span>ACTIVE ${act.filter(Boolean).length}/${ACT_N}</span>${fpTog()}</div>
     <div class="cgrid fan act5">${act.map((n,k)=>card16(n, mine?'a'+k:null, {p1:mine&&FZ.pick==='a'+k&&!!n, mid:mine?null:T.mid})).join('')}</div>
     <div class="sg-lbl"><span style="color:var(--red)">BENCH</span></div>
-    <div class="cgrid fan bn">${bench.slice(0,BENCH_N).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n, mid:mine?null:T.mid})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:''}</div>
+    <div class="cgrid fan bn">${(mine?bench.slice(0,BENCH_N):bench).map((n,k)=>card16(n, mine?'b'+k:null, {p1:mine&&FZ.pick==='b'+k&&!!n, mid:mine?null:T.mid})).join('')}${mine?`<div class="irtray"><span>IR</span>${card16(S.fl.ir[0],'i0',{p1:FZ.pick==='i0'&&!!S.fl.ir[0]})}</div>`:`<div class="irtray"><span>IR</span>${card16(oIr,null,{mid:T.mid})}</div>`}</div>
   </div>`;
 }
 

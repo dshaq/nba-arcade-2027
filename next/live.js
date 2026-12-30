@@ -136,11 +136,12 @@ function sync(){
   const st=W.fantasyStandings(run), order=st.map(r=>String(r.id));
   const chFor = m => { const b=ls.prefs?.[m.id]?.avatar?.ball; try{ const r=b&&W.BB.parse(b); if(r?.ch) return r.ch; }catch(e){} return BB.ORDER[Number(m.id)%BB.ORDER.length]; };
   const sorted=[...mgrs].sort((a,b)=>(String(a.id)===mid?-2:String(a.id)===oppId?-1:order.indexOf(String(a.id)))-(String(b.id)===mid?-2:String(b.id)===oppId?-1:order.indexOf(String(b.id))));
-  TEAMS.length=0; for(const k in OTHER) delete OTHER[k];
+  TEAMS.length=0; for(const k in OTHER) delete OTHER[k]; window.OTHER_IR={};
   sorted.forEach((m,i)=>{ const me=String(m.id)===mid;
     TEAMS.push({m:(m.display_name||'').replace(' (CPU)',''), team:m.team_name||m.display_name, me, ch:me?undefined:chFor(m), mid:String(m.id), bot:!!m.bot});
-    if(!me){ const act=(ls.active?.[m.id]||W.autoActiveFor(m.id)).map(nameOf).filter(Boolean);
-      OTHER[i]=[...act, ...(ls.rosters?.[m.id]||[]).map(nameOf).filter(n=>n && !act.includes(n))]; } });
+    if(!me){ const irN=nameOf(ls.ir?.[m.id]), act=(ls.active?.[m.id]||W.autoActiveFor(m.id)).map(nameOf).filter(n=>n && n!==irN);
+      OTHER[i]=[...act, ...(ls.rosters?.[m.id]||[]).map(nameOf).filter(n=>n && !act.includes(n) && n!==irN)];   /* Dec 30: their IR player sits in their IR tray, not on the bench */
+      (window.OTHER_IR ||= {})[i]=irN||null; } });
   /* Dec 20: people who aren't in the Fall Run (new for Winter) aren't in runManagers, so look them up in the whole league / their own profile; never fall back to the sample 'Dave' */
   const meM=mgrs.find(m=>String(m.id)===mid)||(ls.managers||[]).find(m=>String(m.id)===mid)||E('myProfile')||{}, opM=mgrs.find(m=>String(m.id)===oppId)||{};
   Object.assign(ME,{name:meM.display_name||ME.name, team:meM.team_name||ME.team});
@@ -372,7 +373,8 @@ const _planExact = planExact;
 planExact = function(di){
   if(!LIVE.on) return _planExact(di);
   const W=LIVE.W, ls=LIVE.E('leagueState'), ymd=W.ymd(new Date(+WEEK_START(MU.week)+di*864e5+432e5));
-  const ids=((ls.lineupPlans||{})[LIVE.mid]||{})[ymd]; if(!ids) return null;
+  let ids=((ls.lineupPlans||{})[LIVE.mid]||{})[ymd]; if(!ids) return null;
+  try{ if(W.fillPlan) ids=W.fillPlan(LIVE.mid, ids); }catch(e){}   /* Dec 30: like the league's scoring, a planned slot whose player was dropped or put on IR goes to this week's newest pickup */
   const byId=new Map([...LIVE.pid].map(([n,id])=>[String(id),n]));
   return ids.map(id=>byId.get(String(id))).filter(Boolean);
 };
@@ -497,3 +499,21 @@ const _record = record;
 record = i => LIVE.on ? (standings().find(t=>t.i===i)||{w:0,l:0,pf:0}) : _record(i);
 
 document.head.insertAdjacentHTML('beforeend','<style>.byer{font-size:6.5px;line-height:2;color:var(--t2);padding:10px 4px 2px;border-top:1px dashed #ffffff22;margin-top:4px}.byer b{font-weight:normal;color:var(--gold,#ffd23f)}.byer .me{color:var(--green,#39ff6a)}</style>');
+
+/* Dec 30 (Suz): another team's roster on any day of the week, the way the league scores it:
+   past days = who was Active that day, later days = their saved plan (dropped / IR'd players swapped for pickups), today = now. */
+window.otherDay = function(i, di){
+  if(!LIVE.on) return null;
+  try{ const W=LIVE.W, ls=LIVE.E('leagueState'), T=TEAMS[i]; if(!T||T.me) return null;
+    const mid=T.mid, d=new Date(+WEEK_START(MU.week)+di*864e5+432e5), ymd=W.ymd(d), today=W.ymd(W.etWallNow());
+    const byId=new Map([...LIVE.pid].map(([n,id])=>[String(id),n])), nm=id=>byId.get(String(id));
+    const irN=nm(ls.ir?.[mid]), ros=(ls.rosters?.[mid]||[]).map(nm).filter(n=>n&&n!==irN);
+    let ids=null;
+    if(ymd>today) ids=W.plannedLineup(mid, ymd);
+    else if(ymd<today) ids=W.activeLineupOnDate(mid, `${ymd.slice(0,4)}-${ymd.slice(4,6)}-${ymd.slice(6,8)}`);
+    if(!ids) return null;
+    const act=ids.map(nm).filter(n=>n && n!==irN), pool=ymd<today?[...new Set([...act,...ros])]:ros;
+    return {act:act.slice(0,ACT_N), bench:pool.filter(n=>!act.includes(n)), ir:irN||null};
+  }catch(e){ console.warn('[otherDay]',e); return null; }
+};
+

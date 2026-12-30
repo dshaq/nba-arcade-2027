@@ -32,9 +32,9 @@ window.welGo = function(k){
 };
 
 window.welBonusPanel = function(set){
-  const W=set.items, nd=W.filter(x=>x.done).length, all=nd===W.length, got=!!S.welBonus;
+  const W=set.items, nd=W.filter(x=>x.a>=x.b).length, all=W.every(x=>x.done), got=!!S.welBonus;
   return `<div class="panel wbon"><div class="sec">WELCOME BONUS · UNTIL JAN 10</div><div class="bigbar"><div class="pbar">${W.map((x,i)=>`<span class="${i<nd?'on':''}"></span>`).join('')}</div>${typeof giftIc==='function'?giftIc(20):''}</div>
-    <div class="reward">${got?`✓ CLAIMED<br><b>+${WEL_XP} USER EXP</b>`:all?`ALL CLEAR · YOUR BONUS IS READY<br><b>+${WEL_XP} USER EXP</b>`:`COLLECT ALL 7 WELCOME MISSIONS<br><b>+${WEL_XP} USER EXP</b>`}</div>
+    <div class="reward">${got?`✓ CLAIMED<br><b>+${WEL_XP} USER EXP</b>`:all?`ALL CLEAR · YOUR BONUS IS READY<br><b>+${WEL_XP} USER EXP</b>`:nd===W.length?`ALL 7 DONE · COLLECT EACH REWARD ABOVE<br><b>+${WEL_XP} USER EXP</b>`:`COMPLETE ALL 7 WELCOME MISSIONS<br><b>+${WEL_XP} USER EXP</b>`}</div>
     ${all&&!got?`<div style="text-align:center;margin-top:12px"><button class="btn" onclick="welClaim()">CLAIM +${WEL_XP} USER EXP</button></div>`:''}</div>`;
 };
 window.welClaim = function(){
@@ -57,6 +57,6 @@ document.addEventListener('submit', e=>{ const f=e.target; if(f && f.id==='cform
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mgrid .mtile.m-welcome{grid-column:1/-1;min-height:86px}
 .m-welcome{background:radial-gradient(circle at 18% 120%,#fff4 0 40px,#fff0 41px),repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 6px,transparent 6px 16px),linear-gradient(135deg,#ffb347,#ff5f8f 55%,#b84dff)}
-.mis .tx em.wrw{font-style:normal;color:var(--gold)}
+.mis .tx em.wrw{font-style:normal;color:var(--gold)}.mis .tx em.wok{font-style:normal;color:var(--green)}
 </style>`);
 })();

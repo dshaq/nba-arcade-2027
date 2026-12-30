@@ -48,7 +48,7 @@ function dcHas(n){ return (S.dcase||[]).some(x=>x[0]===n); }
 function dcToggle(n, r){
   S.dcase=(S.dcase||[]).filter(x=>P(x[0])&&P(x[0]).n);
   if(dcHas(n)) S.dcase=S.dcase.filter(x=>x[0]!==n);
-  else { if(S.dcase.length>=3){ say('Case is Full. Remove a Card First on Cards Page.'); return false; } S.dcase.push([n, r||'starter']); }
+  else { if(S.dcase.length>=3){ say('Case is Full. Remove a Card First on Cards Page.', 3800); return false; } S.dcase.push([n, r||'starter']); }
   save();
   if(isLive()){ try{ const ls=LIVE.E('leagueState'), mid=LIVE.mid; ls.prefs=ls.prefs||{};
     ls.prefs[mid]={...(ls.prefs[mid]||{}), dcase:S.dcase.map(([nm,r])=>({pid:LIVE.pid.get(nm), r})).filter(x=>x.pid!=null)}; LIVE.W.saveLeagueState(); }catch(e){ console.warn('[dcase]',e); } }

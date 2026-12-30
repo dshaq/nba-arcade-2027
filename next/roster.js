@@ -288,7 +288,7 @@ function openPlayer(n, actions=[]){
       <p class="tdg ${GAMES[p.t]&&GAMES[p.t].live?'tdlive':''}">${GAMES[p.t]?gameNow(p.t):'NO GAME TODAY'}</p>${p.inj?injReport(p):''}</div></div>
     ${p.inj&&(p.injd||{}).note?`<div class="ir-note" hidden>${String(p.injd.note).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</div>`:''}
     ${actions.length?`<div class="pb-acts">${actions.map((a,k)=>`<button class="${/^DROP/.test(a[0])?'dr':/SCOUT/.test(a[0])?'sc':/IR/.test(a[0])?'ir':''} ${a[1]?'':'off'}" data-k="${k}" ${a[1]?'':'disabled'}>${a[0]}</button>`).join('')}</div>`:''}
-    <div class="pstats"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${winFp(p)}</b>WINTER FP</div><div><b>${winRank(p)}</b>WINTER RANK</div></div>
+    <div class="pstats p3"><div><b>${p.f}</b>FP/G</div><div><b>${p.l5}</b>LAST 5</div><div><b>${winFp(p)}</b>WINTER FP</div></div>
     <div class="cap">BOX SCORES · WEEK ${MU.week}</div>${boxTable(weekBox(p))}
     ${log?`<div class="cap">LAST 5 GAMES</div>${boxTable(gameLog(p))}`:''}
 </div>`);
@@ -476,6 +476,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .sd.tdy{border-color:var(--gold)}.sd.off{opacity:.45}
 .bxw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}.bxnone{font-size:5.5px;color:var(--t3);padding:6px 0}
 .glog.bx{font-size:5px;min-width:350px;table-layout:fixed}.glog.bx th:nth-child(3),.glog.bx td:nth-child(3),.glog.bx th:nth-child(4),.glog.bx td:nth-child(4),.glog.bx th:nth-child(5),.glog.bx td:nth-child(5){width:36px}
+.pstats.p3{grid-template-columns:repeat(3,1fr)!important}.pstats.p3>div{text-align:center}
 .pbox .pb-id h3{padding-right:46px;line-height:1.45;text-wrap:balance;overflow-wrap:normal}   /* Dec 29: long names wrap clear of the X */.glog.bx th:first-child,.glog.bx td:first-child{width:62px}.glog.bx th:nth-child(2),.glog.bx td:nth-child(2){width:26px}.glog.bx th,.glog.bx td{padding:5px 2px;white-space:nowrap}.glog.bx .neg{color:#ff8fa0}.glog.bx th.neg{color:#c06070}.glog.bx tr.up td{color:var(--t3)}.glog.bx tr.lv td:first-child{color:var(--gold)}.glog.bx td:nth-child(2){text-align:left}.glog.bx th:nth-child(2){text-align:left}
 .glog{width:100%;border-collapse:collapse;font-size:6px}.glog th{font-weight:normal;color:var(--t3);font-size:5px;text-align:right;padding:3px}
 .glog td{text-align:right;padding:5px 3px;border-top:1px solid var(--edge)}.glog td:first-child,.glog th:first-child{text-align:left;color:var(--t3)}.glog b{font-weight:normal;color:var(--gold)}

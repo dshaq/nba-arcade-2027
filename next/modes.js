@@ -371,7 +371,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .streak .best{font-size:6px;color:#3a1200;text-align:right;line-height:1.8}
 .arena .dtitle{position:relative;z-index:2;text-align:center;font-size:9px;color:#fff;text-shadow:0 2px 0 #000;margin-bottom:4px}
 .arena .dsub{position:relative;z-index:2;text-align:center;font-size:5.5px;color:#ffe066;margin-bottom:10px}
-.arena .dsub,.arena .dtitle{padding:0 54px;line-height:1.8;text-wrap:balance}   /* Dec 29: wrap clear of the streak badge */
+.arena .dsub,.arena .dtitle{padding:0 74px;line-height:1.8;text-wrap:balance}   /* Dec 29: wrap clear of the streak badge */
 .prog{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;background:rgba(0,0,0,.55);border:2px solid #fff;border-radius:6px;padding:8px}
 .prog .ps{display:flex;flex-direction:column;gap:5px}.prog .ps.r{align-items:flex-end}
 .prog .pc{font-size:6px;color:#fff}.prog .pc b{font-weight:normal;font-size:12px;color:#ffe066;margin:0 3px}

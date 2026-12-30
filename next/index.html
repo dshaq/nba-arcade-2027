@@ -199,7 +199,7 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .box.fan .fsc{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 4px}.box.fan .fsc b{font-weight:normal;font-size:clamp(17px,5.2vw,22px);text-shadow:0 3px 0 #000}.box.fan .fsc b.lead{color:var(--green)}.box.fan .fsc .dash{flex:0 0 12px;height:3px;background:var(--t3)}
 .box.fan .wl{font-size:7px;letter-spacing:.06em;margin-bottom:2px}.box.fan .wl.win{color:var(--green)}.box.fan .wl.lose{color:var(--red)}.box.fan .wl.tie{color:var(--t2)}
 .box.fan .todo{margin-top:auto;padding-top:8px}
-.box.ctile h2{text-align:right;align-self:stretch}.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.box.ctile h2{text-align:right;align-self:flex-end!important}.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
 .box.ctile h2{align-self:flex-start;position:relative;z-index:1}.box.ctile .todo{position:relative;z-index:1}
 .ctile .pkw{position:relative;z-index:1;width:40px;height:64px;margin:6px auto 0}.ctile .pkw .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.262) rotate(-6deg);transform-origin:0 0}.ctile .pkw .q-pk{animation:none!important}
 .ctile .pkw.dim{filter:grayscale(1) brightness(.45)}
@@ -841,7 +841,7 @@ const MSETS=()=>{ msBuild(); return [
 const msCl=(k,i)=>false;   // (Dec 15: collected missions step up or show done via S.msTier)
 function msUnclaimed(set){ if(set.k==='daily') return doneCount()===MIS().length && !S.bonus; if(set.k==='welcome'&&(set.items||[]).every(x=>x.done)&&!S.welBonus) return true; if(set.k==='weekly'&&(set.items||[]).length&&set.items.every(x=>x.done)&&S.wbonus!==weekKey()) return true; return (set.items||[]).some(x=>!x.award && !x.done && x.a>=x.b); }
 function msCollect(k,i,r){ (S.msTier ||= {})[msKey(k,i)]=msTier(k,i)+1; if(/PACK/.test(r)) S.packs=(S.packs||0)+(parseInt(r.replace(/\D/g,''))||1); save(); render(); say(`Collected · ${r}${/PACK/.test(r)?'':' (coming soon)'}`); }
-function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; const it=(set.items||[]).filter(x=>!x.award&&!x.rep); return [it.filter(x=>x.done).length, it.length]; }
+function msProg(set){ if(set.k==='daily') return [doneCount(), MIS().length]; if(set.k==='welcome'){ const it=set.items||[]; return [it.filter(x=>x.a>=x.b).length, it.length]; } /* Dec 30: a Welcome mission counts as done when you do it */ const it=(set.items||[]).filter(x=>!x.award&&!x.rep); return [it.filter(x=>x.done).length, it.length]; }
 function missions(){
   const sets=MSETS(), tabs=[['list','LIST'],...sets.filter(x=>!x.locked).map(x=>[x.k,x.n]),['done','DONE']];
   const tabBar=`<div class="mstw"><button class="mstar l" aria-label="Scroll tabs left" onclick="msTabs(-1)">◀</button><div class="mstabs" id="mstabs">${tabs.map(([k,l])=>{ const st=sets.find(x=>x.k===k); return `<button class="t-${k} ${MZ.tab===k?'on':''}" onclick="MZ.tab='${k}';render()">${l}${st&&msUnclaimed(st)?'<i class="rdt"></i>':''}</button>`; }).join('')}</div><button class="mstar r" aria-label="Scroll tabs right" onclick="msTabs(1)">▶</button></div>`;
@@ -875,7 +875,7 @@ function missions(){
   } else {
     const set=sets.find(x=>x.k===MZ.tab)||sets[1];
     body=`<div class="mhero ${set.art}">${art(set)}${set.end?`<span class="mtime">⏱ ${msLeft(set.end)}</span>`:''}<b>${set.t}</b>${pill(set)}</div>
-    ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.wel?`<span>${x.d}${x.done?'':` · <em class="wrw">${x.r}</em>`}</span>`:x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
+    ${(()=>{ const row=(x,i)=>`<div class="mis ${x.award?'aw':''}"><div class="tx"><b>${x.t}</b>${x.wel?`<span>${!x.done&&x.a>=x.b?'<em class="wok">✓ COMPLETE</em> · ':''}${x.d}${x.done?'':` · <em class="wrw">${x.r}</em>`}</span>`:x.award?`<span>${set.k==='run'?'Decided when the Winter Run ends':'Decided when the season ends'}</span>`:`<div class="mprog"><i style="width:${Math.min(100,100*x.a/x.b)}%"></i></div><span>${Math.min(x.a,x.b)} / ${x.b}${x.esc?` · STEP ${x.step} OF ${x.steps}`:x.rep?' · REPEATS':''}</span>`}</div>
         ${x.done?`<button class="go done">✓ DONE</button>`:x.wel&&x.a<x.b?`<button class="go" onclick="${x.go}">GO ▶</button>`:x.wk?'':!x.award&&x.a>=x.b?`<button class="go mcol" onclick="msCollect('${set.k}',${i},'${x.code||'STD'}',${x.xp||40})">COLLECT${x.wel?'':' '+x.r}<i class="rdt"></i></button>`:`<span class="mrw">${x.r}</span>`}</div>`;
       const it=set.items.map((x,i)=>[x,i]), ready=([x])=>!x.done&&!x.award&&x.a>=x.b, prog=[...it.filter(([x])=>!x.award&&ready([x])), ...it.filter(([x])=>!x.award&&!ready([x]))], aw=it.filter(([x])=>x.award);
       /* Dec 16: missions ready to collect go to the top. Dec 17: no "X MISSIONS" title; one centred COLLECT ALL REWARDS;
@@ -1327,7 +1327,7 @@ const misOff = () => !!(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('
 const pgLocked = k => !!(window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes(k)) && !(typeof STAFF==='function' && STAFF());
 async function go(k){ if(k==='baller') k='settings';
   if(pgLocked(k)){ say(`${k==='cards'?'Cards':'Missions'} arrive with the Winter Run · Dec 28`); return; } if(busy||k===cur) return; busy=true; if(k==='baller') bi=null; await dissolve(()=>{ cur=k; render(); }); busy=false; }
-function say(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.getElementById('app').appendChild(d); setTimeout(()=>d.remove(),1800); }
+function say(t,ms){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.getElementById('app').appendChild(d); setTimeout(()=>d.remove(),ms||1800); }
 
 function start(){ if(start.done) return; start.done=true; dust(document.getElementById('dust')); render(); if(!S.greeted) greetWhenReady(); }
 /* Dec 20 launch: on the real league the greeting waits for your real data (it said "Dave" and showed sample numbers to everyone) */
@@ -1345,9 +1345,9 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="launch.js?v=3"></script>
 <style>/* Dec 20 launch: season / award stickers hidden on every card for now (Dave). Card Studio still shows them. */ .emc{display:none!important}</style>
 <script src="data.js?v=59" onload="LOADED.add('data')" onerror="whyFail('data')"></script>
-<script src="modes.js?v=84" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
+<script src="modes.js?v=85" onload="LOADED.add('modes')" onerror="whyFail('modes')"></script>
 <script src="fantasy.js?v=90" onload="LOADED.add('fantasy')" onerror="whyFail('fantasy')"></script>
-<script src="roster.js?v=95" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
+<script src="roster.js?v=96" onload="LOADED.add('roster')" onerror="whyFail('roster')"></script>
 <script src="live.js?v=96" onload="LOADED.add('live')" onerror="whyFail('live')"></script>
 <script src="wdraft.js?v=16"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
@@ -1361,11 +1361,11 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.matchup&&window.muLabApply) muLabApply(st.matchup, true); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=94" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=95" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=41"/>
 <script src="packflow.js?v=20"></script>
 <script src="nba.js?v=77" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=10"></script>
+<script src="rivals.js?v=11"></script>
 <script src="winter.js?v=10"></script>
 <script src="notes.js?v=1"></script>
 <script src="bselect.js?v=3"></script>
@@ -1378,7 +1378,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="mstrack.js?v=3"></script>
 <script src="fallawards.js?v=3"></script>
 <script src="activity.js?v=1"></script>
-<script src="welcome.js?v=1"></script>
+<script src="welcome.js?v=2"></script>
 <script src="mulab.js?v=1"></script>
 <script src="cloud.js?v=16"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>

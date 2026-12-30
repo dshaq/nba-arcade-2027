@@ -374,7 +374,7 @@ function collection(){
       <div class="xb big"><i style="width:${100*have/tot}%"></i></div></div>
     <div class="panel packs2"><div class="minipack2">${(window.pfPackHtml&&pfPackHtml(150))||''}${S.packs?`<i class="pkn">${S.packs}</i>`:''}</div><div class="pk2t"><b>${S.packs?`${S.packs} PACK${S.packs>1?'S':''} TO OPEN`:'NO PACKS RIGHT NOW'}</b><small>${S.packs&&window.pkHeld?['rare','big','std'].filter(t=>pkHeld(t)).map(t=>`${pkHeld(t)} ${({rare:'RARE',big:'BIG',std:'STANDARD'})[t]}`).join(' · '):'Finish Missions to earn new packs.'}</small></div>
       ${S.packs?'<button class="btn" onclick="openPack()">OPEN ▶</button>':`<button class="go pv" onclick="S.packs=(S.packs||0)+1;save();render()">+1 (PREVIEW)</button>`}</div>
-    <div class="cltool"><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?'<i class="dot"></i>':''}</button>${typeof dcToggle==='function'?'<button class="clsbtn" onclick="dcPop()">🏆 DISPLAY CASE</button>':''}<span>Tap Card To Customize</span></div>
+    <div class="cltool"><button class="clsbtn" onclick="clSearch()">⚙ FILTER${nf?'<i class="dot"></i>':''}</button>${typeof dcToggle==='function'?'<button class="clsbtn dcbtn" onclick="dcPop()">DISPLAY CASE</button>':''}<span>Tap Card To Customize</span></div>
     <div class="clg" id="clg">${clGrid()}</div>
   </div></div>`;
 }
@@ -725,7 +725,7 @@ function dcPop(){
   const o=overlay(draw()); const wire=()=>o.querySelectorAll('.dcrm').forEach(b=>b.onclick=()=>{ dcToggle(b.dataset.n); o.querySelector('.sheet').outerHTML=draw(); wire(); render(); });
   wire();
 }
-document.head.insertAdjacentHTML('beforeend',`<style>.cltool .clsbtn+.clsbtn{margin-left:6px}
+document.head.insertAdjacentHTML('beforeend',`<style>.cltool .clsbtn+.clsbtn{margin-left:6px}.cltool .clsbtn{line-height:1.2}.cltool .clsbtn.dcbtn{border-color:#ffd93d;background:#2a2206;color:#ffe066}
 .dcpop p{font-size:6.5px;color:var(--t2);line-height:1.8}.dcg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .dcs{display:flex;flex-direction:column;gap:8px;align-items:stretch}.dcc .tcard{width:100%}
 .dcs.empty .dce{aspect-ratio:5/7;border:2px dashed #2a3866;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:7px;color:var(--t3);padding:6px;align-content:center;gap:8px}

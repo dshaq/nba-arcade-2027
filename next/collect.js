@@ -19,6 +19,21 @@ const CR = [                                                      // the six rar
   {k:'gold',     n:'GOLD',     six:'gold',  lv:30, c:'#ffd93d'},
 ];
 const CRK = Object.fromEntries(CR.map((r,i)=>[r.k,{...r,i}]));
+/* Dec 30 (Dave): the six PACK-ONLY card types, each the rare twin of one of the six above (Card Studio's second design).
+   They only come from packs, never by evolving, and they don't evolve. Each is its own card to show and customize.
+   On the site they're just card types like Starter or Ink (never called "shiny"). */
+const XR = [
+  {k:'x_starter',  n:'ARCADE',    base:'starter',  c:'#ff5fbf'},
+  {k:'x_neon',     n:'NIGHTCLUB', base:'neon',     c:'#ff3df2'},
+  {k:'x_ice',      n:'BLACK ICE', base:'ice',      c:'#7fb2ff'},
+  {k:'x_blackout', n:'MARBLE',    base:'blackout', c:'#e9e3ff'},
+  {k:'x_mosaic',   n:'TAPESTRY',  base:'mosaic',   c:'#ff9d5c'},
+  {k:'x_gold',     n:'PLATINUM',  base:'gold',     c:'#e6f0ff'},
+];
+XR.forEach((r,j)=>{ const b=CRK[r.base]; CRK[r.k]={...r, six:b.six, x:1, lv:999, i:b.i, j:CR.length+j}; });
+const ALLR = [...CR, ...XR.map(r=>CRK[r.k])];          // every card type, in Card Studio order
+const XR_P = 1/25;                                       // chance a pulled card is the pack-only twin (Arcade ends up about 1 in 40 cards)
+const XR_XP = 45;                                        // Card EXP for pulling one (new or again)
 const xpAt = l => 20*(l-1) + 5*(l-1)*l;   // total EXP to reach level l · LV2 30 · LV7 330 · LV13 1,020 · LV20 2,280 · LV30 4,930 · LV50 13,230
 S.px ||= {}; S.own ||= {};
 // carry over cards pulled before packs used names
@@ -45,7 +60,8 @@ function pxLv(n){ const x=pxXp(n); let lv=1; while(lv<LV_MAX && x>=xpAt(lv+1)) l
   return {lv, xp:x, lo, hi, max, pct:max?100:Math.round(100*(x-lo)/(hi-lo)), need:max?0:hi-x, evo:CR.find(r=>r.lv>lv)}; }
 const got = n => (S.px[n]||{}).got||{};
 const met = n => Object.keys(got(n)).length>0;
-const hasR = (n,r) => !!got(n)[r] || (met(n) && pxLv(n).lv >= CRK[r].lv);
+const hasR = (n,r) => !!got(n)[r] || (!!CRK[r] && !CRK[r].x && met(n) && pxLv(n).lv >= CRK[r].lv);
+const xrOwned = n => XR.filter(r=>got(n)[r.k]).map(r=>r.k);
 const rarities = n => CR.filter(r=>hasR(n,r.k)).map(r=>r.k);
 /* Dec 16: which rarity a card shows. Yours everywhere; on another manager's Roster page, the one HE chose (shared via the league) */
 const cardR = (n, mid) => { if(window.LAUNCH && LAUNCH.starterOnly()) return 'starter'; if(mid && typeof LIVE!=='undefined' && LIVE.on && String(mid)!==String(LIVE.mid)){ const r=(((LIVE.E('leagueState')||{}).cardShow||{})[mid]||{})[LIVE.pid.get(n)]; return CRK[r]?r:'starter'; } return shownR(n); };
@@ -110,7 +126,7 @@ const SIXI = {};
 function sixIdx(p){ const key=p.n+'|'+(p.t||''); if(SIXI[key]!=null) return SIXI[key]; const N=p.n.trim(), sp=N.indexOf(' ');
   SC.PLAYERS.push([sp>0?N.slice(0,sp):'', sp>0?N.slice(sp+1):N, p.t, TEAM_FULL[p.t]||p.t, p.c||'#1d428a', '', String(Math.round(+p.f||0)), p.p||'']);
   return SIXI[key]=SC.PLAYERS.length-1; }
-function sixHtml(n, r, size){ const p=P(n), d=SIX.DES.find(x=>x[0]===(CRK[r]||CRK.starter).six); return SIX.build(d[3], sixIdx(p), size); }
+function sixHtml(n, r, size){ const p=P(n), R=CRK[r]||CRK.starter, d=SIX.DES.find(x=>x[0]===R.six); return SIX.build(R.x&&d[6]?d[6]:d[3], sixIdx(p), size); }
 function pcard(n, o={}){
   const p=P(n); if(!p||!p.n) return '';
   const r=o.r||shownR(n);
@@ -140,16 +156,16 @@ const xpLocked = () => (window.LAUNCH && LAUNCH.look && LAUNCH.locked.includes('
 function pxGain(n, xp, why, quiet){
   if(!n || !xp || !P(n).n) return;
   // Dec 22: until Dec 28 only players on your team collect cards (Dave: everyone starts the Winter Run with just their 13)
-  if(xpLocked()){ if(why!=='Pack duplicate' && (!(window.LAUNCH && LAUNCH.look) || myNames().includes(n))) collectStarter(n, true); return; }
+  if(xpLocked()){ if(!/^Pack/.test(why) && (!(window.LAUNCH && LAUNCH.look) || myNames().includes(n))) collectStarter(n, true); return; }
   const showIt = notifOn('cards');
-  if(why!=='Pack duplicate') collectStarter(n, false, why);          // using him collects his STARTER card (with its own pop-up)
+  if(!/^Pack/.test(why)) collectStarter(n, false, why);          // using him collects his STARTER card (with its own pop-up)
   const before=pxLv(n).lv; if(before>=LV_MAX) return;
   const prevShown=shownR(n);
   (S.px[n] ||= {}).xp = pxXp(n)+xp; if(pxLv(n).lv>before) S.px[n].at=Date.now(); (S.px[n].log ||= []).unshift([TODAY, why, xp]); S.px[n].log.length=Math.min(S.px[n].log.length,12);
   const after=pxLv(n).lv;
   let evo=null;
   if(after>before){ const e=CR.filter(r=>r.lv>before && r.lv<=after).pop();
-    if(e){ evo=e.k; if(CRK[e.k].i > CRK[prevShown].i){ S.px[n].show=e.k; cardShowSet(n,e.k); } } }   // a new evolution goes on display (never a downgrade)
+    if(e){ evo=e.k; if(!(CRK[prevShown]||{}).x && CRK[e.k].i > CRK[prevShown].i){ S.px[n].show=e.k; cardShowSet(n,e.k); } } }   // a new evolution goes on display (never a downgrade)
   save();
   if(!quiet && showIt) say(`+${xp} EXP · ${P(n).s||n}`);
   if(after>before && showIt){ PXQ.push({n, lv:after, evo, from:prevShown, xp, lv0:before, why}); setTimeout(pxNextLevel, quiet?50:900); }
@@ -295,7 +311,8 @@ pullPack = function(type='std'){
   const pool=PL.filter(p=>p.n), pick=()=>{ const top=pool.slice().sort((a,b)=>b.f-a.f); return Math.random()<.5 ? top[Math.floor(Math.random()*60)] : pool[Math.floor(Math.random()*pool.length)]; };
   const out=[];
   for(let i=0;i<N;i++){
-    const p=pick(); out.push({v:'base', r:type==='rare'?rollRare():rollR(), c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
+    const p=pick(), x=Math.random() < XR_P*(type==='rare'||type==='big'?2:1);   /* Dec 30: Rare and Big packs find pack-only cards twice as often */
+    out.push({v:'base', r:type==='rare'?rollRare():rollR(), x, c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
   /* Dec 15 · the guarantee: 19 packs in a row without a Mosaic or Gold → this one has one (Gold 1 time in 4) */
   const HIT=['mosaic','gold'];
   if((S.dry||0) >= PITY-1 && !out.some(c=>HIT.includes(c.r))){ const lo=out.reduce((m,c,i)=>(CRK[c.r].i<CRK[out[m].r].i?i:m),0); out[lo].r = Math.random()<.25?'gold':'mosaic'; }
@@ -304,11 +321,15 @@ pullPack = function(type='std'){
 keep = function(pull){
   S.dry = pull.some(p=>p.r==='mosaic'||p.r==='gold') ? 0 : (S.dry||0)+1;
   return pull.map(p=>{ 
-    const n=p.c.n, isNew=!hasR(n,p.r), o=S.own[n] ||= {}; o.base=(o.base||0)+1;
+    const n=p.c.n, o=S.own[n] ||= {}; o.base=(o.base||0)+1;
+    if(p.x){ const k='x_'+p.r, isNew=!got(n)[k]; if(isNew) unlockR(n,k); pxGain(n, XR_XP, isNew?'Pack-only card':'Pack duplicate', true);
+      if(typeof msNote==='function') try{ msNote('xr'); }catch(e){}
+      return {...p, k, isNew, dupe:!isNew, copies:o.base}; }
+    const isNew=!hasR(n,p.r);
     if(isNew) unlockR(n,p.r); else pxGain(n, DUPE_XP, 'Pack duplicate', true);
-    return {...p, isNew, dupe:!isNew, copies:o.base}; });
+    return {...p, k:p.r, isNew, dupe:!isNew, copies:o.base}; });
 };
-cardHtml = (orig => function(c, v, extra={}){ return pcard(c.n,{r:extra.r,noTap:1,noinj:1}).replace(/<\/div>$/, (extra.isNew?'<span class="newb">NEW</span>':'')+'</div>'); })(cardHtml);
+cardHtml = (orig => function(c, v, extra={}){ return pcard(c.n,{r:extra.k||extra.r,noTap:1,noinj:1}).replace(/<\/div>$/, (extra.isNew?'<span class="newb">NEW</span>':'')+'</div>'); })(cardHtml);
 
 /* ── CARDS help: the whole card system in one place (Cards page HELP button + Rules/Help CARDS tab) ── */
 function cardHelpHtml(){
@@ -316,10 +337,12 @@ function cardHelpHtml(){
   const row=(l,v)=>`<div class="rlr"><span>${l}</span><b>${v}</b></div>`;
   const note=t=>`<p class="rln">${t}</p>`;
   const who=myNames()[0]||PL.find(p=>p.n).n;
-  return sec('HOW CARDS WORK','var(--gold)',`<p class="rln big">Every NBA player has six cards, one for each rarity. Use a player anywhere in the app to collect his STARTER card. Open packs for any rarity. As he earns EXP his card levels up, and at certain levels it EVOLVES into the next rarity.</p>`)
+  return sec('HOW CARDS WORK','var(--gold)',`<p class="rln big">Every NBA player has twelve cards: six you evolve into, and six rarer ones found only in packs. Use a player anywhere in the app to collect his STARTER card. Open packs for any rarity. As he earns EXP his card levels up, and at certain levels it EVOLVES into the next rarity.</p>`)
    +sec('THE SIX RARITIES','var(--gold)',`<div class="ladder">${CR.map(r=>`<div><div class="cw">${pcard(who,{r:r.k,noTap:1})}</div><b style="color:${r.c}">${r.n}</b><small>${r.lv>1?'LV '+r.lv:'COLLECT'}</small></div>`).join('')}</div>`
       +CR.map(r=>row(r.n, r.lv>1?`Evolves at LV ${r.lv}`:'Use him anywhere')).join('')
       +note(`Cards level up to LV ${LV_MAX}. A rarity you pull from a pack is yours right away; if you already have it, evolving to it later just gives you nothing new.`))
+   +sec('PACK-ONLY CARDS','#ff5fbf',`<div class="ladder">${XR.map(x=>CRK[x.k]).map(r=>`<div><div class="cw">${pcard(who,{r:r.k,noTap:1})}</div><b style="color:${r.c}">${r.n}</b><small>PACKS</small></div>`).join('')}</div>`
+      +note(`Each one is the rare twin of a card above (Arcade, Nightclub, Black Ice, Marble, Tapestry, Platinum). They're found only in packs, about 1 card in 25 (twice as often in Rare and Big packs), and they don't evolve. Each is its own card to show off and customize. Pulling one gives that player +${XR_XP} EXP, even if you already have it.`))
    +sec('COLLECT HIS STARTER CARD','var(--green)',`${row('Draft him','Fantasy')}${row('Pick him up or trade for him','Fantasy')}${row('Pick him','Duel')}${row('Put him in your line-up','Challenge')}`)
    +sec('EARNING EXP','var(--green)',`${row('Start him in Fantasy','EXP every day he plays')}${row('Pick him in a Duel','+5 EXP')}${row('Call the Duel right','+10 EXP')}${row('Put him in your Challenge line-up','+5 EXP')}${row('Pull a card you already have',`+${DUPE_XP} EXP`)}`)
    +sec('PACKS','var(--orange)',`${row('Cards per pack','5')}${row('Earn a pack','Daily Card Pack (holds 2) · Missions')}${PULL_ODDS.map(([k,w])=>row(CRK[k].n+' odds',w+'%')).join('')}${row('Guarantee','A Blackout or Gold at least every '+PITY+' packs')}${note('Every pack is printed with the run it came from.')}`);
@@ -435,19 +458,19 @@ AFTER.cards = (prev => () => { prev && prev();
    his six rarities with the arrows, DISPLAY the one you want. Locked ones show how to unlock them. ── */
 function openCardProfile(n, start){
   const p=P(n); if(!p||!p.n) return;
-  let i=CRK[start||shownR(n)].i;
+  let i=ALLR.findIndex(r=>r.k===(start||shownR(n))); if(i<0) i=0;
   const o=overlay(`<div class="sheet cprof" style="--c:#3cc4ff"><div class="bench"><div class="bt">CARD STUDIO<span>${p.n.toUpperCase()}</span></div><div id="cpb"></div></div></div>`);
   const host=o.querySelector('#cpb');
-  const draw=()=>{ const r=CR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
-    const why = ok ? (on?'<span class="pk">★ CURRENT</span>':'') : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
+  const draw=()=>{ const r=ALLR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
+    const why = ok ? (on?'<span class="pk">★ CURRENT</span>':'') : r.x ? `<span class="lkt">🔒 FOUND ONLY IN PACKS · DOESN'T EVOLVE</span>` : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
     host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div>${ok?'':'<div class="cplock" aria-label="Locked"><span>🔒</span></div>'}</div>
       <div class="cplv"><span>LV ${L.lv}</span><div class="xb"><i style="width:${L.pct}%"></i></div><small>${!met(n)?'NOT COLLECTED YET':L.max?'MAX LEVEL':`${L.need} EXP TO LV ${L.lv+1}${L.evo?` · ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div>
-      <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${CR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
-      <div class="dots">${CR.map((x,j)=>`<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
+      <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${ALLR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
+      <div class="dots">${ALLR.map((x,j)=>`${j===CR.length?'<em class="dsep"></em>':''}<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
       <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENT':'SHOW THIS CARD'}</button></div>
       ${ok&&typeof dcToggle==='function'?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'IN YOUR DISPLAY CASE · TAP TO REMOVE':'ADD TO YOUR DISPLAY CASE<br>ON THE "RIVALS" PAGE'}</button>`:''}`;
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
-    host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+CR.length)%CR.length; draw(); });
+    host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+ALLR.length)%ALLR.length; draw(); });
     host.querySelector('#cpx')&&(host.querySelector('#cpx').onclick=()=>{ if(dcHas(n)){ dcToggle(n); } else dcToggle(n, r.k); draw(); });
     host.querySelector('#cpd').onclick=()=>{ if(!ok||on) return; (S.px[n] ||= {}).show=r.k; save(); cardShowSet(n,r.k); say(`${p.s||n} · ${r.n} card on display`); draw(); const gg=document.getElementById('clg'); if(gg){ gg.innerHTML=clGrid(); AFTER.cards(); } };
     /* Dec 14: CUSTOMIZE replaces PLAYER. Later it opens Overlay · Border · Name Plate · Sticker · Sleeve for this card */
@@ -471,6 +494,10 @@ openPlayer = function(n, actions=[]){
       <div class="evrow">${CR.map(r=>{ const ok=hasR(n,r.k); return ok
         ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
         : `<div class="evc lk"><div class="evlk"><b>${r.n}</b><i>🔒</i><small>${r.lv>1?'LV '+r.lv:'COLLECT'}</small></div><small>${r.n}</small></div>`; }).join('')}</div>
+      <div class="cap">PACK-ONLY CARDS <span style="color:var(--t3)">· TAP TO DISPLAY</span></div>
+      <div class="evrow">${XR.map(x=>CRK[x.k]).map(r=>{ const ok=hasR(n,r.k); return ok
+        ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
+        : `<div class="evc lk xr"><div class="evlk"><b>${r.n}</b><i>🔒</i><small>PACKS</small></div><small>${r.n}</small></div>`; }).join('')}</div>
       <button class="btn cust" id="cust">🛠 CUSTOMIZE CARD ▶</button>`;
     sec.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ (S.px[n] ||= {}).show=b.dataset.r; save(); cardShowSet(n,b.dataset.r); if(pc){ pc.innerHTML=pcard(n,{noTap:1}); } draw(); render(); });
     sec.querySelector('#cust').onclick=()=>{ document.querySelectorAll('.ov').forEach(x=>x.remove()); go('cards'); setTimeout(()=>openCardProfile(n),120); };
@@ -731,4 +758,5 @@ document.head.insertAdjacentHTML('beforeend',`<style>.cltool .clsbtn+.clsbtn{mar
 .dcs.empty .dce{aspect-ratio:5/7;border:2px dashed #2a3866;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:7px;color:var(--t3);padding:6px;align-content:center;gap:8px}
 .dcs.empty small{display:block;font-size:4.5px;line-height:1.8;color:var(--t3)}
 .dcrm{font:inherit;font-size:7px;padding:9px 4px;border-radius:8px;border:2px solid #000;background:#ff3d5a;color:#fff;cursor:pointer;box-shadow:0 3px 0 #000}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>.cprof .dots em.dsep{display:inline-block;width:2px;height:8px;margin:0 4px;background:#3a4c80;vertical-align:middle}.evc.lk.xr .evlk{border-style:dotted}</style>`);
 

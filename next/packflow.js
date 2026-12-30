@@ -151,16 +151,16 @@ function cut(big,bw){
 
 /* the real pull: one pack used, cards kept. Rarity for the reveal: a NEW player glows, a duplicate is a plain card */
 const PF_DEMO=new URLSearchParams(location.search).has('autopack');   // Card Studio preview: nothing is saved
-function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,isNew:Math.random()<.5})); } else { const kind=pkCur(); pkNorm(); const ki=S.pkq.lastIndexOf(kind); if(ki>=0) S.pkq.splice(ki,1); S.packs=Math.max(0,(S.packs||0)-1); try{ window.msNote&&msNote('pack'); }catch(e){} if(kind==='std' && S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack(kind)); save(); }
+function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,k:p.x?'x_'+p.r:p.r,isNew:Math.random()<.5})); } else { const kind=pkCur(); pkNorm(); const ki=S.pkq.lastIndexOf(kind); if(ki>=0) S.pkq.splice(ki,1); S.packs=Math.max(0,(S.packs||0)-1); try{ window.msNote&&msNote('pack'); }catch(e){} if(kind==='std' && S.dailyHeld>0){ S.dailyHeld--; S.dpOpened=(S.dpOpened||0)+1; } S.welcome=false; if(!S.done?.pack && typeof complete==='function') setTimeout(()=>complete('pack'),400); got=keep(pullPack(kind)); save(); }
   const TIER={starter:'base',neon:'base',ice:'gold',blackout:'gold',mosaic:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
-  return got.map(p=>({p, r: TIER[p.r]||'base'})); }
-function pfLabel(c){ const p=c.p; const R=(typeof CRK!=='undefined'&&CRK[p.r])||{n:''}, chip=`<b class="rch rc-${p.r}">${R.n}</b>`;
-  return p.isNew ? `NEW ${chip} CARD!` : `${chip} DUPLICATE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`; }
+  return got.map(p=>({p, r: p.x ? 'star' : (TIER[p.r]||'base')})); }   /* Dec 30: a pack-only card gets the biggest reveal */
+function pfLabel(c){ const p=c.p, key=p.k||p.r; const R=(typeof CRK!=='undefined'&&CRK[key])||{n:''}, chip=`<b class="rch rc-${key}">${R.n}</b>`;
+  return p.isNew ? `NEW ${chip} CARD!${p.x?' +'+XR_XP+' EXP':''}` : `${chip} DUPLICATE · +${p.x?XR_XP:(typeof DUPE_XP!=='undefined'?DUPE_XP:40)} EXP`; }
 /* preload + decode every image the cards will show; deal() waits for it (at most ~1.2 s) */
 function pfPreload(cards){ const srcs=new Set(); cards.forEach(c=>{ try{ cardEl(c).querySelectorAll('img').forEach(i=>i.getAttribute('src')&&srcs.add(i.src)); }catch(_){} });
   cards._pre=Promise.all([...srcs].map(s=>{ const im=new Image(); im.src=s; return (im.decode?im.decode():new Promise(r=>{ im.onload=im.onerror=r; })).catch(()=>{}); })); return cards._pre; }
 function pfReady(cards){ const p=cards._pre||pfPreload(cards); return Promise.race([p, new Promise(r=>setTimeout(r,1200))]); }
-function cardEl(c){ const p=c.p, inner = pcard(p.c.n,{r:p.r,noTap:1});
+function cardEl(c){ const p=c.p, inner = pcard(p.c.n,{r:p.k||p.r,noTap:1});
   return el(`<div class="q-cd q-nx r-${c.r}"><div class="q-in"><div class="q-bk">${window.cbCur?cbCur():CARD_BACK}</div><div class="q-fc">${inner}</div></div></div>`); }
 function stack(cards,big,bw){
   const my=RUN, W=st.clientWidth, H=st.clientHeight, cw=Math.min(250,W*.64,H*.6/1.4), ch=cw*1.4, cx=W/2-cw/2, cy=H*.07;
@@ -235,7 +235,7 @@ function results(cards){
   const rowX = (k, n) => W/2 - (n*rw + (n-1)*g)/2 + k*(rw+g);
   const pos=cards.map((c,i)=> i<top ? [rowX(i, Math.min(top,N)), y1] : [rowX(i-top, N-top), y2]);
   const els=cards.map((c,i)=>{ const e=cardEl(c); e.classList.add('q-rc','q-up','q-pop'); e.style.width=rw+'px'; e.style.left=pos[i][0]+'px'; e.style.top=pos[i][1]+'px'; e.style.animationDelay=(.25+i*.09)+'s'; st.appendChild(e);
-    const dupe=!c.p.isNew; const t=el(`<div class="q-rtag ${dupe?'q-d':'q-n'}" style="left:${pos[i][0]}px;width:${rw}px;right:auto;top:${pos[i][1]+rh+7}px">${dupe?`DUPE · +${typeof DUPE_XP!=='undefined'?DUPE_XP:40} EXP`:'★ NEW'}</div>`); st.appendChild(t);
+    const dupe=!c.p.isNew; const t=el(`<div class="q-rtag ${dupe?'q-d':'q-n'}" style="left:${pos[i][0]}px;width:${rw}px;right:auto;top:${pos[i][1]+rh+7}px">${dupe?`DUPE · +${c.p.x?XR_XP:(typeof DUPE_XP!=='undefined'?DUPE_XP:40)} EXP`:'★ NEW'}</div>`); st.appendChild(t);
     setTimeout(()=>{ if(RUN===my) S2.pip(0); },250+i*90); return e; });
   const by=(N===1?y1:y2)+rh+34; const b=el(`<button class="q-btnp" style="top:${Math.min(by,H-150)}px">NEXT ▶</button>`); st.appendChild(b);
   const bd=el('<div class="q-binder">CARDS</div>'), tot=el(`<div class="q-tot">COLLECTION<b>${COLL.toLocaleString()}</b></div>`); st.appendChild(bd); st.appendChild(tot);

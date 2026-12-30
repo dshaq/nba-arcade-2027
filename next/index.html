@@ -754,7 +754,8 @@ const MSDEF={}, msCB={};
 function msBuild(){
   const pl=(n,one,many)=>n===1?one:many;
   const all=(typeof PL!=='undefined'?PL:[]).filter(p=>p.n&&typeof met==='function'&&met(p.n));
-  const cards=all.reduce((a,p)=>a+rarities(p.n).length,0), rc=r=>all.filter(p=>hasR(p.n,r)).length;
+  const xrN=all.reduce((a,p)=>a+(typeof xrOwned==='function'?xrOwned(p.n).length:0),0);   /* Dec 30: pack-only cards count as cards too (none existed before today) */
+  const cards=all.reduce((a,p)=>a+rarities(p.n).length,0)+xrN, rc=r=>all.filter(p=>hasR(p.n,r)).length;
   const sets=all.filter(p=>rarities(p.n).length>=6).length;
   const byTeam={}; all.forEach(p=>byTeam[p.t]=(byTeam[p.t]||0)+rarities(p.n).length); const bestTeam=Math.max(0,...Object.values(byTeam)), bestTeamCode=Object.keys(byTeam).find(t=>byTeam[t]===bestTeam&&bestTeam>0), bestTeamName=bestTeamCode?((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[bestTeamCode])||bestTeamCode).toUpperCase():'';
   const evoCards=all.reduce((a,p)=>a+(typeof pxLv==='function'?CR.filter(r=>r.lv>1&&pxLv(p.n).lv>=r.lv).length:0),0);
@@ -762,9 +763,9 @@ function msBuild(){
      (the cards you already had are the starting line, saved once in your progress) */
   if(LIVE.on && !(window.CLOUD && (!CLOUD.on || !CLOUD.pulledAt) && !S.msCardBase)){ const now={cards, sets, evo:evoCards, dp:S.dpOpened||0, team:byTeam, r:Object.fromEntries(['neon','ice','blackout','mosaic','gold'].map(k=>[k,rc(k)]))};
     const b=S.msCardBase || (S.msCardBase=JSON.parse(JSON.stringify(now)), save(), S.msCardBase);
-    msCB.cards=Math.max(0,cards-(b.cards||0)); msCB.sets=Math.max(0,sets-(b.sets||0)); msCB.evo=Math.max(0,evoCards-(b.evo||0)); msCB.dp=Math.max(0,(S.dpOpened||0)-(b.dp||0));
+    msCB.cards=Math.max(0,cards-(b.cards||0)); msCB.sets=Math.max(0,sets-(b.sets||0)); msCB.evo=Math.max(0,evoCards-(b.evo||0)); msCB.dp=Math.max(0,(S.dpOpened||0)-(b.dp||0)); msCB.xr=xrN;
     msCB.r=k=>Math.max(0,rc(k)-((b.r||{})[k]||0)); let bt=0, btc=null; for(const [t,n] of Object.entries(byTeam)){ const v=n-((b.team||{})[t]||0); if(v>bt){ bt=v; btc=t; } } msCB.team=bt; msCB.teamCode=btc; }
-  else if(LIVE.on){ msCB.cards=msCB.sets=msCB.evo=msCB.dp=msCB.team=0; msCB.teamCode=null; msCB.r=()=>0; }
+  else if(LIVE.on){ msCB.cards=msCB.sets=msCB.evo=msCB.dp=msCB.team=msCB.xr=0; msCB.teamCode=null; msCB.r=()=>0; }
   const cv=(k,v)=>LIVE.on?(k==='r'?msCB.r(v):msCB[k]):v;
   const E=[1,3,10,20], W=(t,a,r='+1 PACK')=>[t,a,[1],r,'once'];
   MSDEF.fantasy=[
@@ -801,6 +802,7 @@ function msBuild(){
     [b=>`Complete ${b} player card ${pl(b,'set','sets')} (all 6)`, cv('sets',sets), [1,3,5,10], '+2 PACKS','esc'],
     [b=>`Collect ${b} cards for one NBA team`+((LIVE.on?(msCB.teamCode&&((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[msCB.teamCode])||msCB.teamCode).toUpperCase()):bestTeamName)?` · ${LIVE.on?((typeof TEAM_FULL!=='undefined'&&TEAM_FULL[msCB.teamCode])||msCB.teamCode).toUpperCase():bestTeamName}`:''), cv('team',bestTeam), [8,10,12,15], '+1 PACK','esc'],
     [b=>`Open ${b} Daily Card ${pl(b,'Pack','Packs')}`, cv('dp',S.dpOpened||0), [7,20,40,60], '+1 PACK','esc'],
+    [b=>`Collect ${b} pack-only ${pl(b,'card','cards')} (Arcade, Nightclub…)`, cv('xr',xrN), [1,5,10,20], '+2 PACKS','esc'],   /* Dec 30 · kept last so older card missions keep their place */
   ];
   const A=(t,r)=>[()=>t,0,[1],r,'award'];
   const T=(t,ladder,r,v)=>[b=>t(b),v,ladder,r,'esc'];
@@ -1361,9 +1363,9 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.matchup&&window.muLabApply) muLabApply(st.matchup, true); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=95" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=41"/>
-<script src="packflow.js?v=20"></script>
+<script src="collect.js?v=97" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=42"/>
+<script src="packflow.js?v=22"></script>
 <script src="nba.js?v=77" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
 <script src="rivals.js?v=11"></script>
 <script src="winter.js?v=10"></script>

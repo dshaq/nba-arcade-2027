@@ -215,9 +215,38 @@ function fzBattle(){
         <div class="mupan v-${v}">${panel}</div>
         <button class="muarr" onclick="FZ.mu=(${FZ.mu}+1)%${views.length};render()" aria-label="Next">▶</button></div></div>
     <div class="dlg" id="dlg" onclick="nextLine()" title="Tap to replay"></div>
-    <div class="zbox"><span class="zl">PLAYING TODAY · ${playing.length}</span><div class="tonight">${playing.map(n=>{ const p=P(n); return `<div><div class="ph cw">${scard(p.n,{noinj:1})}</div></div>`; }).join('')||'<span style="font-size:6px;color:var(--t3)">Nobody plays today</span>'}</div></div>
+    ${ptBox(playing)}
 `;
 }
+
+/* Dec 30 (Dave + Dan): PLAYING TODAY shows both sides. MY TEAM in green, THEIR TEAM in red.
+   It swaps between the two on its own every few seconds until you tap a tab. */
+function ptBox(mine){
+  const tm=n=>{ const m=String((GAMES[P(n).t]||{}).time||'').match(/(\d+):(\d+)/); if(!m) return 9999; let h=+m[1]; if(h<11) h+=12; return h*60+ +m[2]; }, byTip=a=>a.slice().sort((x,y)=>tm(x)-tm(y));   // tip-off order (evening games)
+  const theirs=byTip((OTHER[oppIdx()]||[]).filter(n=>{ try{ return plays(n); }catch(e){ return false; } }));
+  const side=FZ.pt||'me', row=(L,none)=>L.length?L.map(n=>`<div><div class="ph cw">${scard(P(n).n,{noinj:1})}</div></div>`).join(''):`<span class="ptnone">${none}</span>`;
+  return `<div class="zbox ptb pt-${side}" id="ptb"><span class="zl">PLAYING TODAY</span>
+    <div class="ptt"><button class="me" onclick="ptSet('me')">MY TEAM · ${mine.length}</button><button class="them" onclick="ptSet('them')">THEIR TEAM · ${theirs.length}</button></div>
+    <div class="ptw"><div class="tonight ptp me">${row(byTip(mine),'Nobody on your team plays today')}</div><div class="tonight ptp them">${row(theirs,'Nobody on their team plays today')}</div></div></div>`;
+}
+function ptSet(k){ FZ.pt=k; FZ.ptPin=1; const b=document.getElementById('ptb'); if(b){ b.classList.toggle('pt-me',k==='me'); b.classList.toggle('pt-them',k==='them'); } }
+setInterval(()=>{ if(FZ.ptPin||document.hidden) return; const b=document.getElementById('ptb'); if(!b) return;
+  FZ.pt=(FZ.pt||'me')==='me'?'them':'me'; b.classList.toggle('pt-me',FZ.pt==='me'); b.classList.toggle('pt-them',FZ.pt==='them'); }, 6000);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ptb{transition:border-color .4s,box-shadow .4s}
+.ptb.pt-me{border-color:#39ff6a!important;box-shadow:0 0 18px rgba(57,255,106,.22)}
+.ptb.pt-them{border-color:#ff3d5a!important;box-shadow:0 0 18px rgba(255,61,90,.25)}
+.ptb.pt-me .zl{color:#39ff6a}.ptb.pt-them .zl{color:#ff3d5a}
+.ptt{display:flex;gap:6px;margin:2px 0 10px}
+.ptt button{flex:1;font:inherit;font-size:6.5px;padding:9px 4px;border-radius:8px;border:2px solid var(--edge);background:var(--bg);color:var(--t3);cursor:pointer;transition:all .3s}
+.ptb.pt-me .ptt .me{background:#39ff6a;border-color:#000;color:#03210d}
+.ptb.pt-them .ptt .them{background:#ff3d5a;border-color:#000;color:#fff}
+.ptw{display:grid}.ptw>.ptp{grid-area:1/1;transition:opacity .45s,transform .45s}
+.ptb.pt-me .ptp.them,.ptb.pt-them .ptp.me{opacity:0;pointer-events:none;transform:translateX(12px)}
+.ptb.pt-them .ptp.them{background:linear-gradient(180deg,rgba(255,61,90,.08),transparent);border-radius:8px}
+.ptb.pt-me .ptp.me{background:linear-gradient(180deg,rgba(57,255,106,.06),transparent);border-radius:8px}
+.ptnone{font-size:6px;color:var(--t3);padding:20px 0;display:block;text-align:center}
+</style>`);
 
 /* ROSTER · QUICK */
 function selPanel(n, extra=''){

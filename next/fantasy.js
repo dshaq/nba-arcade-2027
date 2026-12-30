@@ -269,7 +269,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ptb.spot .ptp .ptc.on{opacity:1;filter:none;transform:translateY(-6px) scale(1.12);z-index:3}
 .ptb.pt-me .ptc.on .rc16,.ptb.pt-me .ptc.on .k{filter:drop-shadow(0 0 10px rgba(57,255,106,.75))}
 .ptb.pt-them .ptc.on .rc16,.ptb.pt-them .ptc.on .k{filter:drop-shadow(0 0 10px rgba(255,61,90,.8))}
-.ptw{position:relative;overflow:hidden}
+.ptw{position:relative}
 .ptban{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:0}
 .ptban.run{opacity:1}
 .ptban b{position:relative;z-index:2;font-weight:normal;font-size:13px;letter-spacing:.14em;white-space:nowrap;opacity:0}
@@ -282,6 +282,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ptban.me i{background:#b9ffcc;box-shadow:0 0 6px 1px #39ff6a}.ptban.them i{background:#ffc2cc;box-shadow:0 0 6px 1px #ff3d5a}
 @keyframes ptdust{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1;transform:translate(calc(var(--dx)*.3),calc(var(--dy)*.3)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
 .ptw>.ptp{transition:opacity .6s ease,filter .6s ease!important;transform:none!important}
+/* Dec 30 (Dave): no hard edges. The row fades out at both ends, and there's room above and below so the lifted card's glow isn't clipped */
+.ptb .ptp.tonight{padding:30px 22px 20px!important;margin:-12px -10px -8px;scroll-padding:0 22px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+.ptb .ptp.tonight::after{content:'';flex:none;width:8px}
 .ptb.pt-me .ptp.them,.ptb.pt-them .ptp.me{filter:blur(3px)}
 .ptcap{height:26px;overflow:hidden;line-height:1.8;text-wrap:balance;text-align:center;font-size:6.5px;margin-top:8px;color:var(--t3);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
 .ptcap.in{opacity:1;transform:none}.ptcap.me{color:#39ff6a}.ptcap.them{color:#ff7a8c}
@@ -299,8 +303,6 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ptb.pt-them .ptt .them{background:#ff3d5a;border-color:#000;color:#fff}
 .ptw{display:grid}.ptw>.ptp{grid-area:1/1;transition:opacity .45s,transform .45s}
 .ptb.pt-me .ptp.them,.ptb.pt-them .ptp.me{opacity:0;pointer-events:none;transform:translateX(12px)}
-.ptb.pt-them .ptp.them{background:linear-gradient(180deg,rgba(255,61,90,.08),transparent);border-radius:8px}
-.ptb.pt-me .ptp.me{background:linear-gradient(180deg,rgba(57,255,106,.06),transparent);border-radius:8px}
 .ptnone{font-size:6px;color:var(--t3);padding:20px 0;display:block;text-align:center}
 </style>`);
 

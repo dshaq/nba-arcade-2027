@@ -10,7 +10,7 @@
 /* ── IR ROSTER LOCK ── */
 const rosterLocked = () => !!S.fl.ir[0] && !isOut(S.fl.ir[0]);
 function lockSay(){ say(`🔒 Roster locked · ${nm(S.fl.ir[0])} is healthy but still on IR`); }
-const lockBanner = () => rosterLocked() ? `<div class="lockb"><b>🔒 ROSTER LOCKED</b><span>${nm(S.fl.ir[0])} is no longer OUT. Move him off IR to unlock adds, claims and trades.</span><button onclick="FZ.tab='roster';render()">FIX ▶</button></div>` : '';
+const lockBanner = () => rosterLocked() ? `<div class="lockb"><b>🔒 ROSTER LOCKED</b><span>${nm(S.fl.ir[0])} is no longer OUT. Move him off IR to unlock adds, claims and trades. You can still drop a player to make room for him.</span><button onclick="FZ.tab='roster';render()">FIX ▶</button></div>` : '';
 
 /* ── WAIVERS ── */
 const DRAFT_ORDER = [2,5,0,3,1,4];                        // sample Fall draft order (team indexes)

@@ -256,7 +256,7 @@ function rosterActions(pos){
 }
 /* Dec 16: drop straight from the player pop-up, with a confirm */
 function dropAsk(n,pos){
-  if(typeof rosterLocked==='function' && rosterLocked() && pos!=='i0'){ lockSay(); return; }
+  /* Dec 30 (Dan): drops are always allowed, even with a healthy player on IR: dropping is how you make room to bring him back */
   const o=overlay(`<div class="sheet dask" style="--c:var(--red)"><h3>DROP ${nm(n).toUpperCase()}?</h3><p>Are you sure you want to drop <b>${n}</b>? He goes back to the waiver pool. Drops don't use one of your add/drops.</p>
     <div class="dask-b"><button class="y">YES, DROP</button><button class="n">NO, CANCEL</button></div></div>`);
   o.querySelector('.n').onclick=()=>o.remove();
@@ -266,7 +266,7 @@ async function dropNow(n,pos){ setSlot(pos,null); S.wv.log.unshift({t:'DROP',n,d
 
 /* Roster is 13 (10 active + 3 bench): bringing someone back from IR means dropping one */
 function irDropPick(n){
-  if(typeof rosterLocked==='function' && rosterLocked()){ lockSay(); return; }
+  /* Dec 30: this IS the fix for the IR lock, so it never gets blocked by it */
   const slots=[...FL().act.map((x,i)=>['a'+i,x]), ...FL().bench.map((x,i)=>['b'+i,x])].filter(x=>x[1]);
   const o=overlay(`<div class="sheet" style="--c:var(--red)"><h3>ROSTER FULL · DROP SOMEONE</h3><p>Your roster is at 13. To bring <b style="color:var(--green);font-weight:normal">${n}</b> back from IR, pick an Active or Bench player to drop.</p>
     <div class="dlist">${slots.map(([pos,x])=>{ const p=P(x); return `<button data-p="${pos}"><span class="mini" style="--tc:${p.c}">${cface(p.t,p.n)}</span><span>${p.n}<small>${p.t} · ${p.f} FP/G${p.inj?' · '+p.inj:''}</small></span><b>DROP</b></button>`; }).join('')}</div></div>`);

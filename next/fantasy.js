@@ -224,14 +224,54 @@ function fzBattle(){
 function ptBox(mine){
   const tm=n=>{ const m=String((GAMES[P(n).t]||{}).time||'').match(/(\d+):(\d+)/); if(!m) return 9999; let h=+m[1]; if(h<11) h+=12; return h*60+ +m[2]; }, byTip=a=>a.slice().sort((x,y)=>tm(x)-tm(y));   // tip-off order (evening games)
   const theirs=byTip((OTHER[oppIdx()]||[]).filter(n=>{ try{ return plays(n); }catch(e){ return false; } }));
-  const side=FZ.pt||'me', row=(L,none)=>L.length?L.map(n=>`<div><div class="ph cw">${scard(P(n).n,{noinj:1})}</div></div>`).join(''):`<span class="ptnone">${none}</span>`;
+  const side=FZ.pt||'me', cap=n=>{ const p=P(n); let g=''; try{ g=gameTxt(n); }catch(e){} return `${p.n.toUpperCase()} · ${g} · ${p.f} FP/G`.replace(/"/g,'&quot;'); };
+  const row=(L,none)=>L.length?L.map(n=>`<div class="ptc" data-cap="${cap(n)}"><div class="ph cw">${scard(P(n).n,{noinj:1})}</div></div>`).join(''):`<span class="ptnone">${none}</span>`;
   return `<div class="zbox ptb pt-${side}" id="ptb"><span class="zl">PLAYING TODAY</span>
     <div class="ptt"><button class="me" onclick="ptSet('me')">MY TEAM · ${mine.length}</button><button class="them" onclick="ptSet('them')">THEIR TEAM · ${theirs.length}</button></div>
-    <div class="ptw"><div class="tonight ptp me">${row(byTip(mine),'Nobody on your team plays today')}</div><div class="tonight ptp them">${row(theirs,'Nobody on their team plays today')}</div></div></div>`;
+    <div class="ptw"><div class="tonight ptp me">${row(byTip(mine),'Nobody on your team plays today')}</div><div class="tonight ptp them">${row(theirs,'Nobody on their team plays today')}</div>
+      <div class="ptban"><b></b></div></div>
+    <div class="ptcap">&nbsp;</div></div>`;
 }
-function ptSet(k){ FZ.pt=k; FZ.ptPin=1; const b=document.getElementById('ptb'); if(b){ b.classList.toggle('pt-me',k==='me'); b.classList.toggle('pt-them',k==='them'); } }
-setInterval(()=>{ if(FZ.ptPin||document.hidden) return; const b=document.getElementById('ptb'); if(!b) return;
-  FZ.pt=(FZ.pt||'me')==='me'?'them':'me'; b.classList.toggle('pt-me',FZ.pt==='me'); b.classList.toggle('pt-them',FZ.pt==='them'); }, 6000);
+/* Dec 30 (Dan): a little show. The spotlight walks down your players one by one (the row scrolls to follow),
+   then a banner wipes over to THEIR TEAM and walks theirs, and round again. Tap a tab to stop the show on that side;
+   touching the row pauses it for a bit. */
+const PT = {k:-1, hold:0, t:0};
+function ptPaint(b){ const side=FZ.pt||'me', pane=b.querySelector('.ptp.'+side), cards=[...pane.querySelectorAll('.ptc')];
+  b.querySelectorAll('.ptc.on').forEach(c=>c.classList.remove('on'));
+  const c=cards[PT.k]; b.classList.toggle('spot', !!c && !FZ.ptPin);
+  if(c){ c.classList.add('on'); pane.scrollTo({left:Math.max(0,c.offsetLeft-(pane.clientWidth-c.offsetWidth)/2),behavior:'smooth'}); }
+  const cp=b.querySelector('.ptcap'); if(cp){ cp.textContent = c ? c.dataset.cap : '\u00a0'; cp.className='ptcap '+side+(c?' in':''); } }
+function ptSide(b, side){ FZ.pt=side; b.classList.toggle('pt-me',side==='me'); b.classList.toggle('pt-them',side==='them'); }
+function ptSet(k){ FZ.pt=k; FZ.ptPin=1; PT.k=-1; const b=document.getElementById('ptb'); if(b){ ptSide(b,k); b.classList.remove('spot'); b.querySelectorAll('.ptc.on').forEach(c=>c.classList.remove('on')); const cp=b.querySelector('.ptcap'); if(cp) cp.innerHTML='&nbsp;'; } }
+document.addEventListener('pointerdown', e=>{ if(e.target.closest && e.target.closest('#ptb .tonight')) PT.hold=Date.now()+8000; }, true);
+setInterval(()=>{ if(FZ.ptPin||document.hidden) return; const b=document.getElementById('ptb'); if(!b||Date.now()<PT.hold) return;
+  if(b!==PT.b){ PT.b=b; PT.k=-1; }   // a fresh render: pick up where the side is
+  const side=FZ.pt||'me', n=b.querySelectorAll('.ptp.'+side+' .ptc').length;
+  if(PT.k < n-1){ PT.k++; ptPaint(b); return; }
+  /* end of this side: banner wipe to the other team */
+  const to=side==='me'?'them':'me', ban=b.querySelector('.ptban');
+  PT.k=-1; ptPaint(b);
+  if(ban){ ban.className='ptban '+to; ban.querySelector('b').textContent = to==='me'?'★ MY TEAM ★':'☠ THEIR TEAM ☠'; void ban.offsetWidth; ban.classList.add('go'); }
+  setTimeout(()=>{ if(!FZ.ptPin&&b.isConnected){ ptSide(b,to); const p=b.querySelector('.ptp.'+to); if(p) p.scrollTo({left:0}); } }, 450);
+}, 1700);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ptc{transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .35s,filter .35s}
+.ptb.spot .ptp .ptc{opacity:.45;filter:saturate(.5)}
+.ptb.spot .ptp .ptc.on{opacity:1;filter:none;transform:translateY(-6px) scale(1.12);z-index:3}
+.ptb.pt-me .ptc.on .rc16,.ptb.pt-me .ptc.on .k{filter:drop-shadow(0 0 10px rgba(57,255,106,.75))}
+.ptb.pt-them .ptc.on .rc16,.ptb.pt-them .ptc.on .k{filter:drop-shadow(0 0 10px rgba(255,61,90,.8))}
+.ptw{position:relative;overflow:hidden}
+.ptban{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;transform:translateX(-105%);opacity:0}.ptban.go{opacity:1}
+.ptban b{font-weight:normal;font-size:12px;letter-spacing:.08em;padding:12px 18px;border:3px solid #000;border-radius:8px;box-shadow:0 4px 0 #000;white-space:nowrap}
+.ptban.them b{background:#ff3d5a;color:#fff;text-shadow:0 2px 0 #7a0016}.ptban.me b{background:#39ff6a;color:#03210d}
+.ptban.them{background:linear-gradient(90deg,transparent,rgba(255,61,90,.35) 30%,rgba(255,61,90,.35) 70%,transparent)}
+.ptban.me{background:linear-gradient(90deg,transparent,rgba(57,255,106,.3) 30%,rgba(57,255,106,.3) 70%,transparent)}
+.ptban.go{animation:ptwipe 1.1s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes ptwipe{0%{transform:translateX(-105%);opacity:1}35%,62%{transform:translateX(0);opacity:1}99%{transform:translateX(105%);opacity:1}100%{transform:translateX(105%);opacity:0}}
+.ptcap{height:26px;overflow:hidden;line-height:1.8;text-wrap:balance;text-align:center;font-size:6.5px;margin-top:8px;color:var(--t3);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.ptcap.in{opacity:1;transform:none}.ptcap.me{color:#39ff6a}.ptcap.them{color:#ff7a8c}
+@media (prefers-reduced-motion:reduce){.ptban.go{animation:none}.ptc{transition:none}}
+</style>`);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .ptb{transition:border-color .4s,box-shadow .4s}
 .ptb.pt-me{border-color:#39ff6a!important;box-shadow:0 0 18px rgba(57,255,106,.22)}

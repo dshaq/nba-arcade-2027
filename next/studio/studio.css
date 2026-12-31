@@ -753,3 +753,39 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 @keyframes wvtw{0%{transform:scale(.3) rotate(0);opacity:0}25%{transform:scale(1.15);opacity:var(--o)}100%{transform:scale(.2) rotate(45deg);opacity:0}}
 .k.o-holodepth.th-dsky .ob .wvg,.k.o-holodepth.th-dsky .ag.wvs{display:block}
 .k.sm .ob .wvg,.k.sm .ag.wvs{display:none!important}
+
+/* ── Dec 31 · NEON / NIGHTCLUB overlays (Neon has .ns-solid, Nightclub doesn't) ── */
+/* 1 · EMBERS: Neon in its sign colour + white sparks; Nightclub in the club's two colours */
+.ovl .pem{inset:0;-webkit-mask:var(--g) 0 0/40cqw 60cqw;mask:var(--g) 0 0/40cqw 60cqw;image-rendering:pixelated}
+.ovl .pem.a{animation:pemu 26s linear infinite;background:var(--nc,#ff4fd8);filter:drop-shadow(0 0 .5cqw var(--thA,#ff4fd8))}
+.ovl .pem.b{-webkit-mask-size:30cqw 45cqw;mask-size:30cqw 45cqw;animation:pemu2 18s linear infinite;background:#fff;filter:drop-shadow(0 0 .5cqw var(--thA,#fff))}
+.k.th-ns:not(.ns-solid) .ovl .pem.a{background:var(--nc2,#3cf);filter:drop-shadow(0 0 .5cqw var(--thB,#3cf))}
+.k.th-ns:not(.ns-solid) .ovl .pem.b{background:var(--nc,#ff4fd8);filter:drop-shadow(0 0 .5cqw var(--thA,#ff4fd8))}
+@keyframes pemu{to{-webkit-mask-position:6cqw -60cqw;mask-position:6cqw -60cqw}}@keyframes pemu2{to{-webkit-mask-position:-4cqw -45cqw;mask-position:-4cqw -45cqw}}
+.k.o-embers .ovl{-webkit-mask-image:none;mask-image:none}
+/* shared: the overlay SVG sits exactly on the sign's checkerboard */
+.ob .nsov{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.k .ob:has(>.nsov){z-index:4}
+.k.sm .ob .nsov{display:none}
+/* 2 · POWER SURGE: lit squares near the light flare; a current races round their tubes */
+.nsov.surge rect{--dx:max(calc(var(--mx,.5) - var(--a)),calc(var(--a) - var(--mx,.5)));--dy:max(calc(var(--my,.5) - var(--b)),calc(var(--b) - var(--my,.5)));
+  --o:clamp(0,calc(1.15 - (var(--dx) + var(--dy)*.7)*1.9),1)}
+.nsov.surge .sgp{fill:color-mix(in srgb,var(--nc,#fff) 60%,#fff);fill-opacity:calc(var(--o)*.32);stroke:none;mix-blend-mode:screen}
+.nsov.surge .sgt{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:22 78;opacity:var(--o);
+  filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2.4px var(--thA,#ff4fd8)) drop-shadow(0 0 5px var(--thA,#ff4fd8));animation:sgrun 1.4s linear infinite}
+@keyframes sgrun{to{stroke-dashoffset:-100}}
+.k.th-ns:not(.ns-solid) .nsov.surge .sgt.ca{stroke:color-mix(in srgb,var(--thA) 45%,#fff);filter:drop-shadow(0 0 2px var(--thA)) drop-shadow(0 0 5px var(--thA))}
+.k.th-ns:not(.ns-solid) .nsov.surge .sgt.cb{stroke:color-mix(in srgb,var(--thB) 45%,#fff);filter:drop-shadow(0 0 2px var(--thB)) drop-shadow(0 0 5px var(--thB));animation-direction:reverse}
+.k.th-ns:not(.ns-solid) .nsov.surge .sgt{stroke-dasharray:12 13;animation-duration:2.2s}
+.k.th-ns:not(.ns-solid) .nsov.surge .sgp{fill-opacity:calc(var(--o)*.18)}
+/* 3 · GLASS REFLECTION (Neon): a blurred reflection of the lit squares slides across the black glass, plus a glassy streak */
+.nsov.refl .rfl rect{fill:var(--nc,#ff4fd8);opacity:.6}
+.nsov.refl .rfl{transform:translate(calc((var(--mx,.5) - .5)*-26px),calc((var(--my,.5) - .5)*-20px));filter:blur(1.6px);opacity:calc(.45 + var(--pd,.3)*.55)}
+.nsov.refl .rst{fill:url(#none);fill:rgba(255,255,255,.12);transform:translateX(calc(var(--mx,.5)*150px)) skewX(-18deg);filter:blur(3px);mix-blend-mode:screen;opacity:calc(.3 + var(--pd,.3)*.7)}
+.nsov.refl .mbl{display:none}
+/* 3 · MIRROR BALL (Nightclub): spots of light swirl across the dark squares as you tilt */
+.k.th-ns:not(.ns-solid) .nsov.refl .rfl{display:none}
+.k.th-ns:not(.ns-solid) .nsov.refl .mbl{display:block;transform-box:view-box;transform-origin:50% 0;transform:rotate(calc((var(--mx,.5) - .5)*70deg)) translateY(calc((var(--my,.5) - .5)*10px))}
+.nsov.refl .mbl rect{fill:#fff;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px var(--thB,#3cf));animation:mbtw 2.2s ease-in-out infinite;animation-delay:var(--d)}
+.nsov.refl .mbl rect:nth-child(3n){fill:color-mix(in srgb,var(--thA,#ff4fd8) 50%,#fff)}
+@keyframes mbtw{50%{opacity:.25}}

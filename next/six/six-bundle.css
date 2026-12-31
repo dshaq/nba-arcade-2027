@@ -844,6 +844,36 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 @keyframes k6-wvtw{0%{transform:scale(.3) rotate(0);opacity:0}25%{transform:scale(1.15);opacity:var(--o)}100%{transform:scale(.2) rotate(45deg);opacity:0}}
 :where(.k,.k *).k.o-holodepth.th-dsky .ob .wvg,:where(.k,.k *).k.o-holodepth.th-dsky .ag.wvs{display:block}
 :where(.k,.k *).k.sm .ob .wvg,:where(.k,.k *).k.sm .ag.wvs{display:none!important}
+:where(.k,.k *).ovl .pem{inset:0;-webkit-mask:var(--g) 0 0/40cqw 60cqw;mask:var(--g) 0 0/40cqw 60cqw;image-rendering:pixelated}
+:where(.k,.k *).ovl .pem.a{animation:k6-pemu 26s linear infinite;background:var(--nc,#ff4fd8);filter:drop-shadow(0 0 .5cqw var(--thA,#ff4fd8))}
+:where(.k,.k *).ovl .pem.b{-webkit-mask-size:30cqw 45cqw;mask-size:30cqw 45cqw;animation:k6-pemu2 18s linear infinite;background:#fff;filter:drop-shadow(0 0 .5cqw var(--thA,#fff))}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .ovl .pem.a{background:var(--nc2,#3cf);filter:drop-shadow(0 0 .5cqw var(--thB,#3cf))}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .ovl .pem.b{background:var(--nc,#ff4fd8);filter:drop-shadow(0 0 .5cqw var(--thA,#ff4fd8))}
+@keyframes k6-pemu{to{-webkit-mask-position:6cqw -60cqw;mask-position:6cqw -60cqw}}
+@keyframes k6-pemu2{to{-webkit-mask-position:-4cqw -45cqw;mask-position:-4cqw -45cqw}}
+:where(.k,.k *).k.o-embers .ovl{-webkit-mask-image:none;mask-image:none}
+:where(.k,.k *).ob .nsov{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+:where(.k,.k *).k .ob:has(>.nsov){z-index:4}
+:where(.k,.k *).k.sm .ob .nsov{display:none}
+:where(.k,.k *).nsov.surge rect{--dx:max(calc(var(--mx,.5) - var(--a)),calc(var(--a) - var(--mx,.5)));--dy:max(calc(var(--my,.5) - var(--b)),calc(var(--b) - var(--my,.5)));
+  --o:clamp(0,calc(1.15 - (var(--dx) + var(--dy)*.7)*1.9),1)}
+:where(.k,.k *).nsov.surge .sgp{fill:color-mix(in srgb,var(--nc,#fff) 60%,#fff);fill-opacity:calc(var(--o)*.32);stroke:none;mix-blend-mode:screen}
+:where(.k,.k *).nsov.surge .sgt{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:22 78;opacity:var(--o);
+  filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2.4px var(--thA,#ff4fd8)) drop-shadow(0 0 5px var(--thA,#ff4fd8));animation:k6-sgrun 1.4s linear infinite}
+@keyframes k6-sgrun{to{stroke-dashoffset:-100}}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.surge .sgt.ca{stroke:color-mix(in srgb,var(--thA) 45%,#fff);filter:drop-shadow(0 0 2px var(--thA)) drop-shadow(0 0 5px var(--thA))}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.surge .sgt.cb{stroke:color-mix(in srgb,var(--thB) 45%,#fff);filter:drop-shadow(0 0 2px var(--thB)) drop-shadow(0 0 5px var(--thB));animation-direction:reverse}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.surge .sgt{stroke-dasharray:12 13;animation-duration:2.2s}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.surge .sgp{fill-opacity:calc(var(--o)*.18)}
+:where(.k,.k *).nsov.refl .rfl rect{fill:var(--nc,#ff4fd8);opacity:.6}
+:where(.k,.k *).nsov.refl .rfl{transform:translate(calc((var(--mx,.5) - .5)*-26px),calc((var(--my,.5) - .5)*-20px));filter:blur(1.6px);opacity:calc(.45 + var(--pd,.3)*.55)}
+:where(.k,.k *).nsov.refl .rst{fill:url(#none);fill:rgba(255,255,255,.12);transform:translateX(calc(var(--mx,.5)*150px)) skewX(-18deg);filter:blur(3px);mix-blend-mode:screen;opacity:calc(.3 + var(--pd,.3)*.7)}
+:where(.k,.k *).nsov.refl .mbl{display:none}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.refl .rfl{display:none}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.refl .mbl{display:block;transform-box:view-box;transform-origin:50% 0;transform:rotate(calc((var(--mx,.5) - .5)*70deg)) translateY(calc((var(--my,.5) - .5)*10px))}
+:where(.k,.k *).nsov.refl .mbl rect{fill:#fff;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px var(--thB,#3cf));animation:k6-mbtw 2.2s ease-in-out infinite;animation-delay:var(--d)}
+:where(.k,.k *).nsov.refl .mbl rect:nth-child(3n){fill:color-mix(in srgb,var(--thA,#ff4fd8) 50%,#fff)}
+@keyframes k6-mbtw{50%{opacity:.25}}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

@@ -311,7 +311,7 @@ pullPack = function(type='std'){
   const pool=PL.filter(p=>p.n), pick=()=>{ const top=pool.slice().sort((a,b)=>b.f-a.f); return Math.random()<.5 ? top[Math.floor(Math.random()*60)] : pool[Math.floor(Math.random()*pool.length)]; };
   const out=[];
   for(let i=0;i<N;i++){
-    const p=pick(), x=Math.random() < XR_P*(type==='rare'||type==='big'?2:1);   /* Dec 30: Rare and Big packs find pack-only cards twice as often */
+    const p=pick(), x=!out.some(c=>c.x) && Math.random() < XR_P*(type==='rare'||type==='big'?2:1);   /* Dec 31 (Dan got two Arcades in one pack): never more than one pack-only card per pack */   /* Dec 30: Rare and Big packs find pack-only cards twice as often */
     out.push({v:'base', r:type==='rare'?rollRare():rollR(), x, c:{n:p.n, t:p.t, p:p.p, c:p.c, f:+p.f, id:0}}); }
   /* Dec 15 · the guarantee: 19 packs in a row without a Mosaic or Gold → this one has one (Gold 1 time in 4) */
   const HIT=['mosaic','gold'];

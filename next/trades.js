@@ -207,9 +207,20 @@ function tradeCard(tr){
   const who=t=>t===0?'YOU':TEAMS[t].team.split(' ').slice(-1)[0].toUpperCase();
   if(!tr.moves.every(m=>m.n&&P(m.n)?.n) || !tr.teams.every(t=>TEAMS[t])) return '';
   const legs=tr.teams.map(t=>{ const g=tr.moves.filter(m=>m.to===t); return `<div class="leg"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><b>${who(t)}</b><span>GETS</span>${g.map(m=>`<i>${P(m.n).s}</i>`).join('')||'<i>—</i>'}</div>`; }).join('');
+  /* Dec 31 (Dan): for a live trade (sent, in review, done) show what each side actually gets: the cards, FP/G, Winter FP and form,
+     and how the two sides add up, so the league can judge it at a glance. Declined / vetoed trades stay compact. */
+  const rich = tr.status==='pending'||tr.status==='review'||tr.status==='done';
+  const fpg=n=>+(P(n).f)||0, tot=t=>tr.moves.filter(m=>m.to===t).reduce((a,m)=>a+fpg(m.n),0);
+  const side=t=>{ const g=tr.moves.filter(m=>m.to===t), full=t===0?'YOU':TEAMS[t].team.toUpperCase();
+    return `<div class="tside"><div class="tsh"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><b>${full}</b><small>GET${t===0?'':'S'}</small></div>
+      <div class="tcards">${g.map(m=>{ const p=P(m.n); return `<div class="tcd"><div class="ph cw">${scard(p.n,{noinj:1})}</div><div class="tst"><span><b>${p.f}</b> FP/G</span><span><b>${p.win??p.fall??'—'}</b> WINTER</span><span><b>${p.l5??'—'}</b> LAST 5</span>${p.inj?`<span class="ti">${String(p.inj).toUpperCase()}</span>`:''}</div></div>`; }).join('')||'<span class="tnone">Nothing</span>'}</div>
+      <div class="tsum">+${tot(t).toFixed(1)} <small>FP/G</small></div></div>`; };
+  const tots=tr.teams.map(tot), mx=Math.max(...tots,1);
+  const richLegs = `<div class="tsides n${tr.teams.length}">${tr.teams.map(side).join('<div class="tswap">⇄</div>')}</div>
+    ${tr.teams.length===2?`<div class="tbal"><div class="tbb"><i style="width:${(tots[0]/(tots[0]+tots[1]||1)*100).toFixed(1)}%"></i></div><span>${(()=>{ const t=tots[0]-tots[1]>=0?tr.teams[0]:tr.teams[1], d=Math.abs(tots[0]-tots[1]); return d<.05?'AN EVEN TRADE IN FP/G':`${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'} ${d.toFixed(1)} MORE FP/G`; })()}</span></div>`:''}`;
   const vv=tr.vetoes||[], iVoted=vv.includes(ME.name);
   return `<div class="trc ${tr.status}"><div class="trs">${steps.map((s,k)=>`<span class="${k<at||(k===at&&tr.status!=='vetoed'&&tr.status!=='declined')?'on':''} ${k===at?'cur':''}">${s}</span>`).join('<em></em>')}</div>
-    ${legs}
+    ${rich?richLegs:legs}
     ${tr.status==='review'?`<div class="veto"><span>REVIEW ENDS ${fmtYmd(tr.ends)}</span><div class="vd">${[...Array(VETO_N)].map((_,k)=>`<i class="${k<vv.length?'on':''}"></i>`).join('')}</div><b>${vv.length}/${VETO_N} VETOES</b>
       ${mine?'':`<button class="${iVoted?'on':''}" onclick="tmVeto(${tr.id})">${iVoted?'✓ VETOED':'VETO'}</button>`}</div>`:''}
     ${tr.status==='vetoed'?'<div class="trx">✗ VETOED BY THE LEAGUE</div>':tr.status==='declined'?'<div class="trx">✗ DECLINED</div>':tr.status==='done'?'<div class="trok">✓ TRADE COMPLETE</div>':''}
@@ -321,3 +332,20 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .trprev{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:4.5px;color:var(--t3)}.trprev button{font:inherit;font-size:5px;padding:5px 7px;border-radius:5px;border:1px dashed var(--t3);background:none;color:var(--t2);cursor:pointer}
 .tmrule{font-size:5px;line-height:1.9;color:var(--t3);text-align:center;margin:12px 0 4px}
 </style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.tsides{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:6px;align-items:start;margin:8px 0 6px}
+.tsides.n3,.tsides.n4{grid-template-columns:1fr}.tsides.n3 .tswap,.tsides.n4 .tswap{display:none}
+.tswap{align-self:center;text-align:center;font-size:12px;color:var(--gold);text-shadow:0 0 8px rgba(255,217,61,.5)}
+.tside{background:rgba(255,255,255,.03);border:1px solid #22305a;border-radius:8px;padding:8px 6px;min-width:0}
+.tsh{display:flex;align-items:center;gap:5px;margin-bottom:8px;min-width:0}.tsh b{font-weight:normal;font-size:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tsh small{font-size:5px;color:var(--t3)}
+.tsh .av canvas{width:18px;height:18px}
+.tcards{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tcd{width:min(100%,92px);display:flex;flex-direction:column;gap:4px}
+.tst{display:flex;flex-direction:column;gap:3px;font-size:4.8px;color:var(--t3);text-align:center}.tst b{font-weight:normal;color:var(--t1);font-size:6px}
+.tst .ti{color:#ff5a6e}
+.tnone{font-size:5.5px;color:var(--t3);padding:14px 0}
+.tsum{margin-top:8px;text-align:center;font-size:8px;color:var(--teal)}.tsum small{font-size:5px;color:var(--t3)}
+.tbal{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}.tbal span{font-size:5px;color:var(--t2);text-align:center}
+.tbb{height:6px;border-radius:3px;background:#ff5a6e;overflow:hidden}.tbb i{display:block;height:100%;background:var(--teal)}
+</style>`);
+

@@ -232,6 +232,8 @@ const pxClusters=(seed,n,w,h)=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+
   return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges">${b}</svg>`).replace(/'/g,'%27')}')`; };
 /* 8-bit stars for Arcade's Spotlight: positions snapped to the backdrop's pixel grid, each lights up at its own tilt */
 const PX8=[[8,8,.1,.1],[22,5,.3,.12],[40,4,.45,.05],[62,5,.6,.08],[80,6,.75,.12],[93,10,.9,.18],[6,24,.08,.3],[94,26,.92,.32],[9,40,.15,.45],[91,42,.85,.48],[5,56,.05,.6],[95,58,.95,.62],[10,72,.2,.75],[90,74,.8,.78],[6,88,.1,.92],[94,90,.9,.95]];   /* around the edges and top, where he doesn't cover them */
+/* Dec 31: sparkles along Arcade's Holo Depth wave: each one flares as the wave reaches its spot, then twinkles out */
+const WVS=[[6,8,0],[14,22,1],[9,40,0],[17,58,0],[7,74,1],[24,10,0],[28,32,0],[33,6,1],[40,18,0],[46,4,0],[54,9,1],[62,5,0],[68,16,0],[76,8,1],[84,14,0],[92,6,0],[88,30,1],[94,44,0],[86,52,0],[92,66,1],[84,80,0],[95,88,0],[12,88,0],[22,70,1],[30,90,0]];
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -346,7 +348,7 @@ const OVL=[
    ()=>({back:`<i class="hdg"></i><i class="hdx" style="--m:${ARC_LIT}"></i>`})],   /* Dec 31: on Arcade the backdrop's own pixels light up instead */
  /* Dec 31 · three new tries for reward 3, each working with the background itself (Starter vs Arcade picked by CSS) */
  ['holodepth','HOLO DEPTH','Starter: Reverse Holo and Parallax Depth together. The background turns to rainbow foil as you tilt, and floating in front of it is a layer of holo dots that slides the other way, so the foil has depth. Arcade: a wave of his team\'s main colour sweeps across the backdrop as you tilt, recolouring it in place: the same pixel pattern, just turning from his second colour to his first, brightest in the middle of the wave.',
-   ()=>({back:`<i class="rvh hd"></i><i class="dpl f"></i><i class="hdn"></i>`})],
+   ()=>({back:`<i class="wvg"></i>`+WVS.map(([x,y,z],i)=>`<i class="ag wvs${z?' b':''}" style="left:${x}%;top:${y}%;--a:${((x+29)/130).toFixed(3)};--b:.5;--k:7;--yw:0;animation-delay:${(i*.37%1.6).toFixed(2)}s"></i>`).join('')+`<i class="rvh hd"></i><i class="dpl f"></i><i class="hdn"></i>`})],
  ['rvholo','REVERSE HOLO','Like a reverse-holo Pokémon card: the background turns to rainbow foil as you tilt, a band of colour sliding across it, while he stays matte. Starter: smooth foil with fine diagonal lines. Arcade: the rainbow is cut into hard 8-bit colour stripes that land on the backdrop\'s own pixels.',
    ()=>({back:`<i class="rvh"></i><i class="rvh ln"></i><i class="rvx" style="--m:${ARC_ALL}"></i>`})],
  ['ripple','DOT RIPPLE','Rings of light ripple outward through the background from where the light hits, and follow your tilt. Starter: soft rings that light up the dots as they pass. Arcade: hard-edged rings that step outward pixel by pixel, like an 8-bit shockwave.',

@@ -894,6 +894,26 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).k.th-ns:not(.ns-solid) .ob .opt i{animation:k6-optdisco 2.4s steps(8) infinite}
 @keyframes k6-optdisco{to{filter:hue-rotate(360deg)}}
 :where(.k,.k *).k.sm .ob .opw,:where(.k,.k *).k.sm .ob .opt,:where(.k,.k *).k.sm .ob .opt-v{display:none}
+:where(.k,.k *).nsov.sky .skb{fill:#03040c}
+:where(.k,.k *).k.th-ns.ns-solid .nsov.sky .skb{fill:color-mix(in srgb,var(--thA,#3a2a7a) 14%,#02030a)}
+:where(.k,.k *).nsov.sky circle,:where(.k,.k *).nsov.sky .sx{fill:#fff}
+:where(.k,.k *).nsov.sky .skf circle{opacity:.75;animation:k6-sktw 3.2s ease-in-out infinite;animation-delay:var(--d)}
+:where(.k,.k *).nsov.sky .skn circle{filter:drop-shadow(0 0 .6px #fff);animation:k6-sktw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+:where(.k,.k *).nsov.sky .sx{fill:none;stroke:#fff;stroke-width:.25;stroke-linecap:round;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px var(--thA,#fff));animation:k6-sktw 2s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes k6-sktw{50%{opacity:.2}}
+:where(.k,.k *).nsov.sky .skf{transform:translate(calc((var(--mx,.5) - .5)*-10px),calc((var(--my,.5) - .5)*-10px))}
+:where(.k,.k *).nsov.sky .skn{transform:translate(calc((var(--mx,.5) - .5)*-22px),calc((var(--my,.5) - .5)*-22px))}
+:where(.k,.k *).nsov.sky .skp{display:none;transform:translate(calc((var(--mx,.5) - .5)*-34px),calc((var(--my,.5) - .5)*-30px))}
+:where(.k,.k *).nsov.sky .shoot{display:none}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.sky .skp,:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.sky .shoot{display:block}
+:where(.k,.k *).nsov.sky .rng{fill:none;stroke:color-mix(in srgb,var(--thB,#3cf) 50%,#fff);stroke-width:1;opacity:.9}
+:where(.k,.k *).nsov.sky .rng.f{stroke-width:1.1}
+:where(.k,.k *).nsov.sky .pl1{transform-box:fill-box;transform-origin:center;transform:rotate(-18deg)}
+:where(.k,.k *).nsov.sky .crt{fill:rgba(0,0,0,.3)}
+:where(.k,.k *).nsov.sky .moon{filter:drop-shadow(0 0 2px #fff)}
+:where(.k,.k *).nsov.sky .neb{mix-blend-mode:screen;opacity:.55}
+:where(.k,.k *).nsov.sky .shoot{stroke:#fff;stroke-width:.5;stroke-linecap:round;stroke-dasharray:6 120;stroke-dashoffset:6;filter:drop-shadow(0 0 1.5px #fff);animation:k6-skshoot 5s ease-in infinite}
+@keyframes k6-skshoot{0%,78%{stroke-dashoffset:6;opacity:0}80%{opacity:1}92%{stroke-dashoffset:-34;opacity:1}100%{stroke-dashoffset:-34;opacity:0}}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

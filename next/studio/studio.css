@@ -813,3 +813,26 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.th-ns:not(.ns-solid) .ob .opt i{animation:optdisco 2.4s steps(8) infinite}
 @keyframes optdisco{to{filter:hue-rotate(360deg)}}
 .k.sm .ob .opw,.k.sm .ob .opt,.k.sm .ob .opt-v{display:none}
+
+/* ── Dec 31 · NIGHT SKY PANELS: the dark squares are windows onto the sky; tilting looks around it ── */
+.nsov.sky .skb{fill:#03040c}
+.k.th-ns.ns-solid .nsov.sky .skb{fill:color-mix(in srgb,var(--thA,#3a2a7a) 14%,#02030a)}
+.nsov.sky circle,.nsov.sky .sx{fill:#fff}
+.nsov.sky .skf circle{opacity:.75;animation:sktw 3.2s ease-in-out infinite;animation-delay:var(--d)}
+.nsov.sky .skn circle{filter:drop-shadow(0 0 .6px #fff);animation:sktw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.nsov.sky .sx{fill:none;stroke:#fff;stroke-width:.25;stroke-linecap:round;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px var(--thA,#fff));animation:sktw 2s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes sktw{50%{opacity:.2}}
+.nsov.sky .skf{transform:translate(calc((var(--mx,.5) - .5)*-10px),calc((var(--my,.5) - .5)*-10px))}
+.nsov.sky .skn{transform:translate(calc((var(--mx,.5) - .5)*-22px),calc((var(--my,.5) - .5)*-22px))}
+.nsov.sky .skp{display:none;transform:translate(calc((var(--mx,.5) - .5)*-34px),calc((var(--my,.5) - .5)*-30px))}
+.nsov.sky .shoot{display:none}
+/* Nightclub one-ups it: planets, a ringed one, a moon, a nebula, and now and then a shooting star */
+.k.th-ns:not(.ns-solid) .nsov.sky .skp,.k.th-ns:not(.ns-solid) .nsov.sky .shoot{display:block}
+.nsov.sky .rng{fill:none;stroke:color-mix(in srgb,var(--thB,#3cf) 50%,#fff);stroke-width:1;opacity:.9}
+.nsov.sky .rng.f{stroke-width:1.1}
+.nsov.sky .pl1{transform-box:fill-box;transform-origin:center;transform:rotate(-18deg)}
+.nsov.sky .crt{fill:rgba(0,0,0,.3)}
+.nsov.sky .moon{filter:drop-shadow(0 0 2px #fff)}
+.nsov.sky .neb{mix-blend-mode:screen;opacity:.55}
+.nsov.sky .shoot{stroke:#fff;stroke-width:.5;stroke-linecap:round;stroke-dasharray:6 120;stroke-dashoffset:6;filter:drop-shadow(0 0 1.5px #fff);animation:skshoot 5s ease-in infinite}
+@keyframes skshoot{0%,78%{stroke-dashoffset:6;opacity:0}80%{opacity:1}92%{stroke-dashoffset:-34;opacity:1}100%{stroke-dashoffset:-34;opacity:0}}

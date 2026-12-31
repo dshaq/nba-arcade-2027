@@ -874,6 +874,26 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).nsov.refl .mbl rect{fill:#fff;filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px var(--thB,#3cf));animation:k6-mbtw 2.2s ease-in-out infinite;animation-delay:var(--d)}
 :where(.k,.k *).nsov.refl .mbl rect:nth-child(3n){fill:color-mix(in srgb,var(--thA,#ff4fd8) 50%,#fff)}
 @keyframes k6-mbtw{50%{opacity:.25}}
+:where(.k,.k *).ob .nsfx{position:absolute;width:0;height:0}
+:where(.k,.k *).k .ob:has(>.opw),:where(.k,.k *).k .ob:has(>.opt){z-index:4}
+:where(.k,.k *).ob .opw,:where(.k,.k *).ob .opt{position:absolute;inset:0;overflow:hidden;background:#050507}
+:where(.k,.k *).ob .opw i,:where(.k,.k *).ob .opt i{position:absolute;inset:-40%;
+  --sq:6.5cqw;--on:color-mix(in srgb,var(--thA,#7b5cff) 70%,#fff);
+  background:repeating-conic-gradient(#060609 0 25%,transparent 0 50%) 0 0/calc(var(--sq)*2) calc(var(--sq)*2),
+    radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--on) 85%,#fff),var(--on) 45%,color-mix(in srgb,var(--thA,#7b5cff) 80%,#000) 100%)}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .ob .opw i,:where(.k,.k *).k.th-ns:not(.ns-solid) .ob .opt i{
+  background:repeating-conic-gradient(#1a0b2e 0 25%,transparent 0 50%) 0 0/calc(var(--sq)*2) calc(var(--sq)*2),
+    linear-gradient(100deg,#ff6b8b,#ffb35c,#f7ff6b,#6bffb0,#5ce1ff,#8b7bff,#ff6bd6,#ff6b8b,#ffb35c,#f7ff6b) 0 0/100% 100%}
+:where(.k,.k *).ob .opw{filter:url(#nsw1)}
+:where(.k,.k *).ob .opw i{transform:translate(calc((var(--mx,.5) - .5)*-14cqw),calc((var(--my,.5) - .5)*-14cqw))}
+:where(.k,.k *).k.th-ns.ns-solid .ob .opw{box-shadow:inset 0 0 6cqw rgba(0,0,0,.7)}
+:where(.k,.k *).k.th-ns.ns-solid .ob .opw i{filter:drop-shadow(0 0 .8cqw var(--thA,#7b5cff))}
+:where(.k,.k *).ob .opt{perspective:30cqw}
+:where(.k,.k *).ob .opt i{transform-origin:50% 50%;transform:rotateX(calc(52deg + (var(--my,.5) - .5)*-30deg)) rotateZ(calc((var(--mx,.5) - .5)*40deg)) translateY(calc(var(--my,.5)*-12cqw))}
+:where(.k,.k *).ob .opt-v{inset:0;background:radial-gradient(ellipse at 50% 18%,rgba(0,0,0,.9),transparent 55%),linear-gradient(transparent 55%,rgba(0,0,0,.35))}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .ob .opt i{animation:k6-optdisco 2.4s steps(8) infinite}
+@keyframes k6-optdisco{to{filter:hue-rotate(360deg)}}
+:where(.k,.k *).k.sm .ob .opw,:where(.k,.k *).k.sm .ob .opt,:where(.k,.k *).k.sm .ob .opt-v{display:none}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

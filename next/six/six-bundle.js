@@ -313,6 +313,19 @@ const pxField=(seed,n,cols,w,h)=>{ let S=seed*9301+49297; const r=()=>((S=(S*930
 /* an angle-gated piece: x,y in %, (a,b) = the tilt (0–1 each way) where it shines brightest, k = how narrow that window is.
    1-D pieces (oneD) only care about left/right. */
 const ag=(x,y,a,b,k,cls,oneD)=>{ const [cl,ex]=String(cls).split('" style="'); return `<i class="ag ${cl}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--a:${a.toFixed(2)};--b:${b.toFixed(2)};--k:${k}${oneD?';--yw:0':''}${ex?';'+ex:''}"></i>`; };
+/* Dec 31 (Dave): Arcade (the Starter's pack-only twin) gets its own take on every Starter overlay, in its 8-bit pixel look.
+   ARC_LIT = the Arcade backdrop's own lit pixels: same 48×64 grid and Bayer dither as ditherSky() in six.js, so the mask sits exactly on its pixels. */
+const ARC_BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const ARC_LIT=(()=>{ try{ const c=document.createElement('canvas'); c.width=192; c.height=256; const g=c.getContext('2d'); g.fillStyle='#000';
+  for(let y=0;y<64;y++) for(let x=0;x<48;x++){ const f=Math.max(0,Math.min(.9999,Math.pow(y/64,1.15)))*5, i=Math.floor(f); if((f-i)>ARC_BY[(y&3)*4+(x&3)] || (x*7+y*13)%11===0) g.fillRect(x*4,y*4,3,3); }
+  return `url(${c.toDataURL()})`; }catch(e){ return 'none'; } })();
+/* pixel clusters (Arcade dust): little 8-bit blobs (2×2 blocks, plus signs, L shapes) on the same pixel grid as the backdrop */
+const pxClusters=(seed,n,w,h)=>{ let S=seed*9301+49297; const r=()=>((S=(S*9301+49297)%233280)/233280); let b='';
+  const SH=[[[0,0],[1,0],[0,1],[1,1]],[[1,0],[0,1],[1,1],[2,1],[1,2]],[[0,0],[0,1],[1,1]],[[0,0],[1,0]],[[0,0]]];
+  for(let i=0;i<n;i++){ const x=(r()*w)|0, y=(r()*h)|0, sh=SH[(r()*SH.length)|0], o=(.45+r()*.55).toFixed(2); for(const [dx,dy] of sh) b+=`<rect x="${(x+dx)%w}" y="${(y+dy)%h}" width="1" height="1" fill-opacity="${o}"/>`; }
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges">${b}</svg>`).replace(/'/g,'%27')}')`; };
+/* 8-bit stars for Arcade's Spotlight: positions snapped to the backdrop's pixel grid, each lights up at its own tilt */
+const PX8=[[8,8,.1,.1],[22,5,.3,.12],[40,4,.45,.05],[62,5,.6,.08],[80,6,.75,.12],[93,10,.9,.18],[6,24,.08,.3],[94,26,.92,.32],[9,40,.15,.45],[91,42,.85,.48],[5,56,.05,.6],[95,58,.95,.62],[10,72,.2,.75],[90,74,.8,.78],[6,88,.1,.92],[94,90,.9,.95]];   /* around the edges and top, where he doesn't cover them */
 const OVL=[
  ['stars','PARALLAX STARS','The stars from the Holo Lab: two layers of sparkles that slide across the card as you tilt it, the near ones faster than the far ones, so they feel in front of him. They fade out around his face.',
    ()=>({front:`<i class="st far"></i><i class="st near"></i>`})],
@@ -373,7 +386,8 @@ const OVL=[
  ['glitter','GLITTER FIELD','Fine glitter behind him that shimmers as you tilt, two layers catching the light at different angles.',
    ()=>({back:`<i class="gfl a" style="--g:${pxField(11,90,['#fff','#fff6c8','#ffe08a'],48,48)}"></i><i class="gfl b" style="--g:${pxField(23,70,['#fff','#d8f4ff'],40,40)}"></i>`})],
  ['drift','DRIFTING DUST','The dust that used to drift on the old Blackout card: dim pixel motes drifting slowly up the card, constant and quiet.',
-   ()=>({front:`<i class="pdr a" style="--g:${pxField(557,26,['rgba(150,146,160,.75)','rgba(100,98,110,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(571,18,['rgba(190,186,200,.6)'],48,72)}"></i>`})],
+   ()=>({front:`<i class="pdr a" style="--g:${pxField(557,26,['rgba(150,146,160,.75)','rgba(100,98,110,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(571,18,['rgba(190,186,200,.6)'],48,72)}"></i>`
+     +`<i class="pdx a" style="--g:${pxClusters(601,9,24,36)}"></i><i class="pdx b" style="--g:${pxClusters(613,6,24,36)}"></i>`})],   /* Dec 31: Arcade drifts pixel clusters instead (CSS picks by card) */
  ['snowfall','SNOWFALL','Ice\'s snow from today: fine 1–2 pixel flakes drifting down in two layers, constant and gentle.',
    ()=>({front:`<i class="psn a" style="--g:${pxField(313,40,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,26,['rgba(255,255,255,.8)'],48,48)}"></i>`})],
  ['glints','GOLD GLINTS','The diamond glints that used to come on every Gold card: each flashes at its own tilt angle, around him, never over him.',
@@ -423,7 +437,9 @@ const OVL=[
    ()=>({front:`<i class="sbm" style="--o2:0"></i><i class="sbm" style="--o2:1"></i><i class="sbm" style="--o2:2"></i>`})],
  /* ── Dec 18 round 5 (Dave's card-by-card notes) ── */
  ['holodots2','HOLO DOTS','The Starter card\'s own background dots light up in rainbow colours where the light hits, a band sweeping across them as you tilt.',
-   ()=>({back:`<i class="hdg"></i>`})],
+   ()=>({back:`<i class="hdg"></i><i class="hdx" style="--m:${ARC_LIT}"></i>`})],   /* Dec 31: on Arcade the backdrop's own pixels light up instead */
+ ['softspot','SPOTLIGHT FOIL','Starter: a soft spotlight follows your tilt across the background, with a faint rainbow foil shining only where the light falls. Arcade: 8-bit pixel stars, set on the backdrop\'s own pixel grid, blink on one by one as you tilt.',
+   ()=>({back:`<i class="spl"></i><i class="spf"></i>`+PX8.map(([x,y,a,b],i)=>`<i class="ag p8${i%3?'':' big'}" style="left:${(Math.round(x/100*48)/48*100).toFixed(2)}%;top:${(Math.round(y/100*64)/64*100).toFixed(2)}%;--a:${a};--b:${b};--k:2.3"></i>`).join('')})],
  ['checkpixels','PIXEL LIGHTS','Neon pixels set inside the dark squares of the checkerboard. A band of them lights up and runs across the card as you tilt, filling the empty squares.',
    ()=>({back:`<svg class="nckov" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${(()=>{ let h=''; const S=25; for(let r=-1;r<=5;r++) for(let c=-1;c<=4;c++){ if(((r+c)%2+2)%2) continue; for(let i=0;i<3;i++) for(let j=0;j<3;j++){ const x=c*S+5+i*7.5, y=r*S+5+j*7.5, a=Math.max(0,Math.min(1,(x/100)*.75+(y/100)*.25)); h+=`<rect class="agp${(i+j)%2?' m':''}" x="${x}" y="${y}" width="4.6" height="4.6" rx=".8" style="--a:${a.toFixed(2)}"/>`; } } return h; })()}</svg>`})],
  ['checkpop','CHECKER POP','The big neon checkers come alive: each holo square pops forward and flares when the light reaches it, the squares flipping on and off in turn as you tilt across.',

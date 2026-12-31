@@ -635,3 +635,35 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .k.th-plat .ovc .twk{filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.4cqw rgba(200,220,255,.95));background:radial-gradient(circle,#fff 0 5%,rgba(230,240,255,.95) 8%,transparent 22%),linear-gradient(90deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(0deg,transparent 48%,#fff 50%,transparent 52%)}
 .k.th-plat .ob .gfl,.k.th-plat .ovl .pdr{filter:grayscale(1) brightness(1.25)}
 .k .ob:has(>.nckov),.k .ob:has(>.hdg){z-index:4}
+
+/* ── Dec 31 · Starter vs Arcade: every Starter overlay has its own 8-bit take on Arcade (.th-dsky) ── */
+/* DRIFTING DUST → Arcade drifts pixel clusters in a light tint of the backdrop colour, on its pixel grid (one cell = 1/48 of the picture) */
+.ovl .pdx{display:none;inset:0;background:rgba(255,255,255,.8);mix-blend-mode:screen;
+  -webkit-mask:var(--g) 0 0/43.2cqw 64.8cqw;mask:var(--g) 0 0/43.2cqw 64.8cqw;image-rendering:pixelated}
+.k.th-dsky .ovl .pdr{display:none}.k.th-dsky .ovl .pdx{display:block}
+.ovl .pdx.a{animation:pdxu 24s steps(36) infinite}.ovl .pdx.b{opacity:.55;-webkit-mask-size:32.4cqw 48.6cqw;mask-size:32.4cqw 48.6cqw;animation:pdxu2 16s steps(27) infinite}
+@keyframes pdxu{to{-webkit-mask-position:3.6cqw -64.8cqw;mask-position:3.6cqw -64.8cqw}}@keyframes pdxu2{to{-webkit-mask-position:-1.8cqw -48.6cqw;mask-position:-1.8cqw -48.6cqw}}
+/* HOLO DOTS → Arcade: the backdrop's own pixels light up in a rainbow band that follows the tilt */
+.ob .hdx{display:none;inset:0;background:linear-gradient(110deg,#ff4d6d,#ffd93d,#39ff6a,#4adfff,#7b5cff,#ff4d6d) calc(var(--mx,.5)*100%) 0/260% 100%;
+  -webkit-mask:var(--m) 0 0/100% 100%,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*110% - 30%),#000 calc(var(--mx,.5)*110% - 12%),#000 calc(var(--mx,.5)*110% - 2%),transparent calc(var(--mx,.5)*110% + 16%));
+  -webkit-mask-composite:source-in;
+  mask:var(--m) 0 0/100% 100%,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*110% - 30%),#000 calc(var(--mx,.5)*110% - 12%),#000 calc(var(--mx,.5)*110% - 2%),transparent calc(var(--mx,.5)*110% + 16%));
+  mask-composite:intersect;image-rendering:pixelated;filter:brightness(1.7) saturate(1.5);opacity:1}
+.k.th-dsky .ob .hdg{display:none}.k.th-dsky .ob .hdx{display:block}
+.k.sm .ob .hdx{display:none!important}
+.k .ob:has(>.hdx),.k .ob:has(>.spl){z-index:4}
+/* SPOTLIGHT (Starter): a soft light that follows the tilt, a faint rainbow foil only inside it */
+.ob .spl{inset:-10%;mix-blend-mode:screen;opacity:calc(.35 + var(--pd,.3)*.65);
+  background:radial-gradient(circle at calc(10% + var(--mx,.5)*80%) calc(10% + var(--my,.5)*80%),rgba(255,255,255,.85) 0,rgba(255,255,255,.32) 20%,transparent 42%)}
+.ob .spf{inset:0;mix-blend-mode:color-dodge;opacity:calc(.5 + var(--pd,.3)*.5);
+  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),#ff6b8b,#ffd36b,#7dff9b,#6be3ff,#a98bff,#ff6b8b) 0 0/200% 200%;
+  -webkit-mask:radial-gradient(circle at calc(10% + var(--mx,.5)*80%) calc(10% + var(--my,.5)*80%),#000 0,rgba(0,0,0,.6) 18%,transparent 36%);mask:radial-gradient(circle at calc(10% + var(--mx,.5)*80%) calc(10% + var(--my,.5)*80%),#000 0,rgba(0,0,0,.6) 18%,transparent 36%)}
+/* SPOTLIGHT (Arcade): chunky 8-bit plus-sign stars on the pixel grid; they pop on in hard steps, no soft glow */
+.ag.p8{display:none;width:6.2cqw;height:6.2cqw;margin:-3.1cqw 0 0 -3.1cqw;background:#fff;image-rendering:pixelated;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v2h2v1H3v2H2V3H0V2h2z'/%3E%3C/svg%3E") 0 0/100% 100%;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v2h2v1H3v2H2V3H0V2h2z'/%3E%3C/svg%3E") 0 0/100% 100%;
+  opacity:round(down,calc(.2 + var(--o)*.8),.27);transform:scale(round(down,calc(.6 + var(--o)*.6),.2));
+  filter:drop-shadow(.6cqw 0 0 color-mix(in srgb,var(--tc2,#ffd93d) 70%,#fff)) drop-shadow(-.6cqw 0 0 color-mix(in srgb,var(--tc2,#ffd93d) 70%,#fff))}
+.ag.p8.big{width:9.3cqw;height:9.3cqw;margin:-4.65cqw 0 0 -4.65cqw}
+.k.th-dsky .ag.p8{display:block}.k.th-dsky .ob .spl,.k.th-dsky .ob .spf{display:none}
+.k.sm .ag.p8{display:none!important}

@@ -100,7 +100,7 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
 /* OVERLAYS (round 3): one row per card type, a SLOW overlay then three TILT ones. Shared by the tab and COPY PICKS. */
 /* Dec 18 round 4: Dave's 14 keeps stay; the cuts are swapped for two NEW tilt ideas each on Starter, Neon, Ink and Mosaic */
 /* Dec 18 (Dave, card by card): each row is the reward order, 1 → 3 */
-const OVX_ROWS=[['STARTER','base',['drift','holodots2','holodepth','depth']],['NEON','nsb',['embers','checkpixels','checkpop']],['ICE','icec',['snowfall','diamond','flakes2']],
+const OVX_ROWS=[['STARTER','base',['drift','holodots2','holodepth','depth']],['NEON','nsb',['embers','checkpop','checkpixels']],['ICE','icec',['snowfall','diamond','flakes2']],
   ['INK','ink',['inkdust','inkglint','inkfoil']],['MOSAIC','mosaic',['motes','prismg','rainbowpanes']],['GOLD','gold',['goldrift','glints','glitter']]];
 const OVX_NEW=new Set(['holodepth','rvholo','depth','checkpixels','checkpop','flakes2','inkdust','rainbowpanes']);
 const OVX_ITEMS=OVX_ROWS.flatMap(([n,,ks])=>ks.map(k=>[n.toLowerCase()+':'+k, n+' · '+(((OVL.find(o=>o[0]===k)||[])[1])||k.toUpperCase())]));

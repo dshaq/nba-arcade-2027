@@ -155,7 +155,8 @@ function pfPull(){ let got; if(PF_DEMO){ got=pullPack().map(p=>({...p,k:p.x?'x_'
   const TIER={starter:'base',neon:'base',ice:'gold',blackout:'gold',mosaic:'holo',gold:'star'};   // how big a hit each rarity is in the reveal
   return got.map(p=>({p, r: p.x ? 'star' : (TIER[p.r]||'base')})); }   /* Dec 30: a pack-only card gets the biggest reveal */
 function pfLabel(c){ const p=c.p, key=p.k||p.r; const R=(typeof CRK!=='undefined'&&CRK[key])||{n:''}, chip=`<b class="rch rc-${key}">${R.n}</b>`;
-  return p.isNew ? `NEW ${chip} CARD!${p.x?' +'+XR_XP+' EXP':''}` : `${chip} DUPLICATE · +${p.x?XR_XP:(typeof DUPE_XP!=='undefined'?DUPE_XP:40)} EXP`; }
+  const lg = p.x ? `<span class="pflg">★ LEGEND CARD ★</span>` : '';   /* Dec 31 (Dave): blinking LEGEND CARD under a Legend pull */
+  return (p.isNew ? `NEW ${chip} CARD!${p.x?' +'+XR_XP+' EXP':''}` : `${chip} DUPLICATE · +${p.x?XR_XP:(typeof DUPE_XP!=='undefined'?DUPE_XP:40)} EXP`)+lg; }
 /* preload + decode every image the cards will show; deal() waits for it (at most ~1.2 s) */
 function pfPreload(cards){ const srcs=new Set(); cards.forEach(c=>{ try{ cardEl(c).querySelectorAll('img').forEach(i=>i.getAttribute('src')&&srcs.add(i.src)); }catch(_){} });
   cards._pre=Promise.all([...srcs].map(s=>{ const im=new Image(); im.src=s; return (im.decode?im.decode():new Promise(r=>{ im.onload=im.onerror=r; })).catch(()=>{}); })); return cards._pre; }
@@ -289,7 +290,9 @@ openPack = function(){
   RUN++; shop();
 };
 // static pack art for the Cards page panel (uses packflow.css via .pfmini)
-window.pfPackHtml=(w=64)=>{ try{ const p=packEl(w, S.packs>0?PK[pkCur()].des:'winter'); return `<div class="pfmini">${p.outerHTML}</div>`; }catch(e){ return ''; } };
+window.pfPackHtml=(w=64,opened)=>{ try{ const p=packEl(w, S.packs>0?PK[pkCur()].des:'winter');
+  if(opened){ p.classList.add('q-torn'); return `<div class="pfmini pfopen" style="--w:${w}px"><div class="cbpeek">${typeof cbCur==='function'?cbCur():''}</div>${p.outerHTML}</div>`; }   /* Dec 31: today's pack opened: torn open, a card back sticking out */
+  return `<div class="pfmini">${p.outerHTML}</div>`; }catch(e){ return ''; } };
 // Card Studio › PACKS shows every pack design through ?sample&packgrid (the real pack art, side by side)
 if(/[?&]packgrid/.test(location.search)) setTimeout(()=>{ document.querySelectorAll('.ov,.greet,.dsplash,.tip').forEach(e=>e.remove());
   const g=document.createElement('div'); g.id='pkgrid'; g.innerHTML=`<style>#pkgrid{position:fixed;inset:0;z-index:5000;overflow:auto;background:#0b1428;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px 12px;align-content:start}

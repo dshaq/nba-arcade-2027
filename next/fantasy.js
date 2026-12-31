@@ -224,7 +224,7 @@ function fzBattle(){
 function ptBox(mine){
   const tm=n=>{ const m=String((GAMES[P(n).t]||{}).time||'').match(/(\d+):(\d+)/); if(!m) return 9999; let h=+m[1]; if(h<11) h+=12; return h*60+ +m[2]; }, byTip=a=>a.slice().sort((x,y)=>tm(x)-tm(y));   // tip-off order (evening games)
   const theirs=byTip((OTHER[oppIdx()]||[]).filter(n=>{ try{ return plays(n); }catch(e){ return false; } }));
-  const side=FZ.pt||'me', cap=n=>{ const p=P(n); let g=''; try{ g=gameTxt(n); }catch(e){} return `${p.n.toUpperCase()} · ${g} · ${p.f} FP/G`.replace(/"/g,'&quot;'); };
+  const side=FZ.pt||'me', cap=n=>{ const p=P(n); let g=''; try{ g=gameTxt(n); }catch(e){} return `${p.n.toUpperCase()}|${g} · ${p.f} FP/G`.replace(/"/g,'&quot;'); };   /* Dec 31: name on line 1, tip-off + FP/G on line 2 */
   const row=(L,none)=>L.length?L.map(n=>`<div class="ptc" data-cap="${cap(n)}"><div class="ph cw">${scard(P(n).n,{noinj:1})}</div></div>`).join(''):`<span class="ptnone">${none}</span>`;
   return `<div class="zbox ptb pt-${side}" id="ptb"><span class="zl">PLAYING TODAY</span>
     <div class="ptt"><button class="me" onclick="ptSet('me')">MY TEAM · ${mine.length}</button><button class="them" onclick="ptSet('them')">THEIR TEAM · ${theirs.length}</button><button class="ptpl ${FZ.ptPin?'':'on'}" onclick="ptPlay()" aria-label="${FZ.ptPin?'Play the show':'Pause the show'}">${FZ.ptPin?'▶':'❚❚'}</button></div>
@@ -240,7 +240,7 @@ function ptPaint(b){ const side=FZ.pt||'me', pane=b.querySelector('.ptp.'+side),
   b.querySelectorAll('.ptc.on').forEach(c=>c.classList.remove('on'));
   const c=cards[PT.k]; b.classList.toggle('spot', !!c && !FZ.ptPin);
   if(c){ c.classList.add('on'); pane.scrollTo({left:Math.max(0,c.offsetLeft-(pane.clientWidth-c.offsetWidth)/2),behavior:'smooth'}); }
-  const cp=b.querySelector('.ptcap'); if(cp){ cp.textContent = c ? c.dataset.cap : '\u00a0'; cp.className='ptcap '+side+(c?' in':''); } }
+  const cp=b.querySelector('.ptcap'); if(cp){ cp.innerHTML = c ? c.dataset.cap.split('|').map(x=>x.replace(/</g,'&lt;')).join('<br>') : '&nbsp;'; cp.className='ptcap '+side+(c?' in':''); } }
 function ptSide(b, side){ FZ.pt=side; b.classList.toggle('pt-me',side==='me'); b.classList.toggle('pt-them',side==='them'); }
 function ptPlBtn(b){ const x=b&&b.querySelector('.ptpl'); if(x){ x.textContent=FZ.ptPin?'▶':'❚❚'; x.classList.toggle('on',!FZ.ptPin); x.setAttribute('aria-label',FZ.ptPin?'Play the show':'Pause the show'); } }
 /* Dec 30: the ▶ button starts the show again (❚❚ stops it where it is) */
@@ -287,7 +287,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
 .ptb .ptp.tonight::after{content:'';flex:none;width:8px}
 .ptb.pt-me .ptp.them,.ptb.pt-them .ptp.me{filter:blur(3px)}
-.ptcap{height:26px;overflow:hidden;line-height:1.8;text-wrap:balance;text-align:center;font-size:6.5px;margin-top:8px;color:var(--t3);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.ptcap{height:30px;overflow:hidden;line-height:1.8;text-wrap:balance;text-align:center;font-size:6.5px;margin-top:8px;color:var(--t3);opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
 .ptcap.in{opacity:1;transform:none}.ptcap.me{color:#39ff6a}.ptcap.them{color:#ff7a8c}
 @media (prefers-reduced-motion:reduce){.ptban i{display:none}.ptc{transition:none}}
 </style>`);
@@ -793,7 +793,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* Nov 20 · Fantasy */
 .fz .mtabs button.on{background:var(--mc);border-color:var(--mc);color:#000;box-shadow:0 0 10px color-mix(in srgb,var(--mc) 45%,transparent)}
-.dlg{height:calc(3 * 2em + 24px)!important}   /* Dec 29: always 3 lines */
+.dlg{height:calc(2 * 2em + 20px)!important}   /* Dec 31: back to 2 lines so all of Playing Today fits (Dave) */
 .shead span:nth-child(3),.shead span:nth-child(4),.srow>span:nth-child(4),.srow>b{text-align:center!important;justify-self:center}
 .srow b.roll{color:var(--gold)}
 .wkn .warr{height:32px!important;width:100%}

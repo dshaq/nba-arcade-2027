@@ -322,7 +322,7 @@ keep = function(pull){
   S.dry = pull.some(p=>p.r==='mosaic'||p.r==='gold') ? 0 : (S.dry||0)+1;
   return pull.map(p=>{ 
     const n=p.c.n, o=S.own[n] ||= {}; o.base=(o.base||0)+1;
-    if(p.x){ const k='x_'+p.r, isNew=!got(n)[k]; if(isNew) unlockR(n,k); pxGain(n, XR_XP, isNew?'Pack-only card':'Pack duplicate', true);
+    if(p.x){ const k='x_'+p.r, isNew=!got(n)[k]; if(isNew) unlockR(n,k); pxGain(n, XR_XP, isNew?'Pack Legend card':'Pack duplicate', true);
       if(typeof msNote==='function') try{ msNote('xr'); }catch(e){}
       return {...p, k, isNew, dupe:!isNew, copies:o.base}; }
     const isNew=!hasR(n,p.r);
@@ -337,11 +337,11 @@ function cardHelpHtml(){
   const row=(l,v)=>`<div class="rlr"><span>${l}</span><b>${v}</b></div>`;
   const note=t=>`<p class="rln">${t}</p>`;
   const who=myNames()[0]||PL.find(p=>p.n).n;
-  return sec('HOW CARDS WORK','var(--gold)',`<p class="rln big">Every NBA player has twelve cards: six you evolve into, and six rarer ones found only in packs. Use a player anywhere in the app to collect his STARTER card. Open packs for any rarity. As he earns EXP his card levels up, and at certain levels it EVOLVES into the next rarity.</p>`)
+  return sec('HOW CARDS WORK','var(--gold)',`<p class="rln big">Every NBA player has twelve cards: six you evolve into, and six rare Legend cards found only in packs. Use a player anywhere in the app to collect his STARTER card. Open packs for any rarity. As he earns EXP his card levels up, and at certain levels it EVOLVES into the next rarity.</p>`)
    +sec('THE SIX RARITIES','var(--gold)',`<div class="ladder">${CR.map(r=>`<div><div class="cw">${pcard(who,{r:r.k,noTap:1})}</div><b style="color:${r.c}">${r.n}</b><small>${r.lv>1?'LV '+r.lv:'COLLECT'}</small></div>`).join('')}</div>`
       +CR.map(r=>row(r.n, r.lv>1?`Evolves at LV ${r.lv}`:'Use him anywhere')).join('')
       +note(`Cards level up to LV ${LV_MAX}. A rarity you pull from a pack is yours right away; if you already have it, evolving to it later just gives you nothing new.`))
-   +sec('PACK-ONLY CARDS','#ff5fbf',`<div class="ladder">${XR.map(x=>CRK[x.k]).map(r=>`<div><div class="cw">${pcard(who,{r:r.k,noTap:1})}</div><b style="color:${r.c}">${r.n}</b><small>PACKS</small></div>`).join('')}</div>`
+   +sec('LEGEND CARDS','#ff5fbf',`<div class="ladder">${XR.map(x=>CRK[x.k]).map(r=>`<div><div class="cw">${pcard(who,{r:r.k,noTap:1})}</div><b style="color:${r.c}">${r.n}</b><small>PACKS</small></div>`).join('')}</div>`
       +note(`Each one is the rare twin of a card above (Arcade, Nightclub, Black Ice, Marble, Tapestry, Platinum). They're found only in packs, about 1 card in 50 (twice as often in Rare and Big packs, never more than one a pack), and they don't evolve. Each is its own card to show off and customize. Pulling one gives that player +${XR_XP} EXP, even if you already have it.`))
    +sec('COLLECT HIS STARTER CARD','var(--green)',`${row('Draft him','Fantasy')}${row('Pick him up or trade for him','Fantasy')}${row('Pick him','Duel')}${row('Put him in your line-up','Challenge')}`)
    +sec('EARNING EXP','var(--green)',`${row('Start him in Fantasy','EXP every day he plays')}${row('Pick him in a Duel','+5 EXP')}${row('Call the Duel right','+10 EXP')}${row('Put him in your Challenge line-up','+5 EXP')}${row('Pull a card you already have',`+${DUPE_XP} EXP`)}`)
@@ -462,13 +462,13 @@ function openCardProfile(n, start){
   const o=overlay(`<div class="sheet cprof" style="--c:#3cc4ff"><div class="bench"><div class="bt">CARD STUDIO<span>${p.n.toUpperCase()}</span></div><div id="cpb"></div></div></div>`);
   const host=o.querySelector('#cpb');
   const draw=()=>{ const r=ALLR[i], ok=hasR(n,r.k), L=pxLv(n), on=shownR(n)===r.k;
-    const why = ok ? (on?'<span class="pk">★ CURRENT</span>':'') : r.x ? `<span class="lkt">🔒 FOUND ONLY IN PACKS · DOESN'T EVOLVE</span>` : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
+    const why = ok ? (on?'<span class="pk">★ CURRENT</span>':'') : r.x ? `<span class="lkt">🔒 LEGEND CARD · FOUND ONLY IN PACKS</span>` : r.lv>1 ? `<span class="lkt">🔒 EVOLVES AT LEVEL ${r.lv}${met(n)?` · ${xpAt(r.lv)-L.xp} EXP TO GO`:''}</span>` : `<span class="lkt">🔒 USE HIM ANYWHERE TO COLLECT IT</span>`;
     host.innerHTML=`<div class="pod"><div class="cwrap" id="cpc" style="${ok?'':'filter:saturate(.35) brightness(.6)'}">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div>${ok?'':'<div class="cplock" aria-label="Locked"><span>🔒</span></div>'}</div>
       <div class="cplv"><span>LV ${L.lv}</span><div class="xb"><i style="width:${L.pct}%"></i></div><small>${!met(n)?'NOT COLLECTED YET':L.max?'MAX LEVEL':`${L.need} EXP TO LV ${L.lv+1}${L.evo?` · ${L.evo.n} AT LV ${L.evo.lv}`:''}`}</small></div>
       <div class="bpick"><button class="ar" data-d="-1" aria-label="Previous">◀</button><div class="plate2"><small>CARD · ${i+1} / ${ALLR.length}</small><b style="color:${r.c}">${r.n}</b><p>${why}</p></div><button class="ar" data-d="1" aria-label="Next">▶</button></div>
       <div class="dots">${ALLR.map((x,j)=>`${j===CR.length?'<em class="dsep"></em>':''}<i class="${j===i?'on':hasR(n,x.k)?'':'lk'}" style="${j!==i&&hasR(n,x.k)?`background:${x.c}`:''}"></i>`).join('')}</div>
       <div class="bacts"><button id="cpp">🎨 CUSTOMIZE</button><button class="go ${ok?'':'lk'} ${on?'ondsp':''}" id="cpd">${!ok?'🔒 LOCKED':on?'✓ CURRENT':'SHOW THIS CARD'}</button></div>
-      ${ok&&typeof dcToggle==='function'?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'IN YOUR DISPLAY CASE · TAP TO REMOVE':'ADD TO YOUR DISPLAY CASE<br>ON THE "RIVALS" PAGE'}</button>`:''}`;
+      ${typeof dcToggle!=='function'?'':ok?`<button class="dcbtn ${dcHas(n)?'on':''}" id="cpx">${dcHas(n)?'IN YOUR DISPLAY CASE · TAP TO REMOVE':'ADD TO YOUR DISPLAY CASE<br>ON THE "RIVALS" PAGE'}</button>`:`<button class="dcbtn off" disabled>OBTAIN CARD TO DISPLAY</button>`}`;   /* Dec 31: the button stays for every card, greyed out until you own it */
     attachTilt(host.querySelector('.pod'), ()=>host.querySelector('#cpc .kc6'), .8);
     host.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ i=(i+(+b.dataset.d)+ALLR.length)%ALLR.length; draw(); });
     host.querySelector('#cpx')&&(host.querySelector('#cpx').onclick=()=>{ if(dcHas(n)){ dcToggle(n); } else dcToggle(n, r.k); draw(); });
@@ -494,7 +494,7 @@ openPlayer = function(n, actions=[]){
       <div class="evrow">${CR.map(r=>{ const ok=hasR(n,r.k); return ok
         ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
         : `<div class="evc lk"><div class="evlk"><b>${r.n}</b><i>🔒</i><small>${r.lv>1?'LV '+r.lv:'COLLECT'}</small></div><small>${r.n}</small></div>`; }).join('')}</div>
-      <div class="cap">PACK-ONLY CARDS <span style="color:var(--t3)">· TAP TO DISPLAY</span></div>
+      <div class="cap">LEGEND CARDS <span style="color:var(--t3)">· TAP TO DISPLAY</span></div>
       <div class="evrow">${XR.map(x=>CRK[x.k]).map(r=>{ const ok=hasR(n,r.k); return ok
         ? `<button class="evc ${r.k===sh?'on':''}" data-r="${r.k}"><div class="cw">${pcard(n,{r:r.k,noTap:1,noinj:1})}</div><small style="color:${r.c}">${r.n}</small></button>`
         : `<div class="evc lk xr"><div class="evlk"><b>${r.n}</b><i>🔒</i><small>PACKS</small></div><small>${r.n}</small></div>`; }).join('')}</div>
@@ -746,17 +746,33 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* Dec 29 (Dave): DISPLAY CASE on the Cards page: the 3 cards shown on Rivals, each with a REMOVE button; empty slots stay */
 function dcPop(){
   const draw=()=>{ const L=(S.dcase||[]).filter(x=>P(x[0])&&P(x[0]).n);
-    const slot=i=>{ const x=L[i]; if(!x) return `<div class="dcs empty"><div class="dce">EMPTY<small>TAP A CARD › ADD TO YOUR DISPLAY CASE</small></div></div>`;
-      return `<div class="dcs"><div class="dcc">${pcard(x[0],{noTap:1,r:x[1]})}</div><button class="dcrm" data-n="${x[0].replace(/"/g,'&quot;')}">REMOVE</button></div>`; };
-    return `<div class="sheet dcpop"><h3>🏆 YOUR DISPLAY CASE</h3><p>These 3 cards show on your Rivals page.</p><div class="dcg">${slot(0)}${slot(1)}${slot(2)}</div></div>`; };
-  const o=overlay(draw()); const wire=()=>o.querySelectorAll('.dcrm').forEach(b=>b.onclick=()=>{ dcToggle(b.dataset.n); o.querySelector('.sheet').outerHTML=draw(); wire(); render(); });
+    const slot=i=>{ const x=L[i]; if(!x) return `<div class="dcs empty" data-i="${i}"><div class="dce">EMPTY<small>TAP A CARD › ADD TO YOUR DISPLAY CASE</small></div></div>`;
+      return `<div class="dcs" data-i="${i}"><div class="dcc">${pcard(x[0],{noTap:1,noinj:1,r:x[1]})}</div><button class="dcrm" data-n="${x[0].replace(/"/g,'&quot;')}">REMOVE</button></div>`; };
+    return `<div class="sheet dcpop"><h3>🏆 YOUR DISPLAY CASE</h3><p>These 3 cards show on your Rivals page. Hold and drag a card to change the order.</p><div class="dcg">${slot(0)}${slot(1)}${slot(2)}</div></div>`; };
+  const o=overlay(draw());
+  const redraw=()=>{ o.querySelector('.sheet').outerHTML=draw(); wire(); render(); };
+  /* Dec 31 (Dave): hold a card, drag it onto another slot, let go: they swap (same feel as the Roster) */
+  const wire=()=>{ o.querySelectorAll('.dcrm').forEach(b=>b.onclick=()=>{ dcToggle(b.dataset.n); redraw(); });
+    o.querySelectorAll('.dcs:not(.empty) .dcc').forEach(c=>{ let t=null, on=false, sx=0, sy=0;
+      const slot=c.closest('.dcs'), from=+slot.dataset.i;
+      const end=e=>{ clearTimeout(t); document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',end); document.removeEventListener('pointercancel',end);
+        if(!on) return; on=false; c.style.transform=''; c.classList.remove('dcdrag'); o.querySelectorAll('.dcs.dchov').forEach(x=>x.classList.remove('dchov'));
+        c.style.pointerEvents='none'; const el=document.elementFromPoint(e.clientX,e.clientY); c.style.pointerEvents='';
+        const to=el&&el.closest&&el.closest('.dcs'); if(!to) return; const j=+to.dataset.i; const L=(S.dcase||[]).filter(x=>P(x[0])&&P(x[0]).n);
+        if(j===from||isNaN(j)) return; const k=Math.min(j,L.length-1); [L[from],L[k]]=[L[k],L[from]]; S.dcase=L; save(); window.SFX?.('tick'); redraw(); };
+      const move=e=>{ if(!on){ if(Math.hypot(e.clientX-sx,e.clientY-sy)>8) clearTimeout(t); return; } e.preventDefault(); c.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px) scale(1.06)`;
+        c.style.pointerEvents='none'; const el=document.elementFromPoint(e.clientX,e.clientY); c.style.pointerEvents='';
+        o.querySelectorAll('.dcs').forEach(x=>x.classList.toggle('dchov', !!el&&x.contains(el)&&x!==slot)); };
+      c.onpointerdown=e=>{ sx=e.clientX; sy=e.clientY; t=setTimeout(()=>{ on=true; c.classList.add('dcdrag'); navigator.vibrate?.(15); },220);
+        document.addEventListener('pointermove',move,{passive:false}); document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end); };
+      c.style.touchAction='none'; c.oncontextmenu=e=>e.preventDefault(); }); };
   wire();
 }
 document.head.insertAdjacentHTML('beforeend',`<style>.cltool .clsbtn+.clsbtn{margin-left:6px}.cltool .clsbtn{line-height:1.2}.cltool .clsbtn.dcbtn{border-color:#ffd93d;background:#2a2206;color:#ffe066}
 .dcpop p{font-size:6.5px;color:var(--t2);line-height:1.8}.dcg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.dcs{display:flex;flex-direction:column;gap:8px;align-items:stretch}.dcc .tcard{width:100%}
+.dcs{display:flex;flex-direction:column;gap:8px;align-items:stretch;border-radius:10px;transition:box-shadow .15s}.dcs.dchov{box-shadow:0 0 0 2px #ffd93d,0 0 14px rgba(255,217,61,.5)}.dcc.dcdrag{position:relative;z-index:9;transition:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}.dcc{transition:transform .2s}.dcc .tcard{width:100%}
 .dcs.empty .dce{aspect-ratio:5/7;border:2px dashed #2a3866;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:7px;color:var(--t3);padding:6px;align-content:center;gap:8px}
 .dcs.empty small{display:block;font-size:4.5px;line-height:1.8;color:var(--t3)}
 .dcrm{font:inherit;font-size:7px;padding:9px 4px;border-radius:8px;border:2px solid #000;background:#ff3d5a;color:#fff;cursor:pointer;box-shadow:0 3px 0 #000}</style>`);
-document.head.insertAdjacentHTML('beforeend',`<style>.cprof .dots em.dsep{display:inline-block;width:2px;height:8px;margin:0 4px;background:#3a4c80;vertical-align:middle}.evc.lk.xr .evlk{border-style:dotted}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>.dcbtn.off{opacity:.45;filter:grayscale(1);cursor:default}.cprof .dots em.dsep{display:inline-block;width:2px;height:8px;margin:0 4px;background:#3a4c80;vertical-align:middle}.evc.lk.xr .evlk{border-style:dotted}</style>`);
 

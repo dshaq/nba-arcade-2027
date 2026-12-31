@@ -393,3 +393,14 @@
 /* Dec 30: the pack-only card types get a shimmering chip */
 :is(#pfx,.pfmini) [class*="rc-x_"]{color:#111;background:linear-gradient(100deg,#ff9de6,#9ee7ff 35%,#fff2a8 60%,#c7a6ff);background-size:200% 100%;animation:rchx 2.2s linear infinite}
 @keyframes rchx{to{background-position:-200% 0}}
+
+/* Dec 31: LEGEND CARD, blinking under a Legend pull */
+:is(#pfx,.pfmini) .pflg{display:block;margin-top:10px;font-size:1.15em;letter-spacing:.12em;color:#fff2a8;text-shadow:0 0 6px #ff5fbf,0 0 14px #ff5fbf,0 2px 0 #7a0a5a;animation:pflg 1s steps(2) infinite}
+@keyframes pflg{50%{opacity:.15}}
+
+/* Dec 31: Home's opened pack: no top, a card back peeking out */
+.pfmini.pfopen{position:relative;padding-top:calc(var(--w)*.5)}
+.pfmini.pfopen .cbpeek{position:absolute;left:16%;width:68%;top:0;aspect-ratio:5/7;transform:rotate(-5deg);border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.6);animation:cbpk 3s ease-in-out infinite}
+.pfmini.pfopen .cbpeek svg{width:100%;height:100%;display:block}
+@keyframes cbpk{50%{transform:rotate(-3deg) translateY(-4px)}}
+.pfmini.pfopen .q-pk{position:relative;z-index:1}.pfmini.pfopen .q-pt{display:none}

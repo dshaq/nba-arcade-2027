@@ -167,17 +167,19 @@ function tradesPage(){
     <div class="tmrows">${parts.map(t=>{ const inn=moves.filter(m=>m.to===t), v=net(t); return `<div class="tmr"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><div class="get"><small>${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'}</small><div>${inn.length?inn.map(m=>`<span class="chip">${P(m.n).s}</span>`).join(''):'<span class="chip e">—</span>'}</div></div><b class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(1)}<small>FP/G</small></b></div>`; }).join('')}</div>
     ${bad.length?`<div class="tmw">! ${bad.map(t=>t===0?'YOU':TEAMS[t].team).join(', ')} would have ${size(bad[0])} players (max ${maxOf(bad[0])})</div>`:''}
     <div class="tmbtns"><button class="tmclr" onclick="TZ.dest={};TZ.teams=[0,null,null];render()">CLEAR</button><button class="lever ${ok?'':'off'}" ${ok?'':'disabled'} onclick="tmPropose()"><i></i><span>${dead?'DEADLINE PASSED':locked?'ROSTER LOCKED':'PULL TO PROPOSE'}</span></button></div></div>` : '';
-  const list=TRL().slice().reverse().map(tr=>tradeCard(tr)).join('');
+  /* Dec 31 (Dave): only trades still in motion stay on the page; every trade, old and new, is in TRADE HISTORY */
+  const live=TRL().slice().reverse().filter(tr=>tr.status==='pending'||tr.status==='review').map(tr=>tradeCard(tr)).join('');
   return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT`}</i></div>
     ${machine}${send}
-    <div class="wtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH/FILTER</button></div></div>
-    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div>
+    <div class="wtop tmtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH/FILTER</button></div>
+    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div></div>
     ${L.length?(()=>{ const pages=Math.max(1,Math.ceil(L.length/6)); TZ.wpg=Math.min(TZ.wpg||0,pages-1);
       return `<div class="wcar"><button class="warr" ${TZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
       <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage tmgrid">${L.slice(g*6,g*6+6).map(card).join('')}</div>`).join('')}</div>
       <button class="warr" ${TZ.wpg<pages-1?'':'disabled'} onclick="wvGo(1)" aria-label="Next">▶</button></div>
       <div class="wdots">${pages>1?Array.from({length:pages},(_,g)=>`<i class="${g===TZ.wpg?'on':''}"></i>`).join(''):''}</div>`; })():'<div class="wnone">No players match. Try fewer filters.</div>'}
-    ${list?`<div class="qcap">TRADES</div><div class="trl">${list}</div>`:''}
+    ${live?`<div class="qcap">TRADES IN PROGRESS</div><div class="trl">${live}</div>`:''}
+    ${TRL().length?`<div class="tmhist"><button class="srep sm" onclick="tmHistory()">📜 TRADE HISTORY · ${TRL().length}</button></div>`:''}
     <div class="tmrule">Trades are between two teams. The other team has to accept, then it sits in a ${REVIEW_DAYS}-day league review. ${VETO_N} veto votes cancel a trade.</div>`;
 }
 function tmTeam(slot,i){ const prev=TZ.teams[slot]; TZ.teams[slot]=i; if(i!=null && TZ.teams.filter(x=>x===i).length>1) TZ.teams[slot]=prev;
@@ -347,5 +349,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tsum{margin-top:8px;text-align:center;font-size:8px;color:var(--teal)}.tsum small{font-size:5px;color:var(--t3)}
 .tbal{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}.tbal span{font-size:5px;color:var(--t2);text-align:center}
 .tbb{height:6px;border-radius:3px;background:#ff5a6e;overflow:hidden}.tbb i{display:block;height:100%;background:var(--teal)}
+</style>`);
+function tmHistory(){
+  const draw=()=>{ const L=TRL().slice().reverse(); return `<div class="sheet tmhs"><h3>📜 TRADE HISTORY</h3><p>Every trade this run, newest first.</p><div class="trl">${L.map(tr=>tradeCard(tr)).join('')||'<div class="wnone">No trades yet.</div>'}</div></div>`; };
+  const o=overlay(draw()); o.querySelectorAll('.av[data-ch]').forEach(el=>{ try{ el.appendChild(ballerCv(el.dataset.ch,2)); }catch(e){} });
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.wtop.tmtop{display:flex;align-items:center;gap:10px}.wtop.tmtop .qcap{margin:0;flex:1;min-width:0;text-align:left;line-height:1.6}
+.tmhist{display:flex;justify-content:center;margin:14px 0 4px}.tmhs p{font-size:6px;color:var(--t3)}
 </style>`);
 

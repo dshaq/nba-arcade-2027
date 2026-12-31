@@ -60,7 +60,10 @@ function compute(){
   const entered = rg => wks(rg).filter(w=>lines[w]?.[mid]?.saved).length;
   const fin = wks(R).filter(w=>weeks[w].status==='final' && res[w] && lines[w]?.[mid]?.saved).map(w=>{ const r=res[w], sc=Object.entries(r.scores||{}).map(([i,f])=>[String(i),+f||0]);
     const me=sc.find(x=>x[0]===mid), low=Math.min(...sc.map(x=>x[1])); return {w, win:(r.winners||[]).map(String).includes(mid), last: !!me && sc.length>1 && me[1]===low, picks:lines[w][mid].picks||[], pool:weeks[w].pool||[]}; });
-  V.c0 = entered(R); V.c1 = best(fin.map(x=>x.win)); V.c2 = blocks(fin.map(x=>x.last), 3);
+  V.c0 = entered(R); V.c1 = fin.filter(x=>x.win).length; V.c2 = blocks(fin.map(x=>x.last), 3);   /* Dec 31: c1 = Challenges won (no longer "in a row") */
+  /* ── Trades (Dec 31): proposed by you, and completed with you in them, this Run ── */
+  V.f7 = (ls.trades||[]).filter(t=>String(t.from)===mid && String(t.at||'').slice(0,10) >= R.start).length;
+  V.f8 = (ls.tradeLog||[]).filter(t=>(String(t.from)===mid||String(t.to)===mid) && String(t.date||'') >= ymd(R.start)).length;
   const sal = (x, n) => +((x.pool.find(p=>p.n===n)||{}).salary || (x.pool.find(p=>p.n===n)||{}).tier || 0);
   const team = (x, n) => (x.pool.find(p=>p.n===n)||{}).t || (typeof P==='function' ? P(n).t : '');
   const wins = fin.filter(x=>x.win);

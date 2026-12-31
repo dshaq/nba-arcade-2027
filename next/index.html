@@ -1354,16 +1354,16 @@ setTimeout(async()=>{ if(start.done) return;
 <script src="wdraft.js?v=16"></script>
 <link rel="stylesheet" href="kcard.css?v=88">
 <script src="cards.js?v=65" onload="LOADED.add('cards')" onerror="whyFail('cards')"></script>
-<link rel="stylesheet" href="six/six-bundle.css?v=71">
+<link rel="stylesheet" href="six/six-bundle.css?v=72">
 <script src="six/cutidx.js?v=70"></script>
-<script src="six/six-bundle.js?v=134"></script>
+<script src="six/six-bundle.js?v=135"></script>
 <script src="teamcolors.js?v=1"></script>
 <script>/* Dec 10: team colours chosen in Card Studio are shared through the studio row; read them once the engine is up */
 (function tcSync(n=0){ try{ const db=(typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.matchup&&window.muLabApply) muLabApply(st.matchup, true); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=98" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<script src="collect.js?v=99" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
 <link rel="stylesheet" href="packflow.css?v=42"/>
 <script src="packflow.js?v=22"></script>
 <script src="nba.js?v=77" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>

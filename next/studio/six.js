@@ -463,6 +463,9 @@ function voidArt(t,P,red){ return memo((red?'red':'void')+t+JSON.stringify(P),()
   return {hole:url(hole),tin:tendril(140,190,3,false),tout:tendril(150,206,17,true),ash:url(ash),frame:fr.toDataURL()}; }); }
 
 /* base shiny: SNES-style dither gradient in the alt colour (from The Set's Dither Sky) */
+/* Dec 31 (Dave): the same Arcade sky in his OTHER team colour, for Holo Depth's wave (purple for Luka) */
+function ditherSky2(t){ return memo('dsky2'+t,()=>{ const B=hx(TC2[t]||'#ffffff'), A0=hx((TN[t]||[0,'#1d428a'])[1]), C=(lum(B)<30||Math.abs(lum(B)-lum(A0))<30)?mix(A0,W,.45):B, R=[mix(C,K,.82),mix(C,K,.6),mix(C,K,.32),glow(C,.48),glow(C,.64),glow(mix(C,W,.4),.82)];
+  return url(px(48,64,(x,y)=>dith(R,Math.pow(y/64,1.15),x,y))); }); }
 function ditherSky(t){ return memo('dsky'+t,()=>{ const {A}=teamPal(t), R=[mix(A,K,.82),mix(A,K,.6),mix(A,K,.32),glow(A,.48),glow(A,.64),glow(mix(A,W,.4),.82)];
   return url(px(48,64,(x,y)=>dith(R,Math.pow(y/64,1.15),x,y))); }); }
 /* gentle pixel snow (Ice overlay): 1–2 px flakes, tiled and drifting down */
@@ -739,7 +742,7 @@ const DES=[
  ['base','STARTER','The everyday card, collected by using a player anywhere.',
    P=>({o:{}}),
   '✦ ARCADE','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
-   shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))}))],
+   shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))+L('dsky dsky2',ditherSky2(P.t))}))],
  ['nsb','NEON SIGN','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square a bright holographic panel), and his name lit up in neon, all in his team colours. An electric sheen runs across the glass as you tilt; soft neon glows drift over it.',
    P=>({cls:'th th-ns ns-solid'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),   // Dec 22: Neon's panels stay the team's main colour (Nightclub keeps the rainbow)
   '✦ NIGHTCLUB','The same sign lit in the team\'s second colour.',

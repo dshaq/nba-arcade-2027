@@ -32,7 +32,7 @@ const XR = [
 ];
 XR.forEach((r,j)=>{ const b=CRK[r.base]; CRK[r.k]={...r, six:b.six, x:1, lv:999, i:b.i, j:CR.length+j}; });
 const ALLR = [...CR, ...XR.map(r=>CRK[r.k])];          // every card type, in Card Studio order
-const XR_P = 1/25;                                       // chance a pulled card is the pack-only twin (Arcade ends up about 1 in 40 cards)
+const XR_P = 1/50;                                       // Dec 31 (Dave): chance a pulled card is the pack-only twin (was 1/25)
 const XR_XP = 45;                                        // Card EXP for pulling one (new or again)
 const xpAt = l => 20*(l-1) + 5*(l-1)*l;   // total EXP to reach level l · LV2 30 · LV7 330 · LV13 1,020 · LV20 2,280 · LV30 4,930 · LV50 13,230
 S.px ||= {}; S.own ||= {};
@@ -342,7 +342,7 @@ function cardHelpHtml(){
       +CR.map(r=>row(r.n, r.lv>1?`Evolves at LV ${r.lv}`:'Use him anywhere')).join('')
       +note(`Cards level up to LV ${LV_MAX}. A rarity you pull from a pack is yours right away; if you already have it, evolving to it later just gives you nothing new.`))
    +sec('PACK-ONLY CARDS','#ff5fbf',`<div class="ladder">${XR.map(x=>CRK[x.k]).map(r=>`<div><div class="cw">${pcard(who,{r:r.k,noTap:1})}</div><b style="color:${r.c}">${r.n}</b><small>PACKS</small></div>`).join('')}</div>`
-      +note(`Each one is the rare twin of a card above (Arcade, Nightclub, Black Ice, Marble, Tapestry, Platinum). They're found only in packs, about 1 card in 25 (twice as often in Rare and Big packs), and they don't evolve. Each is its own card to show off and customize. Pulling one gives that player +${XR_XP} EXP, even if you already have it.`))
+      +note(`Each one is the rare twin of a card above (Arcade, Nightclub, Black Ice, Marble, Tapestry, Platinum). They're found only in packs, about 1 card in 50 (twice as often in Rare and Big packs, never more than one a pack), and they don't evolve. Each is its own card to show off and customize. Pulling one gives that player +${XR_XP} EXP, even if you already have it.`))
    +sec('COLLECT HIS STARTER CARD','var(--green)',`${row('Draft him','Fantasy')}${row('Pick him up or trade for him','Fantasy')}${row('Pick him','Duel')}${row('Put him in your line-up','Challenge')}`)
    +sec('EARNING EXP','var(--green)',`${row('Start him in Fantasy','EXP every day he plays')}${row('Pick him in a Duel','+5 EXP')}${row('Call the Duel right','+10 EXP')}${row('Put him in your Challenge line-up','+5 EXP')}${row('Pull a card you already have',`+${DUPE_XP} EXP`)}`)
    +sec('PACKS','var(--orange)',`${row('Cards per pack','5')}${row('Earn a pack','Daily Card Pack (holds 2) · Missions')}${PULL_ODDS.map(([k,w])=>row(CRK[k].n+' odds',w+'%')).join('')}${row('Guarantee','A Blackout or Gold at least every '+PITY+' packs')}${note('Every pack is printed with the run it came from.')}`);

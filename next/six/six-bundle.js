@@ -441,8 +441,8 @@ const OVL=[
  ['holodots2','HOLO DOTS','The Starter card\'s own background dots light up in rainbow colours where the light hits, a band sweeping across them as you tilt.',
    ()=>({back:`<i class="hdg"></i><i class="hdx" style="--m:${ARC_LIT}"></i>`})],   /* Dec 31: on Arcade the backdrop's own pixels light up instead */
  /* Dec 31 · three new tries for reward 3, each working with the background itself (Starter vs Arcade picked by CSS) */
- ['holodepth','HOLO DEPTH','Starter: Reverse Holo and Parallax Depth together. The background turns to rainbow foil as you tilt, and floating in front of it is a layer of holo dots that slides the other way, so the foil has depth. Arcade: a wave of his team\'s main colour sweeps across the backdrop as you tilt, turning its pixels into solid, glossy 8-bit tiles, brightest in the middle of the wave, with big dim blocks drifting behind for depth.',
-   ()=>({back:`<i class="rvh hd"></i><i class="dpl f"></i><i class="hdn"></i><i class="rvt" style="--m:${ARC_ALL}"></i><i class="rvt core" style="--m:${ARC_ALL}"></i><i class="rvt gl" style="--m:${ARC_ALL}"></i><i class="dpx f" style="--m:${ARC_ALL}"></i>`})],
+ ['holodepth','HOLO DEPTH','Starter: Reverse Holo and Parallax Depth together. The background turns to rainbow foil as you tilt, and floating in front of it is a layer of holo dots that slides the other way, so the foil has depth. Arcade: a wave of his team\'s main colour sweeps across the backdrop as you tilt, recolouring it in place: the same pixel pattern, just turning from his second colour to his first, brightest in the middle of the wave.',
+   ()=>({back:`<i class="rvh hd"></i><i class="dpl f"></i><i class="hdn"></i>`})],
  ['rvholo','REVERSE HOLO','Like a reverse-holo Pokémon card: the background turns to rainbow foil as you tilt, a band of colour sliding across it, while he stays matte. Starter: smooth foil with fine diagonal lines. Arcade: the rainbow is cut into hard 8-bit colour stripes that land on the backdrop\'s own pixels.',
    ()=>({back:`<i class="rvh"></i><i class="rvh ln"></i><i class="rvx" style="--m:${ARC_ALL}"></i>`})],
  ['ripple','DOT RIPPLE','Rings of light ripple outward through the background from where the light hits, and follow your tilt. Starter: soft rings that light up the dots as they pass. Arcade: hard-edged rings that step outward pixel by pixel, like an 8-bit shockwave.',
@@ -1138,6 +1138,9 @@ function voidArt(t,P,red){ return memo((red?'red':'void')+t+JSON.stringify(P),()
   return {hole:url(hole),tin:tendril(140,190,3,false),tout:tendril(150,206,17,true),ash:url(ash),frame:fr.toDataURL()}; }); }
 
 /* base shiny: SNES-style dither gradient in the alt colour (from The Set's Dither Sky) */
+/* Dec 31 (Dave): the same Arcade sky in his OTHER team colour, for Holo Depth's wave (purple for Luka) */
+function ditherSky2(t){ return memo('dsky2'+t,()=>{ const B=hx(TC2[t]||'#ffffff'), A0=hx((TN[t]||[0,'#1d428a'])[1]), C=(lum(B)<30||Math.abs(lum(B)-lum(A0))<30)?mix(A0,W,.45):B, R=[mix(C,K,.82),mix(C,K,.6),mix(C,K,.32),glow(C,.48),glow(C,.64),glow(mix(C,W,.4),.82)];
+  return url(px(48,64,(x,y)=>dith(R,Math.pow(y/64,1.15),x,y))); }); }
 function ditherSky(t){ return memo('dsky'+t,()=>{ const {A}=teamPal(t), R=[mix(A,K,.82),mix(A,K,.6),mix(A,K,.32),glow(A,.48),glow(A,.64),glow(mix(A,W,.4),.82)];
   return url(px(48,64,(x,y)=>dith(R,Math.pow(y/64,1.15),x,y))); }); }
 /* gentle pixel snow (Ice overlay): 1–2 px flakes, tiled and drifting down */
@@ -1414,7 +1417,7 @@ const DES=[
  ['base','STARTER','The everyday card, collected by using a player anywhere.',
    P=>({o:{}}),
   '✦ ARCADE','Base, with a pixel dither gradient backdrop in the team\'s second colour (gold for Boston).',
-   shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))}))],
+   shiny(P=>({o:{},cls:'th-dsky',art:L('dsky',ditherSky(P.t))+L('dsky dsky2',ditherSky2(P.t))}))],
  ['nsb','NEON SIGN','The whole card is a neon sign: a glossy black acrylic board, a neon tube around its edge and another around the picture, a big neon checkerboard glowing behind him (every other square a bright holographic panel), and his name lit up in neon, all in his team colours. An electric sheen runs across the glass as you tilt; soft neon glows drift over it.',
    P=>({cls:'th th-ns ns-solid'+(P.ln.length>9?' ns-long':''), art:neonSignArt('checker',P.t), over:'<i class="nglow g1"></i><i class="nglow g2"></i><i class="nsheen"></i>'}),   // Dec 22: Neon's panels stay the team's main colour (Nightclub keeps the rainbow)
   '✦ NIGHTCLUB','The same sign lit in the team\'s second colour.',

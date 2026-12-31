@@ -816,6 +816,28 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).ob .dpx.n{background:rgba(255,255,255,.55);mix-blend-mode:overlay;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;
   translate:calc(round(nearest,(var(--mx,.5) - .5)*-5cqw,.9cqw)) calc(round(nearest,(var(--my,.5) - .5)*-5cqw,.9cqw));
   clip-path:inset(0 0 0 0);-webkit-mask-image:var(--m),radial-gradient(ellipse at 50% 45%,transparent 30%,#000 72%);-webkit-mask-composite:source-in;mask-image:var(--m),radial-gradient(ellipse at 50% 45%,transparent 30%,#000 72%);mask-composite:intersect;-webkit-mask-size:100% 100%,100% 100%;mask-size:100% 100%,100% 100%}
+:where(.k,.k *).k .ob:has(>.hdn){z-index:4}
+:where(.k,.k *).ob .rvt,:where(.k,.k *).ob .hdn{display:none}
+:where(.k,.k *).k:not(.th-dsky) .ob .hdn{display:block}
+:where(.k,.k *).k.th-dsky .ob .rvt{display:block}
+:where(.k,.k *).k.th-dsky .ob .hdn{display:none}
+:where(.k,.k *).k.sm .ob .hdn,:where(.k,.k *).k.sm .ob .rvt{display:none!important}
+:where(.k,.k *).ob .rvh.hd{opacity:calc(.32 + var(--pd,.3)*.5)}
+:where(.k,.k *).ob .hdn{inset:-12%;mix-blend-mode:screen;opacity:calc(.55 + var(--pd,.3)*.45);
+  background:linear-gradient(calc(110deg + var(--my,.5)*30deg),#ff4d6d,#ffd93d,#39ff6a,#4adfff,#7b5cff,#ff4dd2,#ff4d6d) calc(var(--mx,.5)*100%) 0/260% 100%;
+  translate:calc((var(--mx,.5) - .5)*-6cqw) calc((var(--my,.5) - .5)*-6cqw);
+  -webkit-mask:radial-gradient(circle,#000 0 .55cqw,transparent .66cqw) 1.1cqw 1.1cqw/2.2cqw 2.2cqw,linear-gradient(calc(100deg + var(--my,.5)*30deg),rgba(0,0,0,.35) calc(var(--mx,.5)*120% - 45%),#000 calc(var(--mx,.5)*120% - 15%),rgba(0,0,0,.18) calc(var(--mx,.5)*120% + 20%));
+  -webkit-mask-composite:source-in;
+  mask:radial-gradient(circle,#000 0 .55cqw,transparent .66cqw) 1.1cqw 1.1cqw/2.2cqw 2.2cqw,linear-gradient(calc(100deg + var(--my,.5)*30deg),rgba(0,0,0,.35) calc(var(--mx,.5)*120% - 45%),#000 calc(var(--mx,.5)*120% - 15%),rgba(0,0,0,.35) calc(var(--mx,.5)*120% + 20%));
+  mask-composite:intersect;filter:brightness(1.3) drop-shadow(0 0 .4cqw rgba(255,255,255,.7))}
+:where(.k,.k *).ob .rvt{inset:0;image-rendering:pixelated;opacity:.95;
+  background:linear-gradient(90deg,#ff3d5a 0 12.5%,#ff7a1a 12.5% 25%,#ffd21a 25% 37.5%,#7dff3a 37.5% 50%,#1affc4 50% 62.5%,#1aa8ff 62.5% 75%,#6a4dff 75% 87.5%,#e03dff 87.5% 100%) calc(round(nearest,var(--mx,.5)*-100%,2.0833%)) 0/50% 100%;
+  -webkit-mask:var(--m) 0 0/100% 100%,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*130% - 52%),#000 calc(var(--mx,.5)*130% - 44%),#000 calc(var(--mx,.5)*130% - 8%),transparent calc(var(--mx,.5)*130%));
+  -webkit-mask-composite:source-in;
+  mask:var(--m) 0 0/100% 100%,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*130% - 52%),#000 calc(var(--mx,.5)*130% - 44%),#000 calc(var(--mx,.5)*130% - 8%),transparent calc(var(--mx,.5)*130%));
+  mask-composite:intersect}
+:where(.k,.k *).ob .rvt.gl{background:linear-gradient(rgba(255,255,255,.55) 0 22%,transparent 22%) 0 0/2.0833% 1.5625%;mix-blend-mode:screen;opacity:.8}
+:where(.k,.k *).k.th-dsky .ob .dpx.f{display:block}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

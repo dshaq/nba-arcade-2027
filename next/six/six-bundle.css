@@ -738,10 +738,15 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).k.th-plat .ovc .twk{filter:drop-shadow(0 0 .6cqw #fff) drop-shadow(0 0 1.4cqw rgba(200,220,255,.95));background:radial-gradient(circle,#fff 0 5%,rgba(230,240,255,.95) 8%,transparent 22%),linear-gradient(90deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(0deg,transparent 48%,#fff 50%,transparent 52%)}
 :where(.k,.k *).k.th-plat .ob .gfl,:where(.k,.k *).k.th-plat .ovl .pdr{filter:grayscale(1) brightness(1.25)}
 :where(.k,.k *).k .ob:has(>.nckov),:where(.k,.k *).k .ob:has(>.hdg){z-index:4}
+:where(.k,.k *).ovl .pdt{display:none;inset:0;background:color-mix(in srgb,var(--tc2,#7b5cff) 88%,#fff);-webkit-mask:var(--g) 0 0/40cqw 60cqw;mask:var(--g) 0 0/40cqw 60cqw;image-rendering:pixelated}
+:where(.k,.k *).ovl .pdt.a{animation:k6-pdtu 26s linear infinite}
+:where(.k,.k *).ovl .pdt.b{-webkit-mask-size:30cqw 45cqw;mask-size:30cqw 45cqw;animation:k6-pdtu2 18s linear infinite}
+@keyframes k6-pdtu{to{-webkit-mask-position:6cqw -60cqw;mask-position:6cqw -60cqw}}
+@keyframes k6-pdtu2{to{-webkit-mask-position:-4cqw -45cqw;mask-position:-4cqw -45cqw}}
+:where(.k,.k *).k.th-dsky .ovl .pdt{display:block}
 :where(.k,.k *).ovl .pdx{display:none;inset:0;background:rgba(255,255,255,.8);mix-blend-mode:screen;
   -webkit-mask:var(--g) 0 0/43.2cqw 64.8cqw;mask:var(--g) 0 0/43.2cqw 64.8cqw;image-rendering:pixelated}
 :where(.k,.k *).k.th-dsky .ovl .pdr{display:none}
-:where(.k,.k *).k.th-dsky .ovl .pdx{display:block}
 :where(.k,.k *).ovl .pdx.a{animation:k6-pdxu 24s steps(36) infinite}
 :where(.k,.k *).ovl .pdx.b{opacity:.55;-webkit-mask-size:32.4cqw 48.6cqw;mask-size:32.4cqw 48.6cqw;animation:k6-pdxu2 16s steps(27) infinite}
 @keyframes k6-pdxu{to{-webkit-mask-position:3.6cqw -64.8cqw;mask-position:3.6cqw -64.8cqw}}
@@ -754,21 +759,23 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).k.th-dsky .ob .hdg{display:none}
 :where(.k,.k *).k.th-dsky .ob .hdx{display:block}
 :where(.k,.k *).k.sm .ob .hdx{display:none!important}
-:where(.k,.k *).k .ob:has(>.hdx),:where(.k,.k *).k .ob:has(>.spl){z-index:4}
-:where(.k,.k *).ob .spl{inset:-10%;mix-blend-mode:screen;opacity:calc(.35 + var(--pd,.3)*.65);
-  background:radial-gradient(circle at calc(10% + var(--mx,.5)*80%) calc(10% + var(--my,.5)*80%),rgba(255,255,255,.85) 0,rgba(255,255,255,.32) 20%,transparent 42%)}
-:where(.k,.k *).ob .spf{inset:0;mix-blend-mode:color-dodge;opacity:calc(.5 + var(--pd,.3)*.5);
-  background:linear-gradient(calc(120deg + var(--mx,.5)*60deg),#ff6b8b,#ffd36b,#7dff9b,#6be3ff,#a98bff,#ff6b8b) 0 0/200% 200%;
-  -webkit-mask:radial-gradient(circle at calc(10% + var(--mx,.5)*80%) calc(10% + var(--my,.5)*80%),#000 0,rgba(0,0,0,.6) 18%,transparent 36%);mask:radial-gradient(circle at calc(10% + var(--mx,.5)*80%) calc(10% + var(--my,.5)*80%),#000 0,rgba(0,0,0,.6) 18%,transparent 36%)}
-:where(.k,.k *).ag.p8{display:none;width:6.2cqw;height:6.2cqw;margin:-3.1cqw 0 0 -3.1cqw;background:#fff;image-rendering:pixelated;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v2h2v1H3v2H2V3H0V2h2z'/%3E%3C/svg%3E") 0 0/100% 100%;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v2h2v1H3v2H2V3H0V2h2z'/%3E%3C/svg%3E") 0 0/100% 100%;
-  opacity:round(down,calc(.2 + var(--o)*.8),.27);transform:scale(round(down,calc(.6 + var(--o)*.6),.2));
-  filter:drop-shadow(.6cqw 0 0 color-mix(in srgb,var(--tc2,#ffd93d) 70%,#fff)) drop-shadow(-.6cqw 0 0 color-mix(in srgb,var(--tc2,#ffd93d) 70%,#fff))}
-:where(.k,.k *).ag.p8.big{width:9.3cqw;height:9.3cqw;margin:-4.65cqw 0 0 -4.65cqw}
-:where(.k,.k *).k.th-dsky .ag.p8{display:block}
-:where(.k,.k *).k.th-dsky .ob .spl,:where(.k,.k *).k.th-dsky .ob .spf{display:none}
-:where(.k,.k *).k.sm .ag.p8{display:none!important}
+:where(.k,.k *).k .ob:has(>.hdx),:where(.k,.k *).k .ob:has(>.pns){z-index:4}
+:where(.k,.k *).ob .pns{inset:0;--lx:calc(8% + var(--mx,.5)*84%);--ly:calc(8% + var(--my,.5)*84%);
+  background:radial-gradient(circle,var(--dc) 0 var(--r),transparent calc(var(--r) + .12cqw)) 0 0/3.2cqw 3.2cqw}
+:where(.k,.k *).ob .pns.s{--dc:rgba(0,0,0,.45);--r:.95cqw;translate:calc((var(--mx,.5) - .5)*-1.1cqw) calc((var(--my,.5) - .5)*-1.1cqw + .35cqw);filter:blur(.15cqw);
+  -webkit-mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,rgba(0,0,0,.6) 16%,transparent 34%);mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,rgba(0,0,0,.6) 16%,transparent 34%)}
+:where(.k,.k *).ob .pns.l1{--dc:rgba(255,255,255,.32);--r:.78cqw;-webkit-mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,#000 18%,transparent 36%);mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,#000 18%,transparent 36%)}
+:where(.k,.k *).ob .pns.l2{--dc:rgba(255,255,255,.55);--r:1cqw;-webkit-mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,#000 9%,transparent 22%);mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,#000 9%,transparent 22%)}
+:where(.k,.k *).ob .pns.l3{--dc:#fff;--r:1.2cqw;filter:drop-shadow(0 0 .5cqw rgba(255,255,255,.9));-webkit-mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,#000 3%,transparent 11%);mask:radial-gradient(circle at var(--lx) var(--ly),#000 0,#000 3%,transparent 11%)}
+:where(.k,.k *).ob .pns{opacity:calc(.55 + var(--pd,.3)*.45)}
+:where(.k,.k *).ob .prp{display:none;inset:0;--lx:calc(8% + var(--mx,.5)*84%);--ly:calc(8% + var(--my,.5)*84%);image-rendering:pixelated}
+:where(.k,.k *).ob .prp.s{background:rgba(0,0,0,.7);-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;translate:calc((var(--mx,.5) - .5)*-1.8cqw) calc((var(--my,.5) - .5)*-1.8cqw + .9cqw);
+  clip-path:circle(28% at var(--lx) var(--ly))}
+:where(.k,.k *).ob .prp.l1{background:rgba(255,255,255,.5);mix-blend-mode:screen;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;clip-path:circle(28% at var(--lx) var(--ly));translate:0 -.2cqw}
+:where(.k,.k *).ob .prp.l2{background:rgba(255,255,255,.75);mix-blend-mode:screen;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;clip-path:circle(14% at var(--lx) var(--ly));translate:0 -.45cqw;filter:drop-shadow(0 0 .4cqw rgba(255,255,255,.7))}
+:where(.k,.k *).k.th-dsky .ob .pns{display:none}
+:where(.k,.k *).k.th-dsky .ob .prp{display:block}
+:where(.k,.k *).k.sm .ob .pns,:where(.k,.k *).k.sm .ob .prp{display:none!important}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

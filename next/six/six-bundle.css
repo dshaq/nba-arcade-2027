@@ -905,7 +905,14 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).nsov.sky .skn{transform:translate(calc((var(--mx,.5) - .5)*-22px),calc((var(--my,.5) - .5)*-22px))}
 :where(.k,.k *).nsov.sky .skp{display:none;transform:translate(calc((var(--mx,.5) - .5)*-34px),calc((var(--my,.5) - .5)*-30px))}
 :where(.k,.k *).nsov.sky .shoot{display:none}
-:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.sky .skp,:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.sky .shoot{display:block}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.sky .shoot{display:block}
+:where(.k,.k *).nsov.sky .skx{display:none}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.sky .skx{display:block;transform:translate(calc((var(--mx,.5) - .5)*-16px),calc((var(--my,.5) - .5)*-16px))}
+:where(.k,.k *).nsov.sky .skx circle{animation:k6-sktw 2.8s ease-in-out infinite;animation-delay:var(--d)}
+:where(.k,.k *).nsov.sky .skx circle:nth-child(4n){fill:color-mix(in srgb,var(--thA,#ff4fd8) 55%,#fff);filter:drop-shadow(0 0 1px var(--thA,#ff4fd8))}
+:where(.k,.k *).nsov.sky .skx circle:nth-child(4n+1){fill:color-mix(in srgb,var(--thB,#3cf) 55%,#fff);filter:drop-shadow(0 0 1px var(--thB,#3cf))}
+:where(.k,.k *).nsov.sky .skx circle:nth-child(4n+2){fill:#ffd98a;filter:drop-shadow(0 0 1px #ffb020)}
+:where(.k,.k *).nsov.sky .skx circle:nth-child(4n+3){fill:#9fd4ff;filter:drop-shadow(0 0 1px #4aa8ff)}
 :where(.k,.k *).nsov.sky .rng{fill:none;stroke:color-mix(in srgb,var(--thB,#3cf) 50%,#fff);stroke-width:1;opacity:.9}
 :where(.k,.k *).nsov.sky .rng.f{stroke-width:1.1}
 :where(.k,.k *).nsov.sky .pl1{transform-box:fill-box;transform-origin:center;transform:rotate(-18deg)}

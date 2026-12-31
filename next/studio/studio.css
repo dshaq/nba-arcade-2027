@@ -827,7 +827,14 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .nsov.sky .skp{display:none;transform:translate(calc((var(--mx,.5) - .5)*-34px),calc((var(--my,.5) - .5)*-30px))}
 .nsov.sky .shoot{display:none}
 /* Nightclub one-ups it: planets, a ringed one, a moon, a nebula, and now and then a shooting star */
-.k.th-ns:not(.ns-solid) .nsov.sky .skp,.k.th-ns:not(.ns-solid) .nsov.sky .shoot{display:block}
+/* Dec 31 (Dave): no planets after all; Nightclub just has more stars, some of them coloured, and the odd shooting star */
+.k.th-ns:not(.ns-solid) .nsov.sky .shoot{display:block}
+.nsov.sky .skx{display:none}.k.th-ns:not(.ns-solid) .nsov.sky .skx{display:block;transform:translate(calc((var(--mx,.5) - .5)*-16px),calc((var(--my,.5) - .5)*-16px))}
+.nsov.sky .skx circle{animation:sktw 2.8s ease-in-out infinite;animation-delay:var(--d)}
+.nsov.sky .skx circle:nth-child(4n){fill:color-mix(in srgb,var(--thA,#ff4fd8) 55%,#fff);filter:drop-shadow(0 0 1px var(--thA,#ff4fd8))}
+.nsov.sky .skx circle:nth-child(4n+1){fill:color-mix(in srgb,var(--thB,#3cf) 55%,#fff);filter:drop-shadow(0 0 1px var(--thB,#3cf))}
+.nsov.sky .skx circle:nth-child(4n+2){fill:#ffd98a;filter:drop-shadow(0 0 1px #ffb020)}
+.nsov.sky .skx circle:nth-child(4n+3){fill:#9fd4ff;filter:drop-shadow(0 0 1px #4aa8ff)}
 .nsov.sky .rng{fill:none;stroke:color-mix(in srgb,var(--thB,#3cf) 50%,#fff);stroke-width:1;opacity:.9}
 .nsov.sky .rng.f{stroke-width:1.1}
 .nsov.sky .pl1{transform-box:fill-box;transform-origin:center;transform:rotate(-18deg)}

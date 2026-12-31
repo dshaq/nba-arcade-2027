@@ -100,9 +100,9 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
 /* OVERLAYS (round 3): one row per card type, a SLOW overlay then three TILT ones. Shared by the tab and COPY PICKS. */
 /* Dec 18 round 4: Dave's 14 keeps stay; the cuts are swapped for two NEW tilt ideas each on Starter, Neon, Ink and Mosaic */
 /* Dec 18 (Dave, card by card): each row is the reward order, 1 → 3 */
-const OVX_ROWS=[['STARTER','base',['drift','holodots2','pinscreen']],['NEON','nsb',['embers','checkpixels','checkpop']],['ICE','icec',['snowfall','diamond','flakes2']],
+const OVX_ROWS=[['STARTER','base',['drift','holodots2','rvholo','ripple','depth']],['NEON','nsb',['embers','checkpixels','checkpop']],['ICE','icec',['snowfall','diamond','flakes2']],
   ['INK','ink',['inkdust','inkglint','inkfoil']],['MOSAIC','mosaic',['motes','prismg','rainbowpanes']],['GOLD','gold',['goldrift','glints','glitter']]];
-const OVX_NEW=new Set(['pinscreen','checkpixels','checkpop','flakes2','inkdust','rainbowpanes']);
+const OVX_NEW=new Set(['rvholo','ripple','depth','checkpixels','checkpop','flakes2','inkdust','rainbowpanes']);
 const OVX_ITEMS=OVX_ROWS.flatMap(([n,,ks])=>ks.map(k=>[n.toLowerCase()+':'+k, n+' · '+(((OVL.find(o=>o[0]===k)||[])[1])||k.toUpperCase())]));
 const SECTIONS=[['shx','SHINY IDEAS',[...SIX.CLUB_IDEAS.map(([k,n])=>['club:'+k,'NIGHTCLUB · '+n]),...SIX.MOSAIC_IDEAS.map(([k,n])=>['mosaic:'+k,'MOSAIC SHINY · '+n])]],['ovx','OVERLAYS (TILT + SLOW)',OVX_ITEMS],['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 
@@ -304,7 +304,7 @@ const VIEW={
    <div class="chips">${OVX_ROWS.map(([c])=>`<button class="${c===ct?'on':''}" data-oc="${c}">${c}</button>`).join('')}</div>
    <div class="chips">${pl.map(i=>`<button class="${i===p?'on':''}" data-op="${i}">${PLAYERS[i][1].toUpperCase()}</button>`).join('')}</div>
    ${pair('', n+' · NO OVERLAY', 'How every '+n.toLowerCase()+' card starts.', '')}
-   ${ks.map((k,i)=>pair(k, `<span class="rk">REWARD ${i+1} · ${SLOW.has(k)?'SLOW':'TILT'} ·</span> ${O(k)[1]}${OVX_NEW.has(k)?' <b style="color:#39ff6a;font-weight:normal">NEW</b>':''}`, desc(k), 'ovx:'+n.toLowerCase()+':'+k)).join('')}`;
+   ${ks.map((k,i)=>pair(k, `<span class="rk">REWARD ${ks.length>3&&i>=2?'3 · OPTION '+'ABCDE'[i-2]:i+1} · ${SLOW.has(k)?'SLOW':'TILT'} ·</span> ${O(k)[1]}${OVX_NEW.has(k)?' <b style="color:#39ff6a;font-weight:normal">NEW</b>':''}`, desc(k), 'ovx:'+n.toLowerCase()+':'+k)).join('')}`;
   pane.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{ MIX.oxp=+b.dataset.op; const y=scrollY; draw(); scrollTo(0,y); });
   pane.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{ MIX.oxc=b.dataset.oc; draw(); scrollTo(0,0); }); },
  six(){ const pl=PLAYERS.map((_,i)=>i).filter(i=>i!==EDI), p=MIX.sp??0, D=SIX.DES;

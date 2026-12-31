@@ -344,6 +344,13 @@ const OVL=[
  /* ── Dec 18 round 5 (Dave's card-by-card notes) ── */
  ['holodots2','HOLO DOTS','The Starter card\'s own background dots light up in rainbow colours where the light hits, a band sweeping across them as you tilt.',
    ()=>({back:`<i class="hdg"></i><i class="hdx" style="--m:${ARC_LIT}"></i>`})],   /* Dec 31: on Arcade the backdrop's own pixels light up instead */
+ /* Dec 31 · three new tries for reward 3, each working with the background itself (Starter vs Arcade picked by CSS) */
+ ['rvholo','REVERSE HOLO','Like a reverse-holo Pokémon card: the background turns to rainbow foil as you tilt, a band of colour sliding across it, while he stays matte. Starter: smooth foil with fine diagonal lines. Arcade: the rainbow is cut into hard 8-bit colour stripes that land on the backdrop\'s own pixels.',
+   ()=>({back:`<i class="rvh"></i><i class="rvh ln"></i><i class="rvx" style="--m:${ARC_ALL}"></i>`})],
+ ['ripple','DOT RIPPLE','Rings of light ripple outward through the background from where the light hits, and follow your tilt. Starter: soft rings that light up the dots as they pass. Arcade: hard-edged rings that step outward pixel by pixel, like an 8-bit shockwave.',
+   ()=>({back:`<i class="rpl"></i><i class="rpx" style="--m:${ARC_ALL}"></i>`})],
+ ['depth','PARALLAX DEPTH','The background gets depth, like looking into a box. Starter: two more layers of dots, big and dim far back, small and bright up close, slide against each other as you tilt. Arcade: old-school parallax scrolling, big blocky pixels far back and small pixels up front, moving in pixel steps.',
+   ()=>({back:`<i class="dpl f"></i><i class="dpl n"></i><i class="dpx f" style="--m:${ARC_ALL}"></i><i class="dpx n" style="--m:${ARC_ALL}"></i>`})],
  ['pinscreen','PINSCREEN','The background itself comes alive. Starter: its dots swell and rise toward you around the light, like a pinscreen, casting little shadows, and the bulge follows your tilt. Arcade: its pixels lift off the backdrop as raised blocks around the light, each throwing a hard 8-bit shadow.',
    ()=>({back:`<i class="pns s"></i><i class="pns l1"></i><i class="pns l2"></i><i class="pns l3"></i><i class="prp s" style="--m:${ARC_ALL}"></i><i class="prp l1" style="--m:${ARC_ALL}"></i><i class="prp l2" style="--m:${ARC_ALL}"></i>`})],
  ['checkpixels','PIXEL LIGHTS','Neon pixels set inside the dark squares of the checkerboard. A band of them lights up and runs across the card as you tilt, filling the empty squares.',

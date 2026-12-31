@@ -776,6 +776,46 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).k.th-dsky .ob .pns{display:none}
 :where(.k,.k *).k.th-dsky .ob .prp{display:block}
 :where(.k,.k *).k.sm .ob .pns,:where(.k,.k *).k.sm .ob .prp{display:none!important}
+:where(.k,.k *).k .ob:has(>.rvh),:where(.k,.k *).k .ob:has(>.rpl),:where(.k,.k *).k .ob:has(>.dpl){z-index:4}
+:where(.k,.k *).k.sm .ob .rvh,:where(.k,.k *).k.sm .ob .rvx,:where(.k,.k *).k.sm .ob .rpl,:where(.k,.k *).k.sm .ob .rpx,:where(.k,.k *).k.sm .ob .dpl,:where(.k,.k *).k.sm .ob .dpx{display:none!important}
+:where(.k,.k *).ob .rvx,:where(.k,.k *).ob .rpx,:where(.k,.k *).ob .dpx{display:none}
+:where(.k,.k *).k.th-dsky .ob .rvh,:where(.k,.k *).k.th-dsky .ob .rpl,:where(.k,.k *).k.th-dsky .ob .dpl{display:none}
+:where(.k,.k *).k.th-dsky .ob .rvx,:where(.k,.k *).k.th-dsky .ob .rpx,:where(.k,.k *).k.th-dsky .ob .dpx{display:block}
+:where(.k,.k *).ob .rvh{inset:0;mix-blend-mode:color-dodge;opacity:calc(.35 + var(--pd,.3)*.55);
+  background:linear-gradient(calc(115deg + var(--my,.5)*20deg),#ff4d6d,#ffb84d,#f5ff4d,#4dff9a,#4dd8ff,#7b5cff,#ff4dd2,#ff4d6d) calc(var(--mx,.5)*100%) 0/300% 100%;
+  -webkit-mask:linear-gradient(calc(100deg + var(--my,.5)*30deg),rgba(0,0,0,.25) calc(var(--mx,.5)*120% - 45%),#000 calc(var(--mx,.5)*120% - 15%),rgba(0,0,0,.25) calc(var(--mx,.5)*120% + 20%));
+  mask:linear-gradient(calc(100deg + var(--my,.5)*30deg),rgba(0,0,0,.25) calc(var(--mx,.5)*120% - 45%),#000 calc(var(--mx,.5)*120% - 15%),rgba(0,0,0,.25) calc(var(--mx,.5)*120% + 20%))}
+:where(.k,.k *).ob .rvh.ln{mix-blend-mode:overlay;opacity:calc(.2 + var(--pd,.3)*.4);background:repeating-linear-gradient(45deg,rgba(255,255,255,.7) 0 .25cqw,transparent .25cqw 1.1cqw) calc(var(--mx,.5)*4cqw) 0}
+:where(.k,.k *).ob .rvx{inset:0;mix-blend-mode:screen;opacity:calc(.55 + var(--pd,.3)*.45);image-rendering:pixelated;
+  background:linear-gradient(calc(115deg + var(--my,.5)*20deg),#ff3d5a 0 14%,#ff9f1a 14% 28%,#ffe14d 28% 42%,#39ff6a 42% 56%,#3cc4ff 56% 70%,#7b5cff 70% 84%,#ff3df2 84% 100%) calc(var(--mx,.5)*100%) 0/300% 100%;
+  -webkit-mask:var(--m) 0 0/100% 100%,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*120% - 42%),#000 calc(var(--mx,.5)*120% - 30%),#000 calc(var(--mx,.5)*120% - 2%),transparent calc(var(--mx,.5)*120% + 10%));
+  -webkit-mask-composite:source-in;
+  mask:var(--m) 0 0/100% 100%,linear-gradient(calc(100deg + var(--my,.5)*30deg),transparent calc(var(--mx,.5)*120% - 42%),#000 calc(var(--mx,.5)*120% - 30%),#000 calc(var(--mx,.5)*120% - 2%),transparent calc(var(--mx,.5)*120% + 10%));
+  mask-composite:intersect}
+@property --rp{syntax:'<length-percentage>';inherits:false;initial-value:0%}
+:where(.k,.k *).ob .rpl,:where(.k,.k *).ob .rpx{inset:0;--lx:calc(8% + var(--mx,.5)*84%);--ly:calc(8% + var(--my,.5)*84%)}
+:where(.k,.k *).ob .rpl{background:radial-gradient(circle,#fff 0 .85cqw,transparent .98cqw) 0 0/3.2cqw 3.2cqw;filter:drop-shadow(0 0 .6cqw #fff);opacity:1;
+  -webkit-mask-image:repeating-radial-gradient(circle at var(--lx) var(--ly),transparent 0,transparent var(--rp),#000 calc(var(--rp) + 3%),transparent calc(var(--rp) + 7%),transparent calc(var(--rp) + 15%)),radial-gradient(circle at var(--lx) var(--ly),#000 0,rgba(0,0,0,.5) 35%,transparent 62%);
+  -webkit-mask-composite:source-in;
+  mask-image:repeating-radial-gradient(circle at var(--lx) var(--ly),transparent 0,transparent var(--rp),#000 calc(var(--rp) + 3%),transparent calc(var(--rp) + 7%),transparent calc(var(--rp) + 15%)),radial-gradient(circle at var(--lx) var(--ly),#000 0,rgba(0,0,0,.5) 35%,transparent 62%);
+  mask-composite:intersect;animation:k6-rpgo 2.4s linear infinite}
+@keyframes k6-rpgo{to{--rp:15%}}
+:where(.k,.k *).ob .rpx{background:color-mix(in srgb,var(--tc,#ffd93d) 25%,#fff);mix-blend-mode:screen;image-rendering:pixelated;opacity:calc(.6 + var(--pd,.3)*.4);
+  -webkit-mask:var(--m) 0 0/100% 100%,repeating-radial-gradient(circle at var(--lx) var(--ly),transparent 0 var(--rp),#000 var(--rp) calc(var(--rp) + 4%),transparent calc(var(--rp) + 4%) calc(var(--rp) + 16%)),radial-gradient(circle at var(--lx) var(--ly),#000 0 30%,transparent 30.5%);
+  -webkit-mask-composite:source-in,source-in;
+  mask:var(--m) 0 0/100% 100%,repeating-radial-gradient(circle at var(--lx) var(--ly),transparent 0 var(--rp),#000 var(--rp) calc(var(--rp) + 4%),transparent calc(var(--rp) + 4%) calc(var(--rp) + 16%)),radial-gradient(circle at var(--lx) var(--ly),#000 0 30%,transparent 30.5%);
+  mask-composite:intersect,intersect;animation:k6-rpgo2 2s steps(8) infinite}
+@keyframes k6-rpgo2{to{--rp:16%}}
+:where(.k,.k *).ob .dpl{inset:-12%}
+:where(.k,.k *).ob .dpl.f{background:radial-gradient(circle,rgba(255,255,255,.12) 0 1cqw,transparent 1.12cqw) 0 0/6.4cqw 6.4cqw;translate:calc((var(--mx,.5) - .5)*5cqw) calc((var(--my,.5) - .5)*5cqw);filter:blur(.25cqw)}
+:where(.k,.k *).ob .dpl.n{background:radial-gradient(circle,rgba(255,255,255,.55) 0 .3cqw,transparent .38cqw) 1.1cqw 1.1cqw/2.2cqw 2.2cqw;translate:calc((var(--mx,.5) - .5)*-6cqw) calc((var(--my,.5) - .5)*-6cqw);
+  -webkit-mask:radial-gradient(ellipse at 50% 45%,transparent 25%,#000 70%);mask:radial-gradient(ellipse at 50% 45%,transparent 25%,#000 70%)}
+:where(.k,.k *).ob .dpx{inset:-12%;image-rendering:pixelated}
+:where(.k,.k *).ob .dpx.f{background:rgba(0,0,0,.28);-webkit-mask:var(--m) 0 0/50% 50%;mask:var(--m) 0 0/50% 50%;opacity:.6;
+  translate:calc(round(nearest,(var(--mx,.5) - .5)*6cqw,1.8cqw)) calc(round(nearest,(var(--my,.5) - .5)*6cqw,1.8cqw));-webkit-mask-size:400% 400%;mask-size:400% 400%}
+:where(.k,.k *).ob .dpx.n{background:rgba(255,255,255,.55);mix-blend-mode:overlay;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;
+  translate:calc(round(nearest,(var(--mx,.5) - .5)*-5cqw,.9cqw)) calc(round(nearest,(var(--my,.5) - .5)*-5cqw,.9cqw));
+  clip-path:inset(0 0 0 0);-webkit-mask-image:var(--m),radial-gradient(ellipse at 50% 45%,transparent 30%,#000 72%);-webkit-mask-composite:source-in;mask-image:var(--m),radial-gradient(ellipse at 50% 45%,transparent 30%,#000 72%);mask-composite:intersect;-webkit-mask-size:100% 100%,100% 100%;mask-size:100% 100%,100% 100%}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

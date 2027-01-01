@@ -599,6 +599,14 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ob .isp{inset:0;background:var(--g) 0 0/20cqw 20cqw;image-rendering:pixelated;mix-blend-mode:screen;background-position:calc(var(--mx,.5)*-5cqw) calc(var(--my,.5)*-5cqw);
   -webkit-mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;mask:var(--inkM,linear-gradient(#000,#000)) 0 0/100% 100%;opacity:calc(.3 + var(--pd,.3)*.9)}
 .k.o-inkfoil .ovl,.k.o-inkglint .ovl{-webkit-mask-image:none;mask-image:none}
+/* Jan 1 (Dave): on MARBLE the big pool of his secondary colour BECOMES the foil / the sparkle (the black streaks stay) */
+.k.ink-alt .ob .ifo{-webkit-mask:var(--inkMp) 0 0/100% 100%;mask:var(--inkMp) 0 0/100% 100%;mix-blend-mode:normal;opacity:1;
+  --f0:color-mix(in srgb,var(--tc2,#f58426) 62%,#000);--f1:var(--tc2,#f58426);--f2:color-mix(in srgb,var(--tc2,#f58426) 62%,#fff);--f3:color-mix(in srgb,var(--tc2,#f58426) 15%,#fff);
+  background:repeating-linear-gradient(55deg,rgba(255,255,255,.1) 0 .4cqw,transparent .4cqw 1.1cqw),
+    linear-gradient(calc(110deg + var(--mx,.5)*70deg),var(--f0) 0%,var(--f1) 14%,var(--f2) 24%,var(--f3) 27%,var(--f2) 30%,var(--f1) 40%,var(--f0) 55%,var(--f1) 68%,var(--f2) 77%,var(--f3) 80%,var(--f2) 83%,var(--f1) 92%,var(--f0) 100%) calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)/260% 260%}
+.k.ink-alt .ob .isp{-webkit-mask:var(--inkMp) 0 0/100% 100%;mask:var(--inkMp) 0 0/100% 100%;mix-blend-mode:normal;opacity:1;image-rendering:pixelated;
+  background:var(--g2) calc(var(--mx,.5)*-8cqw) calc(var(--my,.5)*-8cqw)/13cqw 13cqw,var(--g) calc(var(--mx,.5)*-4cqw) calc(var(--my,.5)*-4cqw)/20cqw 20cqw,color-mix(in srgb,var(--tc2,#f58426) 78%,#000)}
+.k.ink-alt .ob .isp::after{content:'';position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(calc(120deg + var(--mx,.5)*40deg),transparent 35%,color-mix(in srgb,var(--tc2,#f58426) 40%,#fff) 48%,transparent 60%) calc(var(--mx,.5)*100%) 0/250% 100%;opacity:.55}
 /* lit panes: glass shards that light at their angle */
 .ag.pn{width:var(--w);height:calc(var(--w)*.8);margin:calc(var(--w)*-.4) 0 0 calc(var(--w)*-.5);rotate:var(--r);clip-path:var(--cp);background:radial-gradient(circle at 40% 35%,#fff,var(--c) 60%);mix-blend-mode:screen;opacity:calc(.1 + var(--o)*.9)}
 /* sunbeams: angle follows the tilt */

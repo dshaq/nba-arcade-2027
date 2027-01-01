@@ -440,10 +440,10 @@ const OVL=[
    ()=>({front:`<i class="nsb2"></i><i class="nsb2 t"></i>`})],
  ['signs','NEON SIGNS','Little neon signs behind him (a bolt, a star, a ball, a crown) that switch on when you tilt to them.',
    ()=>({back:scatter(6,i=>{ const P=[[14,14],[84,12],[10,50],[88,46],[18,80],[82,78]][i]; return ag(P[0],P[1],[.15,.85,.3,.7,.45,.6][i],[.2,.25,.55,.5,.85,.8][i],2.6,`nsg ${['bolt','star','ball','crown','bolt','star'][i]}${i%2?' m':''}`); })})],
- ['inkfoil','INK FOIL','The marbled streaks pick up an oil-slick rainbow as you tilt, sliding through the colours like light on wet ink. (Ink only)',
+ ['inkfoil','INK FOIL','The marbled streaks pick up a foil shine in his team colours as you tilt, like light on wet ink. On Marble the whole colour pool turns to foil. (Ink only)',
    ()=>({back:`<i class="ifo"></i>`})],
- ['inkglint','STREAK SPARKLE','Fine sparkles that live only in the marbled streaks, catching the light at their own angles as you tilt. (Ink only)',
-   ()=>({back:`<i class="isp" style="--g:${pxField(97,120,['#fff','#e8eef8','#cfd8ea'],48,48)}"></i>`})],
+ ['inkglint','STREAK SPARKLE','Fine sparkles that live only in the marbled streaks, catching the light at their own angles as you tilt. On Marble the whole colour pool turns to glitter. (Ink only)',
+   ()=>({back:`<i class="isp" style="--g:${pxField(97,120,['#fff','#e8eef8','#cfd8ea'],48,48)};--g2:${pxField(113,150,['#fff','rgba(255,255,255,.7)','rgba(255,240,220,.85)'],40,40)}"></i>`})],
  ['panes','LIT PANES','Shards of coloured glass behind him that light up one by one as you tilt, as if each pane catches the sun in turn.',
    ()=>({back:scatter(16,i=>ag(rnd(4,96),rnd(4,94),rnd(.05,.95),rnd(.05,.95),3,`pn" style="--w:${rnd(9,16).toFixed(1)}cqw;--r:${rnd(0,180)|0}deg;--c:${i%3===0?'#fff':i%2?'var(--thA,#9cf)':'var(--thB,#fc9)'};--cp:${['polygon(0 0,100% 18%,80% 100%,10% 75%)','polygon(20% 0,100% 30%,70% 100%,0 60%)','polygon(0 30%,60% 0,100% 70%,30% 100%)','polygon(50% 0,100% 50%,50% 100%,0 50%)'][i%4]}`))})],
  ['sunbeam','SUNBEAM','Shafts of sunlight through the glass. Their angle swings with your tilt and they brighten the further you lean.',
@@ -1464,12 +1464,15 @@ function marbleStill(t,v,alt){ return memo('mS'+v+(alt?'a':'')+t,()=>{ const D=m
   g.putImageData(im,0,0); return c.toDataURL(); }); }
 function marbleMask(t){ return memo('mM'+t,()=>{ const D=marbleD(t), W2=IKW*2; const c=document.createElement('canvas'); c.width=IKW; c.height=IKH; const g=c.getContext('2d'), im=g.createImageData(IKW,IKH), d=im.data;
   for(let i=0;i<IKW*IKH;i++){ const x=i%IKW, y=(i/IKW)|0, v=D[(((y*.9+IKH*.05)*2)|0)*W2+(((x*.9+IKW*.05)*2)|0)]; d[i*4]=d[i*4+1]=d[i*4+2]=255; d[i*4+3]=v>.7?255:v>.2?110:0; } g.putImageData(im,0,0); return c.toDataURL(); }); }
+/* Jan 1 (Dave): the pool (not the streaks), for Marble's Foil and Streak Sparkle */
+function marbleMaskPool(t){ return memo('mMp'+t,()=>{ const D=marbleD(t), W2=IKW*2; const c=document.createElement('canvas'); c.width=IKW; c.height=IKH; const g=c.getContext('2d'), im=g.createImageData(IKW,IKH), d=im.data;
+  for(let i=0;i<IKW*IKH;i++){ const x=i%IKW, y=(i/IKW)|0, v=D[(((y*.9+IKH*.05)*2)|0)*W2+(((x*.9+IKW*.05)*2)|0)]; d[i*4]=d[i*4+1]=d[i*4+2]=255; d[i*4+3]=v<.2?255:v<.45?140:v<.7?40:0; } g.putImageData(im,0,0); return c.toDataURL(); }); }
 const INK_VARS=[['classic','CLASSIC','Black ink rings on cream with a clean black glossy frame. ✦ Shiny: the ink and the frame in a deep, dark version of his team colour.','Ink and frame in a deep, dark version of his team colour.'],
  ['swap','SWAPPED FRAMES','Classic with the frames swapped: the regular card gets the dark team-colour frame, the ✦ shiny gets the black one.','Dark team-colour ink on cream, black frame.'],
  ['inverse','INVERSE','Flipped: a black pool with his team colour in the streaks; the name plate is frosted glass with the ink carrying on underneath it, dark lettering like Blackout. ✦ Shiny: his team\'s secondary colour as the pool, with black streaks.','His team\'s secondary colour as the pool, black streaks, the same frosted plate.']];
 const inkDes=(v,alt)=>{ const f=P=>{ const C=inkScheme(P.t,v,alt), fr=css(C.f), pl=css(C.pl||C.f);
     const art=L('inkart',marbleStill(P.t,v,alt));   // Dec 17: still again (the live pool didn't work)
-    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${fr};--inkP:${pl};--inkM:url(${marbleMask(P.t)})`+(v==='inverse'?`;--inkPl:url(${marblePlate(P.t,v,alt)})`:''), art, over:'<i class="ish"></i>'}; };
+    return {cls:'th th-ink ink-'+v+(alt?' ink-alt':''), vars:`--inkC:${fr};--inkP:${pl};--inkM:url(${marbleMask(P.t)})`+(alt?`;--inkMp:url(${marbleMaskPool(P.t)})`:'')+(v==='inverse'?`;--inkPl:url(${marblePlate(P.t,v,alt)})`:''), art, over:'<i class="ish"></i>'}; };
   if(alt) f._alt=false; return f; };
 /* ── the designs ── */
 const L=(cls,u,extra='')=>`<i class="thl ${cls}" style="background-image:url(${u});${extra}"></i>`;

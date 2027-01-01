@@ -108,7 +108,7 @@ const FACET={'f':['k',.26],'i':['k',0],'m':['w',.6]};
 const tone=(base,[to,f])=>f?mix(base,to,f):base;
 const inScreen=(x,y)=>TV.bars[y][x]!=='_';
 const interior=(x,y)=>inScreen(x,y)&&x>=12&&x<=26&&y>=18&&y<=27;
-function bodyCol(k){ if(BALLT[k]) return tone(PICK.ball,BALLT[k]); if(FACET[k]) return tone(PICK.face,FACET[k]); if(FRAMET[k]) return tone(PICK.frame,FRAMET[k]); return col(k); }
+function bodyCol(k){ if(BALLT[k]) return tone(PICK.ball,BALLT[k]); if(FACET[k]) return tone(PICK.frame,FRAMET['3']); if(FRAMET[k]) return tone(PICK.frame,FRAMET[k]); return col(k); }
 function faceCol(k,x,y){ if(k==='.'||k==='n'){ const inEye=y>=EY0&&y<=EY1&&EYES.some(([a,b])=>x>=a&&x<=b); return inEye&&lum(PICK.eyes)>.6?'#040509':'#ffffff'; } if(FACET[k]) return tone(PICK.face,FACET[k]); if(k==='0'&&interior(x,y)) return PICK.eyes; return bodyCol(k); }
 function barCol(k){ const c=col(k); if(PICK.bars==='classic') return c; const L=lum(c); return L>.85?mix(PICK.face,'w',.7):L<.12?'#05060a':mix(PICK.face,L<.5?'k':'w',L<.5?(.5-L)*1.3:(L-.5)*1.2); }
 const BLK=col('0'); let BLUE=ORIG.face;

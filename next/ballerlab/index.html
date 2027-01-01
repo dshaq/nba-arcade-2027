@@ -118,25 +118,6 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
 </section>
 
 <section class="box">
-  <h2>CLOWN</h2>
-  <div class="hero">
-    <div class="stage" id="cstage"><canvas id="cbig"></canvas><div class="tap">TAP THE NOSE</div></div>
-    <div class="bio">
-      <div class="nm">CLOWN</div>
-      <div class="tag">Honk if you like buckets.</div>
-      <div class="st" id="cst">CLOWNING</div>
-      <div class="bar" id="cbar">
-        <button type="button" data-cg="honk">HONK</button>
-        <button type="button" data-cg="laugh">LAUGH</button>
-        <button type="button" data-cg="look">LOOK AROUND</button>
-        <button type="button" data-cg="blink">BLINK</button>
-      </div>
-    </div>
-  </div>
-  <div class="sizes" id="csizes"></div>
-</section>
-
-<section class="box">
   <h2>LIGHTER MOODS · NOW vs LIGHTER</h2>
   <p class="sub" style="margin:0">These four now have a second mouth to pick in Select Your Baller, under CUSTOM · MOUTH. The original face stays the default.</p>
   <div class="moods" id="moods"></div>
@@ -400,46 +381,6 @@ requestAnimationFrame(bloop);
 document.getElementById('bstage').addEventListener('click',bIdea);
 document.getElementById('bbar').addEventListener('click',e=>{ const b=e.target.closest('[data-bg]'); if(!b) return; ({idea:bIdea,look:bLook,blink:bBlink})[b.dataset.bg](); });
 
-/* ===== CLOWN (Jan 1): honks his nose, laughs (mouth flaps, hair bounces), blinks and looks around ===== */
-const CLN={"W": 31, "H": 24, "pal": ["#000000", "#00113c", "#002a6c", "#06308d", "#0d7fca", "#1a95e0", "#41bdf3", "#88defc", "#0e6ddf", "#30a0f6", "#085bb4", "#440812", "#890019", "#b0001c", "#d50925", "#ee1934", "#fb2c40", "#fd5860", "#ffb8b9", "#ffffff", "#a2e8fe", "#2856a1"], "rows": [".............000000............", "..........i0555555500i.........", "........b2556666k665550........", ".......1566ddd666666cd50.......", "......2566cgge46666dgg550..b0..", ".l.ed0c566gjjje666djjjh52bbdg.0", ".0dgfdc666jj8jj6666j88j64cfegdc", ".0fheged66j98jj6666j88jj6egehec", "0dfffggd66j98jj6666j88jj6egdedc", "0cdfdfgd66j42jj6666j21jj6cedec0", "..0ddfd466ja1jj6666j21jj6agecc.", "..0ceel666ja1jj6dd6j21jj65dddc.", "..0cec5667j83jjcijd4a2j7652dd0.", "...0cc56666jjjjcefd4jj76652cc..", "....0a56666deeebddbddd666520...", "....0a5666dggggg00ggggd6652....", ".....25666dg00ddddd00gd6552....", ".....25666dg000000000gd552.....", "......25566egc00000cge5542.....", "......055565dgggggggd5542......", ".......055566ddddddd55520......", "........025555555555542........", "..........024444444422.........", "............00000000..........."]};
-const cc=k=>CLN.pal[CH.indexOf(k)];
-const CEYE=[[10,14],[19,23]], CEY0=5, CEY1=13, CNOSE={x0:15,x1:18,y0:11,y1:13};
-const CS=Math.max(CLN.W,CLN.H), CKS=1.18, CALL=[];
-const REDS=new Set(['b','c','d','e','f','g','h','i']);
-let cs={look:0,blink:false,honk:0,laugh:0,hair:0};
-function cCanvas(cv,scale){ cv.width=CS; cv.height=CS; if(scale){ cv.style.transform=`scale(${CKS})`; cv.style.transformOrigin='50% 75%'; } CALL.push(cv); return cv; }
-function cget(x,y){ const r=CLN.rows[y]; return r?r[x]||'.':'.'; }
-function cpaint(cv){ const c=cv.getContext('2d'); c.clearRect(0,0,CS,CS); const ox=Math.floor((CS-CLN.W)/2), oy=CS-CLN.H-1;
-  for(let y=0;y<CLN.H;y++) for(let x=0;x<CLN.W;x++){
-    let k=cget(x,y);
-    const hairL=x<6, hairR=x>24, isHair=(hairL||hairR)&&REDS.has(k);
-    let yy=y;
-    if(cs.hair && isHair) { yy=y-cs.hair; }
-    const eye=y>=CEY0&&y<=CEY1&&CEYE.find(([a,b])=>x>=a&&x<=b);
-    if(eye && REDS.has(k)) { /* nose and brows are not eye */ }
-    else if(eye){ if(cs.blink){ k = (y===10) ? '0' : '6'; }
-      else if(cs.look){ const sx=x-cs.look; k = (sx>=eye[0]&&sx<=eye[1]) ? cget(sx,y) : 'm'; } }
-    if(k==='.') continue; let h=cc(k);
-    if(cs.honk && x>=CNOSE.x0&&x<=CNOSE.x1&&y>=CNOSE.y0&&y<=CNOSE.y1 && !'4567'.includes(k)) h=mix(h,'w',cs.honk);
-    if(cs.laugh && y===15 && x>=12&&x<=20 && k==='0') h=cc('d');
-    if(cs.laugh && y===16 && x>=12&&x<=20 && k==='0') h=cc('e');
-    c.fillStyle=h; c.fillRect(x+ox,yy+oy,1,1);
-    if(cs.hair && isHair && yy!==y){ /* fill the gap the bounce leaves with the cell below (hair) */ } }
-}
-const CST=document.getElementById('cst');
-const credraw=()=>CALL.forEach(cpaint);
-function cHonk(){ CST.textContent='HONK!'; let n=0; const f=()=>{ n++; cs.honk=n%2?.55:0; credraw(); document.getElementById('cbig').style.translate = n%2 ? '0 2px' : '0 0'; if(n<4) setTimeout(f,90); else setTimeout(()=>CST.textContent='CLOWNING',500); }; f(); }
-function cLaugh(){ CST.textContent='HA HA HA!'; let n=0; const f=()=>{ n++; cs.laugh=n%2; cs.hair=n%2; credraw(); if(n<8) setTimeout(f,130); else { cs.laugh=0; cs.hair=0; credraw(); setTimeout(()=>CST.textContent='CLOWNING',400); } }; f(); }
-function cLook(){ cs.look=-1; credraw(); setTimeout(()=>{ cs.look=1; credraw(); },600); setTimeout(()=>{ cs.look=0; credraw(); },1200); }
-function cBlink(){ cs.blink=true; credraw(); setTimeout(()=>{ cs.blink=false; credraw(); },150); }
-cCanvas(document.getElementById('cbig'));
-{ const Z=document.getElementById('csizes'); [24,34,48,72,120].forEach(s=>{ const f=document.createElement('figure'); const cv=document.createElement('canvas'); cv.style.height=s+'px'; cv.style.width=s+'px'; f.appendChild(cv); const cap=document.createElement('figcaption'); cap.textContent=s+'PX'; f.appendChild(cap); Z.appendChild(f); cCanvas(cv,true); }); }
-{ const d=document.createElement('div'); d.className='tile'; const cv=document.createElement('canvas'); d.appendChild(cv); T.insertBefore(d,T.children[7]||null); cCanvas(cv,true); }
-credraw();
-(function cidle(){ const r=Math.random(); (r<.3?cHonk:r<.55?cLaugh:r<.8?cLook:cBlink)(); setTimeout(cidle,3200+Math.random()*3500); })();
-setInterval(()=>{ if(!cs.laugh) cBlink(); },4100);
-document.getElementById('cstage').addEventListener('click',cHonk);
-document.getElementById('cbar').addEventListener('click',e=>{ const b=e.target.closest('[data-cg]'); if(!b) return; ({honk:cHonk,laugh:cLaugh,look:cLook,blink:cBlink})[b.dataset.cg](); });
 </script>
 </body>
 </html>

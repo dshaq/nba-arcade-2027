@@ -613,6 +613,8 @@ function drawBaller(cv, ch, scale, look){
   return cv;
 }
 const ballerCv = (ch, scale, look) => { const cv=document.createElement('canvas'); cv.className='px'; return drawBaller(cv, ch, scale, look); };
+/* Jan 1: a Baller drawn from someone's saved look (token), so other people show in their own colours */
+const tokCv = (tok, scale) => { const r=BB.parse(tok); if(!r) return null; const cv=document.createElement('canvas'); cv.className='px'; BB.draw(cv, r.pick, r.ch, scale); return cv; };
 const cwName = (ch,i) => ((BB.COLORWAYS[ch]||[])[i]||['—'])[0];
 const gearName = {shades:'SHADES', band:'SWEATBAND', helmet:'HELMET', visor:'VISOR'};
 
@@ -982,7 +984,7 @@ function renderInner(){
   document.querySelectorAll('#track .cvs').forEach(el=>{ const ch=document.getElementById('bigb').dataset.ch; el.appendChild(ballerCv(ch,2,JSON.parse(el.dataset.look))); });
   document.querySelectorAll('#track .un.got').forEach(el=>el.onclick=()=>{ const ch=document.getElementById('bigb').dataset.ch, me=B(ch), k=el.dataset.k, v=k==='cw'?+el.dataset.v:el.dataset.v;
     if(k==='cw') me.cw=v; else me[k] = me[k]===v ? null : v; save(); render(); });
-  document.querySelectorAll('.av[data-ch]').forEach(el=>{ if(!el.firstChild && el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild(ballerCv(el.dataset.ch,1)); });
+  document.querySelectorAll('.av[data-ch]').forEach(el=>{ if(!el.firstChild && el.dataset.ch && BB.CHARS[el.dataset.ch]) el.appendChild((el.dataset.tok&&tokCv(el.dataset.tok,1))||ballerCv(el.dataset.ch,1)); });
   (AFTER[cur]||(()=>{}))();
   nav();
   autoLineup();
@@ -1374,7 +1376,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <link rel="stylesheet" href="packflow.css?v=44"/>
 <script src="packflow.js?v=23"></script>
 <script src="nba.js?v=77" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=12"></script>
+<script src="rivals.js?v=13"></script>
 <script src="winter.js?v=10"></script>
 <script src="notes.js?v=1"></script>
 <script src="bselect.js?v=4"></script>

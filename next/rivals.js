@@ -13,14 +13,16 @@ const isLive = () => typeof LIVE!=='undefined' && LIVE.on;
 /* everyone who plays this Winter (live: the Winter draft list), and everyone else */
 function rvPeople(){
   if(!isLive()){
-    const u=TEAMS.map((t,i)=>({key:'t'+i, i, m:i===0?ME.name:t.m, team:i===0?ME.team:t.team, ch:i===0?S.active:chOf(t), me:i===0}));
+    const u=TEAMS.map((t,i)=>({key:'t'+i, i, m:i===0?ME.name:t.m, team:i===0?ME.team:t.team, ch:i===0?S.active:chOf(t), tok:i===0?(S.ballTok||''):'', me:i===0}));
     return {inn:u, out:[]};
   }
   const ls=LIVE.E('leagueState')||{}, W=LIVE.W, mid=String(LIVE.mid), mg=(ls.managers||[]).filter(m=>!m.bot);
   const chFor = m => { if(String(m.id)===mid) return S.active; const t=TEAMS.find(x=>x.mid===String(m.id)); if(t&&t.ch) return t.ch;
     const b=ls.prefs?.[m.id]?.avatar?.ball; try{ const r=b&&W.BB.parse(b); if(r?.ch) return r.ch; }catch(e){} return BB.ORDER[Number(m.id)%BB.ORDER.length]; };
   const part=new Set(((typeof WD!=='undefined'&&WD.D&&WD.D.participants)||[]).map(String));
-  const mk = m => ({key:'m'+m.id, mid:String(m.id), i:TEAMS.findIndex(t=>t.mid===String(m.id)), m:(m.display_name||'?').replace(' (CPU)',''), team:m.team_name||'', ch:chFor(m), me:String(m.id)===mid});
+  /* Jan 1 (Dave): each person's own Baller look (their colours), not the default */
+  const tokFor = (m,ch) => { const t=String(m.id)===mid ? S.ballTok : ls.prefs?.[m.id]?.avatar?.ball; try{ const r=t&&BB.parse(t); return r&&r.ch===ch ? t : ''; }catch(e){ return ''; } };
+  const mk = m => { const ch=chFor(m); return {key:'m'+m.id, mid:String(m.id), i:TEAMS.findIndex(t=>t.mid===String(m.id)), m:(m.display_name||'?').replace(' (CPU)',''), team:m.team_name||'', ch, tok:tokFor(m,ch), me:String(m.id)===mid}; };
   const all=mg.map(mk);
   if(!part.size) return {inn:all, out:[]};
   const inn=all.filter(u=>part.has(u.mid)).sort((a,b)=>(b.me-a.me)), out=all.filter(u=>!part.has(u.mid));
@@ -81,7 +83,7 @@ statsUsers = function(){
   const byName=rows=>rows.find(r=>u.me?r[1]==null:r[0]===u.m), d=byName(DSTAND), c=byName(CSTAND);
   const stat=(l,v,sub,col)=>`<div class="ust" style="--sc:${col}"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`;
   const per=5;   /* Dec 22: three rows of five; the "?" sits off to the side */
-  const tiles=[...inn.map(x=>`<button class="ut ${x.key===RV.sel?'on':''} ${x.me?'me':''}" onclick="RV.sel='${x.key}';render()"><span class="in"><span class="av" data-ch="${x.ch}"></span></span>${x.key===RV.sel?'<i class="p1">1P</i>':''}</button>`),
+  const tiles=[...inn.map(x=>`<button class="ut ${x.key===RV.sel?'on':''} ${x.me?'me':''}" onclick="RV.sel='${x.key}';render()"><span class="in"><span class="av" data-ch="${x.ch}" data-tok="${x.tok||''}"></span></span>${x.key===RV.sel?'<i class="p1">1P</i>':''}</button>`),
 ];
   /* Dec 22 (Dave): the "?" spot is off for now; we may bring it back */
   const qt=false&&out.length?`<button class="ut uq ${out.some(x=>x.key===RV.sel)?'on':''}" onclick="rvQPop()" aria-label="Members not in the Winter Run"><span class="in"><b>?</b></span></button>`:'';
@@ -92,7 +94,7 @@ statsUsers = function(){
   const nm=String(u.m||''), nsz=Math.max(12,Math.min(26,Math.floor(170/Math.max(4,nm.length)))), dc=rvCase(u);
   return `<div class="usel"><div class="ugw"><div class="ugrid2 even">${rows.map(r=>`<div class="urow" style="--per:${per}">${r.join('')}</div>`).join('')}</div></div>
     <div class="ustage" id="ustage"><span class="u1p">${u.me?'1P':'CPU'}</span>
-      <div class="uhero"><span class="av" data-ch="${u.ch}"></span></div>
+      <div class="uhero"><span class="av" data-ch="${u.ch}" data-tok="${u.tok||''}"></span></div>
       <div class="ubio"><div class="uname" style="font-size:${nsz}px">${nm}</div><div class="uteam">${String(u.team||'').toUpperCase()}</div><div class="urank">${rank?`FANTASY: ${ordinal(rank).toUpperCase()} OF ${st.length}`:(out.includes(u)?'NOT IN THE WINTER RUN':'WINTER RUN')}</div></div></div>
     <div class="ufold rv">
       <div class="ucol">
@@ -180,6 +182,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ugw{display:block}.ugrid2.even .urow{justify-content:flex-start;padding:0!important;gap:7px}.ugrid2.even{align-items:center}
 .ugrid2.even{--tw:min(46px,calc((100vw - 64px - 7px * 5) / 6));width:calc(var(--tw) * 6 + 35px);max-width:100%;margin:0 auto;display:flex;flex-direction:column;align-items:flex-start!important}
 .ugrid2.even .urow{--tw:inherit!important;width:auto;margin:0}.ugrid2.even .urow>*{width:var(--tw)!important;flex:none}.uqsp{width:var(--tw);flex:none}
+.st .ugrid2 .ut{transform:none}.st .ugrid2 .ut .p1{transform:none}
 .ugrid2 .ut.uq .in{display:grid;place-items:center}.ugrid2 .ut.uq b{transform:skewX(10deg);display:block;font-size:20px;color:var(--gold)}
 .udct{position:absolute;left:0;right:0;bottom:calc(100% + 4px);font-size:5px;color:var(--t3);text-align:center;letter-spacing:.06em;margin-bottom:6px;opacity:.8}.ugw .ugrid2{flex:1;min-width:0}.ugrid2 .urow{--tw:min(46px,calc((100% - 7px * 4) / 5.5))!important}.ugrid2 .ut .av canvas{width:32px!important;height:32px!important}
 .ugq{flex:none;width:48px;padding:8px 4px;background:#000;border:3px solid #000;box-shadow:0 0 0 2px var(--blue);border-radius:8px;display:grid;place-items:center}

@@ -957,6 +957,11 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).ob .lqs{display:none;position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 53%,transparent 60%);mix-blend-mode:screen;transform:translateX(calc((var(--mx,.5) - .5)*-60%));pointer-events:none}
 :where(.k,.k *).k.o-liquid.th-ns:not(.ns-solid) .ob .lqs{display:block}
 :where(.k,.k *).k.sm .ob .lqs{display:none!important}
+:where(.k,.k *).ob .opw i{--sq:23.7cqw;background-position:calc(35.4cqw + 23.7cqw) 39.9cqw,0 0}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzp{--lzA:var(--h);--lzE:color-mix(in srgb,var(--h) 55%,#fff);--lzC:var(--h)}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzp .f{fill:var(--h);fill-opacity:.5}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzp .d3{fill:color-mix(in srgb,var(--h) 35%,#000)}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzl line{stroke:#d9c8ff}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

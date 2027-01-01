@@ -100,12 +100,12 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
 </section>
 
 <section class="box">
-  <h2>THE BRAIN · NAME TBD</h2>
+  <h2>BIG BRAIN</h2>
   <div class="hero">
     <div class="stage" id="bstage"><canvas id="bbig"></canvas><div class="tap">TAP FOR A BIG IDEA</div></div>
     <div class="bio">
-      <div class="nm">THE BRAIN</div>
-      <div class="tag">No name yet.</div>
+      <div class="nm">BIG BRAIN</div>
+      <div class="tag">Basketball IQ off the charts.</div>
       <div class="st" id="bst">THINKING</div>
       <div class="bar" id="bbar">
         <button type="button" data-bg="idea">BIG IDEA</button>
@@ -115,6 +115,25 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
     </div>
   </div>
   <div class="sizes" id="bsizes"></div>
+</section>
+
+<section class="box">
+  <h2>CLOWN</h2>
+  <div class="hero">
+    <div class="stage" id="cstage"><canvas id="cbig"></canvas><div class="tap">TAP THE NOSE</div></div>
+    <div class="bio">
+      <div class="nm">CLOWN</div>
+      <div class="tag">Honk if you like buckets.</div>
+      <div class="st" id="cst">CLOWNING</div>
+      <div class="bar" id="cbar">
+        <button type="button" data-cg="honk">HONK</button>
+        <button type="button" data-cg="laugh">LAUGH</button>
+        <button type="button" data-cg="look">LOOK AROUND</button>
+        <button type="button" data-cg="blink">BLINK</button>
+      </div>
+    </div>
+  </div>
+  <div class="sizes" id="csizes"></div>
 </section>
 
 <section class="box">
@@ -380,6 +399,47 @@ bCanvas(document.getElementById('bbig'));
 requestAnimationFrame(bloop);
 document.getElementById('bstage').addEventListener('click',bIdea);
 document.getElementById('bbar').addEventListener('click',e=>{ const b=e.target.closest('[data-bg]'); if(!b) return; ({idea:bIdea,look:bLook,blink:bBlink})[b.dataset.bg](); });
+
+/* ===== CLOWN (Jan 1): honks his nose, laughs (mouth flaps, hair bounces), blinks and looks around ===== */
+const CLN={"W": 41, "H": 31, "pal": ["#000000", "#010a1e", "#00113c", "#440812", "#002a6c", "#890019", "#06308d", "#b0001c", "#d50925", "#085bb4", "#2856a1", "#ee1934", "#0d7fca", "#0e6ddf", "#fb2c40", "#1a95e0", "#fd5860", "#30a0f6", "#41bdf3", "#88defc", "#ffb8b9", "#a2e8fe", "#fdfefe"], "rows": ["................2444444440...............", ".............044fffffffff4440............", "............0fffiiiiiliiiffff0...........", "..........cfii5555iiiiiiii555f0..........", ".........0ffii7757iiiiiiii555f40.........", "........1fiii5eee8fciiiii7eeefff2...35...", "....87005ciiiemmmm88iiii7mmmmgff20007e0..", ".050eb775iiiimmmdmmmiiiiimmddmiic5bb8e000", ".077eb775iiiimmmdmmmiiiiimmddmiic5bb8e770", ".57bg8ee87iiimhhdmmmiiiiimmddmmmi8ee8g880", "077bbbbee7iiimhhdmmmiiiiimmddmmmi8ee78770", "0577b7bbe7iiimcc4mmmiiiiimm42mmmi78878550", ".007b7bbe7iiimcc4mmmiiiiimm42mmmi58878550", "...577bb7ciiim991mmmiiiiimm42mmmi9ee8550.", "...55888aiiiim991mmmi777imm42mmmif777750.", "...55855fiiijmd94mmm5kmm7cm64mmlif457750.", "...05755fiiijmdd6mmm5kmm7cm94mjjif45770..", "....0555fiiiiimmmmmm58bb7cmmmjiiif4550...", ".....099fiiiii777887377737778iiiif453....", ".....099fiiii7eeeeeee003eeeee7iiif40.....", ".....069fiiii7eeeeeee000eeeee8iiif40.....", "......04fiiii7ee007777777000e7iiff40.....", ".......4fiiii7ee000000000000e7fff40......", ".......04fffii88e500000005ee8fffc4.......", "........4fffii87e500000005ee7fffc0.......", "........0ffffiff7eeeeeeeee77ffcc4........", ".........0ffffiii777777777ffff440........", "..........044fffffffffffffffc40..........", "...........00fffffffffffffffc0...........", ".............200cccccccccc401............", "................44444444440.............."]};
+const cc=k=>CLN.pal[CH.indexOf(k)];
+const CEYE=[[13,19],[25,31]], CEY0=6, CEY1=17, CNOSE={x0:20,x1:24,y0:14,y1:17};
+const CS=Math.max(CLN.W,CLN.H), CKS=1.2, CALL=[];
+const REDS=new Set(['3','5','7','8','b','e','g']);
+let cs={look:0,blink:false,honk:0,laugh:0,hair:0};
+function cCanvas(cv,scale){ cv.width=CS; cv.height=CS; if(scale){ cv.style.transform=`scale(${CKS})`; cv.style.transformOrigin='50% 75%'; } CALL.push(cv); return cv; }
+function cget(x,y){ const r=CLN.rows[y]; return r?r[x]||'.':'.'; }
+function cpaint(cv){ const c=cv.getContext('2d'); c.clearRect(0,0,CS,CS); const ox=Math.floor((CS-CLN.W)/2), oy=CS-CLN.H-1;
+  for(let y=0;y<CLN.H;y++) for(let x=0;x<CLN.W;x++){
+    let k=cget(x,y);
+    const hairL=x<9, hairR=x>32, isHair=(hairL||hairR)&&REDS.has(k);
+    let yy=y;
+    if(cs.hair && isHair) { yy=y-cs.hair; }
+    const eye=y>=CEY0&&y<=CEY1&&CEYE.find(([a,b])=>x>=a&&x<=b);
+    if(eye && REDS.has(k)) { /* nose and brows are not eye */ }
+    else if(eye){ if(cs.blink){ k = (y===14) ? '0' : 'i'; }
+      else if(cs.look){ const sx=x-cs.look; k = (sx>=eye[0]&&sx<=eye[1]) ? cget(sx,y) : 'm'; } }
+    if(k==='.') continue; let h=cc(k);
+    if(cs.honk && x>=CNOSE.x0&&x<=CNOSE.x1&&y>=CNOSE.y0&&y<=CNOSE.y1 && k!=='i'&&k!=='f'&&k!=='c'&&k!=='j'&&k!=='l') h=mix(h,'w',cs.honk);
+    if(cs.laugh && y===21 && x>=15&&x<=27 && k==='0') h=cc('e');
+    if(cs.laugh && y===22 && x>=15&&x<=27 && k==='0') h=cc('7');
+    c.fillStyle=h; c.fillRect(x+ox,yy+oy,1,1);
+    if(cs.hair && isHair && yy!==y){ /* fill the gap the bounce leaves with the cell below (hair) */ } }
+}
+const CST=document.getElementById('cst');
+const credraw=()=>CALL.forEach(cpaint);
+function cHonk(){ CST.textContent='HONK!'; let n=0; const f=()=>{ n++; cs.honk=n%2?.55:0; credraw(); document.getElementById('cbig').style.translate = n%2 ? '0 2px' : '0 0'; if(n<4) setTimeout(f,90); else setTimeout(()=>CST.textContent='CLOWNING',500); }; f(); }
+function cLaugh(){ CST.textContent='HA HA HA!'; let n=0; const f=()=>{ n++; cs.laugh=n%2; cs.hair=n%2; credraw(); if(n<8) setTimeout(f,130); else { cs.laugh=0; cs.hair=0; credraw(); setTimeout(()=>CST.textContent='CLOWNING',400); } }; f(); }
+function cLook(){ cs.look=-1; credraw(); setTimeout(()=>{ cs.look=1; credraw(); },600); setTimeout(()=>{ cs.look=0; credraw(); },1200); }
+function cBlink(){ cs.blink=true; credraw(); setTimeout(()=>{ cs.blink=false; credraw(); },150); }
+cCanvas(document.getElementById('cbig'));
+{ const Z=document.getElementById('csizes'); [24,34,48,72,120].forEach(s=>{ const f=document.createElement('figure'); const cv=document.createElement('canvas'); cv.style.height=s+'px'; cv.style.width=s+'px'; f.appendChild(cv); const cap=document.createElement('figcaption'); cap.textContent=s+'PX'; f.appendChild(cap); Z.appendChild(f); cCanvas(cv,true); }); }
+{ const d=document.createElement('div'); d.className='tile'; const cv=document.createElement('canvas'); d.appendChild(cv); T.insertBefore(d,T.children[7]||null); cCanvas(cv,true); }
+credraw();
+(function cidle(){ const r=Math.random(); (r<.3?cHonk:r<.55?cLaugh:r<.8?cLook:cBlink)(); setTimeout(cidle,3200+Math.random()*3500); })();
+setInterval(()=>{ if(!cs.laugh) cBlink(); },4100);
+document.getElementById('cstage').addEventListener('click',cHonk);
+document.getElementById('cbar').addEventListener('click',e=>{ const b=e.target.closest('[data-cg]'); if(!b) return; ({honk:cHonk,laugh:cLaugh,look:cLook,blink:cBlink})[b.dataset.cg](); });
 </script>
 </body>
 </html>

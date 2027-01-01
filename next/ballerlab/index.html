@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>NBA Arcade · Baller Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"/>
+<style>
+/* BALLER LAB: preview future unlockable Ballers before they join the roster. First up: OFF-NIGHT, the TV. */
+:root{--px:'Press Start 2P',ui-monospace,monospace;--t2:#a8c0e8;--t3:#5d6c95;--gold:#ffd93d;--edge:#1e3258;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(90% 50% at 50% 0%,#14284e,#020c18 70%) fixed;color:#fff;font-family:var(--px)}
+main{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:12px;font-weight:normal;color:var(--gold)}
+p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:640px}
+.box{border:2px solid var(--edge);border-radius:10px;background:#081428;padding:16px;display:flex;flex-direction:column;gap:14px}
+.box h2{margin:0;font-size:8px;font-weight:normal;color:var(--t2)}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.stage{width:260px;max-width:100%;aspect-ratio:1;border-radius:10px;background:radial-gradient(60% 60% at 50% 55%,#1b2f5a,#07101f);display:grid;place-items:center;cursor:pointer;position:relative}
+.stage canvas{width:82%;height:82%;image-rendering:pixelated}
+.stage .tap{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:5.5px;color:var(--t3)}
+.bio{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}
+.bio .nm{font-size:16px;color:#fff}.bio .tag{font-size:6.5px;color:var(--gold);line-height:2}
+.bio .st{font-size:6px;color:var(--t3);line-height:2}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar button{font:inherit;font-size:6px;color:var(--t2);border:2px solid var(--edge);padding:9px 11px;border-radius:6px;background:#0b1a33;cursor:pointer}
+.bar button:active{border-color:var(--gold);color:var(--gold)}
+.sizes{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sizes figcaption{font-size:5px;color:var(--t3)}
+.sizes canvas{image-rendering:pixelated}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-width:520px}
+.tile{aspect-ratio:1;border:2px solid var(--edge);border-radius:8px;background:#0e1d3a;display:grid;place-items:center}
+.tile.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,217,61,.25)}
+.tile canvas{width:78%;height:78%;image-rendering:pixelated}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--edge);border-radius:8px;background:#0b1a33;max-width:420px}
+.row canvas{width:34px;height:34px;image-rendering:pixelated}
+.row b{font-weight:normal;font-size:7px}.row small{display:block;font-size:5px;color:var(--t3);margin-top:6px}.row em{margin-left:auto;font-style:normal;font-size:8px;color:#39ff6a}
+</style>
+</head>
+<body>
+<main>
+<div><h1>BALLER LAB</h1><p class="sub">Future unlockable Ballers, previewed here before they join the roster. Nothing on this page changes anyone's Baller.</p></div>
+
+<section class="box">
+  <h2>OFF-NIGHT</h2>
+  <div class="hero">
+    <div class="stage" id="stage"><canvas id="big"></canvas><div class="tap">TAP TO CHANGE THE CHANNEL</div></div>
+    <div class="bio">
+      <div class="nm">OFF-NIGHT</div>
+      <div class="tag">Still looking for the game.</div>
+      <div class="st" id="st">WATCHING</div>
+      <div class="bar">
+        <button type="button" data-go="flip">CHANGE CHANNEL</button>
+        <button type="button" data-go="hunt">HUNT FOR THE GAME</button>
+        <button type="button" data-go="blip">BAD SIGNAL</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="box">
+  <h2>AT THE SIZES THE SITE USES</h2>
+  <div class="sizes" id="sizes"></div>
+</section>
+
+<section class="box">
+  <h2>IN THE BALLER SELECT ROSTER</h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section class="box">
+  <h2>IN A LEAGUE ROW</h2>
+  <div class="row"><canvas class="tvc"></canvas><div><b>DANNY G</b><small>MAXEY LADS</small></div><em>412 FP</em></div>
+  <div class="row"><canvas class="cmp" data-c="jalen"></canvas><div><b>DAVE</b><small>PIXEL PUSHERS</small></div><em>371 FP</em></div>
+</section>
+</main>
+<script src="../../balls.js"></script>
+<script>
+const TV={"W": 33, "H": 37, "pal": ["#040509", "#131a23", "#4a190d", "#1d2a3f", "#630052", "#2b3a50", "#7e290e", "#95320f", "#122fba", "#b54110", "#443f84", "#dd191d", "#2fb038", "#1745c8", "#d15313", "#377594", "#ea741d", "#c820a8", "#4998b6", "#0cc1db", "#f5902d", "#f5d20f", "#b9d0d8", "#ffffff"], "face": ["............0........0...........", ".............0......0............", "..............0....0.............", "...............0..0..............", "................0.5..............", "................50...............", "............0000000000...........", ".........000eeee707eee000........", "........00eeggggg60ggge960.......", "......009egggkgggg0ggggee20......", ".....069007gggkkgg0ggggge000.....", "....07eeee00gggkkge0ggggg0990....", "....0eeggge0gggggg90ggge0eee90...", "...09eggg0000000000000000000e70..", "..009egg01555555555555555553070..", ".0920eg0350000000000000000013090.", ".09e0ee05005ffiiiiiiiiifff303090.", ".0eg90e050fffiiimi..i.iiiff500e90", "09egg0e050fiiiiiiiiiiiiiiif500e90", "09egg09050fi0000iiiiii000iff00ee0", "09eeg09050fi000.0iiii000.fif10ee0", "0000000050fi00000iiii00000if10000", "07eee06050fi00000iiii00000if10990", "09egg07050fii000iiiiii000iif10ee0", "09eeg07050fiiiiiiiiiiiiiiiif10ee0", "09eee0e050fiiiiiii00iiiiiiif10ee0", ".09e70e0505fiiiii0ff0iiiiif510e0.", ".09e07e0305ffiiiiiiiiiiiiff050e0.", "..060ee03105ffffffffffffff005090.", "..02eeee031000000000000000330990.", "...099ee003333035ff333331f300e0..", "...0799ee000000000000000000090...", "....0999ee077eeeee70999e26690....", ".....0990099eeeeeg70eggge090.....", "......009999999eee60eegeee0......", "........00999999990eeee900.......", "..........007999906ee900........."], "bars": ["_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "___________nllljjcchhhbbdd0______", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________nnllljjcchhhbbddd0_____", "__________88000hh00jjj00mnn0_____", "__________333nnn44400011111______", "___________33nnn4440001111_______", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________", "_________________________________"]};
+
+/* OFF-NIGHT · drawn from the two pixel images Dave sent (33 x 37 cells). The screen swaps between his face, static and colour bars. */
+const CH='0123456789abcdefghijklmnopqrstuvwxyz', P=TV.pal.map(h=>h), W=TV.W, H=TV.H;
+const col = c => P[CH.indexOf(c)];
+const SCR=[]; for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(TV.bars[y][x]!=='_') SCR.push([x,y]);
+const BLUE=col('i'), BLK=col('0');
+const EYES=[[12,16],[21,25]], EY0=19, EY1=23, LINE=21;
+// one frame of the screen: 'face' | 'blink' | 'static' | 'bars' | 'roll' | 'dark'
+function screenColor(mode,x,y,t){
+  if(mode==='face'||mode==='blink'){
+    const k=TV.face[y][x], c=k==='.'?'#ffffff':col(k);
+    if(mode==='blink' && y>=EY0 && y<=EY1 && EYES.some(([a,b])=>x>=a&&x<=b)){ return y===LINE ? BLK : BLUE; }
+    return c; }
+  if(mode==='bars') return col(TV.bars[y][x]);
+  if(mode==='roll'){ const rows=[...new Set(SCR.map(p=>p[1]))], y0=rows[0], n=rows.length; const yy=y0+((y-y0+t)%n+n)%n; const c=TV.bars[yy][x]; if(((y-y0+t)%n+n)%n===0) return '#0a0c12'; return c==='_'?BLK:col(c); }
+  if(mode==='dark'){ const edge=TV.bars[y][x-1]==='_'||TV.bars[y][x+1]==='_'; return edge?BLK:(Math.random()<.06?'#1a2740':'#0c1424'); }
+  // static: grey snow, a bright band drifting through
+  const band = Math.abs(((y*7+t*3)%40)-20)<3 ? 60 : 0;
+  const v = Math.floor(Math.random()*200)+band; return `rgb(${Math.min(255,v)},${Math.min(255,v)},${Math.min(255,v+8)})`;
+}
+/* square box like every other Baller: the ball fills 86% of the width, feet on the bottom edge */
+const SQ=Math.round(W/0.86), OX=Math.floor((SQ-W)/2), OY=SQ-H;
+function paint(cv,mode,t){
+  const c=cv.getContext('2d'); c.clearRect(0,0,SQ,SQ);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=TV.face[y][x]; if(k==='.') continue; if(TV.bars[y][x]!=='_') continue; c.fillStyle=col(k); c.fillRect(x+OX,y+OY,1,1); }
+  for(const [x,y] of SCR){ c.fillStyle=screenColor(mode,x,y,t); c.fillRect(x+OX,y+OY,1,1); }
+}
+const ALL=[]; function tvCanvas(cv){ cv.width=SQ; cv.height=SQ; ALL.push(cv); return cv; }
+tvCanvas(document.getElementById('big'));
+// sizes: 24 / 34 / 48 / 72 / 120 px tall
+const SZ=document.getElementById('sizes');
+[24,34,48,72,120].forEach(s=>{ const f=document.createElement('figure'); const cv=document.createElement('canvas'); cv.style.height=s+'px'; cv.style.width=s+'px'; f.appendChild(cv); const cap=document.createElement('figcaption'); cap.textContent=s+'PX'; f.appendChild(cap); SZ.appendChild(f); tvCanvas(cv); });
+// roster: Off-Night among the real Ballers
+const T=document.getElementById('tiles');
+const ord=(window.BB?BB.ORDER:[]).slice(0,6);
+ord.splice(3,0,'TV');
+ord.forEach(c=>{ const d=document.createElement('div'); d.className='tile'+(c==='TV'?' on':''); const cv=document.createElement('canvas'); d.appendChild(cv); T.appendChild(d); if(c==='TV') tvCanvas(cv); else BB.draw(cv,BB.fresh(c),c); });
+document.querySelectorAll('canvas.tvc').forEach(tvCanvas);
+document.querySelectorAll('canvas.cmp').forEach(cv=>window.BB&&BB.draw(cv,BB.fresh(cv.dataset.c),cv.dataset.c));
+// ---- the show ----
+let mode='face', tick=0, queue=[], until=0, nextShow=performance.now()+3500, nextBlink=performance.now()+2200;
+const ST=document.getElementById('st');
+const LABEL={face:'WATCHING',blink:'WATCHING',static:'CHANGING CHANNELS…',bars:'NO GAME ON THIS ONE',roll:'NO GAME ON THIS ONE',dark:'NO SIGNAL'};
+function seq(kind){
+  const S=(ms)=>['static',ms];
+  if(kind==='blip') return [S(140),['face',0]];
+  if(kind==='flip') return [S(260),['bars',1300],S(300),['face',0]];
+  // hunt: struggling to find the game
+  return [S(220),['bars',700],S(180),['roll',900],S(260),['dark',500],S(200),['bars',600],S(360),['face',0]];
+}
+function play(kind){ queue=seq(kind); step(performance.now()); }
+function step(now){ const n=queue.shift(); if(!n){ mode='face'; return; } mode=n[0]; until=now+n[1]; if(!n[1]) { queue=[]; nextShow=now+4000+Math.random()*5000; } ST.textContent=LABEL[mode]; }
+function loop(now){
+  tick++;
+  if(queue.length && now>=until) step(now);
+  if(mode==='face' && !queue.length){
+    if(now>=nextShow){ const r=Math.random(); play(r<.45?'flip':r<.8?'hunt':'blip'); }
+    else if(now>=nextBlink){ mode='blink'; setTimeout(()=>{ if(mode==='blink') mode='face'; },140); nextBlink=now+2400+Math.random()*2600; }
+  }
+  if(tick%4===0 || mode==='static') ALL.forEach(cv=>paint(cv,mode,Math.floor(tick/(mode==='roll'?3:1))));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.getElementById('stage').addEventListener('click',()=>play('flip'));
+document.querySelector('.bar').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) play(b.dataset.go); });
+</script>
+</body>
+</html>

@@ -176,7 +176,17 @@ function bbRender(slide){
       <p class="bb-hint">${_bb.mode==='styles'?'Swipe or use the arrows for more. Pick one, then tweak any part in Custom.':'All 30 teams. Swipe or use the arrows for more.'}</p>`;
     P.querySelectorAll('.bb-strip canvas').forEach((cv,i)=>BB.draw(cv, list[i][1], ch));
   } else {
-    const parts = C.parts; if(!_bb.part || !parts.find(p=>p[0]===_bb.part)) _bb.part = parts[0][0];
+    const parts = C.parts, MO = BB.MOUTHS&&BB.MOUTHS[ch];
+    if(!_bb.part || !(parts.find(p=>p[0]===_bb.part) || (_bb.part==='mouth'&&MO))) _bb.part = parts[0][0];
+    const chips = `<div class="bb-chips">${parts.map(([pk,l])=>`<button type="button" class="bb-chip${pk===_bb.part?' on':''}" data-part="${pk}">${l}</button>`).join('')}${MO?`<button type="button" class="bb-chip${_bb.part==='mouth'?' on':''}" data-part="mouth">MOUTH</button>`:''}</div>`;
+    if(_bb.part==='mouth'){
+      // Jan 1: a second mouth for some Ballers (the default face stays the default)
+      const opts = [['ORIGINAL',0],[MO.name,1]];
+      P.innerHTML = `${chips}<div class="bb-strip">${opts.map(([n,v])=>{ const p={...pick}; if(v) p.mouth=1; else delete p.mouth; return bbTile(`data-mouth="${v}"`, n, !!pick.mouth===!!v, null); }).join('')}</div>
+        <p class="bb-hint">Pick his mouth. Your colors stay the same.</p>`;
+      P.querySelectorAll('.bb-strip canvas').forEach((cv,i)=>{ const p={...pick}; if(i) p.mouth=1; else delete p.mouth; BB.draw(cv, p, ch); });
+      bbStrips(); return;
+    }
     const k = _bb.part, label = parts.find(p=>p[0]===k)[1], pal = BB.PALETTES[k];
     const swc = i => { const c=pal[i][1]; return c ? (c[Math.floor(c.length*.6)]||c[0]) : (BB.ORIG[ch]?.[k]||'#888888'); };
     // A swatch that looks the same as the Original (e.g. Jack's black face and "Black") is shown once
@@ -185,7 +195,7 @@ function bbRender(slide){
     const isOn = i => pick[k]===i || (pick[k]==null && !pal[i][1]) || (i===origI && typeof pick[k]==='number' && dup(pick[k]));
     const hex = typeof pick[k]==='string' ? pick[k] : null;
     const hexNow = hex || swc(typeof pick[k]==='number' ? pick[k] : 0);
-    P.innerHTML = `<div class="bb-chips">${parts.map(([pk,l])=>`<button type="button" class="bb-chip${pk===k?' on':''}" data-part="${pk}">${l}</button>`).join('')}</div>
+    P.innerHTML = `${chips}
       <div class="bb-sw">${pal.map(([nm],i)=>dup(i) ? '' : `<button type="button" data-k="${k}" data-i="${i}" class="${isOn(i)?'on':''}" title="${nm}" aria-label="${label} ${nm}" style="background:${swc(i)}"></button>`).join('')}
         <label class="bs-any${hex?' on':''}" title="Any color" style="${hex?`background:${hex}`:''}">${hex?'':'＋'}<input type="color" id="bs-anycolor" value="${/^#[0-9a-f]{6}$/i.test(hexNow)?hexNow:'#888888'}" aria-label="${label}: any color"></label></div>
       <p class="bb-hint">Pick a part, then a swatch. ＋ opens a full color picker for any color.</p>`;
@@ -308,7 +318,7 @@ function bbSetLooks(mid, looks){
   saveLeagueState();
 }
 function bbClick(e){
-  const t = e.target.closest('[data-c],[data-mode],[data-way],[data-team],[data-part],[data-k],[data-act],[data-look],[data-lookdel]'); if(!t || t.disabled || !_bb || _bb.busy) return;
+  const t = e.target.closest('[data-c],[data-mode],[data-way],[data-team],[data-part],[data-k],[data-mouth],[data-act],[data-look],[data-lookdel]'); if(!t || t.disabled || !_bb || _bb.busy) return;
   const d = t.dataset, ch = _bb.ch;
   if(d.lookdel!=null){ const looks = bbLooks(_bb.mid); looks.splice(+d.lookdel, 1); bbSetLooks(_bb.mid, looks); bbRender(false); return; }
   if(d.look!=null){ const r = BB.parse(bbLooks(_bb.mid)[+d.look]); if(r){ const sw = r.ch!==_bb.ch; _bb.ch = r.ch; _bb.pick = r.pick; _bb.style = bbStyleName(r.ch, r.pick); _bb.part = null; _bb.order = bbOrder(_bb.mid, r.ch); bbFlash(); bbRender(sw); } return; }
@@ -322,8 +332,9 @@ function bbClick(e){
   else if(d.act==='pick'){ bbToColor(); return; }
   else if(d.act==='roster'){ _bb.stage = 'roster'; bbRender(true); return; }
   else if(d.mode){ _bb.mode = d.mode; }
-  else if(d.way){ const w = BB.COLORWAYS[ch][+d.way]; _bb.pick = {...BB.fresh(ch), ...w[1]}; _bb.style = w[0]; bbFlash(); }
-  else if(d.team){ const tm = BB.TEAMS[+d.team]; _bb.pick = BB.teamPick(ch, tm); _bb.style = tm[0]; bbFlash(); }
+  else if(d.mouth!=null){ const p={..._bb.pick}; if(+d.mouth) p.mouth=1; else delete p.mouth; _bb.pick=p; }
+  else if(d.way){ const w = BB.COLORWAYS[ch][+d.way]; _bb.pick = {...BB.fresh(ch), ...w[1], ...(_bb.pick.mouth?{mouth:1}:{})}; _bb.style = w[0]; bbFlash(); }
+  else if(d.team){ const tm = BB.TEAMS[+d.team]; _bb.pick = {...BB.teamPick(ch, tm), ...(_bb.pick.mouth?{mouth:1}:{})}; _bb.style = tm[0]; bbFlash(); }
   else if(d.part){ _bb.part = d.part; }
   else if(d.k){ _bb.pick = {..._bb.pick, [d.k]: +d.i}; _bb.style = bbStyleName(ch, _bb.pick); if(bbCheckSecret()) return; }
   else if(d.act==='rand'){ const r = bbRandomFor(ch); if(r){ [_bb.pick, _bb.style] = r; _bb.part = null; bbFlash(); } }

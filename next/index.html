@@ -485,7 +485,7 @@ html.lockpg [onclick*="go('missions')"],html.lockpg [onclick*="goMis("],html.loc
 </div>
 <script>(function(){ const fit=()=>{ const w=innerWidth, h=innerHeight; const z = w>=900 ? Math.max(1.15, Math.min(1.7, h/740, w/760)) : 1; const R=document.documentElement.style; R.setProperty('--dz', z.toFixed(3)); if(z>1) R.setProperty('--dh', (h/z).toFixed(1)+'px'); else R.removeProperty('--dh'); };
   fit(); addEventListener('resize', fit); })();</script>
-<script src="../balls.js"></script>
+<script src="../balls.js?v=2"></script>
 <link rel="stylesheet" href="bselect.css?v=3">
 <script>
 /* ── Sample data (prototype). The real build reads the league. ───────────── */
@@ -1377,7 +1377,7 @@ addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ tr
 <script src="rivals.js?v=12"></script>
 <script src="winter.js?v=10"></script>
 <script src="notes.js?v=1"></script>
-<script src="bselect.js?v=3"></script>
+<script src="bselect.js?v=4"></script>
 <script src="trades.js?v=75"></script>
 <script src="livetrades.js?v=2"></script>
 <script src="gauntlet.js?v=57"></script>

@@ -873,3 +873,11 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .nsov.laser .lzx line{stroke:#fff;stroke-width:.6;opacity:.85;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px var(--lzA))}
 .nsov.laser .lzbs.top polygon{opacity:.16}.nsov.laser .lzbs.top polygon.w{opacity:.22}
 .nsov.laser .lzbs polygon{opacity:.45}.nsov.laser .lzbs polygon.w{opacity:.55}
+
+/* Jan 1 · LIQUID SIGN: the card's own sign art, bent by a slow wave + a drip field; the squares slide through it with the tilt */
+.k.o-liquid.th-ns .art{filter:url(#lqf)}
+.k.o-liquid.th-ns .art>.nsvg,.k.o-liquid.th-ns .art>.nholo{transform:translate(calc((var(--mx,.5) - .5)*-7%),calc((var(--my,.5) - .5)*-5%)) scale(1.14)}
+.k.sm.o-liquid .art{filter:none}
+.ob .lqs{display:none;position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 53%,transparent 60%);mix-blend-mode:screen;transform:translateX(calc((var(--mx,.5) - .5)*-60%));pointer-events:none}
+.k.o-liquid.th-ns:not(.ns-solid) .ob .lqs{display:block}
+.k.sm .ob .lqs{display:none!important}

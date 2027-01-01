@@ -951,6 +951,12 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).nsov.laser .lzbs.top polygon.w{opacity:.22}
 :where(.k,.k *).nsov.laser .lzbs polygon{opacity:.45}
 :where(.k,.k *).nsov.laser .lzbs polygon.w{opacity:.55}
+:where(.k,.k *).k.o-liquid.th-ns .art{filter:url(#lqf)}
+:where(.k,.k *).k.o-liquid.th-ns .art>.nsvg,:where(.k,.k *).k.o-liquid.th-ns .art>.nholo{transform:translate(calc((var(--mx,.5) - .5)*-7%),calc((var(--my,.5) - .5)*-5%)) scale(1.14)}
+:where(.k,.k *).k.sm.o-liquid .art{filter:none}
+:where(.k,.k *).ob .lqs{display:none;position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 53%,transparent 60%);mix-blend-mode:screen;transform:translateX(calc((var(--mx,.5) - .5)*-60%));pointer-events:none}
+:where(.k,.k *).k.o-liquid.th-ns:not(.ns-solid) .ob .lqs{display:block}
+:where(.k,.k *).k.sm .ob .lqs{display:none!important}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

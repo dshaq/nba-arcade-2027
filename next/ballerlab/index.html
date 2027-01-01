@@ -401,28 +401,28 @@ document.getElementById('bstage').addEventListener('click',bIdea);
 document.getElementById('bbar').addEventListener('click',e=>{ const b=e.target.closest('[data-bg]'); if(!b) return; ({idea:bIdea,look:bLook,blink:bBlink})[b.dataset.bg](); });
 
 /* ===== CLOWN (Jan 1): honks his nose, laughs (mouth flaps, hair bounces), blinks and looks around ===== */
-const CLN={"W": 41, "H": 31, "pal": ["#000000", "#010a1e", "#00113c", "#440812", "#002a6c", "#890019", "#06308d", "#b0001c", "#d50925", "#085bb4", "#2856a1", "#ee1934", "#0d7fca", "#0e6ddf", "#fb2c40", "#1a95e0", "#fd5860", "#30a0f6", "#41bdf3", "#88defc", "#ffb8b9", "#a2e8fe", "#fdfefe"], "rows": ["................2444444440...............", ".............044fffffffff4440............", "............0fffiiiiiliiiffff0...........", "..........cfii5555iiiiiiii555f0..........", ".........0ffii7757iiiiiiii555f40.........", "........1fiii5eee8fciiiii7eeefff2...35...", "....87005ciiiemmmm88iiii7mmmmgff20007e0..", ".050eb775iiiimmmdmmmiiiiimmddmiic5bb8e000", ".077eb775iiiimmmdmmmiiiiimmddmiic5bb8e770", ".57bg8ee87iiimhhdmmmiiiiimmddmmmi8ee8g880", "077bbbbee7iiimhhdmmmiiiiimmddmmmi8ee78770", "0577b7bbe7iiimcc4mmmiiiiimm42mmmi78878550", ".007b7bbe7iiimcc4mmmiiiiimm42mmmi58878550", "...577bb7ciiim991mmmiiiiimm42mmmi9ee8550.", "...55888aiiiim991mmmi777imm42mmmif777750.", "...55855fiiijmd94mmm5kmm7cm64mmlif457750.", "...05755fiiijmdd6mmm5kmm7cm94mjjif45770..", "....0555fiiiiimmmmmm58bb7cmmmjiiif4550...", ".....099fiiiii777887377737778iiiif453....", ".....099fiiii7eeeeeee003eeeee7iiif40.....", ".....069fiiii7eeeeeee000eeeee8iiif40.....", "......04fiiii7ee007777777000e7iiff40.....", ".......4fiiii7ee000000000000e7fff40......", ".......04fffii88e500000005ee8fffc4.......", "........4fffii87e500000005ee7fffc0.......", "........0ffffiff7eeeeeeeee77ffcc4........", ".........0ffffiii777777777ffff440........", "..........044fffffffffffffffc40..........", "...........00fffffffffffffffc0...........", ".............200cccccccccc401............", "................44444444440.............."]};
+const CLN={"W": 31, "H": 24, "pal": ["#000000", "#00113c", "#002a6c", "#06308d", "#0d7fca", "#1a95e0", "#41bdf3", "#88defc", "#0e6ddf", "#30a0f6", "#085bb4", "#440812", "#890019", "#b0001c", "#d50925", "#ee1934", "#fb2c40", "#fd5860", "#ffb8b9", "#ffffff", "#a2e8fe", "#2856a1"], "rows": [".............000000............", "..........i0555555500i.........", "........b2556666k665550........", ".......1566ddd666666cd50.......", "......2566cgge46666dgg550..b0..", ".l.ed0c566gjjje666djjjh52bbdg.0", ".0dgfdc666jj8jj6666j88j64cfegdc", ".0fheged66j98jj6666j88jj6egehec", "0dfffggd66j98jj6666j88jj6egdedc", "0cdfdfgd66j42jj6666j21jj6cedec0", "..0ddfd466ja1jj6666j21jj6agecc.", "..0ceel666ja1jj6dd6j21jj65dddc.", "..0cec5667j83jjcijd4a2j7652dd0.", "...0cc56666jjjjcefd4jj76652cc..", "....0a56666deeebddbddd666520...", "....0a5666dggggg00ggggd6652....", ".....25666dg00ddddd00gd6552....", ".....25666dg000000000gd552.....", "......25566egc00000cge5542.....", "......055565dgggggggd5542......", ".......055566ddddddd55520......", "........025555555555542........", "..........024444444422.........", "............00000000..........."]};
 const cc=k=>CLN.pal[CH.indexOf(k)];
-const CEYE=[[13,19],[25,31]], CEY0=6, CEY1=17, CNOSE={x0:20,x1:24,y0:14,y1:17};
-const CS=Math.max(CLN.W,CLN.H), CKS=1.2, CALL=[];
-const REDS=new Set(['3','5','7','8','b','e','g']);
+const CEYE=[[10,14],[19,23]], CEY0=5, CEY1=13, CNOSE={x0:15,x1:18,y0:11,y1:13};
+const CS=Math.max(CLN.W,CLN.H), CKS=1.18, CALL=[];
+const REDS=new Set(['b','c','d','e','f','g','h','i']);
 let cs={look:0,blink:false,honk:0,laugh:0,hair:0};
 function cCanvas(cv,scale){ cv.width=CS; cv.height=CS; if(scale){ cv.style.transform=`scale(${CKS})`; cv.style.transformOrigin='50% 75%'; } CALL.push(cv); return cv; }
 function cget(x,y){ const r=CLN.rows[y]; return r?r[x]||'.':'.'; }
 function cpaint(cv){ const c=cv.getContext('2d'); c.clearRect(0,0,CS,CS); const ox=Math.floor((CS-CLN.W)/2), oy=CS-CLN.H-1;
   for(let y=0;y<CLN.H;y++) for(let x=0;x<CLN.W;x++){
     let k=cget(x,y);
-    const hairL=x<9, hairR=x>32, isHair=(hairL||hairR)&&REDS.has(k);
+    const hairL=x<6, hairR=x>24, isHair=(hairL||hairR)&&REDS.has(k);
     let yy=y;
     if(cs.hair && isHair) { yy=y-cs.hair; }
     const eye=y>=CEY0&&y<=CEY1&&CEYE.find(([a,b])=>x>=a&&x<=b);
     if(eye && REDS.has(k)) { /* nose and brows are not eye */ }
-    else if(eye){ if(cs.blink){ k = (y===14) ? '0' : 'i'; }
+    else if(eye){ if(cs.blink){ k = (y===10) ? '0' : '6'; }
       else if(cs.look){ const sx=x-cs.look; k = (sx>=eye[0]&&sx<=eye[1]) ? cget(sx,y) : 'm'; } }
     if(k==='.') continue; let h=cc(k);
-    if(cs.honk && x>=CNOSE.x0&&x<=CNOSE.x1&&y>=CNOSE.y0&&y<=CNOSE.y1 && k!=='i'&&k!=='f'&&k!=='c'&&k!=='j'&&k!=='l') h=mix(h,'w',cs.honk);
-    if(cs.laugh && y===21 && x>=15&&x<=27 && k==='0') h=cc('e');
-    if(cs.laugh && y===22 && x>=15&&x<=27 && k==='0') h=cc('7');
+    if(cs.honk && x>=CNOSE.x0&&x<=CNOSE.x1&&y>=CNOSE.y0&&y<=CNOSE.y1 && !'4567'.includes(k)) h=mix(h,'w',cs.honk);
+    if(cs.laugh && y===15 && x>=12&&x<=20 && k==='0') h=cc('d');
+    if(cs.laugh && y===16 && x>=12&&x<=20 && k==='0') h=cc('e');
     c.fillStyle=h; c.fillRect(x+ox,yy+oy,1,1);
     if(cs.hair && isHair && yy!==y){ /* fill the gap the bounce leaves with the cell below (hair) */ } }
 }

@@ -100,6 +100,24 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
 </section>
 
 <section class="box">
+  <h2>THE BRAIN · NAME TBD</h2>
+  <div class="hero">
+    <div class="stage" id="bstage"><canvas id="bbig"></canvas><div class="tap">TAP FOR A BIG IDEA</div></div>
+    <div class="bio">
+      <div class="nm">THE BRAIN</div>
+      <div class="tag">No name yet.</div>
+      <div class="st" id="bst">THINKING</div>
+      <div class="bar" id="bbar">
+        <button type="button" data-bg="idea">BIG IDEA</button>
+        <button type="button" data-bg="look">LOOK AROUND</button>
+        <button type="button" data-bg="blink">BLINK</button>
+      </div>
+    </div>
+  </div>
+  <div class="sizes" id="bsizes"></div>
+</section>
+
+<section class="box">
   <h2>LIGHTER MOODS · NOW vs LIGHTER</h2>
   <p class="sub" style="margin:0">These four now have a second mouth to pick in Select Your Baller, under CUSTOM · MOUTH. The original face stays the default.</p>
   <div class="moods" id="moods"></div>
@@ -318,6 +336,50 @@ function rawDraw(cv,v){ const S=Math.max(v.w,v.h)+2; cv.width=S; cv.height=S; co
     d.innerHTML=`<b>${(window.BB&&BB.CHARS&&BB.CHARS[k]&&BB.CHARS[k].name)||NM[k]}</b><div class="pr"><figure><canvas></canvas><figcaption>NOW</figcaption></figure><figure><canvas></canvas><figcaption>LIGHTER</figcaption></figure></div>`;
     M.appendChild(d); const cvs=d.querySelectorAll('canvas');
     rawDraw(cvs[0],MOODS0[k]); rawDraw(cvs[1],MOODS[k]); }); }
+
+/* ===== THE BRAIN (Jan 1): a brain in a jar. Bubbles rise through the jar, thoughts ripple across the brain, the eyes blink and look around ===== */
+const BRN={"W": 31, "H": 31, "pal": ["#00000a", "#1f0211", "#34011d", "#111237", "#57022b", "#182f5e", "#7a0a3d", "#224778", "#24578f", "#9e1857", "#3660a1", "#be225e", "#3375b5", "#cf3376", "#3789c9", "#4f7bc0", "#5c85c8", "#f05793", "#66a6dd", "#fc70a9", "#78b6ea", "#9bbde5", "#fe92b7", "#b1d3f8", "#c8e5fc", "#fdfdfd"], "rows": ["..........000000000000.........", ".......0000ppppppppp3300.......", "......0aaooeeeeeeeeenoo30......", "......0aopoeeeeeeeeeooo30......", ".....0pncc800eeee000008ko0.....", "....0pkc00bhhj660jjd6600en00...", "....0oa0hhmmmh01jmmmmmd60fkk0..", "..00pi0dmm9jm2hhmm64bbhmd0nn30.", ".0ooka0dmmj9d266m6jj46bjd0ffn0.", ".0ook80dhjj9d266m6jj44bjb0afn0.", ".0nnc0ddbbjj1b66666jjj4j9h00k0.", "0pee0dmhmm9jb2mmmm64jjh46h00kf0", "0pee0jjhmmm4b2ddd6jhjjjj24008n0", "0pee0jbdddmj2222hhh6bbj9jj008n0", "0pee59j0000hjd22d00001b4md008n0", "0pee59j0000hjd22d00000b4jb008n0", "0pee8093ppp09h9600pp000hb0888n0", "0peee70pp0pp00000p0pll0007888n0", "0peee850ppp007770ppp220577888n0", "0nkke87700057777500033777788in0", ".0ooe88777777777775577777788n0.", ".0ooe88777777777777777777788n0.", ".0ooe88777777777777777a77788n0.", ".0ffoa87777700007777aa7777ooa0.", "..00fo8777750000077777777ogf0..", "....0goa77770bbb07777777og00...", ".....0foca777001777777cng0g....", ".....0focc777000777777cng0.....", "......0annl888888888nnna0......", ".......0000lllllllll0000.......", "...........000000000..........."]};
+const bc=k=>BRN.pal[CH.indexOf(k)];
+const BPINK=new Set(['1','2','4','6','9','b','d','h','j','m']), BLIQ=new Set(['7','5','8','a']);
+const BEYE={L:[7,11],R:[17,21],y0:16,y1:18,py:17,pl:9,pr:18};
+const BS=Math.round(BRN.W/0.86), BALLC=[];
+let bb={bub:[],t:0,wave:-99,flash:0,look:0,blink:false,zap:[]};
+function bCanvas(cv){ cv.width=BS; cv.height=BS; BALLC.push(cv); return cv; }
+function bpaint(cv){ const c=cv.getContext('2d'); c.clearRect(0,0,BS,BS); const ox=Math.floor((BS-BRN.W)/2), oy=BS-BRN.H;
+  for(let y=0;y<BRN.H;y++) for(let x=0;x<BRN.W;x++){ let k=BRN.rows[y][x]; if(k==='.') continue; let h=bc(k);
+    const inEye=y>=BEYE.y0&&y<=BEYE.y1&&((x>=BEYE.L[0]&&x<=BEYE.L[1])||(x>=BEYE.R[0]&&x<=BEYE.R[1]));
+    if(inEye){
+      if(bb.blink){ if(k==='p'||k==='l'||k==='2'||(x===BEYE.pl&&y===BEYE.py)||(x===BEYE.pr&&y===BEYE.py)) h = y===BEYE.py ? '#00000a' : bc('7'); }
+      else if(bb.look && y===BEYE.py){ const isP=(x===BEYE.pl||x===BEYE.pr), isN=(x===BEYE.pl+bb.look||x===BEYE.pr+bb.look);
+        if(isP&&!isN) h='#fdfdfd'; if(isN) h='#00000a'; } }
+    if(BPINK.has(k) && y<16){ const d=(x+y*.6)-bb.wave; if(Math.abs(d)<2.2) h=mix(h,'w',Math.abs(d)<1?.42:.22);
+      if(bb.flash) h=mix(h,'w',bb.flash); }
+    c.fillStyle=h; c.fillRect(x+ox,y+oy,1,1); }
+  for(const b of bb.bub){ c.fillStyle=b.big?'#b1d3f8':'#78b6ea'; c.fillRect(Math.round(b.x)+ox,Math.round(b.y)+oy,1,1); }
+  for(const z of bb.zap){ c.fillStyle=z.c; c.fillRect(z.x+ox,z.y+oy,1,1); } }
+const BST=document.getElementById('bst');
+function liq(x,y){ const r=BRN.rows[y]; return r && BLIQ.has(r[x]); }
+let bNextWave=performance.now()+800, bNextIdea=performance.now()+7000, bNextBlink=performance.now()+2600, bNextLook=performance.now()+4200, bLast=0;
+function bIdea(){ BST.textContent='BIG IDEA!'; let n=0; const f=()=>{ n++; bb.flash=n%2?.45:0; bb.zap=n%2?Array.from({length:7},()=>{ const x=6+Math.floor(Math.random()*19), y=5+Math.floor(Math.random()*9); return {x,y,c:Math.random()<.5?'#fff6a0':'#ffffff'}; }):[]; if(n<6) setTimeout(f,110); else { bb.flash=0; bb.zap=[]; setTimeout(()=>BST.textContent='THINKING',600); } }; f(); }
+function bLook(){ BST.textContent='HMM…'; bb.look=-1; setTimeout(()=>bb.look=1,650); setTimeout(()=>{ bb.look=0; BST.textContent='THINKING'; },1300); }
+function bBlink(){ bb.blink=true; setTimeout(()=>bb.blink=false,150); }
+function bloop(now){
+  if(now-bLast>70){ bLast=now;
+    if(Math.random()<.18){ const xs=[]; for(let x=0;x<BRN.W;x++) if(liq(x,26)) xs.push(x); if(xs.length) bb.bub.push({x:xs[Math.floor(Math.random()*xs.length)],y:26,big:Math.random()<.3,v:.25+Math.random()*.25}); }
+    bb.bub=bb.bub.filter(b=>{ b.y-=b.v; b.x+=Math.sin((b.y+b.x)*1.3)*.08; return liq(Math.round(b.x),Math.round(b.y)); });
+    if(bb.wave>-98){ bb.wave+=.9; if(bb.wave>45) bb.wave=-99; }
+    if(now>=bNextWave){ bb.wave=-4; bNextWave=now+2600+Math.random()*2200; }
+    if(now>=bNextIdea){ bIdea(); bNextIdea=now+9000+Math.random()*6000; }
+    if(now>=bNextBlink){ bBlink(); bNextBlink=now+2800+Math.random()*2500; }
+    if(now>=bNextLook){ bLook(); bNextLook=now+7000+Math.random()*5000; }
+    BALLC.forEach(bpaint); }
+  requestAnimationFrame(bloop); }
+bCanvas(document.getElementById('bbig'));
+{ const Z=document.getElementById('bsizes'); [24,34,48,72,120].forEach(s=>{ const f=document.createElement('figure'); const cv=document.createElement('canvas'); cv.style.height=s+'px'; cv.style.width=s+'px'; f.appendChild(cv); const cap=document.createElement('figcaption'); cap.textContent=s+'PX'; f.appendChild(cap); Z.appendChild(f); bCanvas(cv); }); }
+{ const d=document.createElement('div'); d.className='tile'; const cv=document.createElement('canvas'); d.appendChild(cv); T.insertBefore(d,T.children[6]||null); bCanvas(cv); }
+requestAnimationFrame(bloop);
+document.getElementById('bstage').addEventListener('click',bIdea);
+document.getElementById('bbar').addEventListener('click',e=>{ const b=e.target.closest('[data-bg]'); if(!b) return; ({idea:bIdea,look:bLook,blink:bBlink})[b.dataset.bg](); });
 </script>
 </body>
 </html>

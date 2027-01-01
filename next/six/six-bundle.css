@@ -962,6 +962,36 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzp .f{fill:var(--h);fill-opacity:.5}
 :where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzp .d3{fill:color-mix(in srgb,var(--h) 35%,#000)}
 :where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzl line{stroke:#d9c8ff}
+:where(.k,.k *).ob .ag.dd.ddi{--k:2.6;translate:none;width:1.3cqw;height:1.3cqw;background:#fff;box-shadow:0 0 0 .3cqw color-mix(in srgb,var(--tc) 60%,#2a6fd0),0 0 1.6cqw color-mix(in srgb,var(--tc) 60%,#4aa8ff),0 0 3cqw color-mix(in srgb,var(--tc) 50%,#6fc4ff);opacity:calc(.25 + var(--o)*.75);transform:scale(calc(.45 + var(--o)*1.3))}
+:where(.k,.k *).ob .ag.dd.ddi::before,:where(.k,.k *).ob .ag.dd.ddi::after{content:'';position:absolute;left:50%;top:50%;width:11cqw;height:.45cqw;margin:-.225cqw 0 0 -5.5cqw;background:linear-gradient(90deg,transparent,#fff 45%,#fff 55%,transparent);filter:drop-shadow(0 0 .4cqw color-mix(in srgb,var(--tc) 60%,#4aa8ff));opacity:var(--o);rotate:45deg}
+:where(.k,.k *).ob .ag.dd.ddi::after{rotate:-45deg}
+:where(.k,.k *).k.th-bice .ob .ag.dd.ddi{box-shadow:0 0 0 .25cqw color-mix(in srgb,var(--thA) 70%,#fff),0 0 1.4cqw var(--thA),0 0 2.8cqw var(--thA)}
+:where(.k,.k *).k.sm .ob .ag.dd.ddi{display:none}
+@property --irr{syntax:'<angle>';inherits:true;initial-value:0deg}
+:where(.k,.k *).ob:has(>.iry){--irc:#fff3c4;--irg:#ffb21f}
+:where(.k,.k *).k.th-bice .ob:has(>.iry){--irc:color-mix(in srgb,var(--thA) 35%,#fff);--irg:var(--thA)}
+:where(.k,.k *).ob .iry{position:absolute;inset:0;filter:drop-shadow(0 0 .5cqw var(--irg)) drop-shadow(0 0 1.6cqw var(--irg)) drop-shadow(0 0 3cqw var(--irg))}
+:where(.k,.k *).ob .iry i,:where(.k,.k *).ob .irs{inset:0;--rx:calc(15% + var(--mx,.5)*70%);
+  background:repeating-conic-gradient(from calc(150deg + var(--irr) + (var(--mx,.5) - .5)*-20deg) at var(--rx) -25%,transparent 0deg,var(--irc) 2.4deg,transparent 5deg,transparent 9deg);animation:k6-irsw 14s ease-in-out infinite alternate}
+:where(.k,.k *).ob .iry i{-webkit-mask:var(--ice) center/cover;mask:var(--ice) center/cover}
+:where(.k,.k *).ob .irs{opacity:.45;filter:blur(1cqw);-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+:where(.k,.k *).k.th-ice:not(.th-bice) .ob .irs{background-color:transparent;filter:blur(1cqw) sepia(.6) saturate(3) hue-rotate(-10deg)}
+:where(.k,.k *).k.th-bice .ob .irs{opacity:.3;mix-blend-mode:screen}
+@keyframes k6-irsw{to{--irr:6deg}}
+:where(.k,.k *).k.sm .ob .iry,:where(.k,.k *).k.sm .ob .irs{display:none}
+:where(.k,.k *).ovl .flr{position:absolute;inset:-35%;transform:rotate(calc(8deg + (var(--mx,.5) - .5)*-50deg))}
+:where(.k,.k *).ovl .flr i{inset:0}
+:where(.k,.k *).ovl .flr .fa{background:var(--g) 0 0/30cqw 30cqw;image-rendering:pixelated;animation:k6-flra 2.6s linear infinite,k6-flrg 7s ease-in-out infinite}
+:where(.k,.k *).ovl .flr .fb{background:var(--g) 0 0/22cqw 22cqw;image-rendering:pixelated;opacity:.8;animation:k6-flrb 1.7s linear infinite,k6-flrg 5s ease-in-out -2s infinite}
+:where(.k,.k *).ovl .flr .fw{background:repeating-linear-gradient(0deg,transparent 0 9cqw,rgba(255,255,255,.55) 9cqw 9.3cqw,transparent 9.6cqw 17cqw),repeating-linear-gradient(0deg,transparent 0 13cqw,rgba(235,245,255,.35) 13cqw 13.5cqw,transparent 14cqw 23cqw);
+  background-size:60cqw 100%,85cqw 100%;filter:blur(.5cqw);-webkit-mask-image:repeating-linear-gradient(90deg,transparent 0 10cqw,#000 25cqw,transparent 45cqw);mask-image:repeating-linear-gradient(90deg,transparent 0 10cqw,#000 25cqw,transparent 45cqw);
+  animation:k6-flrw 1.2s linear infinite,k6-flrg 6s ease-in-out -1s infinite}
+@keyframes k6-flra{to{background-position:-30cqw 30cqw}}
+@keyframes k6-flrb{to{background-position:-44cqw 22cqw}}
+@keyframes k6-flrw{to{-webkit-mask-position:-45cqw 0;mask-position:-45cqw 0}}
+@keyframes k6-flrg{0%,100%{opacity:.25}45%{opacity:1}70%{opacity:.6}}
+:where(.k,.k *).k.sm .ovl .flr{display:none}
+:where(.k,.k *).k .ob:has(>.iry),:where(.k,.k *).k .ob:has(>.ag.ddi){z-index:4}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

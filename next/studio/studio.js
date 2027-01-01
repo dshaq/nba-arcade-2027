@@ -100,9 +100,9 @@ const NPS=[['','CHROME','The standard: silver-chrome lettering on a dark box, wi
 /* OVERLAYS (round 3): one row per card type, a SLOW overlay then three TILT ones. Shared by the tab and COPY PICKS. */
 /* Dec 18 round 4: Dave's 14 keeps stay; the cuts are swapped for two NEW tilt ideas each on Starter, Neon, Ink and Mosaic */
 /* Dec 18 (Dave, card by card): each row is the reward order, 1 → 3 */
-const OVX_ROWS=[['STARTER','base',['drift','holodots2','holodepth','depth']],['NEON','nsb',['embers','laserdepth','opwave']],['ICE','icec',['snowfall','diamond','flakes2']],
+const OVX_ROWS=[['STARTER','base',['drift','holodots2','holodepth','depth']],['NEON','nsb',['embers','laserdepth','opwave']],['ICE','icec',['snowfall','diamond','icerays','flurry']],
   ['INK','ink',['inkdust','inkglint','inkfoil']],['MOSAIC','mosaic',['motes','prismg','rainbowpanes']],['GOLD','gold',['goldrift','glints','glitter']]];
-const OVX_NEW=new Set(['liquid','laserdepth','skypanels','opwave','holodepth','rvholo','depth','checkpixels','checkpop','flakes2','inkdust','rainbowpanes']);
+const OVX_NEW=new Set(['icerays','flurry','liquid','laserdepth','skypanels','opwave','holodepth','rvholo','depth','checkpixels','checkpop','flakes2','inkdust','rainbowpanes']);
 const OVX_ITEMS=OVX_ROWS.flatMap(([n,,ks])=>ks.map(k=>[n.toLowerCase()+':'+k, n+' · '+(((OVL.find(o=>o[0]===k)||[])[1])||k.toUpperCase())]));
 const SECTIONS=[['shx','SHINY IDEAS',[...SIX.CLUB_IDEAS.map(([k,n])=>['club:'+k,'NIGHTCLUB · '+n]),...SIX.MOSAIC_IDEAS.map(([k,n])=>['mosaic:'+k,'MOSAIC SHINY · '+n])]],['ovx','OVERLAYS (TILT + SLOW)',OVX_ITEMS],['six','THE SIX',SIX.DES.flatMap(([k,n,,,sn])=>[[k,n],[k+'+',n+' '+sn]])],['set','THE SET',SET0],['np','NAME PLATES',NPS.map(([k,n])=>[k||'chrome',n])],['team','TEAM VERSIONS',TEAMV.map(([k,n])=>[k,'TEAM '+n])],['bg','BACKGROUNDS',BGS],['ovl','OVERLAYS',OVL],['fin','FINISHES',FIN],['bor','BORDERS',BOR],['emb','SEASON STICKER',EMB],['slv','SLEEVES',SLV],['back','CARD BACKS',BACKITEMS],['mvp','SPECIAL CARDS',MVPITEMS],['lvl','LEVEL-UP ANIMATION',LVL],['open','PACK OPENING',OPEN],['pack','PACK DESIGN',PDES],['combo','COMBOS',COMBOS()]];
 

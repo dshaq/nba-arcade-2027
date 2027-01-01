@@ -315,8 +315,14 @@ const OVL=[
    ()=>({back:scatter(84,i=>{ const x=(i%12)*8.4+4, y=Math.floor(i/12)*14+5; return ag(x,y,(x/100*.8+y/100*.2),.5,7,`px${i%2?' m':''}`,1); })})],
  ['neonglint','NEON GLINTS','Cyan and pink pixel glints around the edges, each flashing at its own tilt angle.',
    ()=>({card:scatter(14,i=>{ const e=i%4, t=rnd(6,94); const [x,y]=e===0?[t,rnd(3,9)]:e===1?[rnd(91,97),t]:e===2?[t,rnd(88,95)]:[rnd(3,9),t]; return ag(x,y,rnd(.05,.95),rnd(.1,.9),3.2,`ng${i%2?' m':''}`); })})],
- ['diamond','DIAMOND DUST','Tiny ice crystals hanging in the air. They glint at their own angles and drift a little as you tilt, near ones more than far ones.',
-   ()=>({front:scatter(70,i=>ag(rnd(2,98),rnd(2,96),rnd(.02,.98),rnd(.02,.98),3.5,`dd${i%7?'':' big'}" style="--z:${rnd(.3,1.4).toFixed(2)}`))})],
+ /* Jan 1 · Ice Reward 3 tries */
+ ['icerays','LIGHT THROUGH THE ICE','Light shines through the cracks in the ice, like sun breaking through clouds: soft rays fan out from above and light up the cracks they cross, and as you tilt the rays swing across the ice. Ice: warm sunlight. Black Ice: a cold glow in his team colour.',
+   ()=>({back:`<i class="irs"></i><div class="iry"><i></i></div>`})],
+ ['flurry','FLURRIES','Gusts of snow blowing across the card in front of him, whipping through in waves with wisps of spindrift, and the wind changes direction as you tilt.',
+   ()=>({front:`<div class="flr"><i class="fa" style="--g:${pxField(417,34,['#fff','rgba(225,240,255,.8)'],64,64)}"></i><i class="fb" style="--g:${pxField(433,22,['#fff'],48,48)}"></i><i class="fw"></i></div>`})],
+ ['diamond','DIAMOND GLINTS','Tiny diamond glints set into the ice behind him. Each one catches the light at its own angle, so as you tilt, glints flash on and off across the ice.',
+   /* Jan 1 (Dave): now set INTO the ice behind him, not floating over him, so they shine from the ice as you tilt */
+   ()=>({back:scatter(56,i=>ag(rnd(3,97),rnd(3,97),rnd(.02,.98),rnd(.02,.98),2.6,`dd ddi${i%6?'':' big'}`))})],
  ['flakes','SNOWFLAKE GLINTS','Six-point snowflakes around the edges that flash bright at their own tilt angle.',
    ()=>({card:scatter(10,i=>{ const e=i%4, t=rnd(8,92); const [x,y]=e===0?[t,rnd(3,8)]:e===1?[rnd(92,97),t]:e===2?[t,rnd(70,76)]:[rnd(3,8),t]; return ag(x,y,rnd(.05,.95),rnd(.1,.9),3.2,'sf'); })})],
  ['drops','INK DROPLETS','Glossy drops of ink sitting on the card. Their highlights slide as you tilt, as if the light is moving over real wet ink.',

@@ -36,6 +36,15 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
 .row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--edge);border-radius:8px;background:#0b1a33;max-width:420px}
 .row canvas{width:34px;height:34px;image-rendering:pixelated}
 .row b{font-weight:normal;font-size:7px}.row small{display:block;font-size:5px;color:var(--t3);margin-top:6px}.row em{margin-left:auto;font-style:normal;font-size:8px;color:#39ff6a}
+.cw{display:flex;flex-direction:column;gap:14px}
+.cw .lbl{font-size:6px;color:var(--t3);margin-bottom:8px}
+.sw{display:flex;gap:7px;flex-wrap:wrap}
+.sw button{width:30px;height:30px;border-radius:7px;border:2px solid var(--edge);cursor:pointer;padding:0}
+.sw button.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,217,61,.3)}
+.sty{display:flex;gap:8px;flex-wrap:wrap}
+.sty button{font:inherit;font-size:6px;color:var(--t2);border:2px solid var(--edge);padding:9px 11px;border-radius:6px;background:#0b1a33;cursor:pointer;display:flex;align-items:center;gap:8px}
+.sty button.on{color:var(--gold);border-color:var(--gold)}
+.sty i{display:inline-flex;gap:2px}.sty i b{width:8px;height:8px;border-radius:2px;display:block}
 </style>
 </head>
 <body>
@@ -57,6 +66,11 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
       </div>
     </div>
   </div>
+</section>
+
+<section class="box">
+  <h2>COLOURS</h2>
+  <div class="cw" id="cw"></div>
 </section>
 
 <section class="box">
@@ -83,16 +97,30 @@ const TV={"W": 33, "H": 37, "pal": ["#040509", "#131a23", "#4a190d", "#1d2a3f", 
 const CH='0123456789abcdefghijklmnopqrstuvwxyz', P=TV.pal.map(h=>h), W=TV.W, H=TV.H;
 const col = c => P[CH.indexOf(c)];
 const SCR=[]; for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(TV.bars[y][x]!=='_') SCR.push([x,y]);
-const BLUE=col('i'), BLK=col('0');
+/* COLOURS (Jan 1): ball, face (screen), eyes + mouth, frame. Each takes one base colour; the shades come from it. */
+function mix(h,to,f){ const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), b=to==='w'?[255,255,255]:[0,0,0]; return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*f).toString(16).padStart(2,'0')).join(''); }
+const lum=h=>{ const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); return (.3*a[0]+.59*a[1]+.11*a[2])/255; };
+const ORIG={ball:'#d15313',face:'#4998b6',eyes:'#040509',frame:'#2b3a50'};
+const PICK={...ORIG, bars:'classic'};
+const BALLT={'2':['k',.62],'6':['k',.45],'7':['k',.33],'9':['k',.17],'e':['k',0],'g':['w',.12],'k':['w',.26]};
+const FRAMET={'1':['k',.5],'3':['k',.28],'5':['k',0]};
+const FACET={'f':['k',.26],'i':['k',0],'m':['w',.6]};
+const tone=(base,[to,f])=>f?mix(base,to,f):base;
+const inScreen=(x,y)=>TV.bars[y][x]!=='_';
+const interior=(x,y)=>inScreen(x,y)&&x>=12&&x<=26&&y>=18&&y<=27;
+function bodyCol(k){ if(BALLT[k]) return tone(PICK.ball,BALLT[k]); if(FACET[k]) return tone(PICK.face,FACET[k]); if(FRAMET[k]) return tone(PICK.frame,FRAMET[k]); return col(k); }
+function faceCol(k,x,y){ if(k==='.'||k==='n'){ const inEye=y>=EY0&&y<=EY1&&EYES.some(([a,b])=>x>=a&&x<=b); return inEye&&lum(PICK.eyes)>.6?'#040509':'#ffffff'; } if(FACET[k]) return tone(PICK.face,FACET[k]); if(k==='0'&&interior(x,y)) return PICK.eyes; return bodyCol(k); }
+function barCol(k){ const c=col(k); if(PICK.bars==='classic') return c; const L=lum(c); return L>.85?mix(PICK.face,'w',.7):L<.12?'#05060a':mix(PICK.face,L<.5?'k':'w',L<.5?(.5-L)*1.3:(L-.5)*1.2); }
+const BLK=col('0'); let BLUE=ORIG.face;
 const EYES=[[12,16],[21,25]], EY0=19, EY1=23, LINE=21;
 // one frame of the screen: 'face' | 'blink' | 'static' | 'bars' | 'roll' | 'dark'
 function screenColor(mode,x,y,t){
   if(mode==='face'||mode==='blink'){
-    const k=TV.face[y][x], c=k==='.'?'#ffffff':col(k);
-    if(mode==='blink' && y>=EY0 && y<=EY1 && EYES.some(([a,b])=>x>=a&&x<=b)){ return y===LINE ? BLK : BLUE; }
+    const k=TV.face[y][x], c=faceCol(k,x,y);
+    if(mode==='blink' && y>=EY0 && y<=EY1 && EYES.some(([a,b])=>x>=a&&x<=b)){ return y===LINE ? PICK.eyes : PICK.face; }
     return c; }
-  if(mode==='bars') return col(TV.bars[y][x]);
-  if(mode==='roll'){ const rows=[...new Set(SCR.map(p=>p[1]))], y0=rows[0], n=rows.length; const yy=y0+((y-y0+t)%n+n)%n; const c=TV.bars[yy][x]; if(((y-y0+t)%n+n)%n===0) return '#0a0c12'; return c==='_'?BLK:col(c); }
+  if(mode==='bars') return barCol(TV.bars[y][x]);
+  if(mode==='roll'){ const rows=[...new Set(SCR.map(p=>p[1]))], y0=rows[0], n=rows.length; const yy=y0+((y-y0+t)%n+n)%n; const c=TV.bars[yy][x]; if(((y-y0+t)%n+n)%n===0) return '#0a0c12'; return c==='_'?BLK:barCol(c); }
   if(mode==='dark'){ const edge=TV.bars[y][x-1]==='_'||TV.bars[y][x+1]==='_'; return edge?BLK:(Math.random()<.06?'#1a2740':'#0c1424'); }
   // static: grey snow, a bright band drifting through
   const band = Math.abs(((y*7+t*3)%40)-20)<3 ? 60 : 0;
@@ -102,7 +130,7 @@ function screenColor(mode,x,y,t){
 const SQ=Math.round(W/0.86), OX=Math.floor((SQ-W)/2), OY=SQ-H;
 function paint(cv,mode,t){
   const c=cv.getContext('2d'); c.clearRect(0,0,SQ,SQ);
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=TV.face[y][x]; if(k==='.') continue; if(TV.bars[y][x]!=='_') continue; c.fillStyle=col(k); c.fillRect(x+OX,y+OY,1,1); }
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=TV.face[y][x]; if(k==='.') continue; if(TV.bars[y][x]!=='_') continue; c.fillStyle=bodyCol(k); c.fillRect(x+OX,y+OY,1,1); }
   for(const [x,y] of SCR){ c.fillStyle=screenColor(mode,x,y,t); c.fillRect(x+OX,y+OY,1,1); }
 }
 const K=1.15; const ALL=[]; function tvCanvas(cv){ cv.width=SQ; cv.height=SQ; cv.style.transform=`scale(${K})`; cv.style.transformOrigin='50% 100%'; ALL.push(cv); return cv; }
@@ -141,6 +169,34 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+/* colour picker */
+const SW={
+  ball:['#d15313','#f0bb1f','#8a2e1a','#2a7a3a','#20427a','#5a2d81','#c8102e','#26242c','#e8e8f0','#dd88ac','#1c8c8a','#a8b2bc'],
+  face:['#4998b6','#39c46a','#f0a030','#e85aa8','#8f6ad8','#e04848','#dfe6ee','#2f9c8f','#f2d34a','#3a4a8a','#ff7a3a','#7acfe0'],
+  eyes:['#040509','#ffffff','#ff3b30','#ffd23d','#39ff6a','#ff5fbf','#1a2a6a','#5a1a08'],
+  frame:['#2b3a50','#1a1a1e','#8a93a5','#7a4a22','#a8161e','#e8e8f0','#1e3c76','#3a0a5c']};
+const STYLES=[['Original',{}],['Green Screen',{face:'#39c46a',eyes:'#04140a',frame:'#1a1a1e'}],['Amber Terminal',{face:'#f0a030',eyes:'#2a1204',frame:'#1a1a1e',ball:'#8a2e1a'}],
+  ['Wood Cabinet',{frame:'#7a4a22',face:'#7acfe0',ball:'#d15313'}],['Bubblegum',{face:'#e85aa8',eyes:'#ffffff',ball:'#dd88ac',frame:'#e8e8f0'}],['Midnight',{face:'#3a4a8a',eyes:'#ffd23d',ball:'#20427a',frame:'#1a1a1e'}],
+  ['Haunted',{face:'#dfe6ee',eyes:'#040509',ball:'#26242c',frame:'#8a93a5'}],['Alarm',{face:'#e04848',eyes:'#ffffff',ball:'#26242c',frame:'#1a1a1e'}]];
+const TEAMS=[['LAL','#552583','#fdb927'],['BOS','#007a33','#ba9653'],['NYK','#006bb6','#f58426'],['GSW','#1d428a','#ffc72c'],['MIA','#98002e','#f9a01b'],['SAC','#5a2d81','#a7a9ac'],['PHI','#006bb6','#ed174c'],['DEN','#0e2240','#fec524']];
+const CW=document.getElementById('cw');
+function cwHtml(){
+  const row=(k,n)=>`<div><div class="lbl">${n}</div><div class="sw">${SW[k].map(c=>`<button type="button" data-k="${k}" data-c="${c}" class="${PICK[k]===c?'on':''}" style="background:${c}" aria-label="${n} ${c}"></button>`).join('')}</div></div>`;
+  const same=o=>['ball','face','eyes','frame'].every(k=>PICK[k]===(o[k]||ORIG[k]));
+  return `<div><div class="lbl">STYLES</div><div class="sty">${STYLES.map(([n,o],i)=>`<button type="button" data-sty="${i}" class="${same(o)?'on':''}"><i>${['ball','face','eyes','frame'].map(k=>`<b style="background:${o[k]||ORIG[k]}"></b>`).join('')}</i>${n.toUpperCase()}</button>`).join('')}</div></div>
+    <div><div class="lbl">TEAMS</div><div class="sty">${TEAMS.map(([a,p1,p2],i)=>`<button type="button" data-team="${i}"><i><b style="background:${p1}"></b><b style="background:${p2}"></b></i>${a}</button>`).join('')}</div></div>
+    ${row('ball','BALL')}${row('face','FACE')}${row('eyes','EYES + MOUTH')}${row('frame','FRAME')}
+    <div><div class="lbl">COLOUR BARS</div><div class="sty"><button type="button" data-bars="classic" class="${PICK.bars==='classic'?'on':''}">CLASSIC BARS</button><button type="button" data-bars="match" class="${PICK.bars==='match'?'on':''}">BARS MATCH THE FACE</button></div></div>`;
+}
+function cwDraw(){ CW.innerHTML=cwHtml(); ALL.forEach(cv=>paint(cv,mode,tick)); }
+CW.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.k) PICK[b.dataset.k]=b.dataset.c;
+  else if(b.dataset.sty) Object.assign(PICK,ORIG,STYLES[+b.dataset.sty][1]);
+  else if(b.dataset.team){ const [,p1,p2]=TEAMS[+b.dataset.team]; Object.assign(PICK,ORIG,{ball:p1,face:p2,eyes:lum(p2)>.55?'#040509':'#ffffff',frame:'#1a1a1e'}); }
+  else if(b.dataset.bars){ PICK.bars=b.dataset.bars; if(mode==='face') play('flip'); }
+  cwDraw(); });
+cwDraw();
 document.getElementById('stage').addEventListener('click',()=>play('flip'));
 document.querySelector('.bar').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) play(b.dataset.go); });
 </script>

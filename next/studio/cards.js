@@ -300,7 +300,7 @@ const OVL=[
    ()=>({front:`<i class="pdr a" style="--g:${pxField(557,26,['rgba(150,146,160,.75)','rgba(100,98,110,.7)'],64,96)}"></i><i class="pdr b" style="--g:${pxField(571,18,['rgba(190,186,200,.6)'],48,72)}"></i>`
      +`<i class="pdt a" style="--g:${pxField(557,26,['#000','rgba(0,0,0,.8)'],64,96)}"></i><i class="pdt b" style="--g:${pxField(571,18,['rgba(0,0,0,.75)'],48,72)}"></i>`})],   /* Dec 31: on Arcade the same dust, in his team's main colour (CSS picks by card) */
  ['snowfall','SNOWFALL','Ice\'s snow from today: fine 1–2 pixel flakes drifting down in two layers, constant and gentle.',
-   ()=>({front:`<i class="psn a" style="--g:${pxField(313,40,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,26,['rgba(255,255,255,.8)'],48,48)}"></i>`})],
+   ()=>({front:`<i class="psn c" style="--g:${pxField(347,30,['rgba(230,242,255,.55)'],56,56)}"></i><i class="psn a" style="--g:${pxField(313,52,['#fff','rgba(220,236,255,.75)'],64,64)}"></i><i class="psn b" style="--g:${pxField(331,34,['rgba(255,255,255,.8)'],48,48)}"></i>`})],
  ['glints','GOLD GLINTS','The diamond glints that used to come on every Gold card: each flashes at its own tilt angle, around him, never over him.',
    ()=>({card:[[8,10,.12],[90,7,.3],[5,46,.45],[94,38,.62],[7,80,.78],[93,74,.9],[20,92,.2],[78,93,.55],[50,3,.7],[52,95,.38]].map(([x,y,a])=>`<i class="twk" style="left:${x}%;top:${y}%;--a:${a}"></i>`).join('')})],
  /* ── Dec 18: TILT overlays. Nothing here runs on a timer: every piece has its own angle and only lights when the card is

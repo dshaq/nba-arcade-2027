@@ -642,7 +642,10 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).ovl .psn.b{background-size:24cqw 24cqw;animation:k6-psd2 9s linear infinite}
 @keyframes k6-psd{to{background-position:-5cqw 32cqw}}
 @keyframes k6-psd2{to{background-position:4cqw 24cqw}}
-:where(.k,.k *).k.o-drift .ovl,:where(.k,.k *).k.o-snowfall .ovl{-webkit-mask-image:none;mask-image:none}
+:where(.k,.k *).k.o-drift .ovl{-webkit-mask-image:none;mask-image:none}
+:where(.k,.k *).k.o-snowfall .ovl{-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.45) 5%,rgba(0,0,0,.85) 13%,#000 20%);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.45) 5%,rgba(0,0,0,.85) 13%,#000 20%)}
+:where(.k,.k *).ovl .psn.c{background-size:20cqw 20cqw;animation:k6-psd3 22s linear infinite}
+@keyframes k6-psd3{to{background-position:3cqw 20cqw}}
 :where(.k,.k *).ovc .twk{position:absolute;width:14cqw;height:14cqw;margin:-7cqw 0 0 -7cqw;pointer-events:none;
   --o:clamp(0,calc(1 - max(var(--mx) - var(--a),var(--a) - var(--mx))*5.5),1);opacity:var(--o);transform:scale(calc(.25 + var(--o)*.9)) rotate(calc(var(--mx)*90deg));
   background:radial-gradient(circle,#fff 0 5%,rgba(255,246,214,.95) 8%,transparent 22%),linear-gradient(90deg,transparent 48%,#fff 50%,transparent 52%),linear-gradient(0deg,transparent 48%,#fff 50%,transparent 52%);
@@ -995,6 +998,7 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 @keyframes k6-flrg{0%,100%{opacity:.25}45%{opacity:1}70%{opacity:.6}}
 :where(.k,.k *).k.sm .ovl .flr{display:none}
 :where(.k,.k *).k .ob:has(>.iry),:where(.k,.k *).k .ob:has(>.ag.ddi){z-index:4}
+:where(.k,.k *).k.th-ice:not(.th-bice).o-snowfall .ovl .psn{filter:drop-shadow(0 0 .25cqw rgba(40,80,140,.55))}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

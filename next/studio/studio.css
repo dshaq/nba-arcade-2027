@@ -509,7 +509,11 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 @keyframes pdu{to{background-position:6cqw -60cqw}}@keyframes pdu2{to{background-position:-4cqw -45cqw}}
 .ovl .psn.a{background-size:32cqw 32cqw;animation:psd 14s linear infinite}.ovl .psn.b{background-size:24cqw 24cqw;animation:psd2 9s linear infinite}
 @keyframes psd{to{background-position:-5cqw 32cqw}}@keyframes psd2{to{background-position:4cqw 24cqw}}
-.k.o-drift .ovl,.k.o-snowfall .ovl{-webkit-mask-image:none;mask-image:none}
+.k.o-drift .ovl{-webkit-mask-image:none;mask-image:none}
+/* Jan 1 (Dave): snow fades in gradually from the top instead of starting on a hard line, and there's more of it */
+.k.o-snowfall .ovl{-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.45) 5%,rgba(0,0,0,.85) 13%,#000 20%);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.45) 5%,rgba(0,0,0,.85) 13%,#000 20%)}
+.ovl .psn.c{background-size:20cqw 20cqw;animation:psd3 22s linear infinite}
+@keyframes psd3{to{background-position:3cqw 20cqw}}
 /* gold glints as an overlay (same look as the old default) */
 .ovc .twk{position:absolute;width:14cqw;height:14cqw;margin:-7cqw 0 0 -7cqw;pointer-events:none;
   --o:clamp(0,calc(1 - max(var(--mx) - var(--a),var(--a) - var(--mx))*5.5),1);opacity:var(--o);transform:scale(calc(.25 + var(--o)*.9)) rotate(calc(var(--mx)*90deg));
@@ -926,3 +930,4 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 @keyframes flrg{0%,100%{opacity:.25}45%{opacity:1}70%{opacity:.6}}
 .k.sm .ovl .flr{display:none}
 .k .ob:has(>.iry),.k .ob:has(>.ag.ddi){z-index:4}
+.k.th-ice:not(.th-bice).o-snowfall .ovl .psn{filter:drop-shadow(0 0 .25cqw rgba(40,80,140,.55))}

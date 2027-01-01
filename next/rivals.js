@@ -100,8 +100,8 @@ statsUsers = function(){
         ${stat('DUEL', d?(d[2]==='—'?'—':d[2]+'%'):'—', 'CORRECT', 'var(--pink)')}
         ${stat('CHALLENGE', c?c[4]:'—', 'WIN %', 'var(--gold)')}
       </div>
-      <div class="udc"><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs" data-n="${String(dc[k][0]).replace(/"/g,'&quot;')}" data-r="${dc[k][1]}" onclick="rvCardPop(this)">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
-        <div class="udcl">DISPLAY CASE<button class="qhelp dcq" aria-label="About the Display Case" onclick="dcHelp()">?</button></div></div>
+      <div class="udc"><div class="udcl">DISPLAY CASE<button class="qhelp dcq" aria-label="About the Display Case" onclick="dcHelp()">?</button></div><div class="udcc">${[0,1,2].map(k=>dc[k]?`<div class="dcs" data-n="${String(dc[k][0]).replace(/"/g,'&quot;')}" data-r="${dc[k][1]}" onclick="rvCardPop(this)">${pcard(dc[k][0],{noTap:1,r:dc[k][1],noinj:1})}</div>`:'<div class="dcs empty"></div>').join('')}</div>
+        </div>
     </div></div>`;
 };
 
@@ -161,7 +161,7 @@ function standingsHub(){
 }
 
 stats = function(){
-  const head=`<div class="mtabs rvtabs" style="--mc:var(--pink,#ff5fbf)"><button class="${RV.tab==='rivals'?'on':''}" onclick="RV.tab='rivals';render()">RIVALS</button><button class="${RV.tab==='stand'?'on':''}" onclick="RV.tab='stand';render()">STANDINGS</button></div>`;
+  const head=`<div class="mtabs rvtabs" style="--mc:var(--pink,#ff5fbf)"><button class="rvt-r ${RV.tab==='rivals'?'on':''}" onclick="RV.tab='rivals';render()">RIVALS</button><button class="rvt-s ${RV.tab==='stand'?'on':''}" onclick="RV.tab='stand';render()">STANDINGS</button></div>`;
   return topBar()+`<div class="screen"><div class="mode st">${head}${RV.tab==='rivals'?statsUsers():standingsHub()}</div></div>`;
 };
 SCREENS.stats = stats;
@@ -222,5 +222,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sheet.rvbig{padding-top:14px}
 .rvbig h3.rvbn{padding:0 40px!important;margin:0 0 12px;font-size:12px;line-height:1.5;color:#ffe066;text-shadow:0 3px 0 #c4122f;text-wrap:balance;position:relative;z-index:6}
 .rvbig .rvbh{width:min(86%,360px);margin:0 auto}
+</style>`);
+/* Dec 31 (Dave): RIVALS tab edged pink, STANDINGS edged green (solid green when on); DISPLAY CASE label above the cards */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.rvtabs button.rvt-r:not(.on){border-color:var(--pink,#ff5fbf)}
+.rvtabs button.rvt-s:not(.on){border-color:var(--green,#39ff6a)}
+.rvtabs button.rvt-s.on{background:var(--green,#39ff6a);border-color:#000;color:#03210d;box-shadow:0 0 10px rgba(57,255,106,.4)}
+.udc .udcl{position:static!important;margin:0 0 8px}
 </style>`);
 

@@ -25,6 +25,13 @@ try{ const c=JSON.parse(localStorage.getItem(LS)||'null'); if(c) muLabApply(c); 
 
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const db = () => { try{ return (typeof LIVE!=='undefined'&&LIVE.E)?LIVE.E('db'):null; }catch(e){ return null; } };
+/* Dec 31 (Dave: SAVING… hung): the Lab now has its own row, a plain upsert with a time limit and a clear error, no read-modify-write of the studio row */
+const ML_ROW='nba-arcade-2027:matchup-lab';
+const mlTo=(p,ms,what)=>Promise.race([Promise.resolve(p),new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+' timed out')),ms))]);
+async function mlLoad(){ const c=db(); if(!c||!c.from) return false;
+  try{ const {data,error}=await mlTo(c.from('leagues').select('state').eq('id',ML_ROW).maybeSingle(),12000,'load'); if(error) throw error;
+    let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.flavor) muLabApply(st,true); return true; }catch(e){ console.warn('[mulab] load',e); return false; } }
+(function wait(n){ if(typeof LIVE!=='undefined'&&LIVE.on&&db()) mlLoad(); else if(n<60) setTimeout(()=>wait(n+1),2000); })(0);
 async function readRow(c){ const {data,error}=await c.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle(); if(error) throw error; let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); return st||{}; }
 
 const LZ = {tab:'flavor', m:null, dirty:false};
@@ -64,9 +71,9 @@ window.muLab = async function(){
     for(const [k] of SETS) m.flavor[k]=LZ.m.flavor[k].map(x=>String(x).trim()).filter(Boolean);
     const c=db(); if(!c||!c.from){ muLabApply(m,true); say('Saved on this device only (not connected)'); return; }
     btn.disabled=true; btn.textContent='SAVING…';
-    try{ const st=await readRow(c); st.matchup=m; const {error}=await c.from('leagues').upsert({id:'card-studio-picks', state:JSON.stringify(st)}); if(error) throw error;
+    try{ const {error}=await mlTo(c.from('leagues').upsert({id:ML_ROW, state:JSON.stringify(m)},{onConflict:'id'}),15000,'save'); if(error) throw error;
       muLabApply(m,true); LZ.dirty=false; sh.querySelector('.mlst').textContent='SAVED JUST NOW · EVERYONE SEES IT ON THEIR NEXT LOAD'; say('Match-up Lab saved for everyone'); }
-    catch(e){ console.warn('[mulab] save',e); say('Didn’t save. Try again'); }
+    catch(e){ console.warn('[mulab] save',e); say('Didn’t save: '+String(e&&e.message||e).slice(0,60), 4000); }
     btn.disabled=false; btn.textContent='SAVE FOR EVERYONE'; };
   draw();
 };

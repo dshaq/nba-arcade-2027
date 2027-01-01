@@ -172,7 +172,7 @@ function tradesPage(){
   return `<div class="tdl ${dead?'past':dl<=7?'soon':''}"><span>TRADE DEADLINE</span><b>${fmtYmd(TRADE_DEADLINE)}</b><i>${dead?'CLOSED FOR THIS RUN':`${dl} DAY${dl===1?'':'S'} LEFT`}</i></div>
     ${machine}${send}
     <div class="wtop tmtop"><div class="wbtn2"><button class="srep sm blu" onclick="tmSearch()">🔍 SEARCH/FILTER</button></div>
-    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO INITIATE TRADE')}</div></div>
+    <div class="qcap">${f?`RESULTS · ${L.length} <span class="clr" onclick="TZ.f=null;render()">✕ CLEAR</span><br><span class="dim">${chips}</span>`:(pt!=null?`${TEAMS[pt].team.toUpperCase()} · TAP TO ADD MORE OF THEIR PLAYERS`:'TAP PLAYER TO<br>INITIATE TRADE')}</div></div>
     ${L.length?(()=>{ const pages=Math.max(1,Math.ceil(L.length/6)); TZ.wpg=Math.min(TZ.wpg||0,pages-1);
       return `<div class="wcar"><button class="warr" ${TZ.wpg?'':'disabled'} onclick="wvGo(-1)" aria-label="Previous">◀</button>
       <div class="wtrack" id="wtrack">${Array.from({length:pages},(_,g)=>`<div class="tgrid wpage tmgrid">${L.slice(g*6,g*6+6).map(card).join('')}</div>`).join('')}</div>
@@ -215,13 +215,15 @@ function tradeCard(tr){
   const fpg=n=>+(P(n).f)||0, tot=t=>tr.moves.filter(m=>m.to===t).reduce((a,m)=>a+fpg(m.n),0);
   const side=t=>{ const g=tr.moves.filter(m=>m.to===t), full=t===0?'YOU':TEAMS[t].team.toUpperCase();
     return `<div class="tside"><div class="tsh"><span class="av" data-ch="${t===0?S.active:chOf(TEAMS[t])}"></span><b>${full}</b><small>GET${t===0?'':'S'}</small></div>
-      <div class="tcards">${g.map(m=>{ const p=P(m.n); return `<div class="tcd"><div class="ph cw">${scard(p.n,{noinj:1})}</div><div class="tst"><span><b>${p.f}</b> FP/G</span><span><b>${p.win??p.fall??'—'}</b> WINTER</span><span><b>${p.l5??'—'}</b> LAST 5</span>${p.inj?`<span class="ti">${String(p.inj).toUpperCase()}</span>`:''}</div></div>`; }).join('')||'<span class="tnone">Nothing</span>'}</div>
+      <div class="tcards">${g.map(m=>{ const p=P(m.n); return `<div class="tcd"><div class="ph cw">${scard(p.n)}</div><div class="tst"><span><b>${p.f}</b> FP/G</span><span><b>${p.win??p.fall??'—'}</b> WINTER</span><span><b>${p.l5??'—'}</b> LAST 5</span></div></div>`; }).join('')||'<span class="tnone">Nothing</span>'}</div>
       <div class="tsum">+${tot(t).toFixed(1)} <small>FP/G</small></div></div>`; };
   const tots=tr.teams.map(tot), mx=Math.max(...tots,1);
   const richLegs = `<div class="tsides n${tr.teams.length}">${tr.teams.map(side).join('<div class="tswap">⇄</div>')}</div>
     ${tr.teams.length===2?`<div class="tbal"><div class="tbb"><i style="width:${(tots[0]/(tots[0]+tots[1]||1)*100).toFixed(1)}%"></i></div><span>${(()=>{ const t=tots[0]-tots[1]>=0?tr.teams[0]:tr.teams[1], d=Math.abs(tots[0]-tots[1]); return d<.05?'AN EVEN TRADE IN FP/G':`${t===0?'YOU GET':TEAMS[t].team.toUpperCase()+' GETS'} ${d.toFixed(1)} MORE FP/G`; })()}</span></div>`:''}`;
   const vv=tr.vetoes||[], iVoted=vv.includes(ME.name);
-  return `<div class="trc ${tr.status}"><div class="trs">${steps.map((s,k)=>`<span class="${k<at||(k===at&&tr.status!=='vetoed'&&tr.status!=='declined')?'on':''} ${k===at?'cur':''}">${s}</span>`).join('<em></em>')}</div>
+  /* Dec 31 (Dave): finished steps green, the step being waited on yellow (ACCEPTED while it's with the other team, REVIEW during review) */
+  const wt={pending:1,review:2}[tr.status], stc=k=> tr.status==='done'?'on': wt!=null ? (k<wt?'on':k===wt?'wait cur':'') : (k<=at&&tr.status!=='vetoed'&&tr.status!=='declined'?'on':k<at?'on':'');
+  return `<div class="trc ${tr.status}"><div class="trs">${steps.map((s,k)=>`<span class="${stc(k)}">${s}</span>`).join('<em></em>')}</div>
     ${rich?richLegs:legs}
     ${tr.status==='review'?`<div class="veto"><span>REVIEW ENDS ${fmtYmd(tr.ends)}</span><div class="vd">${[...Array(VETO_N)].map((_,k)=>`<i class="${k<vv.length?'on':''}"></i>`).join('')}</div><b>${vv.length}/${VETO_N} VETOES</b>
       ${mine?'':`<button class="${iVoted?'on':''}" onclick="tmVeto(${tr.id})">${iVoted?'✓ VETOED':'VETO'}</button>`}</div>`:''}
@@ -355,7 +357,8 @@ function tmHistory(){
   const o=overlay(draw()); o.querySelectorAll('.av[data-ch]').forEach(el=>{ try{ el.appendChild(ballerCv(el.dataset.ch,2)); }catch(e){} });
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
-.wtop.tmtop{display:flex;align-items:center;gap:10px}.wtop.tmtop .qcap{margin:0;flex:1;min-width:0;text-align:left;line-height:1.6}
+.wtop.tmtop{display:flex;align-items:center;gap:10px}.wtop.tmtop .qcap{margin:0 0 0 auto;min-width:0;text-align:right;line-height:1.7}
+.trs span.wait{color:#000;background:var(--gold)!important;border-color:var(--gold)!important;box-shadow:0 0 6px var(--gold)}
 .tmhist{display:flex;justify-content:center;margin:14px 0 4px}.tmhs p{font-size:6px;color:var(--t3)}
 </style>`);
 

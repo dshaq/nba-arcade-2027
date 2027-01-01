@@ -200,7 +200,8 @@ canvas.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .box.fan .wl{font-size:7px;letter-spacing:.06em;margin-bottom:2px}.box.fan .wl.win{color:var(--green)}.box.fan .wl.lose{color:var(--red)}.box.fan .wl.tie{color:var(--t2)}
 .box.fan .todo{margin-top:auto;padding-top:8px}
 .box.ctile h2{text-align:right;align-self:flex-end!important}
-.box.fan>h2{align-self:flex-end;text-align:right;line-height:normal}   /* Dec 31: FANTASY heading on the right too */.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.box.fan>h2{align-self:flex-end;text-align:right;line-height:normal}
+.box.fan .eyebrow+.fsc{margin-top:4px}.box.fan:has(.fsc) .eyebrow{margin-top:auto}   /* Dec 31: WEEK X sits right above the score */   /* Dec 31: FANTASY heading on the right too */.box.ctile{--c:#3cf;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
 .box.ctile h2{align-self:flex-start;position:relative;z-index:1}.box.ctile .todo{position:relative;z-index:1}
 .ctile .pkw{position:relative;z-index:1;width:40px;height:64px;margin:6px auto 0}.ctile .pkw .pfmini{position:absolute;left:0;top:0;width:150px;transform:scale(.262) rotate(-6deg);transform-origin:0 0}.ctile .pkw .q-pk{animation:none!important}
 .ctile .pkw.dim{filter:grayscale(1) brightness(.45)}.pkw.opened{height:84px;margin-top:0}
@@ -1369,25 +1370,25 @@ setTimeout(async()=>{ if(start.done) return;
   if(db&&db.from){ db.from('leagues').select('state').eq('id','card-studio-picks').maybeSingle().then(({data})=>{ let st=data&&data.state; if(typeof st==='string') st=JSON.parse(st); if(st&&st.matchup&&window.muLabApply) muLabApply(st.matchup, true); if(st&&st.rewards){ window.RW_PICKS=st.rewards; try{ localStorage.setItem('studio-rewards',JSON.stringify(st.rewards)); }catch(e){} } if(st&&window.TCOL&&TCOL.merge(st.teamColors)) render(); }).catch(()=>{}); return; } }catch(e){}
   if(n<40) setTimeout(()=>tcSync(n+1),1500); })();
 addEventListener('storage',e=>{ if(e.key==='studio-teamcolors'&&window.TCOL){ try{ TCOL.merge(JSON.parse(e.newValue||'{}')); render(); }catch(_){} } });</script>
-<script src="collect.js?v=100" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
-<link rel="stylesheet" href="packflow.css?v=43"/>
+<script src="collect.js?v=101" onload="LOADED.add('collect')" onerror="whyFail('collect')"></script>
+<link rel="stylesheet" href="packflow.css?v=44"/>
 <script src="packflow.js?v=23"></script>
 <script src="nba.js?v=77" onload="LOADED.add('nba')" onerror="whyFail('nba')"></script>
-<script src="rivals.js?v=11"></script>
+<script src="rivals.js?v=12"></script>
 <script src="winter.js?v=10"></script>
 <script src="notes.js?v=1"></script>
 <script src="bselect.js?v=3"></script>
-<script src="trades.js?v=74"></script>
+<script src="trades.js?v=75"></script>
 <script src="livetrades.js?v=2"></script>
 <script src="gauntlet.js?v=57"></script>
 <script src="levelup.js?v=6"></script>
-<script src="rewards.js?v=12"></script>
+<script src="rewards.js?v=13"></script>
 <script src="lvmulti.js?v=3"></script>
 <script src="mstrack.js?v=4"></script>
 <script src="fallawards.js?v=3"></script>
 <script src="activity.js?v=1"></script>
 <script src="welcome.js?v=2"></script>
-<script src="mulab.js?v=1"></script>
+<script src="mulab.js?v=2"></script>
 <script src="cloud.js?v=16"></script>
 <script>/* Dec 10: sounds are off for now (Dave). sfx.js is kept for later. */ window.SFX=function(){};</script>
 <script>/* Dec 20: the old app's Commissioner Panel, opened inside NEXT. NEXT already runs the old app in a hidden

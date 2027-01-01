@@ -133,7 +133,7 @@ function lvRewards(ch, from, to){
   for(let L=from+1; L<=to; L++) lines.push(give(lvReward(L), after));
   after.unshift(d=>teamExp(TEAM_EXP, 'LEVEL-UP BONUS', `You reached Level ${to}. Every card on your Fantasy team earned ${TEAM_EXP} EXP.`, d));
   const vis=RWV.splice(0);   /* Dec 31: show the Baller / Theme / Back itself on the Level-Up screen too */
-  lvSplash(ch, from, to, [`+${TEAM_EXP} Card EXP · Fantasy team`, ...lines].join('<br>')+(vis.length?`<div class="rwvs">${vis.join('')}</div>`:''), () => chain(after));
+  lvSplash(ch, from, to, [`+${TEAM_EXP} Card EXP<br><small class="lvsub">Fantasy Team</small>`, ...lines].join('<br>')+(vis.length?`<div class="rwvs">${vis.join('')}</div>`:''), () => chain(after));
   setTimeout(()=>document.querySelectorAll('.rwvs .av[data-ch]').forEach(el=>{ if(!el.firstChild) try{ el.appendChild(ballerCv(el.dataset.ch,5)); }catch(e){} }),60);
 }
 window.lvRewards = lvRewards;

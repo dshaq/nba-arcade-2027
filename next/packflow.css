@@ -395,7 +395,7 @@
 @keyframes rchx{to{background-position:-200% 0}}
 
 /* Dec 31: LEGEND CARD, blinking under a Legend pull */
-:is(#pfx,.pfmini) .pflg{display:block;margin-top:10px;font-size:1.15em;letter-spacing:.12em;color:#fff2a8;text-shadow:0 0 6px #ff5fbf,0 0 14px #ff5fbf,0 2px 0 #7a0a5a;animation:pflg 1s steps(2) infinite}
+:is(#pfx,.pfmini) .pflg{display:block;position:absolute;left:0;right:0;top:calc(100% + 34px);text-align:center;white-space:nowrap;font-size:1.15em;letter-spacing:.12em;color:#fff2a8;text-shadow:0 0 6px #ff5fbf,0 0 14px #ff5fbf,0 2px 0 #7a0a5a;animation:pflg 1s steps(2) infinite}
 @keyframes pflg{50%{opacity:.15}}
 
 /* Dec 31: Home's opened pack: no top, a card back peeking out */

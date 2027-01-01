@@ -921,6 +921,36 @@ select:where(.k,.k *),input:where(.k,.k *)[type=search]{font:inherit;font-size:7
 :where(.k,.k *).nsov.sky .neb{mix-blend-mode:screen;opacity:.55}
 :where(.k,.k *).nsov.sky .shoot{stroke:#fff;stroke-width:.5;stroke-linecap:round;stroke-dasharray:6 120;stroke-dashoffset:6;filter:drop-shadow(0 0 1.5px #fff);animation:k6-skshoot 5s ease-in infinite}
 @keyframes k6-skshoot{0%,78%{stroke-dashoffset:6;opacity:0}80%{opacity:1}92%{stroke-dashoffset:-34;opacity:1}100%{stroke-dashoffset:-34;opacity:0}}
+:where(.k,.k *).nsov.melt{--mA:var(--thA,#ff3df0);--mB:color-mix(in srgb,var(--thA,#ff3df0) 45%,#fff)}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.melt{--mA:#ff3df0;--mB:#4ff0ff}
+:where(.k,.k *).nsov.melt .mbg{fill:color-mix(in srgb,var(--mA) 8%,#07040b)}
+:where(.k,.k *).nsov.melt .la{fill:var(--mA)}
+:where(.k,.k *).nsov.melt .lb{fill:var(--mB)}
+:where(.k,.k *).nsov.melt .mlb{filter:drop-shadow(0 0 1px var(--mA))}
+:where(.k,.k *).nsov.melt .mlw{transform:translate(calc((var(--mx,.5) - .5)*-18px),calc((var(--my,.5) - .5)*-14px))}
+:where(.k,.k *).nsov.melt .mlkb{transform:translate(calc((var(--mx,.5) - .5)*50px),calc((var(--my,.5) - .5)*40px))}
+:where(.k,.k *).nsov.melt .mlgl{display:none}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.melt .mlgl{display:block;mix-blend-mode:screen;transform:translateX(calc((var(--mx,.5) - .5)*-90px))}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.melt .mlb{filter:drop-shadow(0 0 1.2px #ff3df0) drop-shadow(0 0 2.4px #4ff0ff)}
+:where(.k,.k *).nsov.laser{--lzA:var(--thA,#ff4fd8);--lzB:color-mix(in srgb,var(--thA,#ff4fd8) 55%,#fff);--lzE:color-mix(in srgb,var(--thA,#ff4fd8) 40%,#fff);--lzC:var(--thA,#ff4fd8)}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser{--lzA:#ff3da8;--lzB:#8a5cff;--lzE:#7fb8ff;--lzC:#4f8bff}
+:where(.k,.k *).nsov.laser .lzbg{fill:#05040a}
+:where(.k,.k *).nsov.laser .lzbs{transform:translate(calc((var(--mx,.5) - .5)*-30px),calc((var(--my,.5) - .5)*-30px))}
+:where(.k,.k *).nsov.laser .lzbs polygon{fill:var(--lzA);opacity:.3;mix-blend-mode:screen;filter:blur(.6px)}
+:where(.k,.k *).nsov.laser .lzbs polygon.w{fill:var(--lzC);opacity:.4}
+:where(.k,.k *).k.th-ns:not(.ns-solid) .nsov.laser .lzbs{animation:k6-lzhue 9s linear infinite}
+@keyframes k6-lzhue{to{filter:hue-rotate(360deg)}}
+:where(.k,.k *).nsov.laser .lzp rect{transform-box:fill-box;transform-origin:50% 50%;fill:none;stroke:var(--lzE);vector-effect:non-scaling-stroke}
+:where(.k,.k *).nsov.laser .lzp .f{fill:url(#lzg);stroke:color-mix(in srgb,var(--lzE) 60%,#fff);stroke-width:1.2;filter:drop-shadow(0 0 1px var(--lzC)) drop-shadow(0 0 3px var(--lzA))}
+:where(.k,.k *).nsov.laser .lzp .d1{stroke-width:1;opacity:.75;transform:translate(calc((var(--a) - 1 + var(--mx,.5))*-5px),calc((var(--b) - 1 + var(--my,.5))*-9px)) scale(.9)}
+:where(.k,.k *).nsov.laser .lzp .d2{stroke-width:.9;opacity:.5;transform:translate(calc((var(--a) - 1 + var(--mx,.5))*-10px),calc((var(--b) - 1 + var(--my,.5))*-18px)) scale(.8)}
+:where(.k,.k *).nsov.laser .lzp .d3{fill:color-mix(in srgb,var(--lzA) 30%,#000);fill-opacity:.6;stroke-width:.8;opacity:.4;transform:translate(calc((var(--a) - 1 + var(--mx,.5))*-15px),calc((var(--b) - 1 + var(--my,.5))*-27px)) scale(.7)}
+:where(.k,.k *).nsov.laser .lzl line{stroke:var(--lzE);stroke-width:.35;opacity:.55;filter:drop-shadow(0 0 .8px var(--lzC))}
+:where(.k,.k *).nsov.laser .lzx line{stroke:#fff;stroke-width:.6;opacity:.85;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px var(--lzA))}
+:where(.k,.k *).nsov.laser .lzbs.top polygon{opacity:.16}
+:where(.k,.k *).nsov.laser .lzbs.top polygon.w{opacity:.22}
+:where(.k,.k *).nsov.laser .lzbs polygon{opacity:.45}
+:where(.k,.k *).nsov.laser .lzbs polygon.w{opacity:.55}
 /* ── studio/six.css ── */
 :where(.k,.k *).k.th{isolation:isolate}
 :where(.k,.k *).k .thl{position:absolute;inset:-8%;display:block;background-size:100% 100%;image-rendering:pixelated;pointer-events:none}

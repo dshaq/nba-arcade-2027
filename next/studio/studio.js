@@ -109,7 +109,7 @@ const SECTIONS=[['shx','SHINY IDEAS',[...SIX.CLUB_IDEAS.map(([k,n])=>['club:'+k,
 /* ── tabs ── */
 /* Dec 10 (Dave): THE SET, NAME PLATES, BASE CARD, BACKGROUNDS, FINISHES, TEAM VERSIONS and COMBOS tabs removed (we're going with THE SIX).
    Their views stay in VIEW below in case we need them; Sparkle, Starlight and Diamond Glints live on as REWARD OVERLAYS in OVERLAYS. */
-const TABS=window.RS?RS.TABS:{six:'THE SIX',ovx:'OVERLAYS BY CARD',shx:'SHINY IDEAS',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
+const TABS=window.RS?RS.TABS:{six:'THE SIX',ovx:'OVERLAYS BY CARD',blr:'BALLERS',shx:'SHINY IDEAS',tcol:'TEAM COLORS',scol:'SMALL CARDS',ulv:'USER LEVEL-UP',all:'ALL PLAYERS',ovl:'OVERLAYS',bor:'BORDERS',emb:'STICKERS',slv:'SLEEVES',back:'BACKS',mvp:'HOLO MVP',lvl:'LEVEL UP',pack:'PACKS',cut:'CUT-OUTS',picks:'MY PICKS'};
 let TAB=(location.hash.slice(1) in TABS)?location.hash.slice(1):Object.keys(TABS)[0];
 const count=k=>{ const s=SECTIONS.filter(x=>x[0]===k||(k==='pack'&&x[0]==='open')); const ids=s.flatMap(([sk,,L])=>L.map(i=>sk+':'+i[0])); const n=ids.filter(i=>vPK()[i]).length; return ids.length?`<small>${n}/${ids.length}</small>`:''; };
 function tabs(){ $('#tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button class="${k===TAB?'on':''}" data-t="${k}">${l}${count(k)}</button>`).join('');
@@ -270,6 +270,7 @@ const VIEW={
  mvp(){ const L=[0,pidx('Luka','Doncic'),2,pidx('Anthony','Edwards'),1,pidx('Nikola','Jokic')];
   pane.innerHTML=`<p class="intro">From Card Lab, for a <b>future special card</b>: the 90s hologram. Full-bleed art, a giant ghost of the player behind him, rainbow foil behind him that moves as you tilt (the player himself stays clean, with his CRT lines), and the name in chrome and gold. Now on the cut-outs. Could be the MVP-race card, an award card, or the top pull in a special pack.</p>
    <div class="grid wide">${L.map((i,j)=>j===0?tile('mvp:mvp',mvp(i),'HOLO MVP','Shown on six players.',null):`<div class="tile"><div class="cardbox">${mvp(i)}</div></div>`).join('')}</div>`; },
+ blr(){ pane.innerHTML=`<p class="intro"><b>BALLER LAB.</b> Future unlockable Ballers, previewed before they join the roster. Nothing here changes anyone's Baller. Also at <b>/next/ballerlab/</b>.</p><iframe class="frame" src="../ballerlab/?embed" title="Baller Lab"></iframe>`; },
  lvl(){ lvlStamps(); lvlMulti(); return VIEW.lvl0(); },
  lvl0(){ pane.innerHTML=`<p class="intro">The level-up you picked: <b>Pixel Wash</b>. A band of pixels washes the card from silver to gold, top to bottom, in about 1.6 seconds. Tap <b>PLAY ALL</b>, then KEEP or CUT each one below.</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:18px">${LVL.map(([k,n])=>`<div class="tile ${tcls('lvl:'+k)}"><h3>${n}</h3>${kc('lvl:'+k)}</div>`).join('')}</div>

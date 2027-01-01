@@ -412,8 +412,8 @@ const OVL=[
  ['neonglint','NEON GLINTS','Cyan and pink pixel glints around the edges, each flashing at its own tilt angle.',
    ()=>({card:scatter(14,i=>{ const e=i%4, t=rnd(6,94); const [x,y]=e===0?[t,rnd(3,9)]:e===1?[rnd(91,97),t]:e===2?[t,rnd(88,95)]:[rnd(3,9),t]; return ag(x,y,rnd(.05,.95),rnd(.1,.9),3.2,`ng${i%2?' m':''}`); })})],
  /* Jan 1 · Ice Reward 3 tries */
- ['icerays','LIGHT THROUGH THE ICE','Light shines through the cracks in the ice, like sun breaking through clouds: soft rays fan out from above and light up the cracks they cross, and as you tilt the rays swing across the ice. Ice: warm sunlight. Black Ice: a cold glow in his team colour.',
-   ()=>({back:`<i class="irs"></i><div class="iry"><i></i></div>`})],
+ ['icerays','LIGHT FROM THE CRACKS','Light breaks out from inside the ice. The cracks themselves glow white-hot and rays of light stream out of them, brightest where you tilt toward, so as you tilt the light moves through the cracks and the rays swing with it. Ice: white light with a warm gold glow. Black Ice: white light glowing in his team colour.',
+   ()=>({back:`<i class="icd"></i><div class="icl">${Array.from({length:15},(_,n)=>`<i class="r${n}" style="--n:${n}"></i>`).join('')}</div>`})],
  ['flurry','FLURRIES','Gusts of snow blowing across the card in front of him, whipping through in waves with wisps of spindrift, and the wind changes direction as you tilt.',
    ()=>({front:`<div class="flr"><i class="fa" style="--g:${pxField(417,34,['#fff','rgba(225,240,255,.8)'],64,64)}"></i><i class="fb" style="--g:${pxField(433,22,['#fff'],48,48)}"></i><i class="fw"></i></div>`})],
  ['diamond','DIAMOND GLINTS','Tiny diamond glints set into the ice behind him. Each one catches the light at its own angle, so as you tilt, glints flash on and off across the ice.',

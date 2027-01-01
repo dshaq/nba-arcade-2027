@@ -896,19 +896,22 @@ select,input[type=search]{font:inherit;font-size:7px;padding:9px;border-radius:8
 .ob .ag.dd.ddi::after{rotate:-45deg}
 .k.th-bice .ob .ag.dd.ddi{box-shadow:0 0 0 .25cqw color-mix(in srgb,var(--thA) 70%,#fff),0 0 1.4cqw var(--thA),0 0 2.8cqw var(--thA)}
 .k.sm .ob .ag.dd.ddi{display:none}
-/* Jan 1 · LIGHT THROUGH THE ICE: a fan of soft rays from above the card; where a ray crosses a crack (the ice's own crack mask) the crack lights up and blooms */
-@property --irr{syntax:'<angle>';inherits:true;initial-value:0deg}
-.ob:has(>.iry){--irc:#fff3c4;--irg:#ffb21f}
-.k.th-bice .ob:has(>.iry){--irc:color-mix(in srgb,var(--thA) 35%,#fff);--irg:var(--thA)}
-.ob .iry{position:absolute;inset:0;filter:drop-shadow(0 0 .5cqw var(--irg)) drop-shadow(0 0 1.6cqw var(--irg)) drop-shadow(0 0 3cqw var(--irg))}
-.ob .iry i,.ob .irs{inset:0;--rx:calc(15% + var(--mx,.5)*70%);
-  background:repeating-conic-gradient(from calc(150deg + var(--irr) + (var(--mx,.5) - .5)*-20deg) at var(--rx) -25%,transparent 0deg,var(--irc) 2.4deg,transparent 5deg,transparent 9deg);animation:irsw 14s ease-in-out infinite alternate}
-.ob .iry i{-webkit-mask:var(--ice) center/cover;mask:var(--ice) center/cover}
-.ob .irs{opacity:.45;filter:blur(1cqw);-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
-.k.th-ice:not(.th-bice) .ob .irs{background-color:transparent;filter:blur(1cqw) sepia(.6) saturate(3) hue-rotate(-10deg)}
-.k.th-bice .ob .irs{opacity:.3;mix-blend-mode:screen}
-@keyframes irsw{to{--irr:6deg}}
-.k.sm .ob .iry,.k.sm .ob .irs{display:none}
+/* Jan 1 (Dave's inspo) · LIGHT FROM THE CRACKS: the ice's own crack mask glows white, and copies of it scaled out from the hot spot make rays that stream out of the cracks */
+.k .ob:has(>.icl){z-index:4}
+.ob .icl{position:absolute;inset:0;--hx:calc(18% + var(--mx,.5)*64%);--hy:calc(16% + var(--my,.5)*56%);--rc:#ffcf5a;--cg:#ffb21f;
+  -webkit-mask-image:radial-gradient(70% 55% at var(--hx) var(--hy),#000 0,rgba(0,0,0,.75) 35%,rgba(0,0,0,.12) 75%);mask-image:radial-gradient(70% 55% at var(--hx) var(--hy),#000 0,rgba(0,0,0,.75) 35%,rgba(0,0,0,.12) 75%);
+  filter:drop-shadow(0 0 .5cqw var(--cg)) drop-shadow(0 0 1.6cqw var(--cg))}
+.k.th-bice .ob .icl{--rc:color-mix(in srgb,var(--thA) 65%,#fff);--cg:var(--thA)}
+.ob .icl i{inset:0;background:var(--rc);-webkit-mask:var(--ice) center/cover;mask:var(--ice) center/cover;transform-origin:var(--hx) var(--hy);
+  transform:scale(calc(1 + var(--n)*var(--n)*.0022 + var(--n)*.012));opacity:calc(.34 - var(--n)*.021);filter:blur(calc(var(--n)*.09cqw));animation:iclp 3.6s ease-in-out infinite;animation-delay:calc(var(--n)*-.2s)}
+.ob .icl i.r0{background:#fff;opacity:1;filter:none;animation:none}
+@keyframes iclp{50%{opacity:calc(.22 - var(--n)*.013)}}
+.ob .icd{inset:0;display:none;background:radial-gradient(90% 70% at var(--hx,50%) var(--hy,40%),rgba(20,40,80,.18),rgba(10,22,48,.5));mix-blend-mode:multiply;--hx:calc(18% + var(--mx,.5)*64%);--hy:calc(16% + var(--my,.5)*56%)}
+.k.th-ice:not(.th-bice) .ob .icd{display:block}
+.k.th-ice:not(.th-bice) .ob .icl{--rc:#ffd873;--cg:#ff9d00}
+.k.th-ice:not(.th-bice) .ob .icl i{opacity:calc(.5 - var(--n)*.03)}
+.k.th-ice:not(.th-bice) .ob .icl i.r0{opacity:1}
+.k.sm .ob .icl,.k.sm .ob .icd{display:none}
 /* Jan 1 · FLURRIES: pixel snow driven sideways in gusts, plus streaky spindrift; the whole wind swings with the tilt */
 .ovl .flr{position:absolute;inset:-35%;transform:rotate(calc(8deg + (var(--mx,.5) - .5)*-50deg))}
 .ovl .flr i{inset:0}

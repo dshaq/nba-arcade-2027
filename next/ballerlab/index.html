@@ -74,6 +74,24 @@ p.sub{margin:8px 0 0;font-size:6.5px;line-height:2.1;color:var(--t2);max-width:6
 </section>
 
 <section class="box">
+  <h2>THE PIRATE · NAME TBD</h2>
+  <div class="hero">
+    <div class="stage" id="pstage"><canvas id="pbig"></canvas><div class="tap">TAP THE PARROT</div></div>
+    <div class="bio">
+      <div class="nm">PIRATE</div>
+      <div class="tag">No name yet.</div>
+      <div class="st" id="pst">ON WATCH</div>
+      <div class="bar" id="pbar">
+        <button type="button" data-pg="flap">FLAP</button>
+        <button type="button" data-pg="bob">BOB</button>
+        <button type="button" data-pg="blink">BLINK</button>
+      </div>
+    </div>
+  </div>
+  <div class="sizes" id="psizes"></div>
+</section>
+
+<section class="box">
   <h2>AT THE SIZES THE SITE USES</h2>
   <div class="sizes" id="sizes"></div>
 </section>
@@ -199,6 +217,42 @@ CW.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) retu
 cwDraw();
 document.getElementById('stage').addEventListener('click',()=>play('flip'));
 document.querySelector('.bar').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) play(b.dataset.go); });
+
+/* ===== THE PIRATE (Jan 1): from Dave's no-parrot picture; the parrot is redrawn and now stands on the hat brim ===== */
+const PIR={"W": 38, "H": 34, "pal": ["#000000", "#131018", "#272530", "#34323b", "#381418", "#530412", "#840026", "#8e2405", "#ac012f", "#ae6809", "#b03308", "#beb4d2", "#cb470c", "#d6053c", "#dc5817", "#e69f0d", "#fccc21", "#ffffff"], "rows": ["......................................", "......................................", "......................................", "......................................", "............0000......00..............", "..........09ggg90....09g00............", ".........0g4119g000000f1990...........", "........0g13221g00000g111190..........", "........0f922219f0000g122190..........", "........0f222220ff00f21222190.........", ".......0f222222101ff112222190.........", "......09f222222219gg9222222190........", "....009g22222222212212222221190000....", "..009ff22222222227gg22221111119970....", ".09ff22222211000000000000011111110....", ".0112222210058dddddd00566500111100....", "..011111006ddddddd8006dd666501100.....", "..00111058dd65010000050000060000......", "...00006600000000c00eeea0aa5600.......", "....00057ca00000000eeeea0aaa70........", ".....07eee00000000ee0h00hhea70........", ".....000000000000000hh00hb0000........", ".....05eea00000000eeehhhb5ea70........", "....00ceeea000000eeeeaaa0eec70........", "...0800eeeea0000aeeeeeee0eec70........", "..0d600eeeeee0cceeeeeeee0eea70........", "..0d600aeeeee0eeee000eee0eea0.........", "..0d0605ceeee0eee0eea0ee0eaa0.........", "..0d0d60aece70eeeeeeeeee0aaa0.........", "..060d600acc0aeeeeeeeeea0aa0..........", "..0.0d0..070aeaceeeeeeaaa00...........", "....06....07aaaaaaaaaaaa00............", "....0......0007aaaaaaa00..............", "..............00000000................"]};
+
+const PP=['','#000000','#1d6b2c','#2f9a40','#5cc95a','#f5b52a','#b9701a','#ffffff','#d8283c','#2a62d0','#e3a03a'];
+const PK={K:1,g:2,G:3,L:4,Y:5,y:6,W:7,R:8,B:9,F:10};
+const PAR={"stand": ["....KKKK...", "..KKGGGGK..", ".KGGGGGGGK.", ".KWWKGGGgK.", "KYYYWGGGgK.", "KyYYKGGGgK.", ".KyKLGGgRK.", "..KKLLGgRK.", "...KLLGgRBK", "...KLLGgRBK", "...KKLGgBBK", "....KFKFKBK", "........KBK", "........KBK", ".........K."], "blink": ["....KKKK...", "..KKGGGGK..", ".KGGGGGGGK.", ".KKKKGGGgK.", "KYYYWGGGgK.", "KyYYKGGGgK.", ".KyKLGGgRK.", "..KKLLGgRK.", "...KLLGgRBK", "...KLLGgRBK", "...KKLGgBBK", "....KFKFKBK", "........KBK", "........KBK", ".........K."], "bob": ["...........", "....KKKK...", "..KKGGGGK..", ".KGGGGGGGK.", ".KWWKGGGgK.", "KYYYWGGGgK.", "KyYYKGGGgK.", ".KyKLGGgRK.", "...KLLGgRBK", "...KLLGgRBK", "...KKLGgBBK", "....KFKFKBK", "........KBK", "........KBK", ".........K."], "flap": ["....KKKK.....", "..KKGGGGK.KK.", ".KGGGGGGGKRBK", ".KWWKGGGgKRBK", "KYYYWGGGgKRK.", "KyYYKGGGgKK..", ".KyKLGGGgK...", "..KKLLGGgK...", "...KLLGGgK...", "...KLLGGgK...", "...KKLGgKK...", "....KFKFKBK..", "........KBK..", "........KBK..", ".........K..."]};
+const PX0=25, PY0=0;
+const pcol=c=>PIR.pal[CH.indexOf(c)];
+const EYEW=[20,22,19,26];
+function ppaint(cv,st){ const c=cv.getContext('2d'); const S=cv.width; c.clearRect(0,0,S,S); const ox=Math.floor((S-PIR.W)/2), oy=S-PIR.H;
+  for(let y=0;y<PIR.H;y++) for(let x=0;x<PIR.W;x++){ let k=PIR.rows[y][x]; if(k==='.') continue; let h=pcol(k);
+    if(st.eye && y>=EYEW[0]&&y<=EYEW[1]&&x>=EYEW[2]&&x<=EYEW[3] && (h==='#ffffff'||h==='#beb4d2')) h=y===21?'#000000':'#cb470c';
+    c.fillStyle=h; c.fillRect(x+ox,y+oy,1,1); }
+  const sp=PAR[st.par]; for(let y=0;y<sp.length;y++) for(let x=0;x<sp[y].length;x++){ const k=sp[y][x]; if(k==='.') continue; c.fillStyle=PP[PK[k]]; c.fillRect(PX0+x+ox,PY0+y+oy,1,1); } }
+const PS=Math.max(PIR.W,PIR.H), PKS=1.22, PALL=[];
+function pCanvas(cv,scale){ cv.width=PS; cv.height=PS; if(scale){ cv.style.transform=`scale(${PKS})`; cv.style.transformOrigin='50% 80%'; } PALL.push(cv); return cv; }
+pCanvas(document.getElementById('pbig'));
+const PSZ=document.getElementById('psizes');
+[24,34,48,72,120].forEach(s=>{ const f=document.createElement('figure'); const cv=document.createElement('canvas'); cv.style.height=s+'px'; cv.style.width=s+'px'; f.appendChild(cv); const cap=document.createElement('figcaption'); cap.textContent=s+'PX'; f.appendChild(cap); PSZ.appendChild(f); pCanvas(cv,true); });
+{ const d=document.createElement('div'); d.className='tile'; const cv=document.createElement('canvas'); d.appendChild(cv); T.insertBefore(d,T.children[5]||null); pCanvas(cv,true); }
+let pst={par:'stand',eye:false}, pq=[], puntil=0, pnext=performance.now()+2500, peye=performance.now()+3000;
+const PST=document.getElementById('pst');
+function pseq(k){ if(k==='flap') return [['flap',140],['stand',120],['flap',140],['stand',120],['flap',140],['stand',0]];
+  if(k==='bob') return [['bob',220],['stand',200],['bob',220],['stand',0]];
+  return [['blink',150],['stand',0]]; }
+function pplay(k){ pq=pseq(k); pstep(performance.now()); PST.textContent=k==='flap'?'SQUAWK!':k==='bob'?'PECKING':'ON WATCH'; }
+function pstep(now){ const n=pq.shift(); if(!n) return; pst.par=n[0]; puntil=now+n[1]; if(!n[1]){ pq=[]; pnext=now+2600+Math.random()*4000; setTimeout(()=>PST.textContent='ON WATCH',400); } PALL.forEach(cv=>ppaint(cv,pst)); }
+function ploop(now){
+  if(pq.length && now>=puntil) pstep(now);
+  else if(!pq.length && now>=pnext){ const r=Math.random(); pplay(r<.35?'flap':r<.75?'bob':'blink'); }
+  if(now>=peye){ pst.eye=true; PALL.forEach(cv=>ppaint(cv,pst)); setTimeout(()=>{ pst.eye=false; PALL.forEach(cv=>ppaint(cv,pst)); },150); peye=now+3200+Math.random()*3000; }
+  requestAnimationFrame(ploop); }
+PALL.forEach(cv=>ppaint(cv,pst)); requestAnimationFrame(ploop);
+document.getElementById('pstage').addEventListener('click',()=>pplay('flap'));
+document.getElementById('pbar').addEventListener('click',e=>{ const b=e.target.closest('[data-pg]'); if(!b) return; if(b.dataset.pg==='blink'){ pst.eye=true; PALL.forEach(cv=>ppaint(cv,pst)); setTimeout(()=>{ pst.eye=false; pplay('blink'); },160); } else pplay(b.dataset.pg); });
 </script>
 </body>
 </html>
